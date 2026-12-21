@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming Room T3</title>
+<style>
+:root{
+  --bg:#080816; --bg2:#10102a; --card:#15153a; --card2:#1c1c4a; --line:#2a2a66;
+  --txt:#f2f3ff; --mut:#a9acd6; --blue:#2f8cff; --mag:#ff2d6f; --gold:#ffc83d;
+  --grad:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh;
+  background-image:linear-gradient(#080816d9,#080816f2 60%,#080816),url(img/fondo.webp);background-size:cover;background-position:center top;background-attachment:fixed}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#080816e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;text-decoration:none;background:none;border:0}
+.brand img{width:40px;height:40px;object-fit:contain}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--mut);font-weight:600}
+nav button:hover{color:var(--txt);background:var(--card)}
+nav button.on{color:var(--txt);background:var(--card2);box-shadow:inset 0 -2px 0 var(--blue)}
+main{max-width:1100px;margin:auto;padding:28px 20px 80px}
+.view{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.5px}
+h2{font-size:26px;margin:34px 0 12px}
+h3{margin:0 0 6px;font-size:19px}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:20px 0 10px}
+.hero img{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 0 40px #8a3cff66)}
+.lead{font-size:19px;color:var(--mut);max-width:560px}
+.q{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);margin:30px 0 12px;font-weight:700}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;display:block;width:100%;transition:.18s}
+button.card:hover,a.card:hover{transform:translateY(-3px);border-color:var(--blue);background:var(--card2)}
+.big{padding:26px;position:relative;overflow:hidden}
+.big::after{content:"";position:absolute;inset:auto -30% -60% auto;width:240px;height:240px;background:var(--grad);opacity:.16;filter:blur(30px);border-radius:50%}
+.big .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#2f8cff22;color:#8cc0ff;margin-bottom:10px}
+.go{margin-top:12px;font-weight:700;color:#8cc0ff}
+.ico{width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #ffffff18}
+.ico img{width:40px;height:40px;object-fit:contain}
+.ico.s{width:44px;height:44px;border-radius:11px}.ico.s img{width:32px;height:32px}
+.row{display:flex;gap:14px;align-items:center}
+.crumb{display:flex;gap:8px;align-items:center;margin-bottom:18px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.crumb button{background:none;border:0;color:#8cc0ff;padding:0;text-decoration:underline}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
+.pill.warn{border-color:#ffc83d66;color:var(--gold)}
+ul.ck{padding-left:0;list-style:none;margin:0}
+ul.ck li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid #ffffff0d}
+ul.ck li::before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--grad)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"+";color:#8cc0ff;font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details .in{padding:0 18px 16px;color:var(--mut)}
+.step{display:flex;gap:14px;margin-bottom:12px}
+.step b{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--blue);background:var(--card2)}
+.opt .mut{font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
+.search{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;align-items:center}
+.search:focus-within{border-color:var(--blue)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--txt);font:inherit;padding:10px 0}
+.res{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.res:hover{border-color:var(--blue)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.filters button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--mut);font-weight:600}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.guide{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;border:1px solid transparent}
+a.guide:hover{background:var(--bg2);border-color:var(--line)}
+.guide .st{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.guide.off{opacity:.55}
+.teacher{margin-top:40px;padding:16px 20px;border:1px dashed var(--line);border-radius:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btn{background:var(--grad);border:0;border-radius:12px;padding:10px 18px;font-weight:700;color:#fff}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--txt)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 20px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{max-width:220px;order:-1}.bar{flex-wrap:wrap}nav{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <button class="brand" onclick="go('')"><img src="img/logo.png" alt="">STREAMING ROOM T3</button>
+  <nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<footer>Streaming Room T3 · Página de prueba: la estructura es definitiva, el contenido se va completando.</footer>
+
+<script>
+/* ================= DATOS ================= */
+const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : `img/${n}.png`;
+const D = id => `https://docs.google.com/document/d/${id}/edit`;
+
+const ROLES = {
+  productor:{n:"Productor",ico:"rol-productor",corto:"Control y producción de transmisiones",
+    bio:"El productor es quien está detrás de la transmisión y se encarga de que cada programa pueda salir al aire. Trabaja junto a los locutores para organizarlo, desarrollar ideas y darle forma al programa.",
+    hace:["Prepara y crea las transmisiones utilizando OBS.","Organiza las escenas, fuentes, transiciones y elementos que aparecen en pantalla.","Configura los equipos y el hardware necesario para conseguir una buena transmisión.","Trabaja junto a los locutores para organizar el programa y desarrollar nuevas ideas.","Se comunica con el editor para pedir logos, overlays, imágenes y videos.","Acompaña a los locutores durante el programa y resuelve los problemas técnicos que puedan surgir."],
+    mente:"El productor tiene que pensar en el programa como un todo: qué lo hace interesante, qué puede aportar y por qué alguien elegiría verlo. Su trabajo es ayudar a que las ideas de los locutores se conviertan en un programa.",
+    aprende:["Producción de transmisiones en vivo.","Manejo de OBS y herramientas complementarias.","Configuración de equipos y conexiones.","Resolución de problemas técnicos."],
+    progs:["obs","matrix","ssn","sonar","logitune","rustdesk","drive","redragon","chatlimpio","proyector","reloj","titulos"],
+    inicio:["obs-que","obs-config"]},
+  sonidista:{n:"Sonidista",ico:"rol-sonidista",corto:"Control de audio",
+    bio:"El sonidista se encarga de que todo se escuche correctamente durante una transmisión. Trabaja con los micrófonos, la música, los efectos y las distintas fuentes de audio.",
+    hace:["Controla los niveles de las distintas fuentes de audio y los micrófonos.","Se encarga de que los locutores se escuchen con un volumen adecuado.","Maneja la música y los efectos de sonido según lo que sucede en el programa.","Realiza y controla las conexiones físicas y virtuales entre los equipos.","Detecta y soluciona problemas cuando una fuente no se escucha o el audio no funciona como debería."],
+    mente:"El sonidista tiene que conseguir que nadie se escuche demasiado alto o demasiado bajo y que cada sonido aparezca en el momento adecuado. Su trabajo puede pasar desapercibido cuando todo sale bien, pero se nota inmediatamente cuando algo falla.",
+    aprende:["Control de niveles y mezcla de audio.","Conexiones físicas y virtuales entre equipos.","Manejo de OBS, VB-Audio Matrix y SteelSeries GG.","Detección y solución de problemas de audio."],
+    progs:["obs","matrix","sonar","consolaobs"],
+    inicio:["obs-audio","matrix","sonar"], extra:{t:"Guía de conexiones",u:D("1BZHwBnivbknDEVeBbMuqR21wd7dGbMz8uGfd8qedUwU")}},
+  cm:{n:"Community Manager",ico:"rol-cm",corto:"Comunicación y redes",
+    bio:"El Community Manager se encarga de dar visibilidad a los programas y mantener el contacto con el público a través de las redes sociales.",
+    hace:["Diseña flyers para anunciar los próximos programas.","Prepara videos publicitarios para promocionar cada canal.","Busca momentos interesantes de las transmisiones para convertirlos en clips.","Mantiene activas la cuenta general del Streaming Room y las de cada programa.","Busca tendencias, formatos e ideas que puedan funcionar en Reels y TikTok."],
+    mente:"Tiene que aprender a mirar el contenido desde el lado del público: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando un video.",
+    aprende:["Diseño de flyers y contenido para redes.","Publicación constante y antes de cada stream.","Formatos verticales para Reels y TikTok.","Armado de clips y videos publicitarios."],
+    progs:["redes","canva","drive"], inicio:["redes"]},
+  editor:{n:"Editor",ico:"rol-editor",corto:"Producción audiovisual",
+    bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
+    hace:["Edita videos publicitarios en formatos horizontales y verticales.","Crea resúmenes y clips a partir de las transmisiones, junto al CM.","Diseña miniaturas, portadas, logos, overlays y otros elementos visuales.","Prepara y adapta imágenes y videos para las transmisiones o las redes.","Trabaja sobre los pedidos del productor y del CM."],
+    mente:"Tiene que entender qué necesita cada programa y convertir esas ideas en resultados visuales, cuidando los detalles para que representen la identidad de cada programa.",
+    aprende:["Edición de video horizontal y vertical.","Diseño de miniaturas y overlays.","Manejo de DaVinci Resolve, CapCut y GIMP.","Trabajo con pedidos de otros puestos."],
+    progs:["davinci","capcut","gimp","canva","drive"], inicio:["gimp-que","davinci-inst"]}
+};
+
+/* Guías: id -> título, estado, link (null = en preparación) */
+const GUIAS = {
+ "obs-inst":{t:"Instalación",l:D("1_0LgN9x6qcz_dKZOyB8pQmA_iaYBfWBZRGqeoXX5x8c")},
+ "obs-que":{t:"Qué es y cómo funciona",l:D("1RjmGi5bjygR6mMZEeRSI0jGR6veqrr-rQobgogHI0So")},
+ "obs-config":{t:"Configuración inicial",l:D("1RsiZUZsP4dSothtlHTZhZ-6_V3HZ7era5VzRIdccR6E")},
+ "obs-esc":{t:"Escenas y fuentes",l:D("1TGotD84rMvI3FUEFYgL-DmjREPlthA01bebqql6xj4E")},
+ "obs-audio":{t:"Audio y transiciones",l:D("1HgR1GIU3zBHDBZR13x3ZjhbNK0r6rv64f4CqJuvbHQI")},
+ "obs-plug":{t:"Paneles, plugins y atajos",l:D("1UoJq0s_nEgak8l3YRQCky9XrXVY49F7fO3xvWEIlGr8")},
+ "obs-bak":{t:"Copias de seguridad y seguridad",l:D("16l5jgJsjmPnN-R5WzkWijCgvXGg1llRC2Cmwzyh_mQ0")},
+ "obs-prob":{t:"Problemas comunes",l:D("1ejqNrA8xePV9NMou_Y20IxtDpeyXjRdl1tShjsPsVSs")},
+ "gimp-que":{t:"Qué es y por qué lo usamos",l:D("1XnsTM6liON0gvLT2g8vQk-Qp7Lp2R2hZiHH-ITNFZ6g")},
+ "gimp-inst":{t:"Instalación",l:D("1dMWaCwB_IlqDP4zo-pGafxYQRA-Gv5ofV7OffT8JvAw")},
+ "gimp-ui":{t:"La interfaz",l:D("1dLr_3Z3tHrPEdYOViQ0meytXOlANWr7rXoKfqPcuoAU")},
+ "gimp-basico":{t:"Manejo básico",l:D("1LM09eJreDzCD8zDdRJdIkCeBTRX6V5W18dkb1u0ZCpg")},
+ "gimp-herr":{t:"Herramientas",l:D("1Dfrc-1xN_7g0ZH6BU2Mlj8Xhl_SQO6IWfZAE2glFpM8")},
+ "gimp-min1":{t:"Miniatura, primera parte",l:D("1v_QcG03yOj1Ja-YTXDwJInonFNDIvqRcQyQV-WZkUVI")},
+ "gimp-min2":{t:"Miniatura, segunda parte",l:D("1rmOrBo4hW4psoELkLzp9GWQFqd132IDe_c7O3aYOfF8")},
+ "gimp-prob":{t:"Problemas comunes",l:D("1Z9hqyO6PB9F4z93iQLPoVdAzWcgcoe5bdy66tbr25CE")},
+ "davinci-inst":{t:"Descarga e instalación",l:D("1QfOt65KRy7vXOl5efgcofW_RRIu2Gv8RAAbeSPfxAZ0"),b:"primera versión"},
+ "matrix":{t:"VB-Audio Matrix",l:D("1gjj-1qJadIDgACgVl-8bXaz3rw7IhoGrzC6ccHGzn3M")},
+ "sonar":{t:"SteelSeries Sonar y cadena de audio",l:D("1bhaAPmXdJbFlowk9yDxlqikzvcAKgjUtJc8NZ8VZ9bw")},
+ "ssn":{t:"Social Stream Ninja",l:D("1g8JoynjABBuu7qX48J1K7kVGgSQyBHOF80KMFpyT2rk")},
+ "logitune":{t:"Logi Tune: las cámaras Logitech",l:D("1hbblCIEPQBS82xIm9fRIUxuHmCW18lHAFOnQXEfVMsc"),b:"primera versión"},
+ "rustdesk":{t:"RustDesk: control remoto",l:D("1xT2xCuBchBBB69_kDVWg9tANPRaWCdr_WuMk5PTsOb8"),b:"primera versión"},
+ "drive":{t:"Google Drive del streaming",l:D("1gU5NNrymfaZhzW83_ADGBuvjlug83CThIyVnnvRzf_A"),b:"primera versión"},
+ "redragon":{t:"Redragon Stream Station",l:D("1PCczUrN5Bx6ZzkKAnEBgYlordXm0UTD85iE8aVmwvw8"),b:"primera versión"},
+ "redes":{t:"Instagram y TikTok",l:D("1AZ5sSbBizpxKu4yKGpqlBu92LQTJPBvT57nwLesID5M"),b:"primera versión"},
+ "chat":{t:"Chat Limpio",l:D("1AzT9ZS18ivRH1-WUs2h-gSU9aP9R_LHKiD_N0Ugre1Y")},
+ "titulos":{t:"Títulos en Vivo",l:D("1P-WeNc9kPe3Hoy0IBa_-nr2_zenxUm-3eS-W4j-vMYU")},
+ "videos":{t:"Videos recomendados",l:D("1nixGBggmuFFY4FkRu68saNpC8ktt1kfVWchRFMaTHko"),b:"primera versión"}
+};
+
+/* Programas */
+const PROGS = {
+ obs:{n:"OBS Studio",ico:"obs",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones.",
+   guias:["obs-inst","obs-que","obs-config","obs-esc","obs-audio","obs-plug","obs-bak","obs-prob"],kw:"transmision en vivo escenas fuentes camara pantalla negra no emite"},
+ matrix:{n:"VB-Audio Matrix",ico:"matrix",roles:["productor","sonidista"],que:"Conecta el audio entre programas y equipos.",guias:["matrix"],kw:"audio conexiones no se escucha vban"},
+ sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: separa y regula cada fuente de sonido.",guias:["sonar"],kw:"audio volumen micrófono mezcla no se escucha"},
+ ssn:{n:"Social Stream Ninja",ico:"ssn",roles:["productor"],que:"Muestra el chat del stream en pantalla.",guias:["ssn"],kw:"chat en pantalla mensajes no aparece el chat"},
+ logitune:{n:"Logi Tune",ico:"logitune",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa.",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
+ rustdesk:{n:"RustDesk",ico:"rustdesk",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
+ drive:{n:"Google Drive",ico:"drive",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están fondos, logos, íconos, sonidos y videos.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
+ redragon:{n:"Redragon Stream Station",ico:"redragon",roles:["productor"],que:"Panel de botones físico para controlar OBS (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
+ chatlimpio:{n:"Chat Limpio",ico:"chatlimpio",roles:["productor"],que:"Herramienta propia del equipo para el chat.",guias:["chat"],kw:"chat herramienta propia"},
+ proyector:{n:"Proyector TV",ico:"proyector",roles:["productor"],que:"Herramienta propia del equipo.",guias:[],kw:"tv proyectar"},
+ reloj:{n:"Reloj",ico:"reloj",roles:["productor"],que:"Herramienta propia del equipo.",guias:[],kw:"reloj tiempo"},
+ titulos:{n:"Títulos en Vivo",ico:19,roles:["productor"],que:"Herramienta propia para actualizar los títulos durante el programa.",guias:["titulos"],kw:"titulo actualizar texto en pantalla"},
+ consolaobs:{n:"ConsolaOBS v1",ico:"consolaobs",roles:["sonidista"],que:"Herramienta propia del equipo.",guias:[],kw:"consola"},
+ redes:{n:"Instagram y TikTok",ico:"instagram",roles:["cm"],que:"Las redes con las que se promociona cada stream.",guias:["redes"],kw:"publicar reels videos verticales redes sociales"},
+ canva:{n:"Canva",ico:"canva",roles:["cm","editor"],que:"Diseño de flyers y publicaciones.",guias:[],kw:"flyers diseño"},
+ davinci:{n:"DaVinci Resolve",ico:"davinci",roles:["editor"],que:"Edición de videos, resúmenes, reels y publicidades.",guias:["davinci-inst"],kw:"editar video descargar instalar"},
+ capcut:{n:"CapCut",ico:"capcut",roles:["editor"],que:"Edición de videos, clips y reels.",guias:[],kw:"editar video clips"},
+ gimp:{n:"GIMP",ico:"gimp",roles:["editor"],que:"Edición de imágenes: sirve para hacer las miniaturas de los programas.",
+   guias:["gimp-que","gimp-inst","gimp-ui","gimp-basico","gimp-herr","gimp-min1","gimp-min2","gimp-prob"],kw:"miniatura imagen foto editar"}
+};
+
+/* Problemas que ya tienen respuesta en alguna guía */
+const PROBLEMAS = [
+ {q:"Una cámara no tiene vista previa en Logi Tune",g:"logitune",k:"camara sin imagen webcam otra aplicacion"},
+ {q:"La cámara se ve en Logi Tune pero no en OBS",g:"obs-prob",k:"camara obs no aparece webcam"},
+ {q:"No me puedo conectar con RustDesk",g:"rustdesk",k:"remoto conexion id contraseña"},
+ {q:"No me aparece la unidad I: del Drive",g:"drive",k:"drive unidad sincroniza"},
+ {q:"Una tecla del panel no hace nada en OBS",g:"redragon",k:"stream deck boton tecla"},
+ {q:"No se escucha una fuente o el micrófono",g:"obs-audio",k:"audio sonido microfono mute no se escucha"},
+ {q:"No sé por dónde empezar con OBS",g:"obs-que",k:"obs empezar primera vez"},
+ {q:"Quiero hacer una miniatura",g:"gimp-min1",k:"miniatura thumbnail imagen gimp"},
+ {q:"Quiero mostrar el chat en pantalla",g:"ssn",k:"chat pantalla mensajes"},
+ {q:"Necesito instalar OBS",g:"obs-inst",k:"instalar descargar obs"},
+ {q:"Necesito instalar GIMP",g:"gimp-inst",k:"instalar descargar gimp"},
+ {q:"Necesito descargar DaVinci Resolve",g:"davinci-inst",k:"instalar descargar davinci"},
+ {q:"Ver videos recomendados para aprender",g:"videos",k:"videos tutoriales youtube"}
+];
+
+/* ================= UTILIDADES ================= */
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const ico = (n,s) => `<span class="ico ${s?'s':''}"><img src="${ICON(n)}" alt=""></span>`;
+const go = h => { location.hash = h; };
+const pills = ids => ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
+
+/* ================= VISTAS ================= */
+function nav(active){
+  const it=[["","Inicio"],["proyecto","Conocé el proyecto"],["formacion","Formación"],["biblioteca","Biblioteca"]];
+  $("#nav").innerHTML = it.map(([h,t])=>`<button class="${active===h?'on':''}" onclick="go('${h}')">${t}</button>`).join("");
+}
+
+function vInicio(){
+  return `<div class="view">
+  <section class="hero"><div>
+    <h1>Somos parte de <span class="grad">algo más grande</span>.</h1>
+    <p class="lead">Un equipo de estudiantes que trabaja en conjunto para crear, producir y transmitir contenido. El Streaming Room es un proyecto creado por la profesora Dalia y llevado adelante por estudiantes de 6° y 7°.</p>
+  </div><img src="img/logo2.png" alt="Streaming Room T3"></section>
+
+  <div class="q">¿Qué estás buscando?</div>
+  <div class="grid g2">
+    <button class="card big" onclick="go('proyecto')"><span class="tag">Nuevos integrantes</span><h3>Quiero conocer el proyecto</h3><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><div class="go">Empezar →</div></button>
+    <button class="card big" onclick="go('formacion')"><span class="tag">Integrantes actuales</span><h3>Ya soy parte del equipo</h3><p class="mut">Aprendé a desempeñar tu puesto, consultá tutoriales y mejorá tus conocimientos.</p><div class="go">Entrar →</div></button>
+  </div>
+
+  <div class="q">¿Tenés un problema ahora mismo?</div>
+  ${buscador()}
+  <div class="teacher"><div><b>¿Sos docente?</b><div class="mut">Materiales de apoyo para acompañar la formación cuando no hay estudiantes de 7.º disponibles.</div></div><button class="btn ghost" onclick="go('docentes')">Acceso para docentes</button></div>
+  </div>`;
+}
+
+function vProyecto(){
+  return `<div class="view">
+  <h1>Conocé el <span class="grad">Streaming Room</span></h1>
+  <p class="lead">Es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming. La idea es que los propios estudiantes puedan crear y llevar adelante sus canales.</p>
+
+  <h2>¿Qué podés aprender?</h2>
+  <p>Manejar transmisiones, trabajar con sonido, editar videos, diseñar contenido, manejar redes sociales y trabajar en equipo. Y también ganar experiencia, desarrollar tus propias ideas y llevar adelante un proyecto real.</p>
+
+  <h2>¿Cómo trabajamos?</h2>
+  <p class="mut">Detrás de cada transmisión hay un equipo. Cada uno cumple una función y todos trabajan por un objetivo común.</p>
+
+  <h2>Conocé nuestros puestos</h2>
+  <p class="mut">Elegí el que más te interese.</p>
+  <div class="grid g4">${Object.entries(ROLES).map(([k,r])=>`
+    <button class="card" onclick="go('puesto/${k}')"><div class="row">${ico(r.ico)}<div><h3>${r.n}</h3><div class="mut">${r.corto}</div></div></div></button>`).join("")}</div>
+  </div>`;
+}
+
+function vPuesto(k){
+  const r=ROLES[k]; if(!r) return vProyecto();
+  return `<div class="view">
+  <div class="crumb"><button onclick="go('proyecto')">Conocé el proyecto</button> / ${r.n}</div>
+  <div class="row" style="gap:18px;margin-bottom:12px">${ico(r.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${r.n}</h1><div class="mut">${r.corto}</div></div></div>
+  <p class="lead">${r.bio}</p>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="panel" style="margin:0"><h3>¿Qué vas a hacer?</h3><ul class="ck">${r.hace.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="panel" style="margin:0"><h3>¿Qué vas a aprender?</h3><ul class="ck">${r.aprende.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  </div>
+
+  <h2>¿Qué te gustaría conocer?</h2>
+  <div class="opts">
+    <div class="opt" onclick="tog('d-prog')"><h3>Programas que utiliza</h3><div class="mut">Las herramientas del puesto.</div></div>
+    <div class="opt" onclick="tog('d-mente')"><h3>Qué mentalidad necesita</h3><div class="mut">Cómo tiene que pensar quien ocupa el puesto.</div></div>
+    <div class="opt" onclick="tog('d-faq')"><h3>Preguntas frecuentes</h3><div class="mut">Dudas habituales antes de incorporarse.</div></div>
+    <div class="opt" onclick="tog('d-quiero')"><h3>¿Te interesa este puesto?</h3><div class="mut">Cómo empezar.</div></div>
+  </div>
+
+  <div id="d-prog" class="panel" hidden><h3>Programas que utiliza</h3><div class="grid g4">${r.progs.map(p=>`<div class="card" style="padding:12px"><div class="row">${ico(PROGS[p].ico,1)}<b>${PROGS[p].n}</b></div></div>`).join("")}</div></div>
+  <div id="d-mente" class="panel" hidden><h3>¿Qué mentalidad necesita?</h3><p>${r.mente}</p></div>
+  <div id="d-faq" class="panel" hidden><h3>Preguntas frecuentes</h3><p class="mut">A completar con el equipo: las dudas que más se repiten antes de sumarse.</p></div>
+  <div id="d-quiero" class="panel" hidden><h3>¿Te interesa este puesto?</h3><p class="mut">A completar: cómo se suma una persona nueva y qué necesita.</p><button class="btn" onclick="go('formacion/${k}')">Ver cómo se aprende este puesto</button></div>
+  </div>`;
+}
+
+function vFormacion(){
+  return `<div class="view">
+  <h1><span class="grad">Centro de formación</span></h1>
+  <p class="lead">Seleccioná tu puesto para acceder a los materiales correspondientes.</p>
+  <div class="grid g2" style="margin-top:20px">${Object.entries(ROLES).map(([k,r])=>`
+    <button class="card big" onclick="go('formacion/${k}')"><div class="row">${ico(r.ico)}<div><h3>${r.n}</h3><div class="mut">${r.corto}</div></div></div><div class="go">Acceder →</div></button>`).join("")}</div>
+  </div>`;
+}
+
+function guideLink(id){
+  const g=GUIAS[id]; if(!g) return "";
+  return `<a class="guide" href="${g.l}" target="_blank" rel="noopener"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st">Abrir ↗</span></a>`;
+}
+
+function vFormPuesto(k){
+  const r=ROLES[k]; if(!r) return vFormacion();
+  return `<div class="view">
+  <div class="crumb"><button onclick="go('formacion')">Formación</button> / ${r.n}</div>
+  <div class="row" style="gap:18px;margin-bottom:18px">${ico(r.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${r.n}</h1><div class="mut">${r.corto}</div></div></div>
+
+  <h2>1. Empezar por acá</h2>
+  <p class="mut">Lo básico para comenzar en el puesto.</p>
+  <div class="panel" style="margin-top:0">
+    ${r.inicio.map(guideLink).join("")}
+    ${r.extra?`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st">Abrir ↗</span></a>`:""}
+    <details style="margin-top:10px"><summary>Qué hace el puesto</summary><div class="in"><ul class="ck">${r.hace.map(x=>`<li>${x}</li>`).join("")}</ul></div></details>
+  </div>
+
+  <h2>2. Programas y herramientas</h2>
+  <div class="grid g4">${r.progs.map(p=>`<button class="card" onclick="go('programa/${p}/${k}')"><div class="row">${ico(PROGS[p].ico,1)}<div><b>${PROGS[p].n}</b>${PROGS[p].guias.length?"":`<div class="mut" style="font-size:12px">En preparación</div>`}</div></div></button>`).join("")}</div>
+
+  <h2 class="row" style="gap:12px">${ico("ayuda",1)}3. Ayuda y resolución de problemas</h2>
+  <p class="mut">Buscá lo que te está pasando.</p>
+  ${buscador(k)}
+  </div>`;
+}
+
+function vBiblioteca(){
+  const f=window.__f||"";
+  const list=Object.entries(PROGS).filter(([,p])=>!f||p.roles.includes(f));
+  return `<div class="view">
+  <h1><span class="grad">Biblioteca</span> de programas</h1>
+  <p class="lead">Cada programa tiene su guía, sin repetirse. Se muestra a qué puestos le sirve.</p>
+  ${buscador()}
+  <div class="filters"><button class="${!f?'on':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="${f===k?'on':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
+  <div class="grid g4" style="margin-top:12px">${list.map(([id,p])=>`
+    <button class="card" onclick="go('programa/${id}')"><div class="row">${ico(p.ico)}<div><h3>${p.n}</h3><div class="pills" style="margin:0">${pills(p.roles)}</div></div></div></button>`).join("")}</div>
+  </div>`;
+}
+function filt(f){window.__f=f;route();}
+
+function vPrograma(id,from){
+  const p=PROGS[id]; if(!p) return vBiblioteca();
+  const back = from&&ROLES[from] ? `<button onclick="go('formacion/${from}')">${ROLES[from].n}</button> / ` : `<button onclick="go('biblioteca')">Biblioteca</button> / `;
+  return `<div class="view">
+  <div class="crumb">${back}${p.n}</div>
+  <div class="row" style="gap:18px">${ico(p.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${p.n}</h1><div class="pills">${pills(p.roles)}</div></div></div>
+  <p class="lead" style="margin-top:16px">${p.que}</p>
+  <h2>Guías</h2>
+  <div class="panel" style="margin-top:0">${p.guias.length?p.guias.map(guideLink).join(""):`<p class="mut" style="margin:0">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
+  </div>`;
+}
+
+function vDocentes(){
+  return `<div class="view">
+  <h1>Acceso para <span class="grad">docentes</span></h1>
+  <p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p>
+  <div class="panel"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#8cc0ff">Biblioteca</a> están pensadas para que alguien las pueda seguir paso a paso sin saber el tema.</p></div>
+  </div>`;
+}
+
+/* ================= BUSCADOR ================= */
+function buscador(){
+  return `<div class="search"><span>🔎</span><input id="q" placeholder="Escribí tu problema: «no se escucha», «cámara», «chat»…" oninput="buscar(this.value)"><span id="qn" class="pill"></span></div><div id="res"></div>`;
+}
+function buscar(v){
+  const q=norm(v).trim(), out=$("#res");
+  if(q.length<2){out.innerHTML="";return;}
+  const ws=q.split(/\s+/);
+  const hit=[];
+  PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w)))hit.push({t:x.q,g:x.g,tag:"Problema"});});
+  Object.entries(PROGS).forEach(([id,p])=>{const h=norm(p.n+" "+p.que+" "+p.kw);if(ws.every(w=>h.includes(w)))hit.push({t:p.n,p:id,tag:"Programa"});});
+  out.innerHTML = hit.length ? hit.slice(0,8).map(h=>{
+    const g=h.g?GUIAS[h.g]:null;
+    return g?`<a class="res" href="${g.l}" target="_blank" rel="noopener"><span class="pill">${h.tag}</span> <b>${h.t}</b><div class="mut" style="font-size:14px">Guía: ${g.t} ↗</div></a>`
+           :`<a class="res" href="#programa/${h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b></a>`;}).join("")
+    : `<div class="res mut">No encontré nada con eso. Probá con otra palabra: todavía se están cargando los problemas.</div>`;
+}
+
+/* ================= RUTAS ================= */
+function tog(id){const e=$("#"+id);const o=!e.hidden;document.querySelectorAll(".panel[id^=d-]").forEach(x=>x.hidden=true);e.hidden=o;if(!o)e.scrollIntoView({behavior:"smooth",block:"nearest"});}
+function route(){
+  const [a,b,c]=(location.hash.slice(1)||"").split("/");
+  let h="",n=a||"";
+  if(!a) h=vInicio();
+  else if(a==="proyecto"){h=vProyecto();}
+  else if(a==="puesto"){h=vPuesto(b);n="proyecto";}
+  else if(a==="formacion"){h=b?vFormPuesto(b):vFormacion();}
+  else if(a==="biblioteca"){h=vBiblioteca();}
+  else if(a==="programa"){h=vPrograma(b,c);n=c?"formacion":"biblioteca";}
+  else if(a==="docentes"){h=vDocentes();n="";}
+  else h=vInicio();
+  $("#app").innerHTML=h; nav(n); window.scrollTo(0,0);
+}
+addEventListener("hashchange",route); route();
+</script>
+</body>
+</html>
