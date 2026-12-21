@@ -85,6 +85,17 @@ a.guide:hover{background:var(--bg2);border-color:var(--line)}
 .teacher{margin-top:40px;padding:16px 20px;border:1px dashed var(--line);border-radius:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .btn{background:var(--grad);border:0;border-radius:12px;padding:10px 18px;font-weight:700;color:#fff}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--txt)}
+.gl{display:grid;grid-template-columns:220px 1fr;gap:28px;margin-top:20px;align-items:start}.toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;font-size:14px}.toc b{color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-size:12px;margin-bottom:6px}.toc a{cursor:pointer;color:var(--mut);padding:5px 8px;border-left:2px solid var(--line);text-decoration:none}.toc a:hover{color:var(--txt);border-color:var(--blue)}
+.doc{min-width:0}.doc h2{font-size:24px;margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line);scroll-margin-top:80px}.doc h3{font-size:19px;margin:24px 0 8px;color:#8cc0ff}.doc h4{margin:18px 0 6px}.doc p,.doc li{color:#dfe1fb}.doc ul,.doc ol{padding-left:24px}.doc li{margin:5px 0}.doc code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.92em}
+.doc a.ref,.doc a[href^=http]{color:#8cc0ff}.doc a.ref{text-decoration:underline}
+.box{border-radius:12px;padding:4px 16px;margin:16px 0;border-left:5px solid var(--blue);background:#2f8cff18}.box.warn{border-color:#ff5a5a;background:#ff5a5a18}.box.tip{border-color:#3ecf8e;background:#3ecf8e18}.box.pend{border-color:var(--gold);background:#ffc83d14}.box.sum{border-color:#2fd0d8;background:#2fd0d814}.box b{margin-right:6px}
+.doc figure{margin:20px auto;text-align:center;background:#0d0d24;border:1px solid var(--line);border-radius:14px;padding:10px;max-width:100%}.doc figure img{max-width:100%;border-radius:8px;cursor:zoom-in}.doc figcaption{color:var(--mut);font-style:italic;font-size:14px;margin-top:6px}
+.leg{list-style:none;padding:0!important;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.leg li{display:flex;gap:12px;align-items:center;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.leg li:nth-child(odd){background:#ffffff08}.leg .n{background:var(--gold);color:#111;font-weight:800;min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.tw{overflow-x:auto;margin:14px 0}.doc table{border-collapse:collapse;width:100%;font-size:15px}.doc th{background:#1a2a5c;text-align:left}.doc th,.doc td{padding:8px 12px;border:1px solid var(--line);vertical-align:top}.doc tbody tr:nth-child(even){background:#ffffff07}
+.prob{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mag);border-radius:12px;padding:6px 18px 10px;margin:16px 0}.prob h4 span{color:#ff6b8f}.causa{color:var(--mut)!important}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:34px 0 20px;flex-wrap:wrap}.pn a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-decoration:none;font-weight:600}.pn a:hover{border-color:var(--blue)}
+.zoom{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:50;cursor:zoom-out;padding:20px}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+@media(max-width:900px){.gl{grid-template-columns:1fr}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc b{width:100%}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 20px;border-top:1px solid var(--line)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{max-width:220px;order:-1}.bar{flex-wrap:wrap}nav{margin-left:0;width:100%}}
 </style>
@@ -97,6 +108,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 20px;borde
 <main id="app"></main>
 <footer>Streaming Room T3 · Página de prueba: la estructura es definitiva, el contenido se va completando.</footer>
 
+<script src="guias-index.js"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : `img/${n}.png`;
@@ -131,38 +143,10 @@ const ROLES = {
     progs:["davinci","capcut","gimp","canva","drive"], inicio:["gimp-que","davinci-inst"]}
 };
 
-/* Guías: id -> título, estado, link (null = en preparación) */
-const GUIAS = {
- "obs-inst":{t:"Instalación",l:D("1_0LgN9x6qcz_dKZOyB8pQmA_iaYBfWBZRGqeoXX5x8c")},
- "obs-que":{t:"Qué es y cómo funciona",l:D("1RjmGi5bjygR6mMZEeRSI0jGR6veqrr-rQobgogHI0So")},
- "obs-config":{t:"Configuración inicial",l:D("1RsiZUZsP4dSothtlHTZhZ-6_V3HZ7era5VzRIdccR6E")},
- "obs-esc":{t:"Escenas y fuentes",l:D("1TGotD84rMvI3FUEFYgL-DmjREPlthA01bebqql6xj4E")},
- "obs-audio":{t:"Audio y transiciones",l:D("1HgR1GIU3zBHDBZR13x3ZjhbNK0r6rv64f4CqJuvbHQI")},
- "obs-plug":{t:"Paneles, plugins y atajos",l:D("1UoJq0s_nEgak8l3YRQCky9XrXVY49F7fO3xvWEIlGr8")},
- "obs-bak":{t:"Copias de seguridad y seguridad",l:D("16l5jgJsjmPnN-R5WzkWijCgvXGg1llRC2Cmwzyh_mQ0")},
- "obs-prob":{t:"Problemas comunes",l:D("1ejqNrA8xePV9NMou_Y20IxtDpeyXjRdl1tShjsPsVSs")},
- "gimp-que":{t:"Qué es y por qué lo usamos",l:D("1XnsTM6liON0gvLT2g8vQk-Qp7Lp2R2hZiHH-ITNFZ6g")},
- "gimp-inst":{t:"Instalación",l:D("1dMWaCwB_IlqDP4zo-pGafxYQRA-Gv5ofV7OffT8JvAw")},
- "gimp-ui":{t:"La interfaz",l:D("1dLr_3Z3tHrPEdYOViQ0meytXOlANWr7rXoKfqPcuoAU")},
- "gimp-basico":{t:"Manejo básico",l:D("1LM09eJreDzCD8zDdRJdIkCeBTRX6V5W18dkb1u0ZCpg")},
- "gimp-herr":{t:"Herramientas",l:D("1Dfrc-1xN_7g0ZH6BU2Mlj8Xhl_SQO6IWfZAE2glFpM8")},
- "gimp-min1":{t:"Miniatura, primera parte",l:D("1v_QcG03yOj1Ja-YTXDwJInonFNDIvqRcQyQV-WZkUVI")},
- "gimp-min2":{t:"Miniatura, segunda parte",l:D("1rmOrBo4hW4psoELkLzp9GWQFqd132IDe_c7O3aYOfF8")},
- "gimp-prob":{t:"Problemas comunes",l:D("1Z9hqyO6PB9F4z93iQLPoVdAzWcgcoe5bdy66tbr25CE")},
- "davinci-inst":{t:"Descarga e instalación",l:D("1QfOt65KRy7vXOl5efgcofW_RRIu2Gv8RAAbeSPfxAZ0"),b:"primera versión"},
- "matrix":{t:"VB-Audio Matrix",l:D("1gjj-1qJadIDgACgVl-8bXaz3rw7IhoGrzC6ccHGzn3M")},
- "sonar":{t:"SteelSeries Sonar y cadena de audio",l:D("1bhaAPmXdJbFlowk9yDxlqikzvcAKgjUtJc8NZ8VZ9bw")},
- "ssn":{t:"Social Stream Ninja",l:D("1g8JoynjABBuu7qX48J1K7kVGgSQyBHOF80KMFpyT2rk")},
- "logitune":{t:"Logi Tune: las cámaras Logitech",l:D("1hbblCIEPQBS82xIm9fRIUxuHmCW18lHAFOnQXEfVMsc"),b:"primera versión"},
- "rustdesk":{t:"RustDesk: control remoto",l:D("1xT2xCuBchBBB69_kDVWg9tANPRaWCdr_WuMk5PTsOb8"),b:"primera versión"},
- "drive":{t:"Google Drive del streaming",l:D("1gU5NNrymfaZhzW83_ADGBuvjlug83CThIyVnnvRzf_A"),b:"primera versión"},
- "redragon":{t:"Redragon Stream Station",l:D("1PCczUrN5Bx6ZzkKAnEBgYlordXm0UTD85iE8aVmwvw8"),b:"primera versión"},
- "redes":{t:"Instagram y TikTok",l:D("1AZ5sSbBizpxKu4yKGpqlBu92LQTJPBvT57nwLesID5M"),b:"primera versión"},
- "chat":{t:"Chat Limpio",l:D("1AzT9ZS18ivRH1-WUs2h-gSU9aP9R_LHKiD_N0Ugre1Y")},
- "titulos":{t:"Títulos en Vivo",l:D("1P-WeNc9kPe3Hoy0IBa_-nr2_zenxUm-3eS-W4j-vMYU")},
- "videos":{t:"Videos recomendados",l:D("1nixGBggmuFFY4FkRu68saNpC8ktt1kfVWchRFMaTHko"),b:"primera versión"}
-};
-
+/* Guías: id -> página interna (guias/<slug>.html) */
+const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","videos":"03-6"};
+const BETA=new Set(["03-1-4","03-1-5","03-1-6","03-1-7","03-3-1","03-4-2-1","03-6"]);
+const GUIAS=Object.fromEntries(Object.entries(GSLUG).map(([id,s])=>[id,{t:GI[s].t,s,b:BETA.has(s)?"primera versión":""}]));
 /* Programas */
 const PROGS = {
  obs:{n:"OBS Studio",ico:"obs",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones.",
@@ -293,7 +277,7 @@ function vFormacion(){
 
 function guideLink(id){
   const g=GUIAS[id]; if(!g) return "";
-  return `<a class="guide" href="${g.l}" target="_blank" rel="noopener"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st">Abrir ↗</span></a>`;
+  return `<a class="guide" href="#guia/${g.s}"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st">Leer →</span></a>`;
 }
 
 function vFormPuesto(k){
@@ -306,7 +290,7 @@ function vFormPuesto(k){
   <p class="mut">Lo básico para comenzar en el puesto.</p>
   <div class="panel" style="margin-top:0">
     ${r.inicio.map(guideLink).join("")}
-    ${r.extra?`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st">Abrir ↗</span></a>`:""}
+    ${r.extra?`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st">Se abre en Google Docs ↗</span></a>`:""}
     <details style="margin-top:10px"><summary>Qué hace el puesto</summary><div class="in"><ul class="ck">${r.hace.map(x=>`<li>${x}</li>`).join("")}</ul></div></details>
   </div>
 
@@ -326,6 +310,7 @@ function vBiblioteca(){
   <h1><span class="grad">Biblioteca</span> de programas</h1>
   <p class="lead">Cada programa tiene su guía, sin repetirse. Se muestra a qué puestos le sirve.</p>
   ${buscador()}
+  <a class="guide" href="#guia/03-6" style="margin-top:14px"><b>▶ Videos recomendados</b><span class="st">Tutoriales que vio el equipo →</span></a>
   <div class="filters"><button class="${!f?'on':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="${f===k?'on':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
   <div class="grid g4" style="margin-top:12px">${list.map(([id,p])=>`
     <button class="card" onclick="go('programa/${id}')"><div class="row">${ico(p.ico)}<div><h3>${p.n}</h3><div class="pills" style="margin:0">${pills(p.roles)}</div></div></div></button>`).join("")}</div>
@@ -345,6 +330,30 @@ function vPrograma(id,from){
   </div>`;
 }
 
+async function vGuia(slug,ctx){
+  const g=GI[slug]; if(!g) return vBiblioteca();
+  const gid=Object.keys(GSLUG).find(k=>GSLUG[k]===slug);
+  const pid=Object.keys(PROGS).find(p=>PROGS[p].guias.includes(gid));
+  const P=pid?PROGS[pid]:null;
+  const sibs=P?P.guias.map(i=>GSLUG[i]):[];
+  const ix=sibs.indexOf(slug), prev=sibs[ix-1], next=sibs[ix+1];
+  const from=ctx&&ROLES[ctx]?`<button onclick="go('formacion/${ctx}')">${ROLES[ctx].n}</button> / `:`<button onclick="go('biblioteca')">Biblioteca</button> / `;
+  let body;
+  try{const r=await fetch("guias/"+slug+".html");if(!r.ok)throw 0;body=await r.text();}catch(e){body='<div class="box pend"><p><b>No se pudo cargar</b> Abrí la página desde el sitio publicado (no como archivo suelto).</p></div>';}
+  return `<div class="view">
+  <div class="crumb"><button onclick="history.back()">← Volver</button> · ${from}${P?`<button onclick="go('programa/${pid}${ctx?'/'+ctx:''}')">${P.n}</button> / `:""}${g.t}</div>
+  <h1 style="font-size:clamp(28px,4vw,44px)">${g.t}</h1><p class="lead">${g.s}</p>
+  <div class="gl">
+    <aside class="toc"><b>En esta página</b>${g.toc.map(t=>`<a onclick="sc('${t.id}')">${t.t}</a>`).join("")}</aside>
+    <article class="doc">${body}
+      <div class="pn">${prev?`<a href="#guia/${prev}${ctx?'/'+ctx:''}">← ${GI[prev].t}</a>`:"<span></span>"}${next?`<a href="#guia/${next}${ctx?'/'+ctx:''}">${GI[next].t} →</a>`:"<span></span>"}</div>
+      ${P&&sibs.length>1?`<div class="panel"><h3>Más de ${P.n}</h3>${P.guias.map(i=>`<a class="guide ${GSLUG[i]===slug?'off':''}" href="#guia/${GSLUG[i]}${ctx?'/'+ctx:''}"><b>${GUIAS[i].t}</b></a>`).join("")}</div>`:""}
+    </article>
+  </div></div>`;
+}
+function sc(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
+function zoom(img){const o=document.createElement("div");o.className="zoom";o.innerHTML='<img src="'+img.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o);}
+
 function vDocentes(){
   return `<div class="view">
   <h1>Acceso para <span class="grad">docentes</span></h1>
@@ -360,20 +369,18 @@ function buscador(){
 function buscar(v){
   const q=norm(v).trim(), out=$("#res");
   if(q.length<2){out.innerHTML="";return;}
-  const ws=q.split(/\s+/);
-  const hit=[];
-  PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w)))hit.push({t:x.q,g:x.g,tag:"Problema"});});
+  const ws=q.split(/\s+/), hit=[], seen=new Set();
+  PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w))){hit.push({t:x.q,s:GSLUG[x.g],tag:"Problema"});seen.add(GSLUG[x.g]);}});
   Object.entries(PROGS).forEach(([id,p])=>{const h=norm(p.n+" "+p.que+" "+p.kw);if(ws.every(w=>h.includes(w)))hit.push({t:p.n,p:id,tag:"Programa"});});
-  out.innerHTML = hit.length ? hit.slice(0,8).map(h=>{
-    const g=h.g?GUIAS[h.g]:null;
-    return g?`<a class="res" href="${g.l}" target="_blank" rel="noopener"><span class="pill">${h.tag}</span> <b>${h.t}</b><div class="mut" style="font-size:14px">Guía: ${g.t} ↗</div></a>`
-           :`<a class="res" href="#programa/${h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b></a>`;}).join("")
-    : `<div class="res mut">No encontré nada con eso. Probá con otra palabra: todavía se están cargando los problemas.</div>`;
+  Object.entries(GI).forEach(([s,g])=>{if(seen.has(s))return;const h=norm(g.t+" "+g.s)+" "+g.x;if(ws.every(w=>h.includes(w)))hit.push({t:g.t,s,tag:"Guía",d:g.s});});
+  out.innerHTML = hit.length ? hit.slice(0,8).map(h=>h.s?`<a class="res" href="#guia/${h.s}"><span class="pill">${h.tag}</span> <b>${h.t}</b><div class="mut" style="font-size:14px">${h.d||("Guía: "+GI[h.s].t)}</div></a>`
+    :`<a class="res" href="#programa/${h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b></a>`).join("")
+    : `<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`;
 }
 
 /* ================= RUTAS ================= */
 function tog(id){const e=$("#"+id);const o=!e.hidden;document.querySelectorAll(".panel[id^=d-]").forEach(x=>x.hidden=true);e.hidden=o;if(!o)e.scrollIntoView({behavior:"smooth",block:"nearest"});}
-function route(){
+async function route(){
   const [a,b,c]=(location.hash.slice(1)||"").split("/");
   let h="",n=a||"";
   if(!a) h=vInicio();
@@ -382,6 +389,7 @@ function route(){
   else if(a==="formacion"){h=b?vFormPuesto(b):vFormacion();}
   else if(a==="biblioteca"){h=vBiblioteca();}
   else if(a==="programa"){h=vPrograma(b,c);n=c?"formacion":"biblioteca";}
+  else if(a==="guia"){h=await vGuia(b,c);n=c?"formacion":"biblioteca";}
   else if(a==="docentes"){h=vDocentes();n="";}
   else h=vInicio();
   $("#app").innerHTML=h; nav(n); window.scrollTo(0,0);
