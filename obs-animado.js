@@ -148,7 +148,7 @@ function camino([w,a,b]){
  if(w==="gradient")return [cl("[data-w=fuentemas]","En Fuentes, tocá el +.",()=>W.fuentemas()),cl("tx:Gradient","Elegí Gradient.",()=>W.gradient())];
  if(w==="filtros")return [cl(`#escs [data-e='4']`,"Elegí la escena.",()=>scene(4)),cl("f:clonI","Elegí la cámara.",()=>pick("clonI")),cl(".a-bar [data-pf=filt]","Tocá Filtros.",()=>{fi=+a;W.filtros()})]}
 function sueltos(){if(SUE)return SUE;SUE=[];const visto=new Set(),antes=cur,q0=quieto;quieto=true;
- const anota=(donde,l,raizEl)=>raizEl.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,x=K[k];if(!x||visto.has(k)||!seVe(e)||e.closest(".sf")||/^e\d|^a(Res|Bor|Mas|Tac)$|^(cancelar|aceptar|aplicar|cerrar|porDef|msg)$/.test(k))return;visto.add(k);SUE.push({id:"k-"+k,k0:k,t:x.t,k:x.t+" "+l+";"+l+" "+x.t+(e.textContent.length<90?";"+x.t+" "+e.textContent.trim().replace(/;/g," "):""),r:x.q,q:x.q,p0:x.p,g:x.g?G[x.g]:"",lugar:l,donde})});
+ const anota=(donde,l,raizEl)=>raizEl.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,x=K[k];if(!x||visto.has(k)||!seVe(e)||e.closest(".sf")||/^e\d|^a(Res|Bor|Mas|Tac)$|^(cancelar|aceptar|aplicar|cerrar|porDef|msg)$/.test(k))return;visto.add(k);SUE.push({id:"k-"+k,k0:k,t:x.t,k:x.t+" "+l+";"+l+" "+x.t+(e.textContent.length<90?";"+x.t+" "+e.textContent.trim().replace(/;/g," "):""),r:x.q,q:x.q,p0:x.p,g:x.g?GL(x.g,k):"",lugar:l,donde})});
  const O=$("#obs"),D=$(".set");
  for(const [i,l] of [[0,"Pantalla principal"],[4,"Escenas"],[5,"Escenas"],[6,"Escenas"],[7,"Escenas"],[YAC,"Escenas"],[NOSV,"Escenas"],[GRAB,"Escenas"]]){scene(i);anota(["esc",i],l,O);const g=$(".grid").dataset.t;PEST().forEach(b=>{pestana(b.dataset.tab);anota(["esc",i],l,O)});pestana(g)}
  scene(0);

@@ -215,6 +215,12 @@ const V={modo:"Avanzado",encE:"NVIDIA NVENC H.264",brE:"6000 Kbps",presE:"P5: Le
 const SIN_CONFIRMAR=new Set(["modo","brv","bra","enc","preset","ruta","formato","canales","base","salida","filtro","monitor","ducking","encE","brE","presE","encG","brG","cpuG","tuneE","multiE","perfE","escE","escG"]);
 
 /* ============ TEXTOS DE LAS BURBUJAS ============  t: título · q: qué hace · p: por qué · g: guía */
+/* a qué sección de la guía lleva cada burbuja (id de sección = s + número del título de la guía) */
+const SEC_P=[[/^sr/,'s10'],[/^ai/,'s9'],[/^(fMask|m[A-Z])/,'s3'],[/^(fTra|fSom|fRes|x[A-Z])/,'s4'],[/^c[A-Z]/,'s5'],[/^g[A-Z]/,'s2'],[/^t[A-Z]/,'s7'],[/^s[A-Z]/,'s8'],[/^k[A-Z]/,'s6']];
+const SEC_K={conf:{conectar:'s2',clave:'s2',servicio:'s2',hz:'s4',canales:'s4',globales:'s4',ducking:'s4',base:'s5',salida:'s5',filtro:'s5',fps:'s5',filA:'s6',filT:'s6',prior:'s7',aviso:'s7',render:'s7',color:'s7',espcol:'s7',nits:'s7',nombre:'s7',sobre:'s7',remux:'s7',replay:'s7',retardo:'s7',brv:'s3',bra:'s3',preset:'s3',persenc:'s3',encA:'s3',ruta:'s3',espacio:'s3',formato:'s3',muxer:'s3',bufer:'s3'},
+ multi:{encE:'s1',escE:'s1',cbrE:'s1',brE:'s1',kf:'s1',presE:'s1',enc:'s1',modo:'s2',tipoG:'s2',encG:'s2',brG:'s2',cpuG:'s2',calidad:'s2',sRed:'s4',sCpu:'s4'},
+ aud:{dMez:'s1',volu:'s1',mute:'s1',auri:'s1',avE:'s3',avM:'s3',avB:'s3',avS:'s3',avO:'s3',avP:'s3',avF:'s3',decae:'s3',pico:'s3',monitor:'s3',pistaE:'s3',pistasG:'s3',brP:'s3',nomP:'s3',pista:'s3',dTra:'s4',tran:'s4',modoE:'s4'}};
+const GL=(g,k)=>{const u=G[g];if(!u||u.includes('/'))return u;let s=(SEC_K[g]||{})[k];if(!s&&g==='plug2'){const m=SEC_P.find(p=>p[0].test(k));s=m&&m[1]}return s?u+'/-/'+s:u};
 const G={conf:"03-1-1-2",esc:"03-1-1-3",aud:"03-1-1-4",plug:"03-1-1-5",multi:"03-1-1-8",plug2:"03-1-1-9",bak:"03-1-1-6",tit:"03-5-2",chat:"03-5-1",red:"03-1-7",ssn:"03-1-3",ssnM:"03-1-3/-/s6",sonar:"03-2-2",que:"03-1-1-1"};
 const K={
  /* emisión */
@@ -547,7 +553,7 @@ function closeSet(){$("#dim").classList.remove("on");hide();url(null,"",location
 const bub=$("#bub"),pico=$("#pico"),small=()=>matchMedia("(max-width:820px) and (min-height:501px)").matches;let yShow=0,hot=null,pin=false,th,ts;
 function show(el,p){
  const k=el.dataset.k,x=K[k];if(!x)return;clearTimeout(th);if(hot)hot.classList.remove("hot");hot=el;pin=p;el.classList.add("hot");
- bub.innerHTML=`<button class="cx" aria-label="Cerrar">✕</button><h4></h4><p>${x.q}</p>${x.p?`<p class="pp"><b class="pq">¿Por qué?</b>${x.p}</p>`:""}${x.s?`<div class="es">${x.s[0].map(o=>`<i class="${o===x.s[1]?"on":""}">${o}</i>`).join("")}</div><div class="ep"><span>← más liviano</span><span>mejor calidad →</span></div>`:""}${x.op?`<ul class="op">${x.op[0].map(o=>`<li class="${o===x.op[1]?"on":""}">${o}</li>`).join("")}</ul>`:""}${SIN_CONFIRMAR.has(k)||x.ej?`<p class="ej">Valor de ejemplo: falta confirmarlo con la PC del stream.</p>`:""}${(x.o||[]).filter?.(o=>1).map(o=>`<button class="go" data-w="${o[0]}">${o[1]} →</button>`).join("")||""}${x.g?`<a href="./#guia/${G[x.g]}">Ver la guía →</a>`:""}`;
+ bub.innerHTML=`<button class="cx" aria-label="Cerrar">✕</button><h4></h4><p>${x.q}</p>${x.p?`<p class="pp"><b class="pq">¿Por qué?</b>${x.p}</p>`:""}${x.s?`<div class="es">${x.s[0].map(o=>`<i class="${o===x.s[1]?"on":""}">${o}</i>`).join("")}</div><div class="ep"><span>← más liviano</span><span>mejor calidad →</span></div>`:""}${x.op?`<ul class="op">${x.op[0].map(o=>`<li class="${o===x.op[1]?"on":""}">${o}</li>`).join("")}</ul>`:""}${SIN_CONFIRMAR.has(k)||x.ej?`<p class="ej">Valor de ejemplo: falta confirmarlo con la PC del stream.</p>`:""}${(x.o||[]).filter?.(o=>1).map(o=>`<button class="go" data-w="${o[0]}">${o[1]} →</button>`).join("")||""}${x.g?`<a href="./#guia/${GL(x.g,k)}">Ver la guía →</a>`:""}`;
  bub.querySelector("h4").textContent=x.t;bub.classList.add("on");yShow=el.getBoundingClientRect().top;
  if(small()){const r=el.getBoundingClientRect(),top=innerHeight-bub.offsetHeight-16;if(r.bottom>top){const s=el.closest(".pg,.db");if(s)s.scrollTop+=r.bottom-top+10}return}
  const w=bub.offsetWidth,h=bub.offsetHeight,m=10,pg=el.closest("#pg");let l,t,r=el.getBoundingClientRect();
