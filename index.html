@@ -90,9 +90,9 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pic:hover .go,.card:hover .go{gap:16px}
 .ico{width:60px;height:60px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #ffffff22}
 .ico img{width:42px;height:42px;object-fit:contain}
+/* TikTok es negro: el recuadro entero es negro para que no se note el recorte */
+.ico:has(img[src$="tiktok.png"]){background:#000}.ico img[src$="tiktok.png"]{width:100%;height:100%;border-radius:inherit}
 .ico.s{width:46px;height:46px;border-radius:12px}.ico.s img{width:33px;height:33px}
-/* logos con fondo propio: llenan todo el recuadro */
-.ico img[src$="tiktok.png"]{width:100%;height:100%;border-radius:inherit}
 .ico.role{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 28px color-mix(in srgb,var(--c) 70%,transparent)}
 .ico.role img{filter:invert(1)}
 .ico.xl{width:110px;height:110px;border-radius:30px;animation:pulse 2.6s ease-in-out infinite}.ico.xl img{width:72px;height:72px}
@@ -430,7 +430,8 @@ function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<3){out.inner
 /* ================= VISTAS ================= */
 const BN=(img,kick,title,txt,c)=>`<div class="banner rv" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 function vInicio(){
- const marq=Object.values(PROGS).map(p=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
+ const PROPIAS=["chatlimpio","titulos","proyector","reloj","consolaobs"];
+ const marq=Object.entries(PROGS).filter(([k])=>!PROPIAS.includes(k)).map(([,p])=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
  return `<div class="view">
  <section class="hero2"><div class="glow"></div>
    <img class="hlogo" src="img/logo2.png" alt="Streaming Room T3">
