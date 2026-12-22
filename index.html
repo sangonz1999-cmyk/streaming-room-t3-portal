@@ -112,6 +112,7 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
 .band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.55}
 .band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#070718,#07071866 30%,#07071866 70%,#070718)}
+.band.soft{padding:50px 0}.band.soft>img{opacity:.3;filter:blur(3px)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
 .thumbs .pic{min-height:200px}
 .thumbs .pic .in{padding:16px}
@@ -375,6 +376,7 @@ function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<2){out.inner
 /* ================= VISTAS ================= */
 const BN=(img,kick,title,txt,c)=>`<div class="banner rv" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 function vInicio(){
+ const marq=Object.values(PROGS).map(p=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
  return `<div class="view">
  <section class="hero2"><div class="glow"></div>
    <img class="hlogo" src="img/logo2.png" alt="Streaming Room T3">
@@ -387,7 +389,8 @@ function vInicio(){
      <button class="pic rvl" style="--c:#2f8cff" onclick="go('proyecto')"><img class="bg" src="img/fondo.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
      <button class="pic rvr" style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
    </div>
- </div></div>`;
+ </div>
+ <div class="band soft"><img src="img/web/ph-mixer.webp" alt=""><div class="mq"><div class="tr">${marq}${marq}</div></div></div></div>`;
 }
 let rotT;
 function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
