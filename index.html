@@ -13,9 +13,9 @@
   --h:225; transition:--h 1.2s ease;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:#070718}
 body{margin:0;background:var(--bg);color:var(--txt);font:500 18px/1.6 "Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-#bgc{position:fixed;inset:0;z-index:-1;background:
+#bgc{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:
   radial-gradient(900px 600px at 85% -5%,hsl(var(--h) 90% 38% / .55),transparent),
   radial-gradient(800px 600px at -5% 55%,hsl(calc(var(--h) + 70) 90% 36% / .42),transparent),
   linear-gradient(#070718,#0a0a24)}
@@ -32,7 +32,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:30;background:#070718dd;backd
 #prog{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--grad)}
 .bar{max-width:1200px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
 .brand{background:none;border:0;padding:0;display:flex;align-items:center;flex:none}
-.brand img{width:44px;height:44px;object-fit:contain;transition:.3s}
+.brand img{width:34px;height:34px;object-fit:contain;transition:.3s}
 .brand:hover img{transform:rotate(-8deg) scale(1.1)}
 .tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);padding:2px 12px}
 .tabs::-webkit-scrollbar{display:none}
@@ -45,7 +45,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:30;background:#070718dd;backd
 .ib svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 main{padding-top:62px;min-height:100vh}
 .wrap{max-width:1100px;margin:auto;padding:0 20px}
-footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 20px;border-top:1px solid #ffffff22;margin-top:60px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:18px 20px;border-top:1px solid #ffffff22;margin-top:60px}
 footer a{color:#9fd0ff}
 
 /* ---------- transiciones y revelado ---------- */
@@ -83,8 +83,8 @@ h3{margin:0 0 6px;font-size:21px;font-weight:800}
 button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 12px 40px color-mix(in srgb,var(--c) 35%,transparent)}
 .grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .pic{position:relative;border-radius:26px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;border:1px solid var(--line);isolation:isolate;text-align:left;padding:0;width:100%}
-.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s ease}
-.pic:hover img.bg{transform:scale(1.08)}
+.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s ease;filter:blur(2.5px) brightness(.68);transform:scale(1.06)}
+.pic:hover img.bg{transform:scale(1.12)}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070718f0 10%,#07071866 60%,transparent);z-index:-1}
 .pic .in{padding:28px;width:100%}
 .pic .tag{display:inline-block;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;background:var(--grad);padding:4px 12px;border-radius:99px;margin-bottom:10px}
@@ -106,10 +106,10 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 
 /* banners con foto */
-.banner{position:relative;border-radius:28px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
-.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:kb 18s ease-in-out infinite alternate}
+.banner{position:relative;border-radius:24px;overflow:hidden;min-height:170px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
+.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(7px) brightness(.55);transform:scale(1.12)}
 @keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
-.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718f2 8%,color-mix(in srgb,var(--c) 40%,#070718) 55%,#07071822)}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718e6 10%,color-mix(in srgb,var(--c) 30%,#070718cc))}
 .banner .in{padding:30px 32px;max-width:720px}
 .banner .in h1{margin:0 0 8px}
 .band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
@@ -119,6 +119,23 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .thumbs .pic{min-height:200px}
 .thumbs .pic .in{padding:16px}
 .thumbs .pic h3{margin:0;font-size:19px}
+.hero2{position:relative;text-align:center;padding:36px 20px 20px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.glow{position:absolute;width:520px;height:520px;max-width:120vw;top:-120px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,hsl(var(--h) 90% 50% / .35),transparent 65%);z-index:-1;animation:gl 6s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translateX(-50%) scale(1.2)}}
+.hlogo{width:min(52vw,250px);filter:drop-shadow(0 0 40px #8a3cff99);animation:flt 5s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-8px)}}
+.hmain{font-size:clamp(38px,9vw,84px);margin:14px 0 6px}
+.rot{position:relative;height:64px;width:100%;max-width:640px}
+.rot span{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:.7s;font-size:clamp(19px,3.4vw,28px);font-weight:700;color:#fff}
+.rot span.on{opacity:1;transform:none}
+.team{border:1px solid var(--line);border-radius:26px;padding:14px;background:#0b0b24aa;margin-top:18px}
+.teamgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rn{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:16px 4px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:clamp(12px,2.6vw,17px);text-align:center;transition:.3s}
+.rn img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(3px);transform:scale(1.15)}
+.rn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#070718dd,color-mix(in srgb,var(--c) 35%,#070718bb))}
+.rn:hover{transform:translateY(-6px);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 55%,transparent)}
+@media(max-width:480px){.teamgrid{grid-template-columns:repeat(2,1fr)}}
+.chip.st:hover{background:#ffffff1a;transform:none}
 /* marquee */
 .mq{overflow:hidden;margin:20px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .mq .tr{display:flex;gap:18px;width:max-content;animation:mq 34s linear infinite}
@@ -211,7 +228,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 .res{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px;transition:.25s}.res:hover{border-color:var(--blue);transform:translateX(6px)}
 .sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.sug button{background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:7px 15px;font-weight:700}.sug button:hover{background:var(--blue)}
 
-@media(max-width:700px){.accgrid{grid-template-columns:1fr}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
+@media(max-width:700px){.tabs button{padding:6px 11px;font-size:14px}.ib{width:38px;height:38px}.ib svg{width:19px;height:19px}.bar{padding:6px 10px;gap:6px}.brand img{width:30px;height:30px}.tabs{padding:2px 6px;gap:5px}.accgrid{grid-template-columns:1fr}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.rvl,.rvr{opacity:1;transform:none}}
 </style>
 </head>
@@ -230,7 +247,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 </div></div>
 <button id="back" onclick="back()">← Volver</button>
 <main id="app"></main>
-<footer>Streaming Room T3 · Proyecto de la profesora Dalia y estudiantes de 6° y 7° · Página en construcción.<br>Fotos: <a href="https://commons.wikimedia.org/wiki/File:Enregistrement_d%27un_podcast.jpg" target="_blank" rel="noopener">«Enregistrement d'un podcast»</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:20110523-FSA-RBN-0513_-_Flickr_-_USDAgov.jpg" target="_blank" rel="noopener">USDA</a> (dominio público), <a href="https://commons.wikimedia.org/wiki/File:Television_News_Control_Room.png" target="_blank" rel="noopener">Television News Control Room</a> de Asterzenback (CC0), <a href="https://commons.wikimedia.org/wiki/File:Control_room.jpg" target="_blank" rel="noopener">Control room</a> (dominio público), <a href="https://commons.wikimedia.org/wiki/File:Audio_mixer_wide_shot.jpg" target="_blank" rel="noopener">Audio mixer wide shot</a> de Lchader (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), vía Wikimedia Commons. Otras fotos de <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a> (licencia Pexels, uso libre).</footer>
+<footer><a href="#creditos">Créditos de las fotos</a></footer>
 
 <script src="guias-index.js"></script>
 <script>
@@ -361,51 +378,44 @@ function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<2){out.inner
 /* ================= VISTAS ================= */
 const BN=(img,kick,title,txt,c)=>`<div class="banner rv" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 function vInicio(){
- const marq=Object.values(PROGS).map(p=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
  return `<div class="view">
- <section class="story" id="story"><div class="stick">
-   <div class="sbg" id="sbg"></div><div class="sov"></div>
-   <img class="slogo" id="slogo" src="img/logo2.png" alt="Streaming Room T3">
-   <div class="sts">
-     <div class="st" data-s="0"><h1>Somos parte de <span class="grad">algo más grande</span>.</h1></div>
-     <div class="st" data-s="1"><h1>Un equipo de <span class="grad">estudiantes</span>.</h1><p>El Streaming Room es un proyecto creado por la profesora Dalia y llevado adelante por estudiantes de 6° y 7°.</p></div>
-     <div class="st" data-s="2"><h1>Creamos, producimos y <span class="grad">transmitimos</span>.</h1><p>Un espacio donde podés crear programas, compartir tus ideas y aprender a hacer streaming.</p></div>
-   </div>
-   <div class="hint" id="hint">Deslizá para seguir<svg width="26" height="26" viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9l6 6 6-6"/></svg></div>
- </div></section>
-
- <div class="wrap" data-h="300">
-   <div class="rv"><span class="kicker">Empezá por acá</span><h2 class="t">¿Qué estás <span class="grad">buscando</span>?</h2></div>
+ <section class="hero2"><div class="glow"></div>
+   <img class="hlogo" src="img/logo2.png" alt="Streaming Room T3">
+   <h1 class="t hmain"><span class="grad">Streaming Room</span> T3</h1>
+   <div class="rot" id="rot"><span class="on">Somos parte de algo más grande.</span><span>Un equipo de estudiantes.</span><span>Creamos, producimos y transmitimos.</span></div>
+ </section>
+ <div class="wrap" style="margin-top:10px">
+   <div class="rv"><h2 class="t" style="font-size:clamp(28px,5vw,48px)">¿Qué estás <span class="grad">buscando</span>?</h2></div>
    <div class="grid g2">
-     <button class="pic rvl" style="--c:#2f8cff" onclick="go('proyecto')"><img class="bg" src="img/web/set-azul.webp" alt=""><div class="in"><span class="tag">Nuevos integrantes</span><h2 style="margin:0 0 6px;font-size:34px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
-     <button class="pic rvr" style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><span class="tag">Integrantes actuales</span><h2 style="margin:0 0 6px;font-size:34px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
+     <button class="pic rvl" style="--c:#2f8cff" onclick="go('proyecto')"><img class="bg" src="img/fondo.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
+     <button class="pic rvr" style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
    </div>
- </div>
-
- <div class="band" data-h="330"><img src="img/web/ph-mixer.webp" alt=""><div class="wrap"><div class="rv"><span class="kicker" style="--c:#ffb020">Lo que usamos</span><h2 class="t">Programas y <span class="grad">herramientas</span></h2></div></div><div class="mq"><div class="tr">${marq}${marq}</div></div></div>
- </div>`;
-}
-
-function vProyecto(){
- const chain=Object.entries(ROLES).map(([k,r],i)=>`<div class="node rv" style="--i:${i};--c:${r.col}">${ico(r.ico,{role:1})}${r.n}</div>${i<3?'<div class="lk"></div>':''}`).join("");
- const aprende=["Manejar transmisiones","Trabajar con sonido","Editar videos","Diseñar contenido","Manejar redes sociales","Trabajar en equipo"].map((t,i)=>`<span class="chip rv" style="--i:${i}">${t}</span>`).join("");
- return `<div class="view">
- <div class="wrap" data-h="225" style="padding-top:36px">
-   <div class="rv"><span class="kicker">Nuevos integrantes</span><h1 class="t">Conocé el <span class="grad">Streaming Room</span></h1><p class="lead">Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p></div>
-   <div class="grid g2" style="margin-top:34px">
-     <div class="pic rvl" style="min-height:380px"><img class="bg" src="img/web/set-azul.webp" alt=""><div class="in"><span class="tag">El proyecto</span><h3 style="font-size:28px">Los propios estudiantes llevan adelante sus canales</h3><p class="mut">Creado por la profesora Dalia y sostenido por estudiantes de 6° y 7°.</p></div></div>
-     <div class="card rvr" style="--c:#8a3cff"><span class="kicker" style="--c:#8a3cff">Aprendés</span><h3 style="font-size:28px;margin-bottom:14px">¿Qué podés aprender?</h3><div class="chips">${aprende}</div><p style="margin-top:18px" class="mut">Y también ganás <mark>experiencia</mark>, desarrollás tus propias ideas y llevás adelante un <mark>proyecto real</mark>. Todo lo que aprendas y aportes forma parte de tu experiencia dentro del Streaming Room.</p></div>
-   </div>
- </div>
- <div class="wrap" data-h="300" style="margin-top:70px">
-   <div class="rv"><span class="kicker" style="--c:#ff2d6f">El equipo</span><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p></div>
-   <div class="chain">${chain}</div>
- </div>
- <div class="band" data-h="270"><img src="img/web/ph-podcast.webp" alt=""><div class="wrap"><div class="rv"><span class="kicker" style="--c:#2fd0d8">Así se ve</span><h2 class="t">Equipos de <span class="grad">verdad</span>, ideas de verdad</h2><p class="lead" style="color:#fff">Micrófonos, mesas de mezcla, cámaras y pantallas: los mismos tipos de equipos que se usan en estudios profesionales.</p></div><div class="thumbs">${Object.values(ROLES).map((r,i)=>`<div class="pic rv" style="--i:${i}"><img class="bg" src="img/web/${r.foto}.webp" alt=""><div class="in"><h3>${r.n}</h3></div></div>`).join("")}</div></div></div>
- <div class="wrap" data-h="330" style="margin-top:50px">
-   <div class="pic rv" style="min-height:300px"><img class="bg" src="img/web/radio.webp" alt=""><div class="in"><h2 style="margin:0 0 8px;font-size:clamp(28px,4vw,44px);font-weight:900">¿Cuál es tu lugar en el equipo?</h2><p class="mut">Conocé los cuatro puestos y elegí el que más te interese.</p><span class="go" onclick="go('puestos')">Conocé nuestros puestos →</span></div></div>
  </div></div>`;
 }
+let rotT;
+function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
+
+function vProyecto(){
+ const team=Object.entries(ROLES).map(([k,r],i)=>`<button class="rn rv" style="--i:${i};--c:${r.col}" onclick="go('puesto/${k}')"><img class="bg" src="img/web/${r.foto}.webp" alt="">${ico(r.ico,{role:1,s:1})}<span>${r.n}</span></button>`).join("");
+ const aprende=["Manejar transmisiones","Trabajar con sonido","Editar videos","Diseñar contenido","Manejar redes sociales","Trabajar en equipo"].map((t,i)=>`<span class="chip st rv" style="--i:${i}">${t}</span>`).join("");
+ return `<div class="view">
+ <div class="wrap" style="padding-top:36px">
+   <div class="rv"><h1 class="t">Conocé el <span class="grad">Streaming Room</span></h1><p class="lead" style="color:#fff">Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p></div>
+   <div class="card rv" style="margin-top:26px;--c:#8a3cff;background:#0b0b24cc"><h3 style="font-size:26px;margin-bottom:8px">El proyecto</h3><p>Los propios estudiantes llevan adelante sus canales. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.</p><h3 style="margin:18px 0 12px">¿Qué podés aprender?</h3><div class="chips">${aprende}</div><p style="margin:18px 0 0">Y también ganás <mark>experiencia</mark>, desarrollás tus propias ideas y llevás adelante un <mark>proyecto real</mark>.</p></div>
+ </div>
+ <div class="wrap" style="margin-top:60px">
+   <div class="rv"><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead" style="color:#fff">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo. Tocá un puesto para conocerlo.</p></div>
+   <div class="team rv"><div class="teamgrid">${team}</div></div>
+   <div style="text-align:center;margin-top:30px" class="rv"><button class="btn" onclick="go('puestos')" style="font-size:19px;padding:15px 28px">Conocé nuestros puestos →</button></div>
+ </div></div>`;
+}
+function vCreditos(){return `<div class="view"><div class="wrap" style="padding-top:36px;max-width:800px"><h1 class="t" style="font-size:clamp(32px,6vw,56px)">Créditos</h1><p class="lead" style="color:#fff">Fotos usadas en la página, con licencia libre.</p>
+<ul class="doc" style="line-height:1.9"><li><a href="https://commons.wikimedia.org/wiki/File:Enregistrement_d%27un_podcast.jpg" target="_blank" rel="noopener">Enregistrement d'un podcast</a>: CC0, Wikimedia Commons.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:20110523-FSA-RBN-0513_-_Flickr_-_USDAgov.jpg" target="_blank" rel="noopener">USDA (radio)</a>: dominio público, Wikimedia Commons.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Television_News_Control_Room.png" target="_blank" rel="noopener">Television News Control Room</a>, de Asterzenback: CC0.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Control_room.jpg" target="_blank" rel="noopener">Control room</a>: dominio público.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Audio_mixer_wide_shot.jpg" target="_blank" rel="noopener">Audio mixer wide shot</a>, de Lchader: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
+<li>Otras fotos de <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>, con licencia Pexels (uso libre).</li></ul></div></div>`}
 
 function vPuestos(){
  const rows=Object.entries(ROLES).map(([k,r],i)=>acc(r.n,r.corto,`<p class="a">${r.bio}</p><p class="a"><button class="btn" onclick="go('puesto/${k}')">Conocer este puesto →</button></p>`,{ico:ico(r.ico,{role:1}),c:r.col,i})).join("");
@@ -527,21 +537,10 @@ function setupFx(){
  if(io)io.disconnect();if(io2)io2.disconnect();
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1,rootMargin:"0px 0px -30px 0px"});
  document.querySelectorAll(".rv,.rvl,.rvr").forEach(e=>io.observe(e));
- io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const h=e.target.dataset.h;if(h)document.documentElement.style.setProperty("--h",h)}}),{threshold:.3});
- document.querySelectorAll("[data-h]").forEach(e=>io2.observe(e));
 }
 function onScroll(){
  const y=scrollY,H=document.documentElement.scrollHeight-innerHeight;
  $("#prog").style.width=(H>0?y/H*100:0)+"%";
- const s=$("#story");if(!s)return;
- const p=Math.min(1,Math.max(0,(y-s.offsetTop)/(s.offsetHeight-innerHeight)));
- const mob=innerWidth<760;
- const sc=1.15-.6*p,tx=mob?0:-p*Math.min(innerWidth*.26,300),ty=mob?-p*innerHeight*.22:0;
- $("#slogo").style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(${p*-8}deg)`;
- $("#sbg").style.transform=`translateY(${p*-60}px) scale(${1+p*.15})`;
- const idx=p<.28?0:p<.62?1:2;document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",+e.dataset.s===idx));
- $("#hint").style.opacity=p<.05?1:0;
- if(p<.98)document.documentElement.style.setProperty("--h",225+p*140);
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
 
@@ -557,13 +556,13 @@ async function route(keep){
  else if(a==="biblioteca"){h=vBiblioteca();n="formacion"}
  else if(a==="programa"){h=vPrograma(b,c);n="formacion"}
  else if(a==="guia"){h=await vGuia(b,c);n="formacion"}
+ else if(a==="creditos"){h=vCreditos();n=""}
  else if(a==="docentes"){h=vDocentes();n="docentes"}
  else h=vInicio();
  $("#app").innerHTML=h;nav(n);
  $("#back").style.display=a?"block":"none";
  if(!keep)window.scrollTo(0,0);
- const f=document.querySelector("[data-h]");document.documentElement.style.setProperty("--h",f?f.dataset.h:225);
- setupFx();onScroll();
+ setupFx();onScroll();startRot();
 }
 addEventListener("hashchange",()=>route());route();
 </script>
