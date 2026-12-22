@@ -6,7 +6,11 @@
    mm: menú del chat · tl: opción por su nombre · tx: cualquier botón por su texto · x: campo de una ventana · o un selector CSS */
 const seVe=e=>e&&e.getClientRects().length>0;
 const capa=()=>["#ops",".mini",".cmenu"].map(s=>$(s)).find(seVe)||($("#mn").classList.contains("on")?$("#mn"):$("#dim").classList.contains("on")?$(".set"):$("#obs"));
-function el(s){
+/* en ventanas angostas OBS se ve con pestañas: si no está a la vista, se busca en las otras */
+const PEST=()=>[...document.querySelectorAll("[data-tab]")].filter(seVe);
+function pestana(v){$(".grid").dataset.t=v;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===v))}
+function el(s){let e=mira(s);if(e)return e;const ps=PEST(),antes=$(".grid").dataset.t;for(const b of ps){pestana(b.dataset.tab);e=mira(s);if(e)return e}if(ps.length)pestana(antes)}
+function mira(s){
  const m=/^(e|f|ch|mn|op|mm|tl|tx|x):(.+)$/.exec(s),q=(sel,b=document)=>[...b.querySelectorAll(sel)].filter(seVe),txt=(l,v)=>l.find(e=>e.textContent.replace("✓","").trim().startsWith(v))||l.find(e=>e.textContent.includes(v));
  if(m){const [,k,v]=m;
   if(k==="e")return txt(q("#escs [data-e]"),v);if(k==="f")return q(`#fues [data-k="f_${v}"]`)[0];if(k==="ch")return q(`[data-ch="${v}"]`)[0];
@@ -144,7 +148,7 @@ function camino([w,a,b]){
 function sueltos(){if(SUE)return SUE;SUE=[];const visto=new Set(),antes=cur,q0=quieto;quieto=true;
  const anota=(donde,l,raizEl)=>raizEl.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k,x=K[k];if(!x||visto.has(k)||!seVe(e)||e.closest(".sf")||/^e\d|^a(Res|Bor|Mas|Tac)$|^(cancelar|aceptar|aplicar|cerrar|porDef|msg)$/.test(k))return;visto.add(k);SUE.push({id:"k-"+k,k0:k,t:x.t,k:x.t+" "+l+";"+l+" "+x.t+(e.textContent.length<90?";"+x.t+" "+e.textContent.trim().replace(/;/g," "):""),r:x.q,q:x.q,p0:x.p,g:x.g?G[x.g]:"",lugar:l,donde})});
  const O=$("#obs"),D=$(".set");
- for(const [i,l] of [[0,"Pantalla principal"],[4,"Escenas"],[5,"Escenas"],[6,"Escenas"],[7,"Escenas"],[YAC,"Escenas"],[NOSV,"Escenas"],[GRAB,"Escenas"]]){scene(i);anota(["esc",i],l,O)}
+ for(const [i,l] of [[0,"Pantalla principal"],[4,"Escenas"],[5,"Escenas"],[6,"Escenas"],[7,"Escenas"],[YAC,"Escenas"],[NOSV,"Escenas"],[GRAB,"Escenas"]]){scene(i);anota(["esc",i],l,O);const g=$(".grid").dataset.t;PEST().forEach(b=>{pestana(b.dataset.tab);anota(["esc",i],l,O)});pestana(g)}
  scene(0);
  for(const p in PAG)if(p!=="salida"){openSet(p);anota(["set",p],"Ajustes > "+NOM[p][0],D)}
  for(const o in OUT){ot=o;openSet("salida");anota(["set","salida",o],"Ajustes > Salida",D)}ot="emi";
