@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Taller de diseño · Streaming Room T3</title>
+<style>
+:root{--bg:#070718;--card:#16164a;--card2:#0f0f2e;--line:#3a3a8a;--ac:#2f8cff;--r:18px;--fs:18px;--gap:18px;--w:760px;--grad:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.55 "Segoe UI",system-ui,sans-serif}
+button,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:#070718ee;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff22;padding:10px 14px}
+.top h1{margin:0 0 4px;font-size:19px}
+.top p{margin:0;font-size:13px;color:#cfd3ff}
+.panel{padding:12px 14px;border-bottom:1px solid #ffffff1a;background:#0c0c26}
+.panel h3{margin:0 0 8px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#9fd0ff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:13px;color:#dfe2ff;display:flex;gap:6px;align-items:center;background:#ffffff12;padding:5px 10px;border-radius:99px}
+.add{background:#ffffff14;border:1px solid #ffffff33;border-radius:99px;padding:7px 13px;font-weight:700;font-size:14px;cursor:pointer}
+.add:hover{background:var(--ac)}
+.main{display:grid;grid-template-columns:1fr;gap:0}
+.sheet{padding:18px 12px 80px;display:flex;justify-content:center}
+.page{width:100%;max-width:var(--w);font-size:var(--fs)}
+.blk{position:relative;margin-bottom:var(--gap);border:1px dashed transparent;border-radius:calc(var(--r) + 4px);padding:4px}
+.blk:hover,.blk:focus-within{border-color:#ffffff55}
+.tb{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center}
+.tb .tag{background:#ffffff1a;border-radius:99px;padding:2px 9px;color:#cfd3ff}
+.tb button,.tb select{background:#ffffff1a;border:1px solid #ffffff33;border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;color:#fff}
+.tb select option{color:#000}
+[contenteditable]{outline:none;border-radius:6px}
+[contenteditable]:focus{background:#ffffff14;box-shadow:0 0 0 2px #ffffff30}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.ac{color:var(--ac)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1.t{font-size:2.3em;line-height:1.05;margin:0 0 8px;font-weight:900}
+.lead{color:#e4e6ff;margin:0}
+.center{text-align:center}
+.pill{display:inline-block;background:color-mix(in srgb,var(--ac) 25%,transparent);border:1px solid var(--ac);border-radius:99px;padding:2px 12px;font-size:.7em;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.vid{aspect-ratio:16/9;border-radius:var(--r);background:linear-gradient(135deg,#1b1b5a,#3a1b5a);display:grid;place-items:center;border:1px solid var(--line);position:relative}
+.vid i{width:70px;height:70px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.vid i::before{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.vid small{position:absolute;bottom:8px;left:12px;color:#cfd3ff}
+.side{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:center}
+.acc{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden;background:var(--card2)}
+.acc .h{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:800;cursor:pointer}
+.acc .h span.t{flex:1}
+.acc .chev{width:26px;height:26px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;transition:.3s;font-size:12px}
+.acc.open .chev{background:var(--ac);transform:rotate(90deg)}
+.acc .b{display:none;padding:0 14px 14px}
+.acc.open .b{display:block}
+.acc.line{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.acc.solid .h{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.steps{counter-reset:s;display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:900}
+.steps.cards .step{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.steps.line{border-left:3px solid var(--ac);margin-left:16px;padding-left:18px}
+.steps.line .step::before{margin-left:-36px;box-shadow:0 0 0 4px var(--bg)}
+.aviso{border-left:6px solid var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:12px;padding:10px 16px}
+.aviso.warn{border-color:#ff5a5a;background:#ff5a5a22}.aviso.tip{border-color:#3ecf8e;background:#3ecf8e22}.aviso.pend{border-color:#ffc83d;background:#ffc83d1c}
+.aviso.pill2{border-left:0;border-radius:99px;text-align:center}
+.shot{background:#000;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.shot .img{height:170px;border-radius:10px;background:repeating-linear-gradient(45deg,#1b1b3a,#1b1b3a 12px,#22224a 12px,#22224a 24px);display:grid;place-items:center;color:#9fa4d8;position:relative}
+.shot .n{position:absolute;width:26px;height:26px;border-radius:50%;background:#ffc83d;color:#111;font-weight:900;display:grid;place-items:center;font-size:13px}
+.leg{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.leg li{display:flex;gap:8px;align-items:center}
+.leg b{background:#ffc83d;color:#111;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:#2a3a8c}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.menu.list{grid-template-columns:1fr}
+.menu div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700}
+.menu .n{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none;font-weight:900}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.progs.list{grid-template-columns:1fr}.progs.row{display:flex;overflow-x:auto}
+.progs>div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;gap:10px;align-items:center;font-weight:700;flex:none}
+.progs .ic{width:42px;height:42px;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;font-weight:900}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs span{padding:7px 14px;border-radius:99px;background:#ffffff14;cursor:pointer;font-weight:700}.tabs span.on{background:var(--grad)}
+.out{position:fixed;inset:0;background:#000d;z-index:50;display:none;padding:16px;overflow:auto}
+.out.on{display:block}
+.out pre{white-space:pre-wrap;background:#0c0c26;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px}
+.big{background:var(--grad);border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer}
+.fab{position:fixed;right:14px;bottom:14px;z-index:30;box-shadow:0 8px 28px #8a3cff88}
+@media(max-width:600px){.side{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Taller de diseño</h1><p>Armá cómo querés que se vean las guías. Tocá un texto para cambiarlo, cambiá la variante de cada bloque, subilo o bajalo, o agregá otros. Cuando termines, tocá <b>Copiar mi diseño</b> y pegámelo en el chat.</p></div>
+
+<div class="panel"><h3>Ajustes generales</h3><div class="row">
+<label>Color <input type="color" id="gac" value="#2f8cff"></label>
+<label>Letra <input type="range" id="gfs" min="15" max="24" value="18"></label>
+<label>Aire entre bloques <input type="range" id="ggap" min="6" max="48" value="18"></label>
+<label>Redondeo <input type="range" id="gr" min="0" max="32" value="18"></label>
+<label>Ancho <select id="gw"><option value="620">Angosto</option><option value="760" selected>Medio</option><option value="980">Ancho</option></select></label>
+</div></div>
+<div class="panel"><h3>Agregar un bloque</h3><div class="row" id="lib"></div></div>
+<div class="sheet"><div class="page" id="page"></div></div>
+<button class="big fab" onclick="exportar()">Copiar mi diseño</button>
+<div class="out" id="out"><div class="row" style="margin-bottom:10px"><button class="big" onclick="copiar()">Copiar texto</button><button class="add" onclick="document.getElementById('out').classList.remove('on')">Cerrar</button></div><pre id="pre"></pre></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const TIPOS={
+ titulo:{n:"Título y resumen",v:["Grande a la izquierda","Centrado con etiqueta","Con franja de color"]},
+ video:{n:"Video",v:["Grande arriba","Chico al costado","Sin video"]},
+ menu:{n:"¿Qué buscás? (menú)",v:["Botones en grilla","Lista vertical"]},
+ acc:{n:"Secciones desplegables",v:["Tarjetas","Líneas simples","Con color"]},
+ pasos:{n:"Pasos numerados",v:["Lista","Tarjetas","Línea de tiempo"]},
+ aviso:{n:"Aviso",v:["Info","Cuidado","Consejo","A completar","Píldora"]},
+ captura:{n:"Captura con globos",v:["Imagen y leyenda abajo","Imagen y leyenda al costado"]},
+ tabla:{n:"Tabla",v:["Normal"]},
+ tabs:{n:"Pestañas",v:["Pestañas arriba"]},
+ progs:{n:"Programas",v:["Grilla","Lista","Fila deslizable"]}
+};
+let B=[],cfg={};
+const uid=()=>Math.random().toString(36).slice(2,8);
+function nuevo(t,v=0,txt={}){B.push({id:uid(),t,v,txt});render()}
+function e(b,k,def,tag="span"){const v=b.txt[k]??def;return `<${tag} contenteditable data-b="${b.id}" data-k="${k}">${v}</${tag}>`}
+function body(b){
+ const v=b.v,E=(k,d,t)=>e(b,k,d,t);
+ switch(b.t){
+ case"titulo":
+  if(v==1)return `<div class="center"><div class="pill">Programa</div><h1 class="t">${E("a","OBS Studio","span")}</h1><p class="lead">${E("b","Qué es, por qué lo usamos y cómo funciona.","span")}</p></div>`;
+  if(v==2)return `<div class="card" style="background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 45%,#070718),#070718)"><h1 class="t">${E("a","OBS Studio","span")}</h1><p class="lead">${E("b","Qué es, por qué lo usamos y cómo funciona.","span")}</p></div>`;
+  return `<h1 class="t grad">${E("a","OBS Studio","span")}</h1><p class="lead">${E("b","Qué es, por qué lo usamos y cómo funciona.","span")}</p>`;
+ case"video":
+  if(v==2)return `<div class="aviso pill2">${E("a","Este tema no tiene video todavía.","span")}</div>`;
+  if(v==1)return `<div class="side"><div class="vid"><i></i></div><div><b>${E("a","Mirá el video primero","span")}</b><p style="margin:4px 0 0">${E("b","Dura un minuto y te muestra lo principal.","span")}</p></div></div>`;
+  return `<div class="vid"><i></i><small>${E("a","Video de 1 minuto","span")}</small></div>`;
+ case"menu":{const it=["Instalarlo","Configurarlo","Armar escenas","Audio","Problemas comunes"];
+  return `<h3 style="margin:0 0 8px">${E("a","¿Qué estás buscando?","span")}</h3><div class="menu ${v==1?'list':''}">${it.map((x,i)=>`<div><span class="n">${i+1}</span>${E("m"+i,x,"span")}</div>`).join("")}</div>`}
+ case"acc":{const c=["acc","acc line","acc solid"][v];
+  return ["Qué es","Para qué sirve","Cómo se usa"].map((x,i)=>`<div class="${c}"><div class="h" onclick="this.parentElement.classList.toggle('open')"><span class="t">${E("h"+i,x,"span")}</span><span class="chev">▶</span></div><div class="b">${E("c"+i,"Acá va el texto de esta sección. Se abre al tocar el título.","p")}</div></div>`).join("")}
+ case"pasos":{const c=["","cards","line"][v];
+  return `<div class="steps ${c}">${["Abrí el programa.","Elegí la opción que necesitás.","Confirmá y probá que funcione."].map((x,i)=>`<div class="step"><div>${E("p"+i,x,"span")}</div></div>`).join("")}</div>`}
+ case"aviso":{const c=["","warn","tip","pend","pill2"][v],l=["Ojo","Cuidado","Consejo","A completar","Ojo"][v];
+  return `<div class="aviso ${c}"><b>${l}.</b> ${E("a","Este es un aviso para destacar algo importante.","span")}</div>`}
+ case"captura":
+  if(v==1)return `<div class="side"><div class="shot"><div class="img">captura<span class="n" style="left:20%;top:30%">1</span><span class="n" style="left:60%;top:55%">2</span></div></div><ul class="leg"><li><b>1</b>${E("l1","Botón principal","span")}</li><li><b>2</b>${E("l2","Menú de ajustes","span")}</li></ul></div>`;
+  return `<div class="shot"><div class="img">captura<span class="n" style="left:20%;top:30%">1</span><span class="n" style="left:60%;top:55%">2</span></div><ul class="leg"><li><b>1</b>${E("l1","Botón principal","span")}</li><li><b>2</b>${E("l2","Menú de ajustes","span")}</li></ul></div>`;
+ case"tabla":return `<table><tr><th>${E("a","Opción","span")}</th><th>${E("b","Qué hace","span")}</th></tr><tr><td>${E("c","Escena","span")}</td><td>${E("d","Una pantalla armada","span")}</td></tr><tr><td>${E("e","Fuente","span")}</td><td>${E("f","Cada elemento de la escena","span")}</td></tr></table>`;
+ case"tabs":return `<div class="tabs">${["Windows","Mac","Linux"].map((x,i)=>`<span class="${i?'':'on'}" onclick="this.parentElement.querySelectorAll('span').forEach(s=>s.classList.remove('on'));this.classList.add('on')">${x}</span>`).join("")}</div><div class="card">${E("a","El contenido cambia según la pestaña elegida.","p")}</div>`;
+ case"progs":{const it=["OBS","GIMP","Sonar","Matrix"];
+  return `<div class="progs ${["","list","row"][v]}">${it.map((x,i)=>`<div><span class="ic">${x[0]}</span>${E("g"+i,x,"span")}</div>`).join("")}</div>`}
+ }
+}
+function render(){
+ $("#page").innerHTML=B.map((b,i)=>`<div class="blk" data-id="${b.id}"><div class="tb"><span class="tag">${TIPOS[b.t].n}</span><select onchange="cambiarV('${b.id}',this.value)">${TIPOS[b.t].v.map((x,j)=>`<option value="${j}" ${j==b.v?'selected':''}>${x}</option>`).join("")}</select><button onclick="mover('${b.id}',-1)">↑</button><button onclick="mover('${b.id}',1)">↓</button><button onclick="borrar('${b.id}')">Quitar</button></div>${body(b)}</div>`).join("")||'<p class="lead">Todavía no hay bloques. Agregá uno arriba.</p>';
+}
+function cambiarV(id,v){B.find(b=>b.id===id).v=+v;render()}
+function mover(id,d){const i=B.findIndex(b=>b.id===id),j=i+d;if(j<0||j>=B.length)return;[B[i],B[j]]=[B[j],B[i]];render()}
+function borrar(id){B=B.filter(b=>b.id!==id);render()}
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.b){B.find(b=>b.id===t.dataset.b).txt[t.dataset.k]=t.innerText}});
+$("#lib").innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button class="add" onclick="nuevo('${k}')">+ ${t.n}</button>`).join("");
+function ajustes(){const r=document.documentElement.style;r.setProperty("--ac",$("#gac").value);r.setProperty("--fs",$("#gfs").value+"px");r.setProperty("--gap",$("#ggap").value+"px");r.setProperty("--r",$("#gr").value+"px");r.setProperty("--w",$("#gw").value+"px")}
+["gac","gfs","ggap","gr","gw"].forEach(i=>$("#"+i).addEventListener("input",ajustes));
+function exportar(){
+ let s="MI DISEÑO\n\nAjustes: color "+$("#gac").value+", letra "+$("#gfs").value+"px, aire "+$("#ggap").value+"px, redondeo "+$("#gr").value+"px, ancho "+$("#gw").selectedOptions[0].text+"\n\nOrden de bloques (de arriba hacia abajo):\n";
+ B.forEach((b,i)=>{s+=(i+1)+". "+TIPOS[b.t].n+" — variante: "+TIPOS[b.t].v[b.v];const ed=Object.entries(b.txt);if(ed.length)s+="\n   Textos que cambié: "+ed.map(([k,v])=>'"'+v.replace(/\n/g," ")+'"').join(" | ");s+="\n"});
+ s+="\nNotas mías: ";$("#pre").textContent=s;$("#out").classList.add("on")}
+function copiar(){navigator.clipboard.writeText($("#pre").textContent).then(()=>alert("Copiado. Pegalo en el chat."))}
+// hoja de ejemplo inicial
+nuevo("titulo",0);nuevo("video",0);nuevo("aviso",0);nuevo("menu",0);nuevo("acc",0);nuevo("pasos",1);nuevo("captura",0);ajustes();
+</script>
+</body>
+</html>
