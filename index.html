@@ -5,173 +5,296 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Streaming Room T3</title>
 <style>
+@property --h{syntax:'<number>';inherits:true;initial-value:225}
 :root{
-  --bg:#080816; --bg2:#10102a; --card:#15153a; --card2:#1c1c4a; --line:#2a2a66;
-  --txt:#f2f3ff; --mut:#a9acd6; --blue:#2f8cff; --mag:#ff2d6f; --gold:#ffc83d;
+  --bg:#070718; --bg2:#0f0f2e; --card:#16164a; --card2:#1f1f66; --line:#3a3a8a;
+  --txt:#ffffff; --mut:#e4e6ff; --blue:#2f8cff; --mag:#ff2d6f; --gold:#ffc83d; --c:#2f8cff;
   --grad:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f);
+  --h:225; transition:--h 1.2s ease;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh;
-  background-image:linear-gradient(#080816d9,#080816f2 60%,#080816),url(img/fondo.webp);background-size:cover;background-position:center top;background-attachment:fixed}
+body{margin:0;background:var(--bg);color:var(--txt);font:500 18px/1.6 "Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+#bgc{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(900px 600px at 85% -5%,hsl(var(--h) 90% 38% / .55),transparent),
+  radial-gradient(800px 600px at -5% 55%,hsl(calc(var(--h) + 70) 90% 36% / .42),transparent),
+  linear-gradient(#070718,#0a0a24)}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
-header{position:sticky;top:0;z-index:20;background:#080816e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;text-decoration:none;background:none;border:0}
-.brand img{width:40px;height:40px;object-fit:contain}
-nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--mut);font-weight:600}
-nav button:hover{color:var(--txt);background:var(--card)}
-nav button.on{color:var(--txt);background:var(--card2);box-shadow:inset 0 -2px 0 var(--blue)}
-main{max-width:1100px;margin:auto;padding:28px 20px 80px}
-.view{animation:in .25s ease}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.5px}
-h2{font-size:26px;margin:34px 0 12px}
-h3{margin:0 0 6px;font-size:19px}
-p{margin:0 0 12px}
+p{margin:0 0 14px}
+b,strong{font-weight:800}
+mark{background:none;color:var(--gold);font-weight:800}
 .mut{color:var(--mut)}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:20px 0 10px}
-.hero img{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 0 40px #8a3cff66)}
-.lead{font-size:19px;color:var(--mut);max-width:560px}
-.q{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);margin:30px 0 12px;font-weight:700}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;display:block;width:100%;transition:.18s}
-button.card:hover,a.card:hover{transform:translateY(-3px);border-color:var(--blue);background:var(--card2)}
-.big{padding:26px;position:relative;overflow:hidden}
-.big::after{content:"";position:absolute;inset:auto -30% -60% auto;width:240px;height:240px;background:var(--grad);opacity:.16;filter:blur(30px);border-radius:50%}
-.big .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#2f8cff22;color:#8cc0ff;margin-bottom:10px}
-.go{margin-top:12px;font-weight:700;color:#8cc0ff}
-.ico{width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #ffffff18}
-.ico img{width:40px;height:40px;object-fit:contain}
-.ico.s{width:44px;height:44px;border-radius:11px}.ico.s img{width:32px;height:32px}
-.row{display:flex;gap:14px;align-items:center}
-.crumb{display:flex;gap:8px;align-items:center;margin-bottom:18px;color:var(--mut);font-size:14px;flex-wrap:wrap}
-.crumb button{background:none;border:0;color:#8cc0ff;padding:0;text-decoration:underline}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.pill{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
-.pill.warn{border-color:#ffc83d66;color:var(--gold)}
+
+/* ---------- barra ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:30;background:#070718dd;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff22}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--grad)}
+.bar{max-width:1200px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.brand{background:none;border:0;padding:0;display:flex;align-items:center;flex:none}
+.brand img{width:44px;height:44px;object-fit:contain;transition:.3s}
+.brand:hover img{transform:rotate(-8deg) scale(1.1)}
+.tabs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);padding:2px 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs.drag{cursor:grabbing;scroll-snap-type:none}
+.tabs button{scroll-snap-align:center;flex:none;background:#ffffff14;border:1px solid #ffffff26;padding:9px 18px;border-radius:99px;font-weight:700;white-space:nowrap;transition:.25s}
+.tabs button:hover{background:#ffffff26;transform:translateY(-2px)}
+.tabs button.on{background:var(--grad);border-color:transparent;box-shadow:0 0 22px #8a3cff88}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff30;display:grid;place-items:center;transition:.25s}
+.ib:hover{background:var(--blue);transform:scale(1.08)}
+.ib svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{padding-top:62px;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 20px;border-top:1px solid #ffffff22;margin-top:60px}
+footer a{color:#9fd0ff}
+
+/* ---------- transiciones y revelado ---------- */
+.view{animation:slide .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*90ms)}
+.rv.in{opacity:1;transform:none}
+.rvl{opacity:0;transform:translateX(-50px);transition:.8s cubic-bezier(.2,.8,.2,1)}.rvl.in{opacity:1;transform:none}
+.rvr{opacity:0;transform:translateX(50px);transition:.8s cubic-bezier(.2,.8,.2,1)}.rvr.in{opacity:1;transform:none}
+
+/* ---------- titulos ---------- */
+.kicker{display:inline-block;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);padding:5px 14px;border-radius:99px;margin-bottom:16px}
+h1.t{font-size:clamp(40px,8vw,92px);line-height:1;margin:0 0 18px;font-weight:900;letter-spacing:-2px}
+h2.t{font-size:clamp(32px,5.5vw,60px);line-height:1.04;margin:0 0 16px;font-weight:900;letter-spacing:-1px}
+h3{margin:0 0 6px;font-size:21px;font-weight:800}
+.lead{font-size:clamp(18px,2.2vw,23px);color:var(--mut);max-width:680px}
+
+/* ---------- historia de inicio (estilo scroll) ---------- */
+.story{height:380vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+.sbg{position:absolute;inset:-5%;background:url(img/fondo.webp) center/cover;opacity:.5;will-change:transform}
+.sov{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 15%,#070718cc 90%)}
+.slogo{position:absolute;width:min(46vw,400px);will-change:transform;filter:drop-shadow(0 0 60px hsl(var(--h) 100% 60% / .8))}
+.sts{position:relative;width:100%;max-width:1100px;height:100%;pointer-events:none}
+.st{position:absolute;right:20px;top:50%;width:min(46%,520px);opacity:0;transform:translateY(-40%);transition:.6s ease}
+.st.on{opacity:1;transform:translateY(-50%)}
+.st h1{font-size:clamp(34px,5.4vw,70px);line-height:1.02;margin:0 0 14px;font-weight:900}
+.st p{font-size:clamp(17px,2vw,22px);color:var(--mut)}
+.hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;color:var(--mut);animation:bob 1.6s infinite;transition:opacity .4s}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+@media(max-width:760px){.st{right:auto;left:50%;top:auto;bottom:12%;width:90%;text-align:center;transform:translate(-50%,0)}.st.on{transform:translate(-50%,0)}.slogo{width:56vw}}
+
+/* ---------- tarjetas ---------- */
+.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:24px;display:block;width:100%;text-align:left;position:relative;overflow:hidden;transition:.3s}
+button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 12px 40px color-mix(in srgb,var(--c) 35%,transparent)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pic{position:relative;border-radius:26px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;border:1px solid var(--line);isolation:isolate;text-align:left;padding:0;width:100%}
+.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s ease}
+.pic:hover img.bg{transform:scale(1.08)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070718f0 10%,#07071866 60%,transparent);z-index:-1}
+.pic .in{padding:28px;width:100%}
+.pic .tag{display:inline-block;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;background:var(--grad);padding:4px 12px;border-radius:99px;margin-bottom:10px}
+.go{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-weight:800;color:#fff;background:var(--grad);padding:9px 18px;border-radius:99px;transition:.3s}
+.pic:hover .go,.card:hover .go{gap:16px}
+.ico{width:60px;height:60px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #ffffff22}
+.ico img{width:42px;height:42px;object-fit:contain}
+.ico.s{width:46px;height:46px;border-radius:12px}.ico.s img{width:33px;height:33px}
+.ico.role{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 28px color-mix(in srgb,var(--c) 70%,transparent)}
+.ico.role img{filter:invert(1)}
+.ico.xl{width:110px;height:110px;border-radius:30px;animation:pulse 2.6s ease-in-out infinite}.ico.xl img{width:72px;height:72px}
+@keyframes pulse{50%{box-shadow:0 0 60px color-mix(in srgb,var(--c) 90%,transparent);transform:scale(1.05)}}
+.row{display:flex;gap:16px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;padding:8px 16px;font-weight:700;transition:.25s}
+.chip:hover{background:var(--grad);transform:scale(1.07) rotate(-1.5deg)}
+.pill{font-size:13px;padding:3px 11px;border-radius:99px;background:#ffffff1a;border:1px solid #ffffff30;font-weight:700}
+.pill.warn{border-color:#ffc83d99;color:var(--gold)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+
+/* marquee */
+.mq{overflow:hidden;margin:20px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mq .tr{display:flex;gap:18px;width:max-content;animation:mq 34s linear infinite}
+.mq:hover .tr{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* equipo: cadena de puestos */
+.chain{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:20px 0}
+.chain .lk{width:36px;height:4px;border-radius:4px;background:var(--grad);background-size:200% 100%;animation:flow 1.6s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.node{text-align:center;font-weight:800;font-size:14px}.node .ico{margin:0 auto 6px}
+
+/* ---------- acordeones ---------- */
+.acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--card),var(--bg2));margin-bottom:14px;overflow:hidden;transition:.3s}
+.acc:hover{border-color:var(--c)}
+.acc.open{border-color:var(--c);box-shadow:0 0 34px color-mix(in srgb,var(--c) 38%,transparent)}
+.acc-h{width:100%;background:none;border:0;display:flex;align-items:center;gap:16px;padding:18px 22px;text-align:left;font-weight:800;font-size:20px}
+.acc-h .sub{display:block;font-weight:500;font-size:15px;color:var(--mut)}
+.acc-h .tx{flex:1}
+.chev{width:34px;height:34px;border-radius:50%;background:#ffffff1f;flex:none;display:grid;place-items:center;transition:.35s}
+.chev::before{content:"";width:9px;height:9px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(-45deg);transition:.35s;margin-left:-2px}
+.acc.open>.acc-h .chev{background:var(--c)}
+.acc.open>.acc-h .chev::before{transform:rotate(45deg);margin:-4px 0 0 0}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+.acc.open>.acc-b{grid-template-rows:1fr}
+.acc-b>.acc-i{overflow:hidden;min-height:0}
+.acc-b>.acc-i>div{padding:2px 22px 22px}
+.acc.open .acc-i li,.acc.open .acc-i p.a{animation:up .55s both;animation-delay:calc(var(--i,0)*90ms + 120ms)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.acc.sm{background:#ffffff0d;margin:10px 0}.acc.sm .acc-h{font-size:17px;padding:12px 16px}
 ul.ck{padding-left:0;list-style:none;margin:0}
-ul.ck li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid #ffffff0d}
-ul.ck li::before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--grad)}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
-summary::after{content:"+";color:#8cc0ff;font-size:20px;line-height:1}
-details[open] summary::after{content:"–"}
-details .in{padding:0 18px 16px;color:var(--mut)}
-.step{display:flex;gap:14px;margin-bottom:12px}
-.step b{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none}
-.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px}
-.opt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;text-align:left}
-.opt:hover{border-color:var(--blue);background:var(--card2)}
-.opt .mut{font-size:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
-.search{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;align-items:center}
-.search:focus-within{border-color:var(--blue)}
-.search input{flex:1;background:none;border:0;outline:0;color:var(--txt);font:inherit;padding:10px 0}
-.res{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
-.res:hover{border-color:var(--blue)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
-.filters button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--mut);font-weight:600}
-.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.guide{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;border:1px solid transparent}
-a.guide:hover{background:var(--bg2);border-color:var(--line)}
-.guide .st{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
-.guide.off{opacity:.55}
-.teacher{margin-top:40px;padding:16px 20px;border:1px dashed var(--line);border-radius:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.btn{background:var(--grad);border:0;border-radius:12px;padding:10px 18px;font-weight:700;color:#fff}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--txt)}
-.gl{display:grid;grid-template-columns:220px 1fr;gap:28px;margin-top:20px;align-items:start}.toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;font-size:14px}.toc b{color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-size:12px;margin-bottom:6px}.toc a{cursor:pointer;color:var(--mut);padding:5px 8px;border-left:2px solid var(--line);text-decoration:none}.toc a:hover{color:var(--txt);border-color:var(--blue)}
-.doc{min-width:0}.doc h2{font-size:24px;margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line);scroll-margin-top:80px}.doc h3{font-size:19px;margin:24px 0 8px;color:#8cc0ff}.doc h4{margin:18px 0 6px}.doc p,.doc li{color:#dfe1fb}.doc ul,.doc ol{padding-left:24px}.doc li{margin:5px 0}.doc code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.92em}
-.doc a.ref,.doc a[href^=http]{color:#8cc0ff}.doc a.ref{text-decoration:underline}
-.box{border-radius:12px;padding:4px 16px;margin:16px 0;border-left:5px solid var(--blue);background:#2f8cff18}.box.warn{border-color:#ff5a5a;background:#ff5a5a18}.box.tip{border-color:#3ecf8e;background:#3ecf8e18}.box.pend{border-color:var(--gold);background:#ffc83d14}.box.sum{border-color:#2fd0d8;background:#2fd0d814}.box b{margin-right:6px}
-.doc figure{margin:20px auto;text-align:center;background:#0d0d24;border:1px solid var(--line);border-radius:14px;padding:10px;max-width:100%}.doc figure img{max-width:100%;border-radius:8px;cursor:zoom-in}.doc figcaption{color:var(--mut);font-style:italic;font-size:14px;margin-top:6px}
-.leg{list-style:none;padding:0!important;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.leg li{display:flex;gap:12px;align-items:center;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.leg li:nth-child(odd){background:#ffffff08}.leg .n{background:var(--gold);color:#111;font-weight:800;min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
-.tw{overflow-x:auto;margin:14px 0}.doc table{border-collapse:collapse;width:100%;font-size:15px}.doc th{background:#1a2a5c;text-align:left}.doc th,.doc td{padding:8px 12px;border:1px solid var(--line);vertical-align:top}.doc tbody tr:nth-child(even){background:#ffffff07}
-.prob{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mag);border-radius:12px;padding:6px 18px 10px;margin:16px 0}.prob h4 span{color:#ff6b8f}.causa{color:var(--mut)!important}
-.pn{display:flex;justify-content:space-between;gap:12px;margin:34px 0 20px;flex-wrap:wrap}.pn a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-decoration:none;font-weight:600}.pn a:hover{border-color:var(--blue)}
-.zoom{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:50;cursor:zoom-out;padding:20px}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
-@media(max-width:900px){.gl{grid-template-columns:1fr}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc b{width:100%}}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 20px;border-top:1px solid var(--line)}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{max-width:220px;order:-1}.bar{flex-wrap:wrap}nav{margin-left:0;width:100%}}
+ul.ck li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid #ffffff14}
+ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.accgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px;align-items:start}
+
+/* puesto: portada */
+.rhero{padding:40px 0 20px;position:relative}
+.rhero .row{gap:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--grad);border:0;border-radius:14px;padding:12px 22px;font-weight:800;color:#fff;transition:.3s;text-decoration:none}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px #8a3cff77}
+.btn.ghost{background:#ffffff14;border:1px solid #ffffff40}
+
+/* guias */
+.guide{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;text-decoration:none;border:1px solid var(--line);background:#ffffff0a;margin-bottom:10px;font-weight:700;transition:.25s}
+a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#ffffff16}
+.guide .st2{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.guide.off{opacity:.5;pointer-events:none}
+.vid{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#000;border:1px solid var(--line);margin:18px 0 8px;cursor:pointer;box-shadow:0 20px 60px #0008}
+.vid img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:.5s}.vid:hover img{opacity:1;transform:scale(1.04)}
+.vid .pl{position:absolute;inset:0;display:grid;place-items:center}
+.vid .pl i{width:84px;height:84px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 50px #8a3cffaa;transition:.3s}
+.vid:hover .pl i{transform:scale(1.12)}
+.vid .pl i::before{content:"";border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:8px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vcap{font-size:14px;color:var(--mut);margin-bottom:18px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0 26px}
+.menu button{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;font-weight:700;display:flex;gap:12px;align-items:center;transition:.3s}
+.menu button:hover{border-color:var(--blue);transform:translateY(-4px);box-shadow:0 10px 26px #2f8cff44}
+.menu .n{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none;font-weight:900}
+.doc p,.doc li{color:#fff}
+.doc ul,.doc ol{padding-left:26px}.doc li{margin:7px 0}
+.doc code{background:#00000055;border:1px solid var(--line);padding:1px 7px;border-radius:7px;font-size:.92em}
+.doc a.ref,.doc a[href^=http]{color:#9fd0ff;text-decoration:underline}
+.doc h3{font-size:20px;margin:22px 0 8px;color:#9fd0ff}.doc h4{margin:16px 0 6px}
+.box{border-radius:14px;padding:6px 18px;margin:16px 0;border-left:6px solid var(--blue);background:#2f8cff22}
+.box.warn{border-color:#ff5a5a;background:#ff5a5a22}.box.tip{border-color:#3ecf8e;background:#3ecf8e22}.box.pend{border-color:var(--gold);background:#ffc83d1c}.box.sum{border-color:#2fd0d8;background:#2fd0d81c}.box b{margin-right:6px}
+.doc figure{margin:20px auto;text-align:center;background:#00000040;border:1px solid var(--line);border-radius:16px;padding:10px;max-width:100%}
+.doc figure img{max-width:100%;border-radius:10px;cursor:zoom-in}.doc figcaption{color:var(--mut);font-style:italic;font-size:15px;margin-top:6px}
+.leg{list-style:none;padding:0!important;margin:14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.leg li{display:flex;gap:12px;align-items:center;margin:0!important;padding:9px 14px;border-bottom:1px solid var(--line)}
+.leg li:nth-child(odd){background:#ffffff0c}
+.leg .n{background:var(--gold);color:#111;font-weight:900;min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.tw{overflow-x:auto;margin:14px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:16px}.doc th{background:#2a3a8c;text-align:left}.doc th,.doc td{padding:9px 13px;border:1px solid var(--line);vertical-align:top}.doc tbody tr:nth-child(even){background:#ffffff0a}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:36px 0 20px;flex-wrap:wrap}
+.pn a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;text-decoration:none;font-weight:800;transition:.25s}.pn a:hover{border-color:var(--blue);transform:translateY(-3px)}
+.tools{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.tools button{background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:7px 16px;font-weight:700}.tools button:hover{background:var(--blue)}
+.zoom{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:60;cursor:zoom-out;padding:20px}.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+
+/* volver y busqueda */
+#back{position:fixed;left:16px;bottom:18px;z-index:25;background:var(--grad);border:0;border-radius:99px;padding:12px 20px;font-weight:800;box-shadow:0 8px 28px #8a3cff88;display:none;transition:.3s}
+#back:hover{transform:translateX(-4px) scale(1.05)}
+#so{position:fixed;inset:0;z-index:50;background:#050514ee;backdrop-filter:blur(10px);display:none;padding:80px 16px 20px;overflow:auto}
+#so.on{display:block;animation:fin .25s}@keyframes fin{from{opacity:0}to{opacity:1}}
+.sb{max-width:720px;margin:auto}
+.sb .search{display:flex;gap:10px;background:var(--card);border:2px solid var(--blue);border-radius:20px;padding:6px 8px 6px 18px;align-items:center;box-shadow:0 0 40px #2f8cff55}
+.sb input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:20px;padding:12px 0}
+.sb .x{background:#ffffff1f;border:0;border-radius:50%;width:40px;height:40px;font-size:18px}
+.res{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px;transition:.25s}.res:hover{border-color:var(--blue);transform:translateX(6px)}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.sug button{background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:7px 15px;font-weight:700}.sug button:hover{background:var(--blue)}
+
+@media(max-width:700px){.accgrid{grid-template-columns:1fr}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.rvl,.rvr{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div id="bgc"></div>
 <header><div class="bar">
-  <button class="brand" onclick="go('')"><img src="img/logo.png" alt="">STREAMING ROOM T3</button>
-  <nav id="nav"></nav>
+  <button class="brand" onclick="go('')" aria-label="Inicio"><img src="img/logo.png" alt="Streaming Room T3"></button>
+  <div class="tabs" id="tabs"></div>
+  <button class="ib" onclick="openS()" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <button class="ib" onclick="go('docentes')" aria-label="Docentes" title="Docentes"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></button>
+  <div id="prog"></div>
 </div></header>
+<div id="so" onclick="if(event.target===this)closeS()"><div class="sb">
+  <div class="search"><svg width="24" height="24" viewBox="0 0 24 24" style="stroke:#9fd0ff;fill:none;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="¿Qué problema tenés? Ej: no se escucha, cámara, chat…" oninput="buscar(this.value)" autocomplete="off"><button class="x" onclick="closeS()" aria-label="Cerrar">✕</button></div>
+  <div class="sug" id="sug"></div><div id="res"></div>
+</div></div>
+<button id="back" onclick="back()">← Volver</button>
 <main id="app"></main>
-<footer>Streaming Room T3 · Página de prueba: la estructura es definitiva, el contenido se va completando.</footer>
+<footer>Streaming Room T3 · Proyecto de la profesora Dalia y estudiantes de 6° y 7° · Página en construcción.<br>Fotos: <a href="https://commons.wikimedia.org/wiki/File:Enregistrement_d%27un_podcast.jpg" target="_blank" rel="noopener">«Enregistrement d'un podcast»</a> (CC0) y <a href="https://commons.wikimedia.org/wiki/File:20110523-FSA-RBN-0513_-_Flickr_-_USDAgov.jpg" target="_blank" rel="noopener">USDA</a> (dominio público), vía Wikimedia Commons.</footer>
 
 <script src="guias-index.js"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : `img/${n}.png`;
 const D = id => `https://docs.google.com/document/d/${id}/edit`;
+const L = (slug,t)=>`<a class="ref" href="#guia/${slug}">${t}</a>`;
 
 const ROLES = {
-  productor:{n:"Productor",ico:"rol-productor",corto:"Control y producción de transmisiones",
-    bio:"El productor es quien está detrás de la transmisión y se encarga de que cada programa pueda salir al aire. Trabaja junto a los locutores para organizarlo, desarrollar ideas y darle forma al programa.",
-    hace:["Prepara y crea las transmisiones utilizando OBS.","Organiza las escenas, fuentes, transiciones y elementos que aparecen en pantalla.","Configura los equipos y el hardware necesario para conseguir una buena transmisión.","Trabaja junto a los locutores para organizar el programa y desarrollar nuevas ideas.","Se comunica con el editor para pedir logos, overlays, imágenes y videos.","Acompaña a los locutores durante el programa y resuelve los problemas técnicos que puedan surgir."],
-    mente:"El productor tiene que pensar en el programa como un todo: qué lo hace interesante, qué puede aportar y por qué alguien elegiría verlo. Su trabajo es ayudar a que las ideas de los locutores se conviertan en un programa.",
-    aprende:["Producción de transmisiones en vivo.","Manejo de OBS y herramientas complementarias.","Configuración de equipos y conexiones.","Resolución de problemas técnicos."],
-    progs:["obs","matrix","ssn","sonar","logitune","rustdesk","drive","redragon","chatlimpio","proyector","reloj","titulos"],
-    inicio:["obs-que","obs-config"]},
-  sonidista:{n:"Sonidista",ico:"rol-sonidista",corto:"Control de audio",
-    bio:"El sonidista se encarga de que todo se escuche correctamente durante una transmisión. Trabaja con los micrófonos, la música, los efectos y las distintas fuentes de audio.",
-    hace:["Controla los niveles de las distintas fuentes de audio y los micrófonos.","Se encarga de que los locutores se escuchen con un volumen adecuado.","Maneja la música y los efectos de sonido según lo que sucede en el programa.","Realiza y controla las conexiones físicas y virtuales entre los equipos.","Detecta y soluciona problemas cuando una fuente no se escucha o el audio no funciona como debería."],
-    mente:"El sonidista tiene que conseguir que nadie se escuche demasiado alto o demasiado bajo y que cada sonido aparezca en el momento adecuado. Su trabajo puede pasar desapercibido cuando todo sale bien, pero se nota inmediatamente cuando algo falla.",
-    aprende:["Control de niveles y mezcla de audio.","Conexiones físicas y virtuales entre equipos.","Manejo de OBS, VB-Audio Matrix y SteelSeries GG.","Detección y solución de problemas de audio."],
-    progs:["obs","matrix","sonar","consolaobs"],
-    inicio:["obs-audio","matrix","sonar"], extra:{t:"Guía de conexiones",u:D("1BZHwBnivbknDEVeBbMuqR21wd7dGbMz8uGfd8qedUwU")}},
-  cm:{n:"Community Manager",ico:"rol-cm",corto:"Comunicación y redes",
-    bio:"El Community Manager se encarga de dar visibilidad a los programas y mantener el contacto con el público a través de las redes sociales.",
-    hace:["Diseña flyers para anunciar los próximos programas.","Prepara videos publicitarios para promocionar cada canal.","Busca momentos interesantes de las transmisiones para convertirlos en clips.","Mantiene activas la cuenta general del Streaming Room y las de cada programa.","Busca tendencias, formatos e ideas que puedan funcionar en Reels y TikTok."],
-    mente:"Tiene que aprender a mirar el contenido desde el lado del público: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando un video.",
-    aprende:["Diseño de flyers y contenido para redes.","Publicación constante y antes de cada stream.","Formatos verticales para Reels y TikTok.","Armado de clips y videos publicitarios."],
-    progs:["redes","canva","drive"], inicio:["redes"]},
-  editor:{n:"Editor",ico:"rol-editor",corto:"Producción audiovisual",
-    bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
-    hace:["Edita videos publicitarios en formatos horizontales y verticales.","Crea resúmenes y clips a partir de las transmisiones, junto al CM.","Diseña miniaturas, portadas, logos, overlays y otros elementos visuales.","Prepara y adapta imágenes y videos para las transmisiones o las redes.","Trabaja sobre los pedidos del productor y del CM."],
-    mente:"Tiene que entender qué necesita cada programa y convertir esas ideas en resultados visuales, cuidando los detalles para que representen la identidad de cada programa.",
-    aprende:["Edición de video horizontal y vertical.","Diseño de miniaturas y overlays.","Manejo de DaVinci Resolve, CapCut y GIMP.","Trabajo con pedidos de otros puestos."],
-    progs:["davinci","capcut","gimp","canva","drive"], inicio:["gimp-que","davinci-inst"]}
+ productor:{n:"Productor",ico:"rol-productor",col:"#2f8cff",corto:"Control y producción de transmisiones",
+  bio:"El productor es quien está detrás de la transmisión y se encarga de que cada programa pueda salir al aire. Trabaja junto a los locutores para organizarlo, desarrollar ideas y darle forma al programa.",
+  hace:["Prepara y crea las transmisiones utilizando **OBS**.","Organiza las **escenas, fuentes, transiciones** y elementos que aparecen en pantalla.","Configura los **equipos y el hardware** necesario para conseguir una buena transmisión.","Trabaja junto a los **locutores** para organizar el programa y desarrollar nuevas ideas.","Se comunica con el **editor** para pedir logos, overlays, imágenes y videos.","Acompaña a los locutores durante el programa y **resuelve los problemas técnicos** que puedan surgir."],
+  mente:"El productor tiene que pensar en el programa **como un todo**: qué lo hace interesante, qué puede aportar y por qué alguien elegiría verlo. Su trabajo es ayudar a que las ideas de los locutores se conviertan en un programa.",
+  aprende:["**Producción** de transmisiones en vivo.","Manejo de **OBS** y herramientas complementarias.","Configuración de **equipos y conexiones**.","**Resolución de problemas** técnicos."],
+  progs:["obs","logitune","matrix","sonar","ssn","redragon","chatlimpio","titulos","proyector","reloj","rustdesk","drive"],
+  empieza:[`El productor es la persona que hace que un programa exista en pantalla. Antes de cada transmisión pasan, más o menos, estas cosas: <mark>primero se ajustan las cámaras</mark> en Logi Tune (antes de abrir OBS), <mark>después se prepara el audio</mark> con SteelSeries Sonar, <mark>luego se arman y revisan las escenas</mark> en OBS y, durante el directo, se las cambia con el panel de botones Redragon mientras se muestran el chat y los títulos.`,
+   `Para arrancar, lo más cómodo es seguir las guías en este orden: ${L("03-1-1-1","qué es OBS")}, ${L("03-1-1-2","su configuración inicial")} y ${L("03-1-1-3","las escenas y fuentes")}. Después sumá el audio y las cámaras, y por último las herramientas del directo (chat, títulos, panel de botones).`,
+   `Cuando algo falle en pleno programa vas a ser vos quien lo resuelva. Por eso conviene mirar las guías de ${L("03-1-1-7","problemas comunes de OBS")} antes de necesitarlas.`]},
+ sonidista:{n:"Sonidista",ico:"rol-sonidista",col:"#ff2d6f",corto:"Control de audio",
+  bio:"El sonidista se encarga de que todo se escuche correctamente durante una transmisión. Trabaja con los micrófonos, la música, los efectos y las distintas fuentes de audio.",
+  hace:["Controla los **niveles** de las distintas fuentes de audio y los micrófonos.","Se encarga de que los **locutores se escuchen** con un volumen adecuado.","Maneja la **música y los efectos** de sonido según lo que sucede en el programa.","Realiza y controla las **conexiones físicas y virtuales** entre los equipos.","Detecta y **soluciona problemas** cuando una fuente no se escucha o el audio no funciona como debería."],
+  mente:"El sonidista tiene que conseguir que **nadie se escuche demasiado alto o demasiado bajo** y que cada sonido aparezca en el momento adecuado. Su trabajo puede pasar desapercibido cuando todo sale bien, pero se nota inmediatamente cuando algo falla.",
+  aprende:["Control de **niveles** y mezcla de audio.","**Conexiones** físicas y virtuales entre equipos.","Manejo de **OBS, VB-Audio Matrix y SteelSeries GG**.","Detección y **solución de problemas** de audio."],
+  progs:["obs","matrix","sonar","consolaobs"],
+  extra:{t:"Guía de conexiones",u:D("1BZHwBnivbknDEVeBbMuqR21wd7dGbMz8uGfd8qedUwU")},
+  empieza:[`El sonidista cuida que todo se escuche bien. En la sala <mark>el micrófono llega a OBS desde SteelSeries Sonar</mark>, y el audio se reparte entre micrófonos, auriculares, OBS y la tele con VB-Audio Matrix. Entender ese recorrido de punta a punta es lo primero.`,
+   `Un buen orden para empezar: ${L("03-2-2","Sonar y la cadena de audio")} (el recorrido completo), ${L("03-2-1","VB-Audio Matrix")} (cómo se reparte el sonido) y ${L("03-1-1-4","el audio en OBS")} (niveles y transiciones).`,
+   `Si algo no se escucha en pleno programa, el sonidista es quien lo detecta. Tené cerca la sección de problemas de ${L("03-2-1","VB-Audio Matrix")} y las de ${L("03-1-1-7","OBS")}.`]},
+ cm:{n:"Community Manager",ico:"rol-cm",col:"#ffb020",corto:"Comunicación y redes",
+  bio:"El Community Manager se encarga de dar visibilidad a los programas y mantener el contacto con el público a través de las redes sociales.",
+  hace:["Diseña **flyers** para anunciar los próximos programas.","Prepara **videos publicitarios** para promocionar cada canal.","Busca momentos interesantes de las transmisiones para convertirlos en **clips**.","Mantiene activas la **cuenta general** del Streaming Room y las de cada programa.","Busca **tendencias**, formatos e ideas que puedan funcionar en Reels y TikTok."],
+  mente:"Tiene que aprender a **mirar el contenido desde el lado del público**: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando un video.",
+  aprende:["Diseño de **flyers** y contenido para redes.","Publicación **constante** y antes de cada stream.","Formatos **verticales** para Reels y TikTok.","Armado de **clips** y videos publicitarios."],
+  progs:["instagram","tiktok","canva","drive"],
+  empieza:[`El Community Manager es la cara pública del Streaming Room. La regla de oro del equipo es la <mark>constancia</mark>: se publica <mark>antes de cada stream</mark> para contar de qué se va a hablar, con videos verticales tipo reel que se vean bien.`,
+   `Para empezar, mirá ${L("03-3-1","Instagram y TikTok")}: qué se publica y en qué cuentas. Después conocé el Drive del proyecto, donde están los logos, fondos y recursos (${L("03-1-6","guía del Drive")}).`,
+   `Para el diseño de flyers vas a usar Canva (guía en preparación), y para los videos trabajás junto al editor.`]},
+ editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",
+  bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
+  hace:["Edita **videos publicitarios** en formatos horizontales y verticales.","Crea **resúmenes y clips** a partir de las transmisiones, junto al CM.","Diseña **miniaturas, portadas, logos, overlays** y otros elementos visuales.","Prepara y adapta **imágenes y videos** para las transmisiones o las redes.","Trabaja sobre los **pedidos** del productor y del CM."],
+  mente:"Tiene que **entender qué necesita cada programa** y convertir esas ideas en resultados visuales, cuidando los detalles para que representen la identidad de cada programa.",
+  aprende:["Edición de **video** horizontal y vertical.","Diseño de **miniaturas** y overlays.","Manejo de **DaVinci Resolve, CapCut y GIMP**.","Trabajo con **pedidos** de otros puestos."],
+  progs:["davinci","capcut","gimp","canva","drive"],
+  empieza:[`El editor da forma visual a los programas: <mark>miniaturas, overlays, logos y videos</mark> para las transmisiones y para las redes. Casi todo lo que hace nace de un pedido del productor o del Community Manager.`,
+   `Lo más concreto para arrancar es aprender a hacer una miniatura con GIMP: empezá por ${L("03-4-1-1","qué es GIMP")} y seguí con ${L("03-4-1-6","la miniatura paso a paso")}. Para los videos, mirá la ${L("03-4-2-1","descarga e instalación de DaVinci Resolve")}.`,
+   `Los materiales (logos, fondos, transiciones) están en el Drive del proyecto: ${L("03-1-6","guía del Drive")}.`]}
 };
 
-/* Guías: id -> página interna (guias/<slug>.html) */
 const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","videos":"03-6"};
 const BETA=new Set(["03-1-4","03-1-5","03-1-6","03-1-7","03-3-1","03-4-2-1","03-6"]);
 const GUIAS=Object.fromEntries(Object.entries(GSLUG).map(([id,s])=>[id,{t:GI[s].t,s,b:BETA.has(s)?"primera versión":""}]));
-/* Programas */
-const PROGS = {
- obs:{n:"OBS Studio",ico:"obs",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones.",
-   guias:["obs-inst","obs-que","obs-config","obs-esc","obs-audio","obs-plug","obs-bak","obs-prob"],kw:"transmision en vivo escenas fuentes camara pantalla negra no emite"},
- matrix:{n:"VB-Audio Matrix",ico:"matrix",roles:["productor","sonidista"],que:"Conecta el audio entre programas y equipos.",guias:["matrix"],kw:"audio conexiones no se escucha vban"},
- sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: separa y regula cada fuente de sonido.",guias:["sonar"],kw:"audio volumen micrófono mezcla no se escucha"},
- ssn:{n:"Social Stream Ninja",ico:"ssn",roles:["productor"],que:"Muestra el chat del stream en pantalla.",guias:["ssn"],kw:"chat en pantalla mensajes no aparece el chat"},
- logitune:{n:"Logi Tune",ico:"logitune",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa.",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
- rustdesk:{n:"RustDesk",ico:"rustdesk",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
- drive:{n:"Google Drive",ico:"drive",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están fondos, logos, íconos, sonidos y videos.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
- redragon:{n:"Redragon Stream Station",ico:"redragon",roles:["productor"],que:"Panel de botones físico para controlar OBS (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
- chatlimpio:{n:"Chat Limpio",ico:"chatlimpio",roles:["productor"],que:"Herramienta propia del equipo para el chat.",guias:["chat"],kw:"chat herramienta propia"},
- proyector:{n:"Proyector TV",ico:"proyector",roles:["productor"],que:"Herramienta propia del equipo.",guias:[],kw:"tv proyectar"},
- reloj:{n:"Reloj",ico:"reloj",roles:["productor"],que:"Herramienta propia del equipo.",guias:[],kw:"reloj tiempo"},
- titulos:{n:"Títulos en Vivo",ico:19,roles:["productor"],que:"Herramienta propia para actualizar los títulos durante el programa.",guias:["titulos"],kw:"titulo actualizar texto en pantalla"},
- consolaobs:{n:"ConsolaOBS v1",ico:"consolaobs",roles:["sonidista"],que:"Herramienta propia del equipo.",guias:[],kw:"consola"},
- redes:{n:"Instagram y TikTok",ico:"instagram",roles:["cm"],que:"Las redes con las que se promociona cada stream.",guias:["redes"],kw:"publicar reels videos verticales redes sociales"},
- canva:{n:"Canva",ico:"canva",roles:["cm","editor"],que:"Diseño de flyers y publicaciones.",guias:[],kw:"flyers diseño"},
- davinci:{n:"DaVinci Resolve",ico:"davinci",roles:["editor"],que:"Edición de videos, resúmenes, reels y publicidades.",guias:["davinci-inst"],kw:"editar video descargar instalar"},
- capcut:{n:"CapCut",ico:"capcut",roles:["editor"],que:"Edición de videos, clips y reels.",guias:[],kw:"editar video clips"},
- gimp:{n:"GIMP",ico:"gimp",roles:["editor"],que:"Edición de imágenes: sirve para hacer las miniaturas de los programas.",
-   guias:["gimp-que","gimp-inst","gimp-ui","gimp-basico","gimp-herr","gimp-min1","gimp-min2","gimp-prob"],kw:"miniatura imagen foto editar"}
-};
 
-/* Problemas que ya tienen respuesta en alguna guía */
+const PROGS = {
+ obs:{n:"OBS Studio",ico:"obs",cat:"Producción",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones. Es el corazón del trabajo del productor.",guias:["obs-inst","obs-que","obs-config","obs-esc","obs-audio","obs-plug","obs-bak","obs-prob"],kw:"transmision en vivo escenas fuentes camara pantalla negra no emite"},
+ logitune:{n:"Logi Tune",ico:"logitune",cat:"Producción",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa (brillo, exposición, color).",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
+ redragon:{n:"Redragon Stream Station",ico:"redragon",cat:"Producción",roles:["productor"],que:"El panel de botones físico para controlar OBS sin usar el teclado: cambia escenas, mutea y más (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
+ rustdesk:{n:"RustDesk",ico:"rustdesk",cat:"Producción",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora, por ejemplo desde casa.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
+ drive:{n:"Google Drive",ico:"drive",cat:"Producción",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están los fondos, logos, íconos, sonidos y videos de todos los programas.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
+ matrix:{n:"VB-Audio Matrix",ico:"matrix",cat:"Audio",roles:["productor","sonidista"],que:"Reparte el audio entre micrófonos, auriculares, OBS y la tele.",guias:["matrix"],kw:"audio conexiones no se escucha vban"},
+ sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",cat:"Audio",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: mejora el micrófono y separa cada fuente de sonido.",guias:["sonar"],kw:"audio volumen micrófono mezcla no se escucha"},
+ consolaobs:{n:"ConsolaOBS v1",ico:"consolaobs",cat:"Audio",roles:["sonidista"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"consola"},
+ ssn:{n:"Social Stream Ninja",ico:"ssn",cat:"Chat y herramientas propias",roles:["productor"],que:"Junta el chat de todas las plataformas en un solo lugar para mostrarlo en pantalla.",guias:["ssn"],kw:"chat en pantalla mensajes no aparece el chat"},
+ chatlimpio:{n:"Chat Limpio",ico:"chatlimpio",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo que muestra el chat del directo de forma prolija, en la tele de la sala y en OBS.",guias:["chat"],kw:"chat herramienta propia"},
+ titulos:{n:"Títulos en Vivo",ico:19,cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia para cambiar el título que se ve en pantalla durante el directo.",guias:["titulos"],kw:"titulo actualizar texto en pantalla"},
+ proyector:{n:"Proyector TV",ico:"proyector",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"tv proyectar"},
+ reloj:{n:"Reloj",ico:"reloj",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"reloj tiempo"},
+ davinci:{n:"DaVinci Resolve",ico:"davinci",cat:"Edición y diseño",roles:["editor"],que:"Edición de videos, resúmenes, reels y publicidades.",guias:["davinci-inst"],kw:"editar video descargar instalar"},
+ capcut:{n:"CapCut",ico:"capcut",cat:"Edición y diseño",roles:["editor"],que:"Edición rápida de videos, clips y reels. Guía en preparación.",guias:[],kw:"editar video clips"},
+ gimp:{n:"GIMP",ico:"gimp",cat:"Edición y diseño",roles:["editor"],que:"Edición de imágenes: es el programa con el que se hacen las miniaturas de los programas.",guias:["gimp-que","gimp-inst","gimp-ui","gimp-basico","gimp-herr","gimp-min1","gimp-min2","gimp-prob"],kw:"miniatura imagen foto editar"},
+ canva:{n:"Canva",ico:"canva",cat:"Edición y diseño",roles:["cm","editor"],que:"Diseño de flyers y publicaciones. Guía en preparación.",guias:[],kw:"flyers diseño"},
+ instagram:{n:"Instagram",ico:"instagram",cat:"Redes",roles:["cm"],que:"Red con la que se promociona cada stream: videos verticales tipo reel, publicados antes de cada transmisión.",guias:["redes"],kw:"publicar reels videos verticales redes sociales"},
+ tiktok:{n:"TikTok",ico:"tiktok",cat:"Redes",roles:["cm"],que:"Red para videos verticales cortos. Comparte la guía con Instagram.",guias:["redes"],kw:"publicar videos verticales redes sociales tiktok"}
+};
+const CATS=["Producción","Audio","Chat y herramientas propias","Edición y diseño","Redes"];
+
+/* videos recomendados (de otro canal) por guía */
+const VIDEOS={"03-1-1-1":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-2":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-5":["PYPNOBj_17c","12 herramientas de OBS Studio"],"03-1-4":["H7CM37Mx9c4","Configurá tu webcam paso a paso"],"03-1-7":["iMMYzhM3LGM","Stream Deck: menos clics y más control en vivo (es de Elgato; el de la sala es Redragon)"],"03-1-3":["mdITAeT7tXA","Chat en pantalla con OBS y Social Stream Ninja"]};
+
 const PROBLEMAS = [
  {q:"Una cámara no tiene vista previa en Logi Tune",g:"logitune",k:"camara sin imagen webcam otra aplicacion"},
  {q:"La cámara se ve en Logi Tune pero no en OBS",g:"obs-prob",k:"camara obs no aparece webcam"},
@@ -189,212 +312,245 @@ const PROBLEMAS = [
 ];
 
 /* ================= UTILIDADES ================= */
-const $ = s => document.querySelector(s);
-const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const ico = (n,s) => `<span class="ico ${s?'s':''}"><img src="${ICON(n)}" alt=""></span>`;
-const go = h => { location.hash = h; };
-const pills = ids => ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
+const $=s=>document.querySelector(s);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const md=t=>t.replace(/\*\*([^*]+)\*\*/g,"<mark>$1</mark>");
+const ico=(n,o={})=>`<span class="ico ${o.s?'s ':''}${o.role?'role ':''}${o.xl?'xl':''}"><img src="${ICON(n)}" alt=""></span>`;
+const go=h=>{location.hash=h};
+const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
+const gl=id=>{const g=GUIAS[id];return g?`<a class="guide" href="#guia/${g.s}"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st2">Leer →</span></a>`:""};
+function acc(title,sub,body,o={}){return `<div class="acc ${o.open?'open':''} ${o.cls||''} rv" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}"><button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
+function tg(b){const a=b.parentElement;a.classList.toggle("open");if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
+function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">Ver más →</a>`:`<span class="pill warn">Guía en preparación</span>`;
+ return `<div class="acc sm rv" style="--i:${i%4}"><button class="acc-h" onclick="tg(this)">${ico(P.ico,{s:1})}<span class="tx">${P.n}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div><p class="a">${P.que}</p><p class="a">${ver}</p></div></div></div></div>`}).join("")}
+
+/* ================= BARRA, BUSCADOR, VOLVER ================= */
+const TABS=[["","Inicio"],["proyecto","Conocé el proyecto"],["puestos","Puestos"],["formacion","Formación"]];
+function nav(a){$("#tabs").innerHTML=TABS.map(([h,t])=>`<button class="${a===h?'on':''}" onclick="go('${h}')">${t}</button>`).join("");const on=$("#tabs .on");if(on)on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
+(function(){const t=$("#tabs");let d=false,x=0,s=0,m=false;
+ t.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;d=true;m=false;x=e.clientX;s=t.scrollLeft});
+ addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-x;if(Math.abs(dx)>4){m=true;t.classList.add("drag")}t.scrollLeft=s-dx});
+ addEventListener("pointerup",()=>{d=false;setTimeout(()=>t.classList.remove("drag"),0)});
+ t.addEventListener("click",e=>{if(m){e.stopPropagation();e.preventDefault();m=false}},true);})();
+function back(){if(history.length>1)history.back();else go("")}
+function openS(){$("#so").classList.add("on");$("#q").value="";buscar("");setTimeout(()=>$("#q").focus(),50);
+ $("#sug").innerHTML=["no se escucha","cámara","chat","miniatura","instalar OBS","RustDesk"].map(s=>`<button onclick="$('#q').value='${s}';buscar('${s}')">${s}</button>`).join("")}
+function closeS(){$("#so").classList.remove("on")}
+addEventListener("keydown",e=>{if(e.key==="Escape")closeS();if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();openS()}});
+function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<2){out.innerHTML="";return}
+ const ws=q.split(/\s+/),hit=[],seen=new Set();
+ PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w))){hit.push({t:x.q,s:GSLUG[x.g],tag:"Problema"});seen.add(GSLUG[x.g])}});
+ Object.entries(PROGS).forEach(([id,p])=>{const h=norm(p.n+" "+p.que+" "+p.kw);if(ws.every(w=>h.includes(w)))hit.push({t:p.n,p:id,tag:"Programa",d:p.que})});
+ Object.entries(GI).forEach(([s,g])=>{if(seen.has(s))return;const h=norm(g.t+" "+g.s)+" "+g.x;if(ws.every(w=>h.includes(w)))hit.push({t:g.t,s,tag:"Guía",d:g.s})});
+ out.innerHTML=hit.length?hit.slice(0,9).map(h=>`<a class="res" onclick="closeS()" href="${h.s?'#guia/'+h.s:'#programa/'+h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b>${h.d?`<div class="mut" style="font-size:15px">${h.d}</div>`:""}</a>`).join(""):`<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`}
 
 /* ================= VISTAS ================= */
-function nav(active){
-  const it=[["","Inicio"],["proyecto","Conocé el proyecto"],["formacion","Formación"],["biblioteca","Biblioteca"]];
-  $("#nav").innerHTML = it.map(([h,t])=>`<button class="${active===h?'on':''}" onclick="go('${h}')">${t}</button>`).join("");
-}
-
 function vInicio(){
-  return `<div class="view">
-  <section class="hero"><div>
-    <h1>Somos parte de <span class="grad">algo más grande</span>.</h1>
-    <p class="lead">Un equipo de estudiantes que trabaja en conjunto para crear, producir y transmitir contenido. El Streaming Room es un proyecto creado por la profesora Dalia y llevado adelante por estudiantes de 6° y 7°.</p>
-  </div><img src="img/logo2.png" alt="Streaming Room T3"></section>
+ const marq=Object.values(PROGS).map(p=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
+ return `<div class="view">
+ <section class="story" id="story"><div class="stick">
+   <div class="sbg" id="sbg"></div><div class="sov"></div>
+   <img class="slogo" id="slogo" src="img/logo2.png" alt="Streaming Room T3">
+   <div class="sts">
+     <div class="st" data-s="0"><h1>Somos parte de <span class="grad">algo más grande</span>.</h1></div>
+     <div class="st" data-s="1"><h1>Un equipo de <span class="grad">estudiantes</span>.</h1><p>El Streaming Room es un proyecto creado por la profesora Dalia y llevado adelante por estudiantes de 6° y 7°.</p></div>
+     <div class="st" data-s="2"><h1>Creamos, producimos y <span class="grad">transmitimos</span>.</h1><p>Un espacio donde podés crear programas, compartir tus ideas y aprender a hacer streaming.</p></div>
+   </div>
+   <div class="hint" id="hint">Deslizá para seguir<svg width="26" height="26" viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9l6 6 6-6"/></svg></div>
+ </div></section>
 
-  <div class="q">¿Qué estás buscando?</div>
-  <div class="grid g2">
-    <button class="card big" onclick="go('proyecto')"><span class="tag">Nuevos integrantes</span><h3>Quiero conocer el proyecto</h3><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><div class="go">Empezar →</div></button>
-    <button class="card big" onclick="go('formacion')"><span class="tag">Integrantes actuales</span><h3>Ya soy parte del equipo</h3><p class="mut">Aprendé a desempeñar tu puesto, consultá tutoriales y mejorá tus conocimientos.</p><div class="go">Entrar →</div></button>
-  </div>
+ <div class="wrap" data-h="300">
+   <div class="rv"><span class="kicker">Empezá por acá</span><h2 class="t">¿Qué estás <span class="grad">buscando</span>?</h2></div>
+   <div class="grid g2">
+     <button class="pic rvl" style="--c:#2f8cff" onclick="go('proyecto')"><img class="bg" src="img/web/set-azul.webp" alt=""><div class="in"><span class="tag">Nuevos integrantes</span><h2 style="margin:0 0 6px;font-size:34px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
+     <button class="pic rvr" style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><span class="tag">Integrantes actuales</span><h2 style="margin:0 0 6px;font-size:34px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
+   </div>
+ </div>
 
-  <div class="q">¿Tenés un problema ahora mismo?</div>
-  ${buscador()}
-  <div class="teacher"><div><b>¿Sos docente?</b><div class="mut">Materiales de apoyo para acompañar la formación cuando no hay estudiantes de 7.º disponibles.</div></div><button class="btn ghost" onclick="go('docentes')">Acceso para docentes</button></div>
-  </div>`;
+ <div class="wrap" data-h="330" style="margin-top:70px"><div class="rv"><span class="kicker" style="--c:#ffb020">Lo que usamos</span><h2 class="t">Programas y <span class="grad">herramientas</span></h2></div></div>
+ <div class="mq"><div class="tr">${marq}${marq}</div></div>
+ </div>`;
 }
 
 function vProyecto(){
-  return `<div class="view">
-  <h1>Conocé el <span class="grad">Streaming Room</span></h1>
-  <p class="lead">Es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming. La idea es que los propios estudiantes puedan crear y llevar adelante sus canales.</p>
+ const chain=Object.entries(ROLES).map(([k,r],i)=>`<div class="node rv" style="--i:${i};--c:${r.col}">${ico(r.ico,{role:1})}${r.n}</div>${i<3?'<div class="lk"></div>':''}`).join("");
+ const aprende=["Manejar transmisiones","Trabajar con sonido","Editar videos","Diseñar contenido","Manejar redes sociales","Trabajar en equipo"].map((t,i)=>`<span class="chip rv" style="--i:${i}">${t}</span>`).join("");
+ return `<div class="view">
+ <div class="wrap" data-h="225" style="padding-top:36px">
+   <div class="rv"><span class="kicker">Nuevos integrantes</span><h1 class="t">Conocé el <span class="grad">Streaming Room</span></h1><p class="lead">Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p></div>
+   <div class="grid g2" style="margin-top:34px">
+     <div class="pic rvl" style="min-height:380px"><img class="bg" src="img/web/set-azul.webp" alt=""><div class="in"><span class="tag">El proyecto</span><h3 style="font-size:28px">Los propios estudiantes llevan adelante sus canales</h3><p class="mut">Creado por la profesora Dalia y sostenido por estudiantes de 6° y 7°.</p></div></div>
+     <div class="card rvr" style="--c:#8a3cff"><span class="kicker" style="--c:#8a3cff">Aprendés</span><h3 style="font-size:28px;margin-bottom:14px">¿Qué podés aprender?</h3><div class="chips">${aprende}</div><p style="margin-top:18px" class="mut">Y también ganás <mark>experiencia</mark>, desarrollás tus propias ideas y llevás adelante un <mark>proyecto real</mark>. Todo lo que aprendas y aportes forma parte de tu experiencia dentro del Streaming Room.</p></div>
+   </div>
+ </div>
+ <div class="wrap" data-h="300" style="margin-top:70px">
+   <div class="rv"><span class="kicker" style="--c:#ff2d6f">El equipo</span><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p></div>
+   <div class="chain">${chain}</div>
+ </div>
+ <div class="wrap" data-h="330" style="margin-top:50px">
+   <div class="pic rv" style="min-height:300px"><img class="bg" src="img/web/radio.webp" alt=""><div class="in"><h2 style="margin:0 0 8px;font-size:clamp(28px,4vw,44px);font-weight:900">¿Cuál es tu lugar en el equipo?</h2><p class="mut">Conocé los cuatro puestos y elegí el que más te interese.</p><span class="go" onclick="go('puestos')">Conocé nuestros puestos →</span></div></div>
+ </div></div>`;
+}
 
-  <h2>¿Qué podés aprender?</h2>
-  <p>Manejar transmisiones, trabajar con sonido, editar videos, diseñar contenido, manejar redes sociales y trabajar en equipo. Y también ganar experiencia, desarrollar tus propias ideas y llevar adelante un proyecto real.</p>
-
-  <h2>¿Cómo trabajamos?</h2>
-  <p class="mut">Detrás de cada transmisión hay un equipo. Cada uno cumple una función y todos trabajan por un objetivo común.</p>
-
-  <h2>Conocé nuestros puestos</h2>
-  <p class="mut">Elegí el que más te interese.</p>
-  <div class="grid g4">${Object.entries(ROLES).map(([k,r])=>`
-    <button class="card" onclick="go('puesto/${k}')"><div class="row">${ico(r.ico)}<div><h3>${r.n}</h3><div class="mut">${r.corto}</div></div></div></button>`).join("")}</div>
-  </div>`;
+function vPuestos(){
+ const rows=Object.entries(ROLES).map(([k,r],i)=>acc(r.n,r.corto,`<p class="a">${r.bio}</p><p class="a"><button class="btn" onclick="go('puesto/${k}')">Conocer este puesto →</button></p>`,{ico:ico(r.ico,{role:1}),c:r.col,i})).join("");
+ return `<div class="view"><div class="wrap" data-h="300" style="padding-top:36px">
+  <div class="rv"><span class="kicker" style="--c:#ff2d6f">Cuatro puestos</span><h1 class="t">Conocé nuestros <span class="grad">puestos</span></h1><p class="lead">Elegí el que más te interese. Tocá un puesto para ver de qué se trata.</p></div>
+  <div style="margin-top:30px">${rows}</div></div></div>`;
 }
 
 function vPuesto(k){
-  const r=ROLES[k]; if(!r) return vProyecto();
-  return `<div class="view">
-  <div class="crumb"><button onclick="go('proyecto')">Conocé el proyecto</button> / ${r.n}</div>
-  <div class="row" style="gap:18px;margin-bottom:12px">${ico(r.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${r.n}</h1><div class="mut">${r.corto}</div></div></div>
-  <p class="lead">${r.bio}</p>
-
-  <div class="grid g2" style="margin-top:20px">
-    <div class="panel" style="margin:0"><h3>¿Qué vas a hacer?</h3><ul class="ck">${r.hace.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-    <div class="panel" style="margin:0"><h3>¿Qué vas a aprender?</h3><ul class="ck">${r.aprende.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-  </div>
-
-  <h2>¿Qué te gustaría conocer?</h2>
-  <div class="opts">
-    <div class="opt" onclick="tog('d-prog')"><h3>Programas que utiliza</h3><div class="mut">Las herramientas del puesto.</div></div>
-    <div class="opt" onclick="tog('d-mente')"><h3>Qué mentalidad necesita</h3><div class="mut">Cómo tiene que pensar quien ocupa el puesto.</div></div>
-    <div class="opt" onclick="tog('d-faq')"><h3>Preguntas frecuentes</h3><div class="mut">Dudas habituales antes de incorporarse.</div></div>
-    <div class="opt" onclick="tog('d-quiero')"><h3>¿Te interesa este puesto?</h3><div class="mut">Cómo empezar.</div></div>
-  </div>
-
-  <div id="d-prog" class="panel" hidden><h3>Programas que utiliza</h3><div class="grid g4">${r.progs.map(p=>`<div class="card" style="padding:12px"><div class="row">${ico(PROGS[p].ico,1)}<b>${PROGS[p].n}</b></div></div>`).join("")}</div></div>
-  <div id="d-mente" class="panel" hidden><h3>¿Qué mentalidad necesita?</h3><p>${r.mente}</p></div>
-  <div id="d-faq" class="panel" hidden><h3>Preguntas frecuentes</h3><p class="mut">A completar con el equipo: las dudas que más se repiten antes de sumarse.</p></div>
-  <div id="d-quiero" class="panel" hidden><h3>¿Te interesa este puesto?</h3><p class="mut">A completar: cómo se suma una persona nueva y qué necesita.</p><button class="btn" onclick="go('formacion/${k}')">Ver cómo se aprende este puesto</button></div>
-  </div>`;
+ const r=ROLES[k];if(!r)return vPuestos();
+ const li=a=>`<ul class="ck">${a.map((x,i)=>`<li style="--i:${i}">${md(x)}</li>`).join("")}</ul>`;
+ return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
+  <div class="rhero"><div class="row rv">${ico(r.ico,{role:1,xl:1})}<div style="flex:1;min-width:260px"><span class="kicker">Puesto</span><h1 class="t" style="margin:0">${r.n}</h1><div class="lead" style="margin-top:6px">${r.corto}</div></div></div>
+  <p class="lead rv" style="margin-top:22px;--i:1;max-width:760px;color:#fff">${md(r.bio)}</p></div>
+  <div class="accgrid" style="margin-top:14px">
+   ${acc("¿Qué vas a hacer?","Las tareas del puesto",li(r.hace),{c:r.col,i:0})}
+   ${acc("¿Qué vas a aprender?","Lo que te llevás",li(r.aprende),{c:r.col,i:1})}
+   ${acc("¿Qué mentalidad necesita?","Cómo tiene que pensar",`<p class="a">${md(r.mente)}</p>`,{c:r.col,i:2})}
+   ${acc("Programas que utiliza","Tocá uno para conocerlo",progRows(r.progs,k),{c:r.col,i:3})}
+   ${acc("Preguntas frecuentes","Dudas antes de sumarte",`<p class="a mut">Todavía no hay preguntas cargadas. Las vamos a sumar con las dudas del equipo.</p>`,{c:r.col,i:4})}
+   ${acc("¿Te interesa este puesto?","Cómo seguir",`<p class="a">Si te interesa, mirá cómo se aprende este puesto paso a paso.</p><p class="a"><button class="btn" onclick="go('formacion/${k}')">Ver cómo se aprende →</button></p>`,{c:r.col,i:5})}
+  </div></div></div>`;
 }
 
 function vFormacion(){
-  return `<div class="view">
-  <h1><span class="grad">Centro de formación</span></h1>
-  <p class="lead">Seleccioná tu puesto para acceder a los materiales correspondientes.</p>
-  <div class="grid g2" style="margin-top:20px">${Object.entries(ROLES).map(([k,r])=>`
-    <button class="card big" onclick="go('formacion/${k}')"><div class="row">${ico(r.ico)}<div><h3>${r.n}</h3><div class="mut">${r.corto}</div></div></div><div class="go">Acceder →</div></button>`).join("")}</div>
-  </div>`;
+ const cards=Object.entries(ROLES).map(([k,r],i)=>`<button class="card rv" style="--c:${r.col};--i:${i}" onclick="pick(this,'${k}')"><div class="row">${ico(r.ico,{role:1})}<div><h3 style="font-size:24px">${r.n}</h3><div class="mut">${r.corto}</div></div></div><span class="go" style="background:${r.col}">Acceder →</span></button>`).join("");
+ return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px">
+  <div class="rv"><span class="kicker" style="--c:#2fd08a">Integrantes actuales</span><h1 class="t">Centro de <span class="grad">formación</span></h1>
+  <p class="lead">Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.</p></div>
+  <div class="grid g2" id="fcards" style="margin-top:30px">${cards}</div>
+  <div class="card rv" style="margin-top:34px;--c:#8a3cff"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3>¿Ya sabés lo básico?</h3><p class="mut" style="margin:0">Buscá cualquier programa en la biblioteca, sin pasar por un puesto.</p></div><button class="btn ghost" onclick="go('biblioteca')">Biblioteca de programas →</button></div></div>
+ </div></div>`;
 }
-
-function guideLink(id){
-  const g=GUIAS[id]; if(!g) return "";
-  return `<a class="guide" href="#guia/${g.s}"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st">Leer →</span></a>`;
-}
+function pick(b,k){const g=$("#fcards");g.querySelectorAll(".card").forEach(c=>{if(c!==b){c.style.transition=".35s";c.style.opacity=0;c.style.transform="scale(.9)"}});b.style.transition=".45s";b.style.transform="translateX(-30px) scale(1.04)";setTimeout(()=>go("formacion/"+k),380)}
 
 function vFormPuesto(k){
-  const r=ROLES[k]; if(!r) return vFormacion();
-  return `<div class="view">
-  <div class="crumb"><button onclick="go('formacion')">Formación</button> / ${r.n}</div>
-  <div class="row" style="gap:18px;margin-bottom:18px">${ico(r.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${r.n}</h1><div class="mut">${r.corto}</div></div></div>
-
-  <h2>1. Empezar por acá</h2>
-  <p class="mut">Lo básico para comenzar en el puesto.</p>
-  <div class="panel" style="margin-top:0">
-    ${r.inicio.map(guideLink).join("")}
-    ${r.extra?`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st">Se abre en Google Docs ↗</span></a>`:""}
-    <details style="margin-top:10px"><summary>Qué hace el puesto</summary><div class="in"><ul class="ck">${r.hace.map(x=>`<li>${x}</li>`).join("")}</ul></div></details>
-  </div>
-
-  <h2>2. Programas y herramientas</h2>
-  <div class="grid g4">${r.progs.map(p=>`<button class="card" onclick="go('programa/${p}/${k}')"><div class="row">${ico(PROGS[p].ico,1)}<div><b>${PROGS[p].n}</b>${PROGS[p].guias.length?"":`<div class="mut" style="font-size:12px">En preparación</div>`}</div></div></button>`).join("")}</div>
-
-  <h2 class="row" style="gap:12px">${ico("ayuda",1)}3. Ayuda y resolución de problemas</h2>
-  <p class="mut">Buscá lo que te está pasando.</p>
-  ${buscador(k)}
-  </div>`;
+ const r=ROLES[k];if(!r)return vFormacion();
+ const li=a=>`<ul class="ck">${a.map((x,i)=>`<li style="--i:${i}">${md(x)}</li>`).join("")}</ul>`;
+ return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
+  <div class="mut" style="margin-bottom:10px"><a href="#formacion" style="color:#9fd0ff">Formación</a> / ${r.n}</div>
+  <div class="row rv">${ico(r.ico,{role:1,xl:1})}<div><span class="kicker">Formación</span><h1 class="t" style="margin:0">${r.n}</h1></div></div>
+  <div style="margin-top:26px;max-width:780px"><h2 class="t rv" style="font-size:clamp(26px,4vw,40px)">Cómo <span class="grad">empezar</span></h2>${r.empieza.map((p,i)=>`<p class="rv lead" style="--i:${i};font-size:19px;color:#fff;max-width:none">${p}</p>`).join("")}</div>
+  <div style="margin-top:26px">
+   ${acc("¿Qué hace el puesto?","Las tareas principales",li(r.hace),{c:r.col})}
+   ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(r.extra?`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`:""),{c:r.col,open:1})}
+  </div></div></div>`;
 }
 
 function vBiblioteca(){
-  const f=window.__f||"";
-  const list=Object.entries(PROGS).filter(([,p])=>!f||p.roles.includes(f));
-  return `<div class="view">
-  <h1><span class="grad">Biblioteca</span> de programas</h1>
-  <p class="lead">Cada programa tiene su guía, sin repetirse. Se muestra a qué puestos le sirve.</p>
-  ${buscador()}
-  <a class="guide" href="#guia/03-6" style="margin-top:14px"><b>▶ Videos recomendados</b><span class="st">Tutoriales que vio el equipo →</span></a>
-  <div class="filters"><button class="${!f?'on':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="${f===k?'on':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
-  <div class="grid g4" style="margin-top:12px">${list.map(([id,p])=>`
-    <button class="card" onclick="go('programa/${id}')"><div class="row">${ico(p.ico)}<div><h3>${p.n}</h3><div class="pills" style="margin:0">${pills(p.roles)}</div></div></div></button>`).join("")}</div>
-  </div>`;
+ const f=window.__f||"";
+ const sec=CATS.map((c,i)=>{const list=Object.entries(PROGS).filter(([,p])=>p.cat===c&&(!f||p.roles.includes(f)));if(!list.length)return"";
+  return acc(c,list.length+" programas",`<div class="grid g3">${list.map(([id,p])=>`<a class="card" style="padding:16px;text-decoration:none" href="#programa/${id}"><div class="row">${ico(p.ico,{s:1})}<div><b>${p.n}</b>${p.guias.length?"":`<div class="mut" style="font-size:13px">En preparación</div>`}</div></div></a>`).join("")}</div>`,{open:i===0,i})}).join("");
+ return `<div class="view"><div class="wrap" data-h="270" style="padding-top:36px">
+  <div class="rv"><span class="kicker" style="--c:#ffb020">Para consultar</span><h1 class="t"><span class="grad">Biblioteca</span> de programas</h1><p class="lead">Cada programa tiene su guía, sin repetirse. Filtrá por puesto o abrí una categoría.</p></div>
+  <div class="chips" style="margin:22px 0"><button class="chip" style="${!f?'background:var(--grad)':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="chip" style="${f===k?'background:var(--grad)':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
+  ${sec}
+  <a class="guide" href="#guia/03-6" style="margin-top:20px"><b>▶ Videos recomendados</b><span class="st2">Tutoriales que vio el equipo →</span></a>
+ </div></div>`;
 }
-function filt(f){window.__f=f;route();}
+function filt(f){window.__f=f;route(true)}
 
-function vPrograma(id,from){
-  const p=PROGS[id]; if(!p) return vBiblioteca();
-  const back = from&&ROLES[from] ? `<button onclick="go('formacion/${from}')">${ROLES[from].n}</button> / ` : `<button onclick="go('biblioteca')">Biblioteca</button> / `;
-  return `<div class="view">
-  <div class="crumb">${back}${p.n}</div>
-  <div class="row" style="gap:18px">${ico(p.ico)}<div><h1 style="margin:0;font-size:clamp(28px,4vw,42px)">${p.n}</h1><div class="pills">${pills(p.roles)}</div></div></div>
-  <p class="lead" style="margin-top:16px">${p.que}</p>
-  <h2>Guías</h2>
-  <div class="panel" style="margin-top:0">${p.guias.length?p.guias.map(guideLink).join(""):`<p class="mut" style="margin:0">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
-  </div>`;
+function vPrograma(id,ctx){
+ const p=PROGS[id];if(!p)return vBiblioteca();
+ const rel=ctx&&ROLES[ctx]?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
+ const c=ctx&&ROLES[ctx]?ROLES[ctx].col:"#2f8cff";
+ return `<div class="view" style="--c:${c}"><div class="wrap" data-h="225" style="padding-top:30px">
+  <div class="mut" style="margin-bottom:10px">${rel}${p.n}</div>
+  <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
+  <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
+  <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
+  <div>${p.guias.length?p.guias.map((i,n)=>`<div class="rv" style="--i:${n}">${gl(i)}</div>`).join(""):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
+ </div></div>`;
 }
 
+/* ---- guia ---- */
+function enhance(html){
+ const d=document.createElement("div");d.innerHTML=html;
+ d.querySelectorAll(".prob").forEach(pb=>{const h=pb.querySelector("h4");const t=h?h.innerHTML:"Problema";if(h)h.remove();const w=document.createElement("div");w.innerHTML=acc(t,"",pb.innerHTML,{cls:"sm"}).replace(" rv","");pb.replaceWith(w.firstElementChild)});
+ const out=[],kids=[...d.childNodes];let intro="",cur=null;
+ for(const k of kids){
+  if(k.nodeType===1&&k.tagName==="H2"){cur={id:k.id,t:k.innerHTML,h:""};out.push(cur)}
+  else if(cur)cur.h+=k.outerHTML||k.textContent;else intro+=k.outerHTML||k.textContent}
+ const menu=out.length>1?`<div class="rv"><h3 style="font-size:24px;margin-top:6px">¿Qué estás buscando?</h3><div class="menu">${out.map((s,i)=>`<button onclick="openSec('${s.id}')"><span class="n">${i+1}</span><span>${s.t.replace(/^\d+\.\s*/,"")}</span></button>`).join("")}</div></div>`:"";
+ const secs=out.map(s=>acc(s.t.replace(/^\d+\.\s*/,""),"",s.h,{c:"#2f8cff"}).replace('<div class="acc ','<div id="'+s.id+'" class="acc ')).join("");
+ return {intro,menu,secs};
+}
+function openSec(id){const e=document.getElementById(id);if(!e)return;e.classList.add("open");e.querySelectorAll("li,p.a").forEach((x,i)=>x.style.setProperty("--i",Math.min(i,8)));e.scrollIntoView({behavior:"smooth",block:"start"})}
+function allSecs(o){document.querySelectorAll(".doc>.acc").forEach(a=>a.classList.toggle("open",o))}
+function vid(slug){const v=VIDEOS[slug];if(!v)return"";return `<div class="vid rv" onclick="playV(this,'${v[0]}')"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><div class="pl"><i></i></div></div><div class="vcap">▶ Video recomendado: ${v[1]}. Es de otro canal (Luces, Cámara, Aprendo), no del Streaming Room.</div>`}
+function playV(e,id){e.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;e.onclick=null}
 async function vGuia(slug,ctx){
-  const g=GI[slug]; if(!g) return vBiblioteca();
-  const gid=Object.keys(GSLUG).find(k=>GSLUG[k]===slug);
-  const pid=Object.keys(PROGS).find(p=>PROGS[p].guias.includes(gid));
-  const P=pid?PROGS[pid]:null;
-  const sibs=P?P.guias.map(i=>GSLUG[i]):[];
-  const ix=sibs.indexOf(slug), prev=sibs[ix-1], next=sibs[ix+1];
-  const from=ctx&&ROLES[ctx]?`<button onclick="go('formacion/${ctx}')">${ROLES[ctx].n}</button> / `:`<button onclick="go('biblioteca')">Biblioteca</button> / `;
-  let body;
-  try{const r=await fetch("guias/"+slug+".html");if(!r.ok)throw 0;body=await r.text();}catch(e){body='<div class="box pend"><p><b>No se pudo cargar</b> Abrí la página desde el sitio publicado (no como archivo suelto).</p></div>';}
-  return `<div class="view">
-  <div class="crumb"><button onclick="history.back()">← Volver</button> · ${from}${P?`<button onclick="go('programa/${pid}${ctx?'/'+ctx:''}')">${P.n}</button> / `:""}${g.t}</div>
-  <h1 style="font-size:clamp(28px,4vw,44px)">${g.t}</h1><p class="lead">${g.s}</p>
-  <div class="gl">
-    <aside class="toc"><b>En esta página</b>${g.toc.map(t=>`<a onclick="sc('${t.id}')">${t.t}</a>`).join("")}</aside>
-    <article class="doc">${body}
-      <div class="pn">${prev?`<a href="#guia/${prev}${ctx?'/'+ctx:''}">← ${GI[prev].t}</a>`:"<span></span>"}${next?`<a href="#guia/${next}${ctx?'/'+ctx:''}">${GI[next].t} →</a>`:"<span></span>"}</div>
-      ${P&&sibs.length>1?`<div class="panel"><h3>Más de ${P.n}</h3>${P.guias.map(i=>`<a class="guide ${GSLUG[i]===slug?'off':''}" href="#guia/${GSLUG[i]}${ctx?'/'+ctx:''}"><b>${GUIAS[i].t}</b></a>`).join("")}</div>`:""}
-    </article>
-  </div></div>`;
+ const g=GI[slug];if(!g)return vBiblioteca();
+ const gid=Object.keys(GSLUG).find(k=>GSLUG[k]===slug);
+ const pid=Object.keys(PROGS).find(p=>PROGS[p].guias.includes(gid));const P=pid?PROGS[pid]:null;
+ const sibs=P?P.guias.map(i=>GSLUG[i]):[];const ix=sibs.indexOf(slug),prev=sibs[ix-1],next=sibs[ix+1];
+ let body;try{const r=await fetch("guias/"+slug+".html");if(!r.ok)throw 0;body=await r.text()}catch(e){body='<div class="box pend"><p><b>No se pudo cargar</b> Abrí la página desde el sitio publicado (no como archivo suelto).</p></div>'}
+ const e=enhance(body);
+ const from=ctx&&ROLES[ctx]?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
+ const hue=Array.from(slug).reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360;
+ return `<div class="view"><div class="wrap" data-h="${hue}" style="padding-top:26px;max-width:900px">
+  <div class="mut" style="margin-bottom:8px">${from}${P?`<a href="#programa/${pid}${ctx?'/'+ctx:''}" style="color:#9fd0ff">${P.n}</a> / `:""}${g.t}</div>
+  ${vid(slug)}
+  <h1 class="t rv" style="font-size:clamp(32px,6vw,58px)">${g.t}</h1><p class="lead rv" style="--i:1">${g.s}</p>
+  <div class="doc">${e.intro}${e.menu}
+   ${e.secs?`<div class="tools"><button onclick="allSecs(true)">Abrir todo</button><button onclick="allSecs(false)">Cerrar todo</button></div>`:""}
+   ${e.secs}
+  </div>
+  <div class="pn">${prev?`<a href="#guia/${prev}${ctx?'/'+ctx:''}">← ${GI[prev].t}</a>`:"<span></span>"}${next?`<a href="#guia/${next}${ctx?'/'+ctx:''}">${GI[next].t} →</a>`:"<span></span>"}</div>
+  ${P&&sibs.length>1?acc("Más de "+P.n,"Las otras guías del programa",P.guias.map(i=>`<a class="guide ${GSLUG[i]===slug?'off':''}" href="#guia/${GSLUG[i]}${ctx?'/'+ctx:''}"><b>${GUIAS[i].t}</b></a>`).join(""),{}):""}
+ </div></div>`;
 }
-function sc(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
-function zoom(img){const o=document.createElement("div");o.className="zoom";o.innerHTML='<img src="'+img.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o);}
+function zoom(img){const o=document.createElement("div");o.className="zoom";o.innerHTML='<img src="'+img.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o)}
 
-function vDocentes(){
-  return `<div class="view">
-  <h1>Acceso para <span class="grad">docentes</span></h1>
-  <p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p>
-  <div class="panel"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#8cc0ff">Biblioteca</a> están pensadas para que alguien las pueda seguir paso a paso sin saber el tema.</p></div>
-  </div>`;
-}
+function vDocentes(){return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px"><span class="kicker">Docentes</span><h1 class="t">Acceso para <span class="grad">docentes</span></h1><p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p><div class="card" style="margin-top:20px"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#9fd0ff">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.</p></div></div></div>`}
 
-/* ================= BUSCADOR ================= */
-function buscador(){
-  return `<div class="search"><span>🔎</span><input id="q" placeholder="Escribí tu problema: «no se escucha», «cámara», «chat»…" oninput="buscar(this.value)"><span id="qn" class="pill"></span></div><div id="res"></div>`;
+/* ================= ANIMACIONES DE SCROLL ================= */
+let io,io2;
+function setupFx(){
+ if(io)io.disconnect();if(io2)io2.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1,rootMargin:"0px 0px -30px 0px"});
+ document.querySelectorAll(".rv,.rvl,.rvr").forEach(e=>io.observe(e));
+ io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const h=e.target.dataset.h;if(h)document.documentElement.style.setProperty("--h",h)}}),{threshold:.3});
+ document.querySelectorAll("[data-h]").forEach(e=>io2.observe(e));
 }
-function buscar(v){
-  const q=norm(v).trim(), out=$("#res");
-  if(q.length<2){out.innerHTML="";return;}
-  const ws=q.split(/\s+/), hit=[], seen=new Set();
-  PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w))){hit.push({t:x.q,s:GSLUG[x.g],tag:"Problema"});seen.add(GSLUG[x.g]);}});
-  Object.entries(PROGS).forEach(([id,p])=>{const h=norm(p.n+" "+p.que+" "+p.kw);if(ws.every(w=>h.includes(w)))hit.push({t:p.n,p:id,tag:"Programa"});});
-  Object.entries(GI).forEach(([s,g])=>{if(seen.has(s))return;const h=norm(g.t+" "+g.s)+" "+g.x;if(ws.every(w=>h.includes(w)))hit.push({t:g.t,s,tag:"Guía",d:g.s});});
-  out.innerHTML = hit.length ? hit.slice(0,8).map(h=>h.s?`<a class="res" href="#guia/${h.s}"><span class="pill">${h.tag}</span> <b>${h.t}</b><div class="mut" style="font-size:14px">${h.d||("Guía: "+GI[h.s].t)}</div></a>`
-    :`<a class="res" href="#programa/${h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b></a>`).join("")
-    : `<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`;
+function onScroll(){
+ const y=scrollY,H=document.documentElement.scrollHeight-innerHeight;
+ $("#prog").style.width=(H>0?y/H*100:0)+"%";
+ const s=$("#story");if(!s)return;
+ const p=Math.min(1,Math.max(0,(y-s.offsetTop)/(s.offsetHeight-innerHeight)));
+ const mob=innerWidth<760;
+ const sc=1.15-.6*p,tx=mob?0:-p*Math.min(innerWidth*.26,300),ty=mob?-p*innerHeight*.22:0;
+ $("#slogo").style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(${p*-8}deg)`;
+ $("#sbg").style.transform=`translateY(${p*-60}px) scale(${1+p*.15})`;
+ const idx=p<.28?0:p<.62?1:2;document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",+e.dataset.s===idx));
+ $("#hint").style.opacity=p<.05?1:0;
+ if(p<.98)document.documentElement.style.setProperty("--h",225+p*140);
 }
+addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
 
 /* ================= RUTAS ================= */
-function tog(id){const e=$("#"+id);const o=!e.hidden;document.querySelectorAll(".panel[id^=d-]").forEach(x=>x.hidden=true);e.hidden=o;if(!o)e.scrollIntoView({behavior:"smooth",block:"nearest"});}
-async function route(){
-  const [a,b,c]=(location.hash.slice(1)||"").split("/");
-  let h="",n=a||"";
-  if(!a) h=vInicio();
-  else if(a==="proyecto"){h=vProyecto();}
-  else if(a==="puesto"){h=vPuesto(b);n="proyecto";}
-  else if(a==="formacion"){h=b?vFormPuesto(b):vFormacion();}
-  else if(a==="biblioteca"){h=vBiblioteca();}
-  else if(a==="programa"){h=vPrograma(b,c);n=c?"formacion":"biblioteca";}
-  else if(a==="guia"){h=await vGuia(b,c);n=c?"formacion":"biblioteca";}
-  else if(a==="docentes"){h=vDocentes();n="";}
-  else h=vInicio();
-  $("#app").innerHTML=h; nav(n); window.scrollTo(0,0);
+async function route(keep){
+ const [a,b,c]=(location.hash.slice(1)||"").split("/");
+ let h="",n=a||"";
+ if(!a)h=vInicio();
+ else if(a==="proyecto")h=vProyecto();
+ else if(a==="puestos")h=vPuestos();
+ else if(a==="puesto"){h=vPuesto(b);n="puestos"}
+ else if(a==="formacion"){h=b?vFormPuesto(b):vFormacion()}
+ else if(a==="biblioteca"){h=vBiblioteca();n="formacion"}
+ else if(a==="programa"){h=vPrograma(b,c);n="formacion"}
+ else if(a==="guia"){h=await vGuia(b,c);n="formacion"}
+ else if(a==="docentes"){h=vDocentes();n="docentes"}
+ else h=vInicio();
+ $("#app").innerHTML=h;nav(n);
+ $("#back").style.display=a?"block":"none";
+ if(!keep)window.scrollTo(0,0);
+ const f=document.querySelector("[data-h]");document.documentElement.style.setProperty("--h",f?f.dataset.h:225);
+ setupFx();onScroll();
 }
-addEventListener("hashchange",route); route();
+addEventListener("hashchange",()=>route());route();
 </script>
 </body>
 </html>
