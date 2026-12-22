@@ -294,12 +294,12 @@ const ROLES = {
    `Los materiales (logos, fondos, transiciones) están en el Drive del proyecto: ${L("03-1-6","guía del Drive")}.`]}
 };
 
-const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","videos":"03-6"};
+const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","obs-multi":"03-1-1-8","obs-plug2":"03-1-1-9","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","videos":"03-6"};
 const BETA=new Set(["03-1-4","03-1-5","03-1-6","03-1-7","03-3-1","03-4-2-1","03-6"]);
 const GUIAS=Object.fromEntries(Object.entries(GSLUG).map(([id,s])=>[id,{t:GI[s].t,s,b:BETA.has(s)?"primera versión":""}]));
 
 const PROGS = {
- obs:{n:"OBS Studio",ico:"obs",cat:"Producción",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones. Es el corazón del trabajo del productor.",guias:["obs-inst","obs-que","obs-config","obs-esc","obs-audio","obs-plug","obs-bak","obs-prob"],kw:"transmision en vivo escenas fuentes camara pantalla negra no emite"},
+ obs:{n:"OBS Studio",ico:"obs",cat:"Producción",roles:["productor","sonidista"],que:"El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones. Es el corazón del trabajo del productor.",guias:["obs-inst","obs-que","obs-config","obs-esc","obs-audio","obs-plug","obs-bak","obs-prob","obs-multi","obs-plug2"],kw:"transmision en vivo escenas fuentes camara pantalla negra no emite"},
  logitune:{n:"Logi Tune",ico:"logitune",cat:"Producción",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa (brillo, exposición, color).",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
  redragon:{n:"Redragon Stream Station",ico:"redragon",cat:"Producción",roles:["productor"],que:"El panel de botones físico para controlar OBS sin usar el teclado: cambia escenas, mutea y más (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
  rustdesk:{n:"RustDesk",ico:"rustdesk",cat:"Producción",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora, por ejemplo desde casa.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
@@ -370,8 +370,9 @@ function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<2){out.inner
  const ws=q.split(/\s+/),hit=[],seen=new Set();
  PROBLEMAS.forEach(x=>{const h=norm(x.q+" "+x.k);if(ws.every(w=>h.includes(w))){hit.push({t:x.q,s:GSLUG[x.g],tag:"Problema"});seen.add(GSLUG[x.g])}});
  Object.entries(PROGS).forEach(([id,p])=>{const h=norm(p.n+" "+p.que+" "+p.kw);if(ws.every(w=>h.includes(w)))hit.push({t:p.n,p:id,tag:"Programa",d:p.que})});
+ Object.entries(GI).forEach(([s,g])=>{[...(g.toc||[]).map(x=>({id:x.id,t:x.t})),...(g.subs||[])].forEach(x=>{if(hit.length<30&&ws.every(w=>norm(x.t.replace(/^\d+\.\s*/,"")).includes(w)))hit.push({t:x.t.replace(/^\d+\.\s*/,""),s,sec:x.id,tag:"Sección",d:g.t})})});
  Object.entries(GI).forEach(([s,g])=>{if(seen.has(s))return;const h=norm(g.t+" "+g.s)+" "+g.x;if(ws.every(w=>h.includes(w)))hit.push({t:g.t,s,tag:"Guía",d:g.s})});
- out.innerHTML=hit.length?hit.slice(0,9).map(h=>`<a class="res" onclick="closeS()" href="${h.s?'#guia/'+h.s:'#programa/'+h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b>${h.d?`<div class="mut" style="font-size:15px">${h.d}</div>`:""}</a>`).join(""):`<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`}
+ out.innerHTML=hit.length?hit.slice(0,9).map(h=>`<a class="res" onclick="closeS()" href="${h.s?'#guia/'+h.s+(h.sec?'/-/'+h.sec:''):'#programa/'+h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b>${h.d?`<div class="mut" style="font-size:15px">${h.d}</div>`:""}</a>`).join(""):`<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`}
 
 /* ================= VISTAS ================= */
 const BN=(img,kick,title,txt,c)=>`<div class="banner rv" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
@@ -529,7 +530,21 @@ async function vGuia(slug,ctx){
 }
 function zoom(img){const o=document.createElement("div");o.className="zoom";o.innerHTML='<img src="'+img.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o)}
 
-function vDocentes(){return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px"><span class="kicker">Docentes</span><h1 class="t">Acceso para <span class="grad">docentes</span></h1><p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p><div class="card" style="margin-top:20px"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#9fd0ff">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.</p></div></div></div>`}
+
+const DRV={"00":["00 - Plan general del proyecto","1-qUUSk7HqoqfuR4eO72_6dgXATX-eDNSpVwaR7aAHSI"],"01":["01 - Introducción al Streaming Room","19tYhYY5CK-U9TOqC2cQ5W4ZtC215bNhfKbo2wtZyUJk"],"02":["02 - Formación por puestos","1p1_JK2yRVj9RhrmbZdJ40m_AA9O_KuFlt9u1Dr29ZVA"],"030":["03.0 Cómo empezar en cada puesto","1m7bqK5e2w9tIPuUSEo3XNqx2PFUSfI9BzGGhGriEQ0A"],"03i":["03.0 Biblioteca de programas (índice)","198PofCHKbg4fa_6c8KQym754GvO-_XUWJlG5KqN6iUU"],"031":["03.1 Programas de producción","1ZqvBdgCCi9a_4sphQXS-7PRjf7Pmy_EU78jri0UmJFs"],"03-1-1-0":["03.1.1-0 OBS Studio - Instalación","1v5X0vqDd1W0olguHUZzhUiBdbsroKOcCrZXK5SQ-eqU"],"03-1-1-1":["03.1.1-1 OBS Studio - Qué es y cómo funciona","1jAyOHDDWmKPqP4pdFM8hVOCBlDDCiWDPuzco3X662J0"],"03-1-1-2":["03.1.1-2 OBS Studio - Configuración inicial","1TsvsC2LqQbFtqdQ_osVkM0xsuFwS0O5yrEZt0-N3rdg"],"03-1-1-3":["03.1.1-3 OBS Studio - Escenas y fuentes","1TGotD84rMvI3FUEFYgL-DmjREPlthA01bebqql6xj4E"],"03-1-1-4":["03.1.1-4 OBS Studio - Audio y transiciones","1HgR1GIU3zBHDBZR13x3ZjhbNK0r6rv64f4CqJuvbHQI"],"03-1-1-5":["03.1.1-5 OBS Studio - Paneles, plugins y atajos","1UoJq0s_nEgak8l3YRQCky9XrXVY49F7fO3xvWEIlGr8"],"03-1-1-6":["03.1.1-6 OBS Studio - Copias de seguridad y seguridad","16l5jgJsjmPnN-R5WzkWijCgvXGg1llRC2Cmwzyh_mQ0"],"03-1-1-7":["03.1.1-7 OBS Studio - Problemas comunes","1ejqNrA8xePV9NMou_Y20IxtDpeyXjRdl1tShjsPsVSs"],"03-1-1-8":["03.1.1-8 OBS Studio - Multistream y rendimiento","16P7YGk0LnZFPhbkbzJPhty5HCmmNAzD87xAfVarau8c"],"03-1-1-9":["03.1.1-9 OBS Studio - Plugins","1Yi5nXsSpLy1nNWFxfGtfDiQeZWUfMfPOBK2GFb9rUTA"],"03-1-3":["03.1.3 - Social Stream Ninja","1g8JoynjABBuu7qX48J1K7kVGgSQyBHOF80KMFpyT2rk"],"03-1-4":["03.1.4 Logi Tune - Las cámaras Logitech","1hbblCIEPQBS82xIm9fRIUxuHmCW18lHAFOnQXEfVMsc"],"03-1-5":["03.1.5 RustDesk - Control remoto","1xT2xCuBchBBB69_kDVWg9tANPRaWCdr_WuMk5PTsOb8"],"03-1-6":["03.1.6 Google Drive del streaming","1gU5NNrymfaZhzW83_ADGBuvjlug83CThIyVnnvRzf_A"],"03-1-7":["03.1.7 Redragon Stream Station","1PCczUrN5Bx6ZzkKAnEBgYlordXm0UTD85iE8aVmwvw8"],"03-2-1":["03.2.1 - VB-Audio Matrix","1gjj-1qJadIDgACgVl-8bXaz3rw7IhoGrzC6ccHGzn3M"],"03-2-2":["03.2.2 - SteelSeries Sonar y cadena de audio","1bhaAPmXdJbFlowk9yDxlqikzvcAKgjUtJc8NZ8VZ9bw"],"03-3-1":["03.3 Instagram y TikTok","1AZ5sSbBizpxKu4yKGpqlBu92LQTJPBvT57nwLesID5M"],"03-4-1-1":["03.4.1-1 GIMP - Qué es y por qué lo usamos","1XnsTM6liON0gvLT2g8vQk-Qp7Lp2R2hZiHH-ITNFZ6g"],"03-4-1-2":["03.4.1-2 GIMP - Instalación","1dMWaCwB_IlqDP4zo-pGafxYQRA-Gv5ofV7OffT8JvAw"],"03-4-1-3":["03.4.1-3 GIMP - La interfaz","1dLr_3Z3tHrPEdYOViQ0meytXOlANWr7rXoKfqPcuoAU"],"03-4-1-4":["03.4.1-4 GIMP - Manejo básico","1LM09eJreDzCD8zDdRJdIkCeBTRX6V5W18dkb1u0ZCpg"],"03-4-1-5":["03.4.1-5 GIMP - Herramientas","1Dfrc-1xN_7g0ZH6BU2Mlj8Xhl_SQO6IWfZAE2glFpM8"],"03-4-1-6":["03.4.1-6 GIMP - Miniatura, primera parte","1v_QcG03yOj1Ja-YTXDwJInonFNDIvqRcQyQV-WZkUVI"],"03-4-1-7":["03.4.1-7 GIMP - Miniatura, segunda parte","1rmOrBo4hW4psoELkLzp9GWQFqd132IDe_c7O3aYOfF8"],"03-4-1-8":["03.4.1-8 GIMP - Problemas comunes","1Z9hqyO6PB9F4z93iQLPoVdAzWcgcoe5bdy66tbr25CE"],"03-4-2-1":["03.4.2-1 DaVinci Resolve - Descarga e instalación","1QfOt65KRy7vXOl5efgcofW_RRIu2Gv8RAAbeSPfxAZ0"],"03-5-1":["03.5.1 - Chat Limpio","1AzT9ZS18ivRH1-WUs2h-gSU9aP9R_LHKiD_N0Ugre1Y"],"03-5-2":["03.5.2 - Titulos en Vivo","1P-WeNc9kPe3Hoy0IBa_-nr2_zenxUm-3eS-W4j-vMYU"],"03-6":["03.6 Videos recomendados","1nixGBggmuFFY4FkRu68saNpC8ktt1kfVWchRFMaTHko"]};
+const dl=k=>{const d=DRV[k];return d?`<a class="guide" href="https://docs.google.com/document/d/${d[1]}/edit" target="_blank" rel="noopener"><b>${d[0]}</b><span class="st2">Abrir en Drive ↗</span></a>`:""};
+function matGrupo(t,items,vacio){return `<h3 class="t" style="font-size:clamp(22px,3.2vw,30px);margin:34px 0 12px">${t}</h3>${items.length?items.map(dl).join(""):`<p class="mut">${vacio}</p>`}`}
+function vMaterial(){
+ const intro=["00","01","02","030","03i","031"];
+ const porRol=r=>{const out=[];Object.values(PROGS).filter(p=>p.roles.includes(r)).forEach(p=>p.guias.forEach(g=>{const k=GSLUG[g];if(DRV[k]&&!out.includes(k))out.push(k)}));return out.sort()};
+ const todas=Object.keys(DRV).filter(k=>/^03-/.test(k)).sort((a,b)=>DRV[a][0].localeCompare(DRV[b][0],"es",{numeric:true}));
+ return `<h2 class="t" style="font-size:clamp(30px,5vw,46px);margin-top:46px">Todo el <span class="grad">material</span></h2><p class="lead">Los documentos del Drive del proyecto, ordenados por tema. Cada uno abre directamente el Google Doc.</p>`
+  +matGrupo("Material de introducción",intro)
+  +matGrupo("Manuales de roles",[],"Todavía no hay manuales de roles en el Drive. Cuando se carguen, van a aparecer acá.")
+  +Object.entries(ROLES).map(([k,r])=>matGrupo("Material de "+r.n.toLowerCase(),porRol(k),"Todavía no hay guías para este puesto.")).join("")
+  +matGrupo("Material de guías",todas);
+}
+function vDocentes(){return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px"><span class="kicker">Docentes</span><h1 class="t">Acceso para <span class="grad">docentes</span></h1><p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p><div class="card" style="margin-top:20px"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#9fd0ff">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.</p></div>${vMaterial()}</div></div>`}
 
 /* ================= ANIMACIONES DE SCROLL ================= */
 let io,io2;
@@ -546,7 +561,7 @@ addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onS
 
 /* ================= RUTAS ================= */
 async function route(keep){
- const [a,b,c]=(location.hash.slice(1)||"").split("/");
+ const [a,b,c,d]=(location.hash.slice(1)||"").split("/");
  let h="",n=a||"";
  if(!a)h=vInicio();
  else if(a==="proyecto")h=vProyecto();
@@ -563,6 +578,7 @@ async function route(keep){
  $("#back").style.display=a?"block":"none";
  if(!keep)window.scrollTo(0,0);
  setupFx();onScroll();startRot();
+ if(a==="guia"&&d)setTimeout(()=>openSec(d),150);
 }
 addEventListener("hashchange",()=>route());route();
 </script>
