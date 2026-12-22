@@ -79,8 +79,8 @@ h3{margin:0 0 6px;font-size:21px;font-weight:800}
 button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 12px 40px color-mix(in srgb,var(--c) 35%,transparent)}
 .grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .pic{position:relative;border-radius:26px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;border:1px solid var(--line);isolation:isolate;text-align:left;padding:0;width:100%}
-.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s ease;filter:blur(2.5px) brightness(.68);transform:scale(1.06)}
-.pic:hover img.bg{transform:scale(1.12)}
+.pic img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s ease}
+.pic:hover img.bg{transform:scale(1.08)}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070718f0 10%,#07071866 60%,transparent);z-index:-1}
 .pic .in{padding:28px;width:100%}
 .pic .tag{display:inline-block;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;background:var(--grad);padding:4px 12px;border-radius:99px;margin-bottom:10px}
@@ -102,10 +102,11 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 
 /* banners con foto */
-.banner{position:relative;border-radius:24px;overflow:hidden;min-height:170px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
-.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(7px) brightness(.55);transform:scale(1.12)}
+.banner{position:relative;border-radius:24px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
+.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:kb 18s ease-in-out infinite alternate}
 @keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
-.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718e6 10%,color-mix(in srgb,var(--c) 30%,#070718cc))}
+@keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718f2 8%,color-mix(in srgb,var(--c) 40%,#070718) 55%,#07071822)}
 .banner .in{padding:30px 32px;max-width:720px}
 .banner .in h1{margin:0 0 8px}
 .band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
