@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBS por dentro · Streaming Room T3</title>
+<link rel="icon" href="img/logo.png">
+<script>/* dentro del buscador del portal se muestra solo la ventana de OBS */
+const MARCO=/[?&]marco/.test(location.search)&&parent!==self;if(MARCO){document.documentElement.classList.add("marco");document.head.insertAdjacentHTML("beforeend",'<base target="_top">')}</script>
+<style>
+/* colores tomados de las capturas reales de OBS */
+:root{--win:#1b1f24;--pan:#272a32;--head:#3e404d;--in:#3b404c;--btn:#3d3f4c;--sel:#2c4fac;--ti:#1f1f1f;--deep:#13151b;--tx:#fefefe;--mut:#a5a9b5;--ring:#ffc83d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#070718;color:var(--tx);font:13px/1.35 "Open Sans","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+/* barra del portal */
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:8px 14px;font:600 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.top a{color:#fff;text-decoration:none;background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;padding:6px 14px;white-space:nowrap}
+.top p{margin:0;flex:1;color:#dfe2ff}
+.top .aj{background:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f);border-radius:99px;padding:8px 16px;font-weight:800;white-space:nowrap}
+/* ventana */
+.obs{flex:1;min-height:0;margin:0 10px 10px;display:flex;flex-direction:column;background:var(--win);border:1px solid #000;border-radius:8px;overflow:hidden;position:relative}
+.tbar{flex:none;background:var(--ti);height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px}
+.tbar img{width:16px;height:16px}.tbar .sp{flex:1}.tbar .wb{letter-spacing:14px;color:#ddd;margin-right:-10px}
+.menu{flex:none;display:flex;gap:2px;padding:2px 4px;background:#1e1f25;overflow-x:auto;scrollbar-width:none}
+.menu button{padding:4px 7px;border-radius:4px;white-space:nowrap}
+.grid{flex:1;min-height:0;display:grid;gap:5px;padding:4px;grid-template-columns:minmax(150px,15%) minmax(140px,1.1fr) minmax(190px,1.9fr) minmax(150px,1fr) minmax(170px,1.25fr) minmax(180px,20%);grid-template-rows:minmax(0,1fr) 36px minmax(268px,36%);grid-template-areas:"esc pre pre pre pre cht" "esc bar bar bar bar cht" "con fue mez mid ctl cht"}
+.dock{background:var(--pan);display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:4px;overflow:hidden}
+.dh{flex:none;background:var(--head);padding:4px 7px;font-weight:700;display:flex;justify-content:space-between;align-items:center;width:100%}
+.dh::after{content:"❐";font-weight:400;font-size:11px;color:#cfd2dc}
+.db{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#555a68 transparent}
+.df{flex:none;display:flex;gap:2px;padding:3px;background:#1e1f25;overflow:hidden}.df button{padding:6px;border-radius:4px}
+.a-cht{grid-area:cht;background:#0b0c10}.a-esc{grid-area:esc}.a-pre{grid-area:pre;background:var(--deep);display:grid;place-items:center;min-height:0;min-width:0;border-radius:4px;padding:10px;container-type:size}
+.a-bar{grid-area:bar;background:var(--pan);display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:4px;min-width:0}
+.a-bar span{color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.a-bar button{display:flex;gap:5px;align-items:center;border:1px solid #474b59;border-radius:4px;padding:4px 9px}
+.a-con{grid-area:con}.a-fue{grid-area:fue}.a-mez{grid-area:mez}.a-mid{grid-area:mid}.a-ctl{grid-area:ctl}
+.col{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}.col .dock:last-child{flex:1}
+.li{display:flex;align-items:center;gap:7px;width:100%;padding:6px 7px;min-height:28px}
+.li .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li.on{background:var(--sel)}
+.b{display:block;width:100%;background:var(--btn);border-radius:4px;padding:6px 8px;text-align:center}
+.stack{display:grid;gap:4px;padding:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+/* vista previa */
+.scr{position:relative;background:#000;aspect-ratio:16/9;width:min(100cqw,177.77cqh);overflow:hidden;container-type:inline-size}
+.bx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:700;font-size:clamp(10px,1.25vw,17px);border:1px solid #ffffff40;padding:4px}
+.bx small{font-weight:400;font-size:.78em;color:#e3e6ff}
+.cA{background:linear-gradient(140deg,#24407c,#152345)}.cB{background:linear-gradient(140deg,#6b2147,#34112a)}.cC{background:linear-gradient(140deg,#1d5c4d,#0f2f2a)}.cV{background:linear-gradient(140deg,#4b3a86,#251d49)}.cT{background:#000b;border-color:#fff6}.cX{background:#0b0b24}
+.esq{position:absolute;right:6px;top:5px;font-size:10px;background:#000a;padding:1px 6px;border-radius:4px;color:#ddd;z-index:3}
+/* mezclador */
+.mix{display:flex;height:100%;min-width:max-content}
+.ch{width:92px;border-right:1px solid #14161b;background:#1e1f25;display:flex;flex-direction:column;min-height:0}
+.ch .ac{background:#24376f;color:#a9c0ff;font-weight:700;font-size:10px;text-align:center;padding:1px}
+.ch .nm{padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.ch .dbv{padding:0 6px;color:var(--mut);font-size:11px;width:100%}
+.ch .fd{flex:1;min-height:60px;display:flex;gap:9px;justify-content:center;padding:5px 0;width:100%}
+.sl{width:4px;background:#3f68d8;border-radius:3px;position:relative}.sl i{position:absolute;left:-4px;width:12px;height:20px;border-radius:4px;background:#fff;transform:translateY(-50%)}
+.mt{width:15px;position:relative;background:linear-gradient(0deg,#38c64a 0 66%,#e0b62c 66% 84%,#e33b43 84%)}.mt i{position:absolute;inset:0;background:#15171cc9;transform-origin:top;transition:transform .12s linear}
+.ch .bt{display:flex;justify-content:center;gap:12px;padding:4px}
+/* chat multistream (Social Stream Ninja) */
+.msg{display:grid;grid-template-columns:18px minmax(0,1fr);gap:7px;width:100%;padding:6px 7px;border-left:4px solid #1d7a2c;border-bottom:1px solid #1c1e26;font-size:12.5px;line-height:1.3}.msg i{font-variant-emoji:text;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font:900 10px/1 sans-serif;color:#fff}.msg b{color:#ff8fa8}.msg.res{background:#3b3413;outline:2px solid #ffc83d;outline-offset:-2px}.msg.nue{animation:nue .35s}@keyframes nue{from{opacity:0;transform:translateY(12px)}}
+.chn{padding:6px 8px;color:#a5a9b5;font-size:11px;background:#14161c;flex:none}
+/* silenciado */
+.mut .mt{filter:grayscale(1) brightness(.6)}.mut .mt i{transform:scaleY(.99)!important}.mut .bt .ib:first-child{color:#ff5c66}
+/* estado */
+.st{flex:none;display:flex;justify-content:flex-end;gap:4px;background:var(--pan);padding:2px 6px;font-size:12px;overflow-x:auto;scrollbar-width:none}
+.st button{padding:3px 7px;white-space:nowrap;display:flex;gap:5px;align-items:center}
+/* ajustes */
+.dim{position:absolute;inset:0;background:#0009;display:none;place-items:center;padding:14px;z-index:10}.dim.on{display:grid}
+.set{width:min(900px,100%);height:min(640px,100%);background:var(--win);border:1px solid #4a4d58;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000c}
+.sb{flex:1;min-height:0;display:grid;grid-template-columns:158px minmax(0,1fr);gap:8px;padding:10px 10px 0}
+.nav{background:var(--pan);padding:4px;border-radius:4px;overflow:auto}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:4px}.nav button.on{background:#466bd7}
+.pg{overflow:auto;scrollbar-width:thin;scrollbar-color:#555a68 transparent;padding-right:4px}
+.gr{background:var(--pan);border-radius:4px;padding:8px;margin-bottom:10px}
+.gr h3{margin:0 0 8px;font-size:13px}
+.rw{display:grid;grid-template-columns:minmax(150px,36%) minmax(0,1fr);gap:8px;align-items:center;width:100%;padding:3px 2px;border-radius:5px}
+.rw .lb{text-align:right}
+.fl{background:var(--in);border-radius:4px;padding:6px 8px;min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.fl.off{color:#8d92a0}.fl.sel::after{content:"";border:5px solid transparent;border-top-color:#fff;margin-top:5px;flex:none}.fl.num::after{content:"▲\A▼";white-space:pre;font-size:7px;line-height:1.35;color:#e4e6ee}
+.ck{display:flex;align-items:center;gap:7px}.ck i{width:13px;height:13px;border:1px solid #9ca1af;border-radius:3px;flex:none;display:grid;place-items:center;font:700 11px/1 sans-serif}
+.rd{display:flex;gap:12px}.rd span{display:flex;gap:4px;align-items:center}.rd i{width:12px;height:12px;border-radius:50%;background:#fff}.rd i.on{border:4px solid #3f7bff}.rd .ck i{width:13px;height:13px;border-radius:3px;background:none}
+.tabs{display:flex;gap:2px;margin:0 0 6px;flex-wrap:wrap}.tabs button{background:var(--pan);padding:7px 13px;border-radius:4px 4px 0 0}.tabs button.on{background:#284db9}
+.warn{color:#c08a1e;margin:0 4px 10px}
+.sf{flex:none;display:flex;justify-content:flex-end;gap:6px;padding:10px}.sf button{background:var(--btn);border-radius:4px;padding:7px 15px}.sf .off{color:#878c99}
+.on3{color:#35d07f}.bk{background:#ffffff1c;border-radius:99px;padding:3px 10px}
+.sb.solo{grid-template-columns:minmax(0,1fr)}.sb.solo .nav{display:none}
+.sp2{flex:1}.rg{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}.rg .fl{font-size:12px}
+.tk{height:4px;border-radius:3px;background:#3b404c;position:relative}.tk b{position:absolute;inset:0 auto 0 0;background:#3f68d8;border-radius:3px}.tk i{position:absolute;top:-4px;width:18px;height:11px;margin-left:-9px;border-radius:5px;background:#fff}
+.pv{background:#101317;height:170px;display:grid;place-items:center;margin-bottom:10px;border-radius:4px;width:100%;overflow:hidden}
+.cam{width:200px;height:112px;background:linear-gradient(140deg,#3566c9,#6b2147);display:grid;place-items:center;font-weight:700;transition:.3s}
+.out{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.out .nm{flex:1;min-width:110px;font-weight:700;display:flex;gap:8px;align-items:center;padding:5px}.out .b{width:auto;padding:7px 11px}.ib2{display:flex;gap:6px;align-items:center}
+.pl{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:900;flex:none}
+
+.plh,.plr{display:grid;grid-template-columns:200px minmax(0,1fr) 190px 16px;gap:10px;align-items:center;width:100%}.plh{padding:0 18px 6px;color:#b9bdc9;font-size:12.5px}.plr{background:var(--in);border:1px solid transparent;border-radius:5px;padding:9px 10px;margin-top:5px;font-size:14px}.plr:hover,.plr:focus-visible{border-color:var(--ring)}.plr i{font-style:normal;color:#b9c8ff}.set.an{width:min(1100px,100%)}
+.tb{display:grid;grid-template-columns:1.3fr 1.3fr 1.1fr .7fr;gap:6px;width:100%;padding:7px 4px;align-items:center}.tb.h{font-weight:700}
+.mac{display:grid;gap:6px;width:100%;padding:6px;border-radius:5px;background:#1b1f24;margin-bottom:8px}.mac div{display:flex;gap:6px;flex-wrap:wrap}.mac .fl{flex:1;min-width:110px}
+.nt{color:#b9bdc9;margin:8px 2px}
+#bub .es{display:flex;gap:3px;margin:2px 0 4px}#bub .es i{flex:1 1 auto;letter-spacing:-.2px;font:600 9.5px/1.1 "Segoe UI",sans-serif;text-align:center;padding:7px 1px;background:#e8ebf7;border-radius:5px;overflow:hidden}#bub .es i.on{background:#1c45c4;color:#fff}#bub .ep{display:flex;justify-content:space-between;font-size:12px;color:#555;margin:0 0 9px}
+#bub .go{display:block;width:100%;background:#1c45c4;color:#fff;font-weight:700;border-radius:10px;padding:8px 12px;margin:0 0 7px;text-align:center}
+.bx1{width:auto;justify-self:start;padding:6px 14px}.dst{display:grid;gap:6px;justify-content:center;padding:6px}.k3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px}.k3 .b{width:auto}.lk{color:#8fb0ff;text-decoration:underline}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.seg button{background:var(--in);border-radius:4px;padding:6px 4px;text-align:center}.seg .on{background:#466bd7}
+.at{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px}.at .lb{text-align:right}.at .fl{justify-content:flex-start;min-height:28px;padding:3px 7px}.at .fl img{width:20px;height:20px;border-radius:4px}.ab{display:flex;gap:2px}.ab button{width:24px;height:26px;display:grid;place-items:center;border-radius:4px;background:#ffffff0d}
+.bo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #ffc83d80}.bo img{width:34px;height:34px;border-radius:7px}.bo p{flex:1;min-width:220px;margin:0 6px;font-size:14px}.bo button{background:#466bd7;border-radius:6px;padding:8px 12px;font-weight:700}
+.flt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.flt button{display:flex;gap:8px;align-items:center;padding:2px}.flt b{font-weight:400}.flt .fl{flex:1}
+.nav h4{margin:4px 4px 5px;font-size:12.5px}.nav .fx{background:var(--win);border-radius:4px;min-height:56px;margin-bottom:6px;padding:2px}.nav .fx small{display:block;padding:8px;color:#8d92a0}.nav .df{background:none}.nav .df button{width:auto}
+.us{color:#8fe0ac;font-size:.85em}.mi{display:block;width:100%;padding:6px 16px;white-space:nowrap}.mi:hover{background:var(--sel)}
+.mn{position:absolute;z-index:12;display:none;background:#23252d;border:1px solid #4a4d58;border-radius:4px;padding:4px 0;min-width:210px;max-width:96%;overflow:auto;box-shadow:0 12px 34px #000a}.mn.on{display:block}.mn hr{border:0;border-top:1px solid #464957;margin:4px 8px}
+.zm{position:absolute;left:0;bottom:0;font-size:10.5px;color:#c3c7d3;padding:2px 8px;background:#1e1f25}.a-pre{position:relative;padding-bottom:22px!important}.ic{display:grid;place-items:center}
+.tks{display:flex;flex-direction:column;justify-content:space-between;font-size:8px;line-height:1;color:#c3c7d3;margin-left:-6px}.tks u{text-decoration:none}.mf{align-items:center;font-size:12px}
+.avw{overflow:auto}.av{display:grid;grid-template-columns:190px 50px 86px 40px 90px 110px 200px 190px;gap:8px;align-items:center;padding:4px;min-width:1010px}.av.h{font-weight:700}.av .tk{display:block}.av .ck{gap:4px}
+.pn{display:grid;grid-template-columns:1fr 1.5fr;gap:6px;width:100%;padding:3px}.pn.h{font-weight:700}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}.tec{background:#0d0f14;border:1px solid #3a3e4b;border-radius:12px;padding:9px;display:grid;justify-items:center;gap:6px;text-align:center}.tec img{width:68px;height:68px;border-radius:9px}
+.cam.cN{background:#000;border:1px solid #555}
+#bub .op{list-style:none;margin:0 0 9px;padding:0;font-size:13px;display:grid;gap:3px}#bub .op li{background:#eef0f8;border-radius:6px;padding:3px 9px}#bub .op .on{background:#1c45c4;color:#fff;font-weight:700}
+#gira{display:none;position:fixed;inset:0;z-index:99;background:#070718;place-items:center;text-align:center;padding:24px;font:500 17px/1.4 "Segoe UI",system-ui,sans-serif}#gira h2{margin:18px 0 6px;font-size:28px}#gira p{margin:0 auto 18px;max-width:290px}#gira small{display:block;color:#b9bdd9;margin:14px 0 22px}#gira a{color:#a9c0ff}#gira button{background:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f);border-radius:99px;padding:13px 22px;font-weight:800}
+.ce{width:110px;height:110px;margin:auto;stroke-width:1.3;animation:gi 2.6s ease-in-out infinite}@keyframes gi{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}
+@media(orientation:portrait){html.cel #gira{display:grid}}
+.no{max-width:420px;margin:40px auto;text-align:center;font-size:15px;color:#dfe2ff}
+/* lo que se puede explorar */
+[data-k]{outline:2px solid transparent;outline-offset:-2px;cursor:help}
+[data-k]:hover,[data-k]:focus-visible{outline-color:#ffc83d88}[data-k].hot{outline-color:var(--ring)}
+/* burbuja */
+#bub{position:fixed;z-index:50;width:310px;background:#fff;color:#17172e;border-radius:18px;padding:14px 16px;font:500 15px/1.42 "Segoe UI",system-ui,sans-serif;box-shadow:0 14px 44px #000b;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity .14s,transform .14s;max-height:80vh;overflow:auto}
+#bub.on{opacity:1;transform:none;pointer-events:auto}
+#bub h4{margin:0 26px 6px 0;font-size:17px;line-height:1.2;color:#1c45c4}
+#bub p{margin:0 0 8px}#bub b.pq{display:block;color:#b3134a;font-size:13.5px}
+#bub .ej{font-size:13px;background:#fff1c9;border-radius:9px;padding:5px 9px;margin:0 0 8px}
+#bub a{color:#1c45c4;font-weight:700}
+#bub .cx{position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:50%;text-align:center;font-size:15px;color:#555}
+#bub .cx:hover{background:#0001}
+.mt-tabs{display:none}
+@media(max-height:640px) and (min-width:821px){.grid{grid-template-rows:minmax(0,1fr) 34px 244px}.stack{gap:3px;padding:3px}.b{padding:4px 8px}.col.a-ctl .b{font-size:12px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.col.a-ctl .dh{padding-top:3px;padding-bottom:3px}}
+@media(max-width:820px) and (min-height:501px){
+ .top{padding:7px 8px 5px;gap:4px 8px;font-size:13.5px;flex-wrap:wrap}.top a{margin-right:auto}.top p{order:9;flex:0 0 100%;font-size:12.5px}.top a,.top .aj{padding:6px 11px}
+ .obs{margin:0 4px 4px}.tbar .wb{display:none}.tbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .grid{display:flex;flex-direction:column;gap:4px}
+ .a-pre{flex:none;padding:0;container-type:inline-size}.scr{width:100%}
+ .bx{font-size:12px}
+ .a-bar{flex:none;height:38px}
+ .mt-tabs{display:flex;flex:none;gap:2px;overflow-x:auto;scrollbar-width:none}.mt-tabs button{background:var(--pan);padding:9px 12px;border-radius:4px 4px 0 0;white-space:nowrap;flex:1;text-align:center}.mt-tabs button.on{background:var(--sel)}
+ .grid>.a-esc,.grid>.a-con,.grid>.a-fue,.grid>.a-mez,.grid>.a-mid,.grid>.a-cht,.grid>.a-ctl{display:none;flex:1;min-height:0}
+ .grid[data-t=esc]>.a-esc,.grid[data-t=fue]>.a-fue,.grid[data-t=mez]>.a-mez,.grid[data-t=cht]>.a-cht,.grid[data-t=ctl]>.a-ctl{display:flex}
+ .grid[data-t=mas]>.a-mid,.grid[data-t=mas]>.a-con{display:flex}.grid[data-t=mas]{overflow:auto}.grid[data-t=mas]>.a-mid,.grid[data-t=mas]>.a-con{flex:none}
+ .li{min-height:38px;font-size:14px}.b{padding:11px 8px;font-size:14px}.li .ib{padding:6px}
+ .dim{padding:0}.set{height:100%;border-radius:0;border:0}
+ .sb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:6px 6px 0}
+ .nav{display:flex;overflow-x:auto;scrollbar-width:none}.nav button{width:auto;white-space:nowrap;padding:9px 10px}
+ .rw{grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 4px}.rw .lb{text-align:left;color:#cfd2dc}.rw .lb:empty{display:none}.fl{min-height:36px}
+ .pg{padding-bottom:42vh}
+ .pv{height:112px}.cam{width:130px;height:73px;font-size:12px}.tb{font-size:12px}
+ #bub{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:46vh;transform:translateY(20px)}
+}
+/* preguntar */
+.pre{position:relative;flex:1.6;max-width:560px}.pre input{width:100%;font:600 15px "Segoe UI",system-ui,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff40;border-radius:99px;padding:8px 16px;outline:0}.pre input:focus{border-color:#7fb0ff;background:#ffffff22}.pre input::placeholder{color:#c6cbea;opacity:1}
+.top p{font-size:13.5px}
+#br{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:70;background:#fff;color:#17172e;border-radius:16px;box-shadow:0 18px 50px #000c;max-height:min(480px,72vh);overflow:auto;padding:6px;display:none}#br.on{display:block}
+#br button{display:block;width:100%;padding:8px 12px;border-radius:10px;font:500 14px/1.35 "Segoe UI",system-ui,sans-serif}#br button:hover,#br button:focus-visible{background:#e9edfb}#br b{display:block;color:#1c45c4;font-size:15px}#br span{color:#44465c}#br h4{margin:10px 12px 2px;font-size:13px;color:#b3134a}#br p{margin:10px 12px}
+/* recorridos animados */
+#velo{position:fixed;inset:0;z-index:80;display:none;overflow:hidden}.tour #velo{display:block}
+#luz{position:fixed;border-radius:8px;box-shadow:0 0 0 3px var(--ring),0 0 0 200vmax #0008;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1),width .4s,height .4s,opacity .25s;opacity:0}
+#mano{position:fixed;left:0;top:0;width:0;height:0;transition:transform .7s cubic-bezier(.45,.05,.2,1);z-index:3}#mano svg{position:absolute;left:-7px;top:-3px;width:34px;height:34px;fill:#fff;stroke:#111;stroke-width:1.4;filter:drop-shadow(0 3px 5px #000a);transition:transform .15s;transform-origin:6px 4px}
+#mano i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:4px solid var(--ring);opacity:0}#mano.clic svg{transform:scale(.78)}#mano.clic i{animation:on .45s}@keyframes on{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.25)}}
+#dice{position:fixed;z-index:4;width:min(430px,calc(100vw - 20px));background:#fff;color:#17172e;border-radius:18px;padding:14px 16px 11px;font:500 17px/1.4 "Segoe UI",system-ui,sans-serif;box-shadow:0 16px 50px #000c;overflow:hidden;transition:left .4s,top .4s}
+#dice .ba{position:absolute;left:0;right:0;top:0;height:5px;background:#dfe4f7}#dice .ba i{display:block;height:100%;background:#1c45c4;transition:width .4s}
+#dice .ti{display:block;color:#1c45c4;font-size:14px;margin:2px 0 3px}#dice p{margin:0 0 9px;min-height:2.8em}
+.bo2{display:flex;align-items:center;gap:6px;font-size:13px}.bo2 button{background:#e8ebf7;border-radius:9px;min-width:36px;height:32px;text-align:center;padding:0 10px;font-weight:700}.bo2 button:disabled{opacity:.35;cursor:default}.bo2 span{flex:1;padding-left:6px;color:#55576e}
+.bo2 [data-v=ant],.bo2 [data-v=sig]{font-size:24px;line-height:1;padding-bottom:5px}
+.fi{border-top:1px solid #dfe2ef;padding:9px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}.fi em{flex:0 0 100%;font-style:normal;background:#e9f0ff;border-radius:10px;padding:7px 11px}.fi button{background:#1c45c4;color:#fff;border-radius:99px;padding:7px 15px;font-weight:700}.fi a{color:#1c45c4;font-weight:700}
+.scr .bx.cT{font-size:clamp(6px,4.4cqw,17px);white-space:nowrap}.act{background:#284db9!important}.nov{opacity:.5}.aire .esq{font-size:0;background:#e3202c}.aire .esq::after{content:"AL AIRE";font:800 10px "Segoe UI",sans-serif;color:#fff}
+.nace{animation:nace .4s}@keyframes nace{from{opacity:0;transform:scale(.7)}}
+.esc::after{content:"";width:2px;height:1.1em;background:#fff;margin-left:1px;display:inline-block}
+#aviso{margin-right:auto;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9f3cd}
+.mini{position:absolute;z-index:40;left:50%;top:42%;transform:translate(-50%,-50%);width:min(360px,90%);background:var(--win);border:1px solid #5a5e6c;border-radius:8px;box-shadow:0 0 0 200vmax #0007,0 20px 50px #000;overflow:hidden}.mini p{margin:12px 14px 8px}.mini>.fl{margin:0 14px}.mini div:last-child{display:flex;justify-content:flex-end;padding:12px 14px}.mini .ok{background:#466bd7;border-radius:4px;padding:7px 16px}
+.cmenu,#ops{position:absolute;z-index:42;background:#fff;color:#16366f;border-radius:6px;box-shadow:0 10px 30px #000b;padding:4px;min-width:150px}.cmenu button,#ops button{display:block;width:100%;padding:5px 10px;border-radius:4px;white-space:nowrap}#ops{background:#2b2e38;color:#fff;border:1px solid #565b6b;max-height:300px;overflow:auto}#ops .on{background:var(--sel)}
+.est .scr{width:min(46cqw,177.77cqh)}.a-pre.est{display:flex;align-items:center;justify-content:center;gap:8px}#scr2w{display:contents}#trans{width:auto;order:1;font-size:11px;padding:6px 8px}#scr2{order:2;outline:2px solid #e3202c}
+.a-ctl .dock:last-child .b{font-size:11.5px;padding:6px 2px}
+.marco .top,.marco #gira{display:none!important}.marco .obs{margin:0;border-radius:0}
+@media(max-width:1100px){.top p{display:none}}
+/* celular acostado: la misma pantalla de OBS, más apretada */
+@media(max-height:500px) and (orientation:landscape){
+ .plh,.plr{grid-template-columns:135px minmax(0,1fr) 125px 14px;gap:7px}.plr{padding:6px 8px;font-size:12px;margin-top:3px}
+ html,body{height:auto}body{font-size:11px;overflow:auto;min-height:100%}
+ .top{padding:3px 6px;font-size:12px;gap:8px}.top a,.top .aj{padding:4px 11px}.top p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .obs{flex:none;height:max(calc(100vh - 36px),410px);height:max(calc(100svh - 36px),410px);margin:0 4px 4px}
+ .tbar{height:20px;font-size:10.5px}.tbar img{width:12px;height:12px}.menu{padding:0 2px}.menu button{padding:3px 6px}
+ .grid{gap:3px;padding:3px;grid-template-columns:16% 15.5% minmax(0,1fr) 14.5% 16.5% 17%;grid-template-rows:minmax(0,1fr) 25px 208px}.dh{white-space:nowrap;overflow:hidden}.a-ctl [style*='1fr 1fr'] .b,.a-ctl .dock:last-child .b{font-size:9.5px;padding:4px 1px}.col .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .a-pre{padding:4px 4px 16px!important}.zm{font-size:9px;padding:0 6px}.a-bar{gap:5px;padding:0 5px}.a-bar button{padding:2px 7px}.bx{font-size:9px;padding:1px;gap:0}.esq{font-size:8px;top:2px;right:3px}
+ .dh{padding:2px 5px}.li{padding:3px 5px;min-height:22px;gap:4px;font-size:11px}.df button{padding:4px}.stack{gap:3px;padding:3px}.b{padding:4px 5px;font-size:11px}.col{gap:3px;overflow:auto;scrollbar-width:none}.col .dock{flex:none!important}
+ .ch{width:72px}.ch .fd{min-height:30px;gap:7px;padding:3px 0}.ch .dbv{font-size:9px}.ch .bt{padding:2px}.tks{font-size:6px}.tks u:nth-child(even){display:none}.sl i{height:13px}.mf{font-size:10px}
+ .st{font-size:10px;padding:0 4px}.st button{padding:2px 5px}
+ .dim{position:fixed;padding:4px}.set{width:100%;height:100%;font-size:12px}.set .tbar{height:26px;font-size:12px}.sb{grid-template-columns:128px minmax(0,1fr);gap:5px;padding:5px 5px 0}.nav button{padding:5px 6px}.sf{padding:5px}.sf button{padding:5px 13px}.gr{margin-bottom:6px;padding:6px}
+ .pv{height:92px;margin-bottom:6px}.cam{width:130px;height:73px;font-size:11px}.nav .fx{min-height:30px}.tec img{width:48px;height:48px}.bots{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}.tec{padding:6px}
+ .pre input{padding:5px 12px;font-size:12px}#dice{width:300px;font-size:14px;padding:11px 12px 8px;border-radius:14px}#dice p{margin-bottom:6px;min-height:0}#dice .ti{font-size:12px}.bo2 button{height:27px}.fi{font-size:12.5px;padding:6px 0}
+ .mi{padding:5px 12px;font-size:12px}.msg{font-size:10px;padding:3px 4px;gap:4px;grid-template-columns:13px minmax(0,1fr);border-left-width:2px}.msg i{width:13px;height:13px;font-size:7px;border-radius:3px}.chn{font-size:9px;padding:2px 5px}
+ #bub{width:264px;font-size:13px;padding:10px 12px;border-radius:14px;max-height:calc(100vh - 12px);max-height:calc(100svh - 12px)}#bub h4{font-size:15px}#bub p{margin-bottom:6px}#bub .go{padding:6px;margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><a href="./">← Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div><p id="hint"></p><button class="aj" data-w="plugins">Plugins</button><button class="aj" id="goSet">Ajustes</button></div>
+<div class="obs" id="obs"></div>
+<div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>OBS es una pantalla acostada. En horizontal se ve como en la compu.</p><button id="girar" hidden>Ponerlo en horizontal</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
+<div id="bub" role="dialog" aria-live="polite"></div>
+<script>
+/* ============ VALORES QUE SE MUESTRAN ============
+   Cuando estén los de la PC del stream, se cambian acá y se saca la clave de SIN_CONFIRMAR. */
+const V={modo:"Avanzado",encE:"NVIDIA NVENC H.264",brE:"6000 Kbps",presE:"P5: Lento (buena calidad)",encG:"x264",brG:"6000 Kbps",cpuG:"veryfast",brv:"6000 Kbps",bra:"160",enc:"Hardware (NVENC, H.264)",preset:"P5: Lento (buena calidad)",ruta:"D:\\Videos",formato:"MP4 híbrido (.mp4)",hz:"48 kHz",canales:"Estéreo",base:"1920x1080",salida:"1280x720",filtro:"Bicúbico (Escalado fino, 16 muestras)",fps:"30"};
+const SIN_CONFIRMAR=new Set(["modo","brv","bra","enc","preset","ruta","formato","canales","base","salida","filtro","monitor","ducking","encE","brE","presE","encG","brG","cpuG","tuneE","multiE","perfE","escE","escG"]);
+
+/* ============ TEXTOS DE LAS BURBUJAS ============  t: título · q: qué hace · p: por qué · g: guía */
+const G={conf:"03-1-1-2",esc:"03-1-1-3",aud:"03-1-1-4",plug:"03-1-1-5",multi:"03-1-1-8",plug2:"03-1-1-9",bak:"03-1-1-6",tit:"03-5-2",chat:"03-5-1",red:"03-1-7",ssn:"03-1-3",ssnM:"03-1-3/-/s6",sonar:"03-2-2",que:"03-1-1-1"};
+const K={
+ /* emisión */
+ conectar:{t:"Conectar cuenta",q:"Vincula OBS con la cuenta del canal.",p:"Es lo más seguro: la clave no aparece en pantalla en ningún momento.",g:"conf"},
+ clave:{t:"Clave de emisión",q:"Es como la contraseña del directo.",p:"El que la tiene puede transmitir en nuestro canal. Por eso nunca se muestra, ni en una captura.",g:"conf"},
+ /* salida */
+ modo:{t:"Modo de salida",q:"Sencillo muestra lo básico. Avanzado separa lo que sale al aire de lo que se graba.",p:"En Avanzado se puede transmitir con la placa de video y grabar con el procesador. Así ninguno se satura.",g:"multi",o:[["modo","Ver el otro modo"]]},
+ /* salida avanzada: emisión */
+ tEmi:{t:"Pestaña Emisión",q:"Cómo se comprime lo que ve el público."},tGra:{t:"Pestaña Grabación",q:"Cómo se guarda el archivo en la PC. Es independiente de lo que sale al aire."},tAud:{t:"Pestaña Audio",q:"La calidad de cada una de las 6 pistas de sonido."},tBuf:{t:"Búfer de repetición",q:"Guarda siempre los últimos segundos, como la repetición de un gol."},
+ pistaE:{t:"Pista de audio al aire",q:"Cuál de las 6 pistas escucha el público.",p:"La 1, que tiene la mezcla completa.",g:"aud"},
+ encE:{t:"Codificador para transmitir",q:"Quién comprime el video que sale en vivo.",p:"NVENC usa la placa de video y casi no le saca fuerza al procesador.",g:"multi"},
+ escE:{t:"Cambiar la escala",q:"Achica el video solo para la transmisión.",p:"Va deshabilitado: el tamaño ya se elige en la pestaña Vídeo.",g:"multi"},
+ cbrE:{t:"Control de la frecuencia: CBR",q:"Manda siempre la misma cantidad de datos por segundo.",p:"Internet la lleva pareja y hay menos cortes. Es lo que piden las plataformas.",g:"multi"},
+ brE:{t:"Tasa de bits (bitrate)",q:"Cuánta información de imagen sale por segundo. Más alto, más nítido.",p:"6000 se ve bien en 1080p a 30 FPS. Ojo: cada plataforma extra vuelve a gastar lo mismo de internet.",g:"multi"},
+ kf:{t:"Fotogramas clave",q:"Cada cuánto se manda una imagen completa. Entre medio solo van los cambios.",p:"En 0 lo decide OBS solo.",g:"multi"},
+ presE:{t:"Preajuste de NVENC",q:"Cuánto se esfuerza la placa. Va de P1 a P7.",p:"P5 es buena calidad sin exigir de más. Si aparece “codificación sobrecargada”, se baja.",s:[["P1","P2","P3","P4","P5","P6","P7"],"P5"],g:"multi"},
+ tuneE:{t:"Ajuste",q:"Le dice a la placa qué priorizar: calidad o rapidez.",p:"Alta calidad: unos segundos de demora no molestan en un programa de charla."},
+ multiE:{t:"Modo multipaso",q:"La placa mira cada imagen dos veces antes de comprimirla.",p:"Mejora las escenas con movimiento y cuesta poco."},
+ perfE:{t:"Perfil",q:"Qué funciones de compresión se usan.",p:"High es el normal: anda en todos los celulares y teles."},
+ lookE:{t:"Mirar hacia adelante",q:"La placa espía las imágenes que vienen para repartir mejor la calidad.",p:"Apagado: le da más trabajo y en una charla casi no se nota."},
+ aqE:{t:"Cuantización adaptativa",q:"Pone más calidad donde más se mira, como las caras.",p:"Prendido: mejora la imagen sin gastar más internet."},
+ bfE:{t:"B-Frames",q:"Imágenes intermedias que ocupan muy poco.",p:"2 es lo normal: buena calidad con el mismo bitrate."},
+ /* salida avanzada: grabación */
+ tipoG:{t:"Tipo de grabación",q:"Estándar es la forma normal de grabar.",p:"La otra opción es para usos muy técnicos.",g:"multi"},
+ encG:{t:"Codificador para grabar",q:"Quién comprime el video que se guarda.",p:"x264 usa el procesador. Como la placa ya está ocupada transmitiendo, se reparten el trabajo.",g:"multi"},
+ pistasG:{t:"Pistas que se graban",q:"Cada casilla es una pista de sonido que queda en el archivo.",p:"Si se tildan varias, el editor puede bajar la música sin tocar las voces.",g:"aud"},
+ escG:{t:"Cambiar la escala",q:"Achica el video solo para la grabación.",p:"Va deshabilitado, para que el editor lo reciba en el mejor tamaño."},
+ divG:{t:"Dividir archivo",q:"Corta la grabación en varios archivos, por tiempo o por tamaño.",p:"Apagado: un solo archivo por programa es más fácil de encontrar."},
+ cbrG:{t:"Control de la frecuencia",q:"Cómo se reparte la calidad en el archivo.",p:"Con CBR siempre pesa lo mismo por minuto, así se sabe cuánto disco va a ocupar."},
+ brG:{t:"Bitrate de la grabación",q:"La calidad del archivo guardado. Más alto, mejor imagen y más peso.",p:"Grabar no gasta internet, así que se puede subir si hay lugar en el disco. A 6000, una hora pesa cerca de 2,7 GB.",g:"multi"},
+ cacheG:{t:"Caché personalizado",q:"Cuánto puede variar el bitrate por momentos.",p:"Está apagado: OBS lo calcula solo."},
+ cpuG:{t:"Uso de CPU",q:"Cuánto tiempo se toma el procesador para comprimir. “Fast” es rápido y liviano; “slow”, lento y más pesado.",p:"veryfast es el equilibrio: se ve bien y no traba la PC. Si anda justa, se va a superfast.",s:[["ultrafast","superfast","veryfast","faster","fast","medium","slow"],"veryfast"],g:"multi"},
+ perfG:{t:"Perfil",q:"Qué funciones de compresión se usan.",p:"En Ninguno, OBS elige solo."},
+ tuneG:{t:"Sintonizar",q:"Adapta la compresión a un tipo de video, como dibujos o película.",p:"En Ninguno sirve para todo."},
+ optG:{t:"Opciones x264",q:"Para escribir comandos a mano.",p:"Va vacío. Solo para expertos."},
+ brP:{t:"Bitrate de la pista",q:"La calidad de sonido de esta pista.",p:"160 alcanza para voz y música.",g:"aud"},
+ nomP:{t:"Nombre de la pista",q:"Una etiqueta para saber qué tiene.",p:"Al editor le ahorra tener que adivinar.",g:"aud"},
+ bufOn:{t:"Activar búfer",q:"Permite guardar los últimos segundos con una tecla.",p:"Está apagado porque se graba el programa entero."},
+ /* ---- plugins ---- */
+ porDef:{t:"Por defecto",q:"Vuelve todo a los valores de fábrica.",p:"Cuidado: borra lo que estaba configurado."},cerrar:{t:"Cerrar",q:"Cierra la ventana. En los filtros, los cambios se guardan solos."},
+ pVista:{t:"Vista previa",q:"Muestra cómo va quedando.",p:"Tocá los filtros de la lista y mirá cómo se van sumando."},
+ /* source record */
+ srF:{t:"Source Record",q:"Un filtro que no cambia la imagen: la graba.",p:"Guarda cada cámara en su propio archivo, aparte del programa.",g:"plug2"},
+ srMode:{t:"Record Mode",q:"Cuándo empieza a grabar.",p:"En Streaming arranca solo al iniciar la transmisión. Nadie se lo puede olvidar.",g:"plug2"},
+ srPath:{t:"Path",q:"La carpeta donde guarda.",p:"Hay una por cámara, así el editor encuentra todo ordenado.",g:"plug2"},
+ srName:{t:"Nombre del archivo",q:"Fecha, hora y cámara.",p:"Sirve para juntar las tomas del mismo momento.",g:"plug2"},
+ srFmt:{t:"Rec Format",q:"El tipo de archivo.",p:"MP4 híbrido: si se corta la luz, la grabación se salva.",g:"plug2"},
+ srDiv:{t:"Dividir archivo",q:"Corta el archivo cada cierto tiempo o tamaño.",p:"Está apagado.",g:"plug2"},
+ srMax:{t:"Maximum Seconds",q:"Un límite de duración.",p:"En 0 no hay límite.",g:"plug2"},
+ srEnc:{t:"Encoder",q:"Quién comprime esta grabación.",p:"La placa de video. Son varias cámaras a la vez y el procesador no daría abasto.",g:"plug2"},
+ srRate:{t:"Rate Control",q:"Cómo reparte la calidad.",p:"CBR: calidad pareja todo el tiempo.",g:"plug2"},
+ srRep:{t:"Replay Buffer",q:"Guarda los últimos segundos como un clip.",p:"No se usa.",g:"plug2"},
+ srStr:{t:"Stream",q:"Podría transmitir esta cámara por separado.",p:"No se usa: está en None.",g:"plug2"},
+ /* aitum */
+ aiPan:{t:"Aitum Multistream",q:"Transmite a varias plataformas a la vez.",p:"OBS solo sabe salir por una. Con esto llegamos a YouTube, Twitch y Kick con el mismo programa.",g:"plug2",o:[["aitum","Ver su configuración"]]},
+ aiInt:{t:"Transmisión integrada",q:"Es la salida normal de OBS, la que se configura en Ajustes > Emisión.",p:"Por acá sale YouTube, que es la principal.",g:"plug2"},
+ aiOut:{t:"Salida extra",q:"Una plataforma más. El botón la prende o la apaga.",p:"Si una falla, se apaga esa sola y las demás siguen.",g:"plug2"},
+ aiGen:{t:"General",q:"Opciones generales del plugin.",g:"plug2"},aiLie:{t:"Lienzo principal",q:"Acá se cargan las plataformas.",g:"plug2"},aiVer:{t:"Lienzo vertical",q:"Para transmitir en formato celular.",p:"Necesita otro plugin que no usamos.",g:"plug2"},aiAyu:{t:"Ayuda",q:"Lleva al Discord de Aitum.",g:"plug2"},aiApo:{t:"Apoya a Aitum",q:"Formas de ayudar a quienes hicieron el plugin.",g:"plug2"},
+ aiAdd:{t:"Añadir salida",q:"Suma otra plataforma: Kick, Twitch, YouTube, TikTok y más.",g:"plug2"},
+ aiSet:{t:"Ajustes de salida",q:"Cambia el nombre, el servidor y la clave.",g:"plug2",o:[["aitum-clave","Ver esa ventana"]]},
+ aiDel:{t:"Eliminar",q:"Borra la plataforma.",p:"Si se borra, hay que volver a cargar la clave.",g:"plug2"},
+ aiAdv:{t:"Ajustes avanzados",q:"Le pone a esta plataforma un video distinto al de las demás.",p:"Se recomienda apagado. Acá lo podés abrir para ver qué tiene.",g:"plug2"},
+ aiEnc:{t:"Codificador principal",q:"Usa el mismo video que OBS ya comprimió.",p:"Es la clave: sumar una plataforma no le da más trabajo a la PC, solo gasta más internet.",g:"plug2"},
+ aiFps:{t:"FPS",q:"Los cuadros por segundo de esta salida.",p:"“Original” usa los mismos de OBS.",g:"plug2"},
+ aiEsc:{t:"Escala de salida",q:"Manda un tamaño menor solo a esta plataforma.",p:"Sirve si internet no alcanza.",g:"plug2"},
+ aiCbr:{t:"Tasa de bits constante",q:"Es CBR: siempre la misma cantidad de datos por segundo.",g:"plug2"},
+ aiBr:{t:"Tasa de bits",q:"El bitrate de esta salida.",p:"Viene en 10000, que es mucho. Por eso conviene usar el codificador principal.",g:"plug2"},
+ aiAu:{t:"Audio de la salida",q:"Codificador, pista y calidad del sonido para esta plataforma.",p:"Se dejan como vienen: AAC, pista 1 y 128 Kbps.",g:"plug2"},
+ aiNom:{t:"Nombre de la salida",q:"Cómo se la ve en el panel.",p:"Conviene poner la plataforma, para encontrarla rápido en vivo.",g:"plug2"},
+ aiSrv:{t:"Servidor",q:"La dirección a la que se manda el video.",p:"Ya viene puesta. No se toca.",g:"plug2"},
+ /* máscara, trazo, sombra, resplandor */
+ fMask:{t:"Advanced Mask",q:"Recorta la cámara con una forma.",p:"Una cámara con puntas redondeadas queda más moderna que un rectángulo.",g:"plug2"},
+ fTra:{t:"Trazo",q:"Le pone un borde.",p:"Va debajo de la máscara en la lista. Así el borde sigue la forma recortada.",g:"plug2"},
+ fSom:{t:"Sombra",q:"Hace que parezca despegada del fondo.",g:"plug2"},fRes:{t:"Resplandor",q:"Le pone un halo de luz alrededor.",p:"Sirve para destacar un logo o un texto.",g:"plug2"},
+ mEf:{t:"Efecto de la máscara",q:"Qué hace con lo que queda afuera de la forma.",p:"Así como está, lo vuelve transparente.",g:"plug2"},mTi:{t:"Tipo de máscara",q:"Con qué se recorta: una forma, una imagen o un degradé.",g:"plug2"},
+ mFo:{t:"Forma",q:"Rectángulo, círculo, estrella, corazón y más.",p:"Squircle es un cuadrado con las puntas bien redondeadas.",g:"plug2"},mInv:{t:"Invert Mask",q:"Da vuelta el recorte: se ve lo de afuera.",g:"plug2"},
+ mPos:{t:"Centro",q:"Dónde está ubicada la forma.",p:"960 y 540 es justo el medio de la pantalla.",g:"plug2"},mRot:{t:"Rotación",q:"Gira la forma.",g:"plug2"},
+ xPos:{t:"Posición",q:"Si el efecto va por fuera, por dentro o centrado.",p:"Por fuera no tapa nada de la cámara.",g:"plug2"},xPad:{t:"Padding",q:"Agrega espacio alrededor de la fuente.",g:"plug2"},xThr:{t:"Mask Threshold",q:"Desde qué transparencia se considera borde.",p:"Se deja en 100%.",g:"plug2"},
+ xTam:{t:"Tamaño",q:"El grosor, en píxeles.",g:"plug2"},xCon:{t:"Contorno",q:"Deja un espacio entre la fuente y el borde.",g:"plug2"},xInt:{t:"Intensidad",q:"Qué tan fuerte se ve.",g:"plug2"},xDes:{t:"Tipo de desenfoque",q:"Cómo se difumina.",g:"plug2"},
+ xRel:{t:"Tipo de relleno",q:"Si va con un color o con una imagen.",g:"plug2"},xCol:{t:"Color",q:"El color del efecto.",p:"Conviene usar los colores del programa.",g:"plug2"},xAng:{t:"Ángulo y distancia",q:"Para dónde cae la sombra y qué tan lejos.",g:"plug2"},
+ /* clon */
+ cTi:{t:"Tipo de clon",q:"Qué se copia: una fuente o una escena entera.",g:"plug2"},cCan:{t:"Canvas",q:"El lienzo donde está el original.",p:"Casi siempre es Main.",g:"plug2"},cSrc:{t:"Clon",q:"La fuente que se copia.",p:"Si se corrige la original, todas las copias se actualizan solas.",g:"plug2"},cAud:{t:"Audio",q:"Copia también el sonido.",p:"Apagado: si no, se escucharía dos veces.",g:"plug2"},cBuf:{t:"Búfer de vídeo",q:"Cómo guarda la imagen de la copia.",p:"Se deja en Ninguno.",g:"plug2"},cAct:{t:"Clon activo",q:"Mantiene funcionando la fuente original aunque no se vea.",g:"plug2"},
+ /* gradient */
+ gTam:{t:"Width y Height",q:"El tamaño del fondo.",p:"1920x1080 cubre toda la pantalla.",g:"plug2"},gRot:{t:"Rotation",q:"Para qué lado va el degradé.",p:"Con 270° va de izquierda a derecha.",g:"plug2"},gSte:{t:"Steps",q:"Cuántos cambios de color tiene.",g:"plug2"},gRgb:{t:"sRGB",q:"Otra forma de mezclar los colores.",g:"plug2"},gDe:{t:"From Color",q:"El color con el que empieza.",g:"plug2"},gA:{t:"To Color",q:"El color con el que termina.",g:"plug2"},gMid:{t:"Midpoint",q:"Dónde se mezclan los dos colores.",g:"plug2"},gOp:{t:"Opacity",q:"Qué tan transparente es ese color.",g:"plug2"},
+ /* tabla */
+ tDe:{t:"De escena / a escena",q:"De dónde salís y a dónde vas.",p:"“Cualquiera” vale para todas.",g:"plug2"},tTr:{t:"Transición y duración",q:"Qué animación se usa y cuánto dura.",g:"plug2"},tAdd:{t:"Agregar",q:"Suma la regla a la lista.",g:"plug2"},
+ tR1:{t:"Regla: al terminar",q:"Vayas de donde vayas a NOS VEMOS, usa la transición con el logo ST3.",p:"El cierre siempre queda igual, sin acordarse de cambiarla.",g:"plug2"},tR2:{t:"Regla: al empezar",q:"Al salir de YA COMENZAMOS, usa la transición con el logo ST3.",p:"Es la entrada oficial de cada programa.",g:"plug2"},tBt:{t:"Botones de la tabla",q:"Sirven para guardar las reglas en un archivo, traerlas o borrarlas.",g:"plug2"},
+ /* scene switcher */
+ sLis:{t:"Macros",q:"Cada macro es una regla: “si pasa esto, hacé aquello”.",p:"La casilla la prende o la apaga.",g:"plug2"},sNom:{t:"Nombre",q:"Para reconocer la macro.",g:"plug2"},sEje:{t:"Ejecutar macro",q:"La prueba en el momento.",p:"Mejor probarla antes del programa.",g:"plug2"},sPer:{t:"Cuándo actúa",q:"Solo cuando algo cambia, no todo el tiempo.",g:"plug2"},
+ sSi:{t:"El “si”",q:"La condición. Acá: cuando empieza la transición con el logo ST3.",g:"plug2"},sEn:{t:"El “entonces”",q:"La acción. Acá: silencia el micrófono (focusrite).",p:"Así no se cuela un comentario mientras pasa la animación.",g:"plug2"},
+ /* copiar */
+ kCar:{t:"Cargar escena",q:"Trae una escena que se había guardado.",g:"plug2"},kPeg:{t:"Pegar escena",q:"Suma la escena copiada a esta colección.",p:"Una escena completa pasa de un programa a otro en dos clics.",g:"plug2"},kLis:{t:"Lista de escenas",q:"Se elige cuál copiar, con todas sus fuentes.",g:"plug2"},
+ brv:{t:"Bitrate de vídeo",q:"Cuánta información de imagen se manda por segundo. Más bitrate, mejor imagen.",p:"6000 se ve bien a 1080p y 30 FPS. Más que eso le pide demasiado a internet, y peor si salimos en varias plataformas.",g:"conf"},
+ bra:{t:"Bitrate de audio",q:"La calidad del sonido que sale.",p:"160 suena bien para voces y música, y casi no gasta internet.",g:"conf"},
+ enc:{t:"Codificador de vídeo",q:"Quién hace el trabajo de comprimir el video.",p:"NVENC usa la placa de video. Así el procesador queda libre para todo lo demás que está abierto.",g:"multi"},
+ preset:{t:"Preajuste del codificador",q:"Cuánto se esfuerza la placa para que se vea mejor.",p:"P5 da buena calidad. Si la PC se traba, se baja a uno más rápido.",g:"conf"},
+ persenc:{t:"Codificador personalizado",q:"Deja escribir opciones a mano para el codificador.",p:"Está apagado: no lo necesitamos.",g:"conf"},
+ encA:{t:"Codificador de audio",q:"Cómo se comprime el sonido.",p:"AAC es el que viene puesto y el que aceptan las plataformas.",g:"conf"},
+ ruta:{t:"Ruta de grabación",q:"La carpeta donde se guardan los videos.",p:"Tiene que ser un disco con lugar: un programa grabado pesa mucho.",g:"conf"},
+ espacio:{t:"Nombre sin espacios",q:"Cambia los espacios del nombre por guiones bajos.",p:"Está apagado: no nos hace falta.",g:"conf"},
+ calidad:{t:"Calidad de grabación",q:"Con qué calidad se guarda el archivo.",p:"“Igual a la emisión” reutiliza el mismo video y no le da doble trabajo a la PC. La contra: la grabación no se puede pausar.",g:"multi"},
+ formato:{t:"Formato de grabación",q:"El tipo de archivo que se guarda.",p:"Con MP4 híbrido, si se corta la luz el archivo se salva. Con el MP4 común se pierde todo.",g:"conf"},
+ pista:{t:"Pista de audio",q:"OBS puede separar el sonido en 6 pistas.",p:"Sirve para que el editor baje la música sin tocar las voces.",g:"aud"},
+ muxer:{t:"Muxer personalizado",q:"Opciones técnicas para armar el archivo.",p:"Va vacío. No lo usamos.",g:"conf"},
+ bufer:{t:"Búfer de repetición",q:"Guarda siempre los últimos segundos, como la repetición de un gol.",p:"Está apagado porque grabamos el programa entero.",g:"conf"},
+ /* audio */
+ hz:{t:"Frecuencia de muestreo",q:"Cuántas veces por segundo se mide el sonido.",p:"48 kHz es lo mismo que usa VB-Audio Matrix. Si no coinciden, puede haber ruidos o cortes.",g:"conf"},
+ canales:{t:"Canales",q:"Estéreo es sonido con izquierda y derecha.",p:"Es como escucha casi todo el mundo, con auriculares o parlantes.",g:"conf"},
+ globales:{t:"Audio global",q:"Son sonidos que OBS metería en todas las escenas.",p:"Van deshabilitados: agregamos cada audio adentro de la escena y así sabemos de dónde viene cada uno.",g:"conf"},
+ decae:{t:"Velocidad de decaimiento",q:"Qué tan rápido baja la barrita cuando se corta el sonido.",p:"Es solo visual. No cambia lo que se escucha.",g:"aud"},
+ pico:{t:"Tipo de medidor",q:"Cómo mide OBS los sonidos más fuertes.",p:"Se deja como viene. Lo importante es que las voces no toquen el rojo.",g:"aud"},
+ monitor:{t:"Dispositivo de monitorización",q:"Por dónde escucha el productor lo que está en “solo monitor”.",p:"Sirve para oír algo en la sala sin mandarlo al aire.",g:"aud"},
+ ducking:{t:"Reducción de audio de Windows",q:"Windows baja el volumen de los programas cuando cree que hay una llamada.",p:"Lo desactivamos para que no nos baje la música en pleno programa.",g:"conf"},
+ /* vídeo */
+ base:{t:"Resolución de la base",q:"El tamaño de la “hoja” donde se arman las escenas.",p:"1920x1080 es Full HD. Los marcos y logos se ubican sobre este tamaño.",g:"conf"},
+ salida:{t:"Resolución de salida",q:"El tamaño con el que sale el video.",p:"720p pesa menos y cuida la PC e internet. Con 1080p se ve mejor, pero exige más.",g:"conf"},
+ filtro:{t:"Filtro de escala",q:"Cómo achica la imagen cuando la salida es más chica que la base.",p:"Bicúbico es el estándar: se ve bien y no pesa.",g:"conf"},
+ fps:{t:"FPS",q:"Cuántas imágenes por segundo tiene el video.",p:"30 alcanza para gente hablando. 60 es para juegos, y le da el doble de trabajo a la PC.",g:"conf"},
+ /* atajos */
+ filA:{t:"Filtro",q:"Busca una acción por su nombre.",p:"La lista es larguísima. Escribiendo “transmisión” aparece enseguida.",g:"conf"},
+ filT:{t:"Filtrar por tecla",q:"Apretás una tecla y te dice qué hace.",p:"Sirve para no usar dos veces la misma.",g:"conf"},
+ atajo:{t:"Atajo de teclado",q:"La tecla que dispara esta acción.",p:"Conviene usar de F13 a F24: un teclado común no las tiene, así nadie las aprieta sin querer. Las dispara el panel de botones.",g:"red"},
+ /* avanzado */
+ prior:{t:"Prioridad del proceso",q:"Cuánta importancia le da Windows a OBS.",p:"Normal anda bien. No hace falta tocarlo.",g:"conf"},
+ aviso:{t:"Advertencia al salir",q:"Te avisa si querés cerrar OBS mientras transmite o graba.",p:"Está prendido para no cortar el programa sin querer.",g:"conf"},
+ render:{t:"Renderizador",q:"Cómo dibuja OBS usando la placa de video.",p:"Se deja como viene.",g:"conf"},
+ color:{t:"Formato de color",q:"Cómo se guardan los colores del video.",p:"NV12 funciona en todas las plataformas. Se deja como viene.",g:"conf"},
+ espcol:{t:"Espacio y gama de colores",q:"Las reglas para que los colores se vean iguales en todas las pantallas.",p:"Rec. 709 y Limitado es lo normal para video en internet.",g:"conf"},
+ nits:{t:"Niveles de brillo",q:"Son para video HDR.",p:"No transmitimos en HDR, así que no cambian nada.",g:"conf"},
+ nombre:{t:"Nombre del archivo",q:"Con qué nombre se guardan las grabaciones.",p:"Fecha y hora: así se encuentra rápido el programa de cada día.",g:"conf"},
+ sobre:{t:"Sobrescribir",q:"Pisa el archivo si ya hay uno con ese nombre.",p:"Apagado, para no borrar una grabación.",g:"conf"},
+ remux:{t:"Convertir a mp4",q:"Pasa la grabación a MP4 cuando termina.",p:"Solo hace falta si se graba en MKV.",g:"conf"},
+ replay:{t:"Nombre del búfer",q:"El nombre de los clips del búfer de repetición.",p:"No lo usamos.",g:"conf"},
+ retardo:{t:"Retardo de la transmisión",q:"Hace que el directo salga unos segundos más tarde.",p:"Está apagado para que el chat y los locutores vayan casi a la par.",g:"conf"},
+ aceptar:{t:"Aceptar",q:"Guarda los cambios y cierra."},cancelar:{t:"Cancelar",q:"Cierra sin guardar. Si tocaste algo sin querer, este es el botón."},aplicar:{t:"Aplicar",q:"Guarda los cambios y deja la ventana abierta. Está gris porque no hay nada para guardar."},
+ /* salida avanzada */
+ /* ventana principal */
+ menu:{t:"Menú",q:"Acá están todas las opciones de OBS."},
+ mArchivo:{t:"Archivo",q:"Ajustes, ver las grabaciones y salir."},mEditar:{t:"Editar",q:"Deshacer, copiar y acomodar fuentes."},mVista:{t:"Vista",q:"Qué partes de la ventana se ven."},
+ mPaneles:{t:"Paneles",q:"Muestra u oculta cada panel. Acá aparece también Aitum Multistream.",p:"¿Se cerró uno sin querer? Se recupera desde acá.",o:[["aitum","Aitum Multistream"]]},
+ mPerfil:{t:"Perfil",q:"Guarda los ajustes: calidad, audio, salida.",g:"bak"},mCol:{t:"Colección de Escenas",q:"Cambia todo el juego de escenas de una vez.",p:"Cada programa tiene la suya, con sus propios logos y marcos.",g:"esc"},
+ mHerr:{t:"Herramientas",q:"Extras de OBS. Acá viven estos plugins:",o:[["switcher","Advanced Scene Switcher"],["copiar","Copiar fuente"],["tabla","Tabla de transiciones"]]},mAyuda:{t:"Ayuda",q:"Versión del programa y registros de errores."},
+ dEsc:{t:"Escenas",q:"Cada escena es una pantalla ya armada. Con un clic sale al aire.",p:"Se dejan listas antes, así en vivo solo hay que elegir. Probá tocar una.",g:"esc"},
+ dFue:{t:"Fuentes",q:"Todo lo que forma la escena: cámaras, logos, música, chat.",p:"Las de arriba tapan a las de abajo, como hojas apiladas.",g:"esc"},
+ dMez:{t:"Mezclador de audio",q:"Un volumen para cada sonido.",p:"Verde está bien, amarillo es fuerte y rojo se escucha roto. Las voces van en el amarillo.",g:"aud"},
+ dTra:{t:"Transiciones de escena",q:"El efecto que se ve al pasar de una escena a otra.",g:"aud",o:[["tabla","Ver Tabla de transiciones"]]},
+ dCtl:{t:"Controles",q:"Los botones principales. Desde acá se arranca el programa."},
+ dTit:{t:"Título en Vivo",q:"Panel propio del Streaming Room. Cambia el título que se ve en pantalla.",p:"Lo hicimos para no tener que editar la fuente en pleno programa.",g:"tit"},
+ titIn:{t:"Texto del título",q:"Acá se escribe de qué se está hablando.",g:"tit"},titAp:{t:"Aplicar título",q:"Manda el texto a la pantalla.",g:"tit"},titLi:{t:"Limpiar",q:"Saca el título de la pantalla.",g:"tit"},
+ dCon:{t:"ConsolaOBS Sync",q:"Herramienta propia. Conecta OBS con la consola del sonidista.",p:"Así maneja música y efectos desde su laptop, sin molestar al productor.",g:"aud"},
+ dCht:{t:"Chat multistream",q:"Los mensajes de YouTube, Twitch y Kick, todos juntos. Los trae Social Stream Ninja.",p:"El productor lee y modera desde acá, sin cambiar de ventana.",g:"ssn"},
+ msg:{t:"Un mensaje del chat",q:"Clic izquierdo: lo resalta. Clic derecho: abre el menú para borrarlo o bloquear a esa persona.",p:"Se modera acá y vale para la plataforma de donde vino.",g:"ssnM"},
+ muteOn:{t:"Micrófono silenciado",q:"El parlante tachado quiere decir que este sonido está apagado.",p:"En “Ya comenzamos” el público escucha solo la música. Nada de lo que se hable en la sala sale al aire.",g:"aud"},
+ dChat:{t:"Abrir Chat",q:"Panel propio. Maneja el chat que se ve en la tele de la sala.",p:"Los locutores leen los mensajes sin mirar el celular.",g:"chat"},
+ pre:{t:"Vista previa",q:"Lo que está viendo el público en este momento.",p:"Acá la dibujamos como esquema, para que se entienda qué cámara va en cada lugar.",g:"esc"},
+ prop:{t:"Propiedades",q:"La configuración de la fuente elegida. En una cámara, por ejemplo, cuál es y con qué resolución.",p:"Primero se elige la fuente en la lista. Después, clic acá.",g:"esc"},
+ filtros:{t:"Filtros",q:"Efectos para la fuente elegida: sacar ruido, recortar, poner un borde.",p:"Primero se elige la fuente en la lista. Después, clic acá.",g:"esc"},
+ mas:{t:"Agregar",q:"Suma una escena o una fuente nueva."},tacho:{t:"Eliminar",q:"Borra lo que está elegido.",p:"Ojo: una fuente puede usarse en otra escena. Mirá bien antes."},orden:{t:"Subir o bajar",q:"Cambia el orden de la lista."},rueda:{t:"Propiedades",q:"Abre la configuración de lo que está elegido."},filtE:{t:"Filtros de escena",q:"Pone un filtro a toda la escena. Las de grabación tienen Source Record.",o:[["record","Ver Source Record"]]},
+ ojo:{t:"El ojo",q:"Muestra u oculta la fuente, sin borrarla."},candado:{t:"El candado",q:"Traba la fuente para no moverla sin querer con el mouse."},
+ tran:{t:"Transición del programa",q:"Un video corto que tapa la pantalla mientras cambia la escena. Cada programa tiene la suya.",p:"Queda más prolijo que un corte, y tiene la identidad del programa.",g:"aud"},
+ inTx:{t:"Iniciar Transmisión",q:"Sale al aire. Desde ese momento te ve el público.",p:"Antes de tocarlo: cámaras y audio revisados, y la escena YA COMENZAMOS puesta.",g:"que"},
+ inGr:{t:"Iniciar Grabación",q:"Guarda el programa en la PC.",p:"Es lo que después usa el editor para los resúmenes y los clips.",g:"que",o:[["grabacion","Ver cómo se graba"]]},
+ camV:{t:"Cámara Virtual",q:"Hace que otros programas vean a OBS como si fuera una webcam.",p:"Sirve para una videollamada. En los programas no hace falta."},
+ camC:{t:"Configurar cámara virtual",q:"Elige qué se muestra: el programa, una escena o una sola fuente."},ocul:{t:"Fuentes ocultas",q:"Cuántos sonidos están escondidos en el mezclador.",p:"Si falta uno, fijate acá."},opc:{t:"Opciones",q:"Cómo se ve el mezclador: acostado o parado, y qué sonidos muestra."},zoom:{t:"Zoom",q:"Acerca o aleja la vista previa.",p:"Es para trabajar cómodo. El público no lo nota."},
+ modoE:{t:"Modo Estudio",q:"Parte la pantalla en dos: lo que está al aire y lo que estás preparando.",p:"Es más seguro si querés ver cómo queda antes de mostrarlo.",g:"aud"},
+ ajustes:{t:"Ajustes",q:"Toda la configuración de OBS."},
+ volu:{t:"Volumen y medidor",q:"El control blanco sube o baja. La barra de color muestra cuánto suena.",p:"Las voces tienen que quedar entre -12 y -6 dB, sin tocar el rojo.",g:"aud"},
+ mute:{t:"Silenciar",q:"Apaga ese sonido.",p:"Si no se escucha a alguien, lo primero es mirar que esto no esté tachado.",g:"aud"},
+ auri:{t:"Monitor",q:"Escuchar esa fuente en la PC.",p:"Si se escucha doble o con eco, revisá esto.",g:"aud"},
+ sRed:{t:"Conexión",q:"Muestra si internet aguanta.",p:"Si aparecen cuadros perdidos, el directo se traba para el público.",g:"multi"},
+ sTx:{t:"Tiempo al aire",q:"Cuánto hace que estás transmitiendo."},sGr:{t:"Tiempo grabado",q:"Cuánto hace que estás grabando.",p:"Si quedó en 00:00:00, no se está grabando."},
+ sCpu:{t:"CPU",q:"Cuánto trabaja el procesador.",p:"Si sube mucho, cerrá lo que no uses.",g:"multi"},sFps:{t:"FPS",q:"Los cuadros por segundo reales.",p:"Tiene que decir 30. Si baja, la PC no está dando abasto.",g:"multi"}
+};
+/* fuentes: el ejemplo es genérico, PROGRAMA va en lugar del nombre de cada programa */
+const F={
+ brio:{n:"Camara General de brio",i:"cam",q:"La cámara Logitech BRIO. Toma a toda la mesa."},
+ c920:{n:"camara derecha",i:"cam",q:"La Logitech C920e, la de la derecha."},
+ c922:{n:"Cam derecha",i:"cam",q:"Es la C922, la cámara de la izquierda.",p:"Sí, el nombre dice derecha. Quedó así y todos se confunden la primera vez."},
+ prod:{n:"cam de produccion",i:"cam",q:"Una C922 que muestra a producción."},
+ clonI:{n:"Camara izquierda CLON",i:"clon",q:"Una copia de la cámara izquierda.",p:"Con un clon se le pone borde y forma acá sin cambiarla en las otras escenas."},
+ clonD:{n:"Camara derecha CLON",i:"clon",q:"Una copia de la cámara derecha.",p:"Con un clon se le pone borde y forma acá sin cambiarla en las otras escenas."},
+ clonM:{n:"Camara Medio CLON",i:"clon",q:"Una copia de la cámara del medio."},
+ marco2:{n:"Dos camaras de PROGRAMA.mp4",i:"play",q:"El marco animado con los huecos para las dos cámaras."},
+ marco3:{n:"Tres camaras de PROGRAMA.mp4",i:"play",q:"El marco animado con los huecos para las tres cámaras."},
+ overlay:{n:"Overlay Completo de PROGRAMA.mp4",i:"play",q:"El marco animado que rodea al video y al chat."},
+ fondo:{n:"FONDO",i:"img",q:"El fondo que va detrás del video vertical."},
+ vlc:{n:"Vídeos",i:"play",q:"Los videos que se muestran en el programa. Se reproducen con VLC."},
+ multi:{n:"MULTIMEDIA (NO TOCAR)",i:"esc",q:"Una escena metida adentro de otra.",p:"Se arma una vez y la usan varias escenas. Por eso no se toca."},
+ chat:{n:"Chat en vivo",i:"web",q:"Los mensajes del público en pantalla. Es una página web adentro de OBS."},
+ titulo:{n:"titulo",i:"web",q:"El título en pantalla. Se cambia desde el panel Título en Vivo."},
+ logo:{n:"Logo PROGRAMA y ST3.mov",i:"play",q:"El logo animado del programa."},
+ redes:{n:"redes sociales hd (1280x720).mov",i:"play",q:"La animación con nuestras redes, para que nos sigan."},
+ color:{n:"Color 2",i:"img",q:"El marco de color que rodea la pantalla."},
+ app:{n:"Captura de audio de aplicación",i:"mic",q:"El sonido de un solo programa de la PC."},
+ ent:{n:"Captura de entrada audio",i:"mic",q:"Otra entrada de audio de la computadora."},
+ foc:{n:"focusrite",i:"mic",q:"El micrófono. Entra por una placa que se llama Focusrite.",p:"Tiene filtros que sacan el ruido y evitan que un grito sature."},
+ mus:{n:"Musica",i:"play",q:"La música de fondo.",p:"Va en -16 dB para que no tape las voces."},
+ sfx:{n:"Soundboard_Efectos",i:"play",q:"Los efectos de sonido. Los dispara el sonidista."},
+ ya:{n:"Ya comenzamos PROGRAMA.mp4",i:"play",q:"El video en bucle de “ya comenzamos”."},
+ fin:{n:"finalizar",i:"play",q:"El video de cierre."},
+ brave:{n:"BRAVE",i:"win",q:"Muestra la ventana del navegador."}
+};
+const COM=["titulo","logo","redes","color","ent","foc","mus","sfx"];
+const cam=(c,n,s,x=0,y=0,w=100,h=100)=>[c,n,s,x,y,w,h];
+const TT=["cT","Título en vivo","",22,86,56,10];
+const ESC=[
+ {n:"CAMARA GENERAL",q:"El plano de toda la mesa. Es la más usada.",f:["brio","app",...COM],b:[cam("cA","Logitech BRIO","se ve a todos"),TT]},
+ {n:"CAMARA MEDIO ZOOM",q:"La misma cámara general, pero más cerca.",f:["brio",...COM],b:[cam("cA","Logitech BRIO","acercada"),TT]},
+ {n:"CAMARA DERECHA ZOOM",q:"Primer plano del lado derecho.",p:"Ideal cuando uno habla largo.",f:["c920",...COM],b:[cam("cB","C920e","lado derecho"),TT]},
+ {n:"CAMARA IZQUIEDA ZOOM",q:"Primer plano del lado izquierdo.",p:"Ideal cuando uno habla largo.",f:["c922",...COM],b:[cam("cC","C922","lado izquierdo"),TT]},
+ {n:"DOS CAMARAS",q:"Las dos cámaras de los costados juntas.",p:"Va bien cuando dos personas charlan entre sí.",f:["marco2","clonI","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",4,14,44,66),cam("cB","C920e","derecha",52,14,44,66),TT]},
+ {n:"TRES CAMARAS",q:"Las tres cámaras a la vez.",p:"Se ven las reacciones de todos al mismo tiempo.",f:["marco3","clonI","clonM","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",3,18,30,58),cam("cA","BRIO","medio",35,18,30,58),cam("cB","C920e","derecha",67,18,30,58),TT]},
+ {n:"ESCENA CON VIDEO HORIZONTAL Y CHAT",q:"Muestra un video acostado, con la cámara chiquita y el chat.",p:"Para reaccionar a algo sin que los locutores desaparezcan.",f:["overlay","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","horizontal",4,6,64,64),cam("cA","BRIO","",71,6,25,30),cam("cT","Chat en vivo","",4,74,64,20)]},
+ {n:"ESCENA CON VIDEO Y CHAT",q:"Lo mismo, pero para un video parado, como un TikTok.",f:["fondo","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","vertical",8,5,30,90),cam("cA","BRIO","",46,8,46,46),cam("cT","Chat en vivo","",46,60,46,34)]},
+ {n:"CAMARA GENERAL + CAMARA PRODUCCION",q:"Quedó sin terminar. No se usa.",f:["ent","foc","mus","sfx"],b:[cam("cX","Sin terminar","")]},
+ {n:"----------------------------",sep:1,q:"Es una escena vacía que hace de renglón.",p:"Separa lo que se usa en vivo de lo que va antes y después."},
+ {n:"YA COMENZAMOS (NO TOCAR",m:["foc"],q:"La pantalla de espera, antes de empezar. Suena la música y el micrófono queda silenciado.",p:"Le da tiempo a la gente para que llegue, y nadie escucha lo que se habla en la sala.",f:["ya","mus","foc"],b:[cam("cV","YA COMENZAMOS","video en bucle")]},
+ {n:"NOS VEMOS (NO TOCAR)",q:"La pantalla de despedida.",p:"Se pone al final, antes de cortar la transmisión.",f:["fin","mus","foc"],b:[cam("cV","NOS VEMOS","video de cierre")]},
+ {n:"MULTIMEDIA (NO TOCAR)",q:"Una ventana de la PC en pantalla completa.",p:"Las escenas con video la usan por adentro. Si la tocás, se rompen esas.",f:["brave"],b:[cam("cV","Ventana de la PC","navegador")]},
+ ...[["GENERAL","brio","cA","Logitech BRIO"],["IZQUIERDA","c922","cC","C922"],["DERECHA","c920","cB","C920e"]].map(([a,s,c,n])=>({n:`GRABACION DE CAMARA ${a} (NO TOCAR)`,q:"No sale al aire. Graba esta cámara sola, en su propio archivo.",p:"Así el editor tiene varias tomas del mismo programa.",o:[["record","Ver Source Record"]],f:[s],b:[cam(c,n,"se graba aparte")]})),
+ {n:"GRABACION CAMARA DE PRODUCCION (NO TOCAR)",q:"No sale al aire. Graba la cámara de producción en su propio archivo.",p:"Así el editor tiene material de atrás de escena.",o:[["record","Ver Source Record"]],f:["prod"],b:[cam("cC","C922","producción, se graba aparte")]},
+ {n:"----------------------------",sep:1,q:"Otro renglón para separar."},
+ {n:"PROGRAMA",sep:1,q:"No es una escena: acá va el nombre de cada programa.",p:"Así se sabe de un vistazo qué colección está abierta."}
+];
+ESC.forEach((e,i)=>K["e"+i]={t:e.sep?(e.n[0]==="-"?"Separador":e.n):e.n.replace("(NO TOCAR","(NO TOCAR)").replace("))",")"),q:e.q,p:e.p,g:"esc",o:e.o});
+Object.entries(F).forEach(([k,f])=>K["f_"+k]={t:f.n,q:f.q,p:f.p,g:/foc|mus|sfx|ent|app/.test(k)?"aud":"esc"});
+
+/* ============ ÍCONOS ============ */
+const P={cam:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 11l7-4v10l-7-4z"/>',play:'<path d="M7 4l12 8-12 8z" fill="currentColor"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M4 18l6-6 4 4 3-3 4 4"/>',clon:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',esc:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',win:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/>',ojoNo:'<path d="M3 3l18 18M10 5.2A10 10 0 0112 5c6 0 10 7 10 7a18 18 0 01-3.2 3.9M6.2 6.6A17 17 0 002 12s4 7 10 7a10 10 0 004-.9"/>',ojo:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0"/>',der:'<path d="m9 5 7 7-7 7"/>',res:'<path d="M4 9h10a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>',bor:'<path d="M8 5h12v14H8l-6-7zM11 9l6 6M17 9l-6 6"/>',mudo:'<path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/>',mas:'<path d="M12 5v14M5 12h14"/>',tacho:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',up:'<path d="M6 15l6-6 6 6"/>',dn:'<path d="M6 9l6 6 6-6"/>',rueda:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',filt:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 4h8v16H4z" fill="currentColor"/>',alt:'<path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8c2 2 2 6 0 8"/>',auri:'<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',ap:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M9 12l7-6"/>',ant:'<circle cx="12" cy="10" r="1.5"/><path d="M12 12v9M8 6a6 6 0 000 8M16 6a6 6 0 010 8M5 3a10 10 0 000 14M19 3a10 10 0 010 14"/>',sal:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 20h8M17 17l3 3-3 3"/>',vid:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M9 21h6"/>',tec:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10"/>',acc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.5" r="1"/><path d="M7 11h10M12 11v3l-2 4M12 14l2 4"/>',av:'<path d="M5 5l14 14M19 5L5 19"/>',pts:'<path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width="3.5"/>',red:'<path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" stroke-width="3"/>'};
+const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const B=(k,h,c="",x="")=>`<button data-k="${k}" class="${c}" ${x}>${h}</button>`;
+const IB=(k,i)=>`<button data-k="${k}" class="ib" aria-label="${K[k].t}">${I(i)}</button>`;
+
+/* ============ CHAT (mensajes inventados, de ejemplo) ============ */
+const RED={y:["#e62117","►"],t:["#9146ff","T"],k:["#3ccf12","K"]};
+const MSG=[["y","mate_frio","¡Hola! Llegué temprano hoy"],["t","pixel_22","buenas buenas"],["y","la_rana_verde","¿A qué hora arranca?"],["k","tostada_x","jajaja ese título"],["y","nube_azul","Se escucha perfecto"],["t","don_teclado","saludos desde Lomas"],["y","ruta_40","¡Muy bueno el programa!"],["k","gato_ninja","pongan la cámara general"],["y","mate_frio","jajajaja"],["t","pixel_22","¿hay trivia hoy?"],["y","alfajor_doble","los miro mientras hago la tarea"],["y","nube_azul","buenísimo el tema"],["k","tostada_x","aguante el Streaming Room"],["t","don_teclado","¿lo suben después?"]];
+const msj=([r,n,m],c="")=>B("msg",`<i style="background:${RED[r][0]}">${RED[r][1]}</i><span><b>${n}</b> ${m}</span>`,"msg "+c);
+
+/* ============ VENTANA PRINCIPAL ============ */
+const $=s=>document.querySelector(s);
+let quieto=false;const url=(...a)=>{if(!quieto)history.replaceState(...a)};
+let cur=0,MUT=new Set();
+$("#obs").innerHTML=`
+<div class="tbar"><img src="img/obs.png" alt=""><span>OBS 32.2.2 - Perfil: Sin Título - Escenas: PROGRAMA</span><span class="sp"></span><span class="wb" aria-hidden="true">–▢✕</span></div>
+<div class="menu">${[["mArchivo","Archivo"],["mEditar","Editar"],["mVista","Vista"],["mPaneles","Paneles"],["mPerfil","Perfil"],["mCol","Colección de Escenas"],["mHerr","Herramientas"],["mAyuda","Ayuda"]].map(([k,t])=>B(k,t,"","data-menu")).join("")}</div>
+<div class="mn" id="mn"></div>
+<div class="grid" data-t="esc">
+ <div class="a-pre" data-k="pre" tabindex="0"><div class="scr" id="scr"></div>${B("zoom","−&nbsp;&nbsp;41%&nbsp;&nbsp;+&nbsp;&nbsp;Ajustar a la ventana ▾","zm")}</div>
+ <div class="a-bar"><span id="fsel">Ninguna fuente seleccionada</span>${B("prop",I("rueda")+"Propiedades","",'data-pf="prop"')}${B("filtros",I("filt")+"Filtros","",'data-pf="filt"')}</div>
+ <div class="mt-tabs">${[["esc","Escenas"],["fue","Fuentes"],["mez","Audio"],["cht","Chat"],["ctl","Controles"],["mas","Más"]].map(([t,n])=>`<button data-tab="${t}" class="${t==="esc"?"on":""}">${n}</button>`).join("")}</div>
+ <div class="dock a-esc">${B("dEsc","Escenas","dh")}<div class="db" id="escs"></div><div class="df">${IB("mas","mas")}${IB("tacho","tacho")}${IB("filtE","filt")}${IB("orden","up")}${IB("orden","dn")}</div></div>
+ <div class="col a-con"><div class="dock" style="flex:none">${B("dCon","ConsolaOBS Sync","dh")}<div class="db stack" style="align-content:start">${B("dCon","Comprobar archivos","b")}${B("dCon","Reiniciar servidor","b")}</div></div>
+  <div class="dock">${B("aiPan","Aitum Multistream","dh")}<div class="db">${[["aiInt","Transmisión integrada (YouTube)"],["aiOut","Twitch"],["aiOut","Kick"]].map(([k,n])=>B(k,`<span class="n">${n}</span><span class="on3">${I("ant")}</span>`,"li")).join("")}<div style="padding:4px"><button class="b" data-w="aitum" aria-label="Ajustes de Aitum" style="display:grid;place-items:center">${I("rueda")}</button></div></div></div></div>
+ <div class="dock a-fue">${B("dFue","Fuentes","dh")}<div class="db" id="fues"></div><div class="df"><button data-w="fuentemas" class="ib" aria-label="Agregar fuente">${I("mas")}</button>${IB("tacho","tacho")}<button data-k="rueda" data-pf="prop" class="ib" aria-label="Propiedades">${I("rueda")}</button>${IB("orden","up")}${IB("orden","dn")}</div></div>
+ <div class="dock a-cht">${B("dCht","Chat multistream","dh")}<div class="chn">Mensajes de ejemplo</div><div class="db" id="cht"></div></div>
+ <div class="dock a-mez">${B("dMez","Mezclador de audio","dh")}<div class="db" style="overflow-y:hidden"><div class="mix" id="mix"></div></div><div class="df mf">${B("ocul","0 oculto/s")}<span class="sp2"></span><button data-w="audioav" class="ib" aria-label="Propiedades de audio avanzadas">${I("rueda")}</button>${B("opc","Opciones ▾")}</div></div>
+ <div class="col a-mid"><div class="dock">${B("dTit","Titulo en Vivo","dh")}<div class="stack">${B("titIn","Tema del programa","fl",'style="min-height:44px;background:#1b1f24;justify-content:center"')}<div class="two">${B("titAp","Aplicar","b",'style="background:#284db9"')}${B("titLi","Limpiar","b")}</div></div></div>
+  <div class="dock">${B("dTra","Transiciones de escena","dh")}<div class="stack">${B("tran","PROGRAMA","fl sel")}<div style="display:flex;justify-content:flex-end">${IB("mas","mas")}&nbsp;&nbsp;${IB("tacho","tacho")}&nbsp;&nbsp;<button data-w="stinger" class="ib" aria-label="Propiedades de la transición">${I("pts")}</button></div></div></div></div>
+ <div class="col a-ctl"><div class="dock" style="flex:none">${B("dCtl","Controles","dh")}<div class="stack">${B("inTx","Iniciar Transmisión","b")}${B("inGr","Iniciar Grabación","b")}<div style="display:grid;grid-template-columns:1fr 34px;gap:4px">${B("camV","Iniciar Cámara Virtual","b")}${B("camC",I("rueda"),"b ic")}</div>${B("modoE","Modo Estudio","b")}<button class="b" id="bAj" style="box-shadow:0 0 0 2px #ffc83d">Ajustes</button></div></div>
+  <div class="dock">${B("dChat","Abrir Chat","dh")}<div class="stack two" style="grid-template-columns:1fr 1fr 1fr">${B("dChat","Abrir chat","b",'style="background:#112238"')}${B("dChat","Solo feed","b",'style="background:#112238"')}${B("dChat","Detener","b",'style="background:#2f7bfe"')}</div></div></div>
+</div>
+<div class="st">${B("sRed",I("red"))}${B("sTx",I("ant")+"00:00:00")}${B("sGr","● 00:00:00")}${B("sCpu","CPU: 1.1%")}${B("sFps","30.00 / 30.00 FPS")}</div>
+<div class="dim" id="dim"><div class="set" role="dialog"><div class="tbar"><button data-w="plugins" id="bk" class="bk">← Plugins</button><img src="img/obs.png" alt="" id="tic"><span id="ttl"></span><span class="sp"></span><button data-close aria-label="Cerrar" style="padding:6px 8px">✕</button></div><div class="sb" id="sb"><div class="nav" id="nav"></div><div class="pg" id="pg"></div></div><div class="sf" id="sf"></div></div></div>`;
+
+function scene(i){
+ const e=ESC[i];if(!e.sep)cur=i;const c=ESC[cur];MUT=new Set(c.m||[]);
+ $("#escs").innerHTML=ESC.map((s,j)=>B("e"+j,`<span class="n">${s.n}</span>`,"li"+(j===cur?" on":""),`data-e="${j}"`)).join("");
+ $("#scr").innerHTML=`<span class="esq">esquema</span>`+c.b.map(b=>`<div class="bx ${b[0]}" style="left:${b[3]}%;top:${b[4]}%;width:${b[5]}%;height:${b[6]}%">${b[1]}${b[2]?`<small>${b[2]}</small>`:""}</div>`).join("");
+ $("#fues").innerHTML=c.f.map(f=>`<div class="li" data-k="f_${f}" tabindex="0">${I(F[f].i)}<span class="n">${F[f].n}</span>${IB("ojo","ojo")}${IB("candado","lock")}</div>`).join("");
+ if(c.f[0])pick(c.f[0]);
+ const au=c.f.filter(f=>["foc","ent","mus","sfx","app"].includes(f));
+ $("#mix").innerHTML=au.map(f=>`<div class="ch${MUT.has(f)?" mut":""}" data-ch="${f}"><div class="ac">Activo</div>${B("f_"+f,F[f].n+" ▾","nm")}<div class="dbv">${f==="mus"?"-16.0":"0.0"} dB</div><button class="fd" data-k="volu" aria-label="Volumen de ${F[f].n}"><span class="sl"><i style="top:${f==="mus"?36:6}%"></i></span><span class="mt"><i data-m="${f}"></i></span><span class="tks">${[0,-6,-12,-18,-24,-30,-36,-42,-48,-54,-60].map(d=>`<u>${d}</u>`).join("")}</span></button><div class="bt">${MUT.has(f)?IB("muteOn","mudo"):IB("mute","alt")}${IB("auri","auri")}</div></div>`).join("")||`<p style="padding:10px;color:#a5a9b5">Esta escena no tiene audio.</p>`;
+}
+const LV={foc:.68,mus:.42,sfx:.12,ent:.1,app:.18};
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{if(document.hidden)return;document.querySelectorAll("[data-m]").forEach(m=>{const b=LV[m.dataset.m];m.style.transform=`scaleY(${(1-Math.min(.8,Math.max(.03,b+(Math.random()-.5)*b*.5))).toFixed(2)})`})},150);
+
+/* ============ AJUSTES ============ */
+const R=(l,k,v,c="sel")=>`<button class="rw" data-k="${k}"><span class="lb">${l}</span><span class="fl ${c}">${v}</span></button>`;
+const C=(k,l,on)=>`<button class="rw" data-k="${k}"><span class="lb"></span><span class="ck"><i>${on?"✓":""}</i>${l}</span></button>`;
+const GR=(t,h)=>`<div class="gr">${t?`<h3>${t}</h3>`:""}${h}</div>`;
+const NO=t=>`<p class="no">${t}</p>`;
+const PI=(l,k,on,box)=>`<button class="rw" data-k="${k}"><span class="lb">${l}</span><span class="rd">${[1,2,3,4,5,6].map(n=>box?`<span class="ck" style="gap:4px"><i>${n===1?"✓":""}</i>${n}</span>`:`<span><i class="${n===on?"on":""}"></i>${n}</span>`).join("")}</span></button>`;
+let sim=false,ot="emi";
+const SENC=()=>GR("",R("Modo de salida","modo","Sencillo"))+GR("Emisión",R("Bitrate de vídeo","brv",V.brv,"num")+R("Bitrate de audio","bra",V.bra)+R("Codificador de vídeo","enc",V.enc)+R("Preajuste del codificador","preset",V.preset)+C("persenc","Activar configuración de codificador personalizada (avanzado)")+R("Codificador de audio","encA","AAC (Predeterminado)"))+GR("Grabación",R("Ruta de grabación","ruta",V.ruta,"")+C("espacio","Generar el nombre del archivo sin espacio")+R("Calidad de grabación","calidad","Igual a la emisión")+R("Formato de grabación","formato",V.formato)+`<button class="rw" data-k="pista"><span class="lb">Pista de audio</span><span class="rd">${[1,2,3,4,5,6].map(n=>`<span><i class="${n===1?"on":""}"></i>${n}</span>`).join("")}</span></button>`+R("Configuración personalizada de Muxer","muxer","",""))+GR("",`<button data-k="bufer" class="ck" style="padding:3px"><i></i><b>Búfer de repetición</b></button>`)+`<p class="warn">Advertencia: Las grabaciones no se pueden pausar si la calidad de grabación se establece en "Igual a la emisión".</p>`;
+const OUT={
+ emi:()=>GR("Ajustes de emisión",PI("Pista de audio","pistaE",1)+R("Codificador de audio","encA","FFmpeg AAC")+R("Codificador de vídeo","encE",V.encE)+R("Cambiar la escala de salida","escE","Deshabilitado"))+GR("Ajustes de codificación",R("Control de la frecuencia","cbrE","CBR")+R("Tasa de bits","brE",V.brE,"num")+R("Intervalo de fotogramas clave (0=auto)","kf","0 s","num")+R("Preajuste","presE",V.presE)+R("Ajuste","tuneE","Calidad alta")+R("Modo multipaso","multiE","Dos pasos (resolución de un cuarto)")+R("Perfíl","perfE","high")+C("lookE","Mirar hacia adelante")+C("aqE","Cuantización adaptativa",1)+R("B-Frames","bfE","2","num")),
+ gra:()=>GR("",R("Tipo","tipoG","Estándar"))+GR("Ajustes de grabación",R("Ruta de grabación","ruta",V.ruta,"")+C("espacio","Generar el nombre del archivo sin espacio")+R("Formato de grabación","formato",V.formato)+R("Codificador de vídeo","encG",V.encG)+R("Codificador de audio","encA","FFmpeg AAC")+PI("Pista de audio","pistasG",1,1)+R("Cambiar la escala de salida","escG","Deshabilitado")+R("Configuración personalizada de Muxer","muxer","","")+C("divG","Dividir archivo automáticamente"))+GR("Ajustes de codificación",R("Control de la frecuencia","cbrG","CBR")+R("Tasa de bits","brG",V.brG,"num")+C("cacheG","Usar tamaño de caché personalizado")+R("Intervalo de fotogramas clave (0=auto)","kf","0 s","num")+R("Perfil de uso de CPU (superior = menos CPU)","cpuG",V.cpuG)+R("Perfil","perfG","(Ninguno)")+R("Sintonizar","tuneG","(Ninguno)")+R("Opciones x264 (separadas por espacio)","optG","","")),
+ aud:()=>[1,2,3,4,5,6].map(n=>GR("Pista "+n,R("Bitrate de audio","brP",V.bra)+R("Nombre","nomP","",""))).join(""),
+ buf:()=>GR("",C("bufOn","Activar búfer de repetición"))
+};
+function shell(title,nav,body,foot,back){hide();$("#dim").classList.add("on");$("#ttl").textContent=title;$(".set").classList.toggle("an",/^Propiedades de Audio/.test(title));$("#bk").style.display=back?"":"none";$("#tic").style.display=back?"none":"";
+ $("#sb").classList.toggle("solo",!nav);$("#nav").innerHTML=nav||"";$("#pg").innerHTML=body;$("#pg").scrollTop=0;$("#sf").innerHTML=foot;
+ const on=$("#nav .on");if(on)$("#nav").scrollLeft=on.offsetLeft-60}
+const FA=B("aceptar","Aceptar","","data-close")+B("cancelar","Cancelar","","data-close"),FC=B("cerrar","Cerrar","","data-close");
+/* ============ PLUGINS ============ */
+const RS=(l,k,pct,v)=>`<button class="rw" data-k="${k}"><span class="lb">${l}</span><span class="rg"><span class="tk"><b style="width:${pct}%"></b><i style="left:${pct}%"></i></span><span class="fl num">${v}</span></span></button>`;
+const RC=(l,k,c,tx)=>`<button class="rw" data-k="${k}"><span class="lb">${l}</span><span class="fl" style="background:${c};color:${tx};justify-content:center">${c}</span></button>`;
+/* [ventana, plugin, para qué, dónde se abre en OBS] */
+const PLUG=[["Para salir al aire y grabar",[["aitum","Aitum Multistream","Salir en Twitch y Kick además de YouTube","Panel Aitum Multistream"],["record","Source Record","Grabar cada cámara en su propio archivo","Filtros de la escena"]]],
+["Para que las cámaras se vean lindas",[["filtros","Advanced Masks","Recortar la cámara con una forma","Filtros de la cámara"],["filtros-tra","Stroke Glow Shadow","Bordes, sombras y resplandor","Filtros de la cámara"],["clon","Source Clone","Repetir una cámara en otra escena","Fuentes > +"],["gradient","Gradient Source","Fondos con degradé, sin usar imágenes","Fuentes > +"]]],
+["Para trabajar menos",[["tabla","Transition Table","Que cada cambio use su animación","Herramientas"],["switcher","Advanced Scene Switcher","Que OBS haga cosas solo","Herramientas"],["copiar","Source Copy","Pasar escenas de un programa a otro","Herramientas"]]]];
+let adv=false,at="v",fi=0;
+const FX=[["fMask","Advanced Mask"],["fTra","Trazo"],["fSom","Sombra"],["fRes","Resplandor"]];
+const camCss=n=>["border-radius:34%",n>0?"outline:4px solid #fff":"",n>1?`box-shadow:9px 9px 5px #000${n>2?",0 0 26px 9px #7fb0ff":""}`:""].join(";");
+const FXP=[()=>GR("",R("Efecto de la máscara","mEf","Canal alfa de la máscara")+R("Tipo de máscara","mTi","Forma")+R("Forma","mFo","Squircle/Superellipse/Superformula"))+GR("Geometría de la máscara",C("mInv","Invert Mask")+RS("Centro X","mPos",38,"960,00px")+RS("Centro Y","mPos",33,"540,00px")+RS("Rotación","mRot",50,"0,00deg")+R("Mode","mFo","Squircle")),
+ ()=>GR("",R("Posición","xPos","Trazo exterior")+R("Padding","xPad","None")+RS("Mask Threshold","xThr",100,"100,00%")+RS("Tamaño del trazo","xTam",3,"4,00px")+RS("Contorno","xCon",0,"0,00px")+R("Tipo de relleno","xRel","Color")+RC("Color","xCol","#ffffff","#111")),
+ ()=>GR("",R("Posición","xPos","Sombra exterior")+R("Padding","xPad","None")+R("Tipo de desenfoque","xDes","Triangular")+RS("Mask Threshold","xThr",100,"100,00%")+RS("Tamaño","xTam",7,"4,00px")+RS("Intensidad","xInt",27,"100,00%")+RS("Ángulo de la luz","xAng",62,"45,00°")+RS("Distancia de la sombra","xAng",22,"10,00px")+R("Tipo de relleno","xRel","Color")+RC("Color","xCol","#111111","#fff")),
+ ()=>GR("",R("Posición","xPos","Resplandor exterior")+R("Padding","xPad","None")+R("Tipo de desenfoque","xDes","Triangular")+RS("Mask Threshold","xThr",100,"100,00%")+RS("Tamaño","xTam",7,"4,00px")+RS("Intensidad","xInt",27,"100,00%")+R("Tipo de relleno","xRel","Color")+RC("Color","xCol","#ffffff","#111"))];
+const aiNav=B("aiGen",I("rueda")+"General")+B("aiLie",I("ant")+"Lienzo principal","on")+B("aiVer",I("ant")+"Lienzo vertical")+B("aiAyu",I("win")+"Ayuda")+B("aiApo",I("clon")+"Apoya a Aitum");
+const aiSal=(n,c,l,x)=>`<div class="gr"><div class="out">${B("aiOut",`<span class="pl" style="background:${c}">${l}</span>${x&&adv?"▾":"▸"} ${n}`,"nm")}${B("aiSet",I("rueda")+"Ajustes de salida","b ib2")}${B("aiDel","— Eliminar","b")}</div>${x?B("aiAdv",`<i>${adv?"✓":""}</i>Ajustes avanzados`,"ck",'data-adv style="padding:4px"'):B("aiAdv","<i></i>Ajustes avanzados","ck",'style="padding:4px"')}${x&&adv?`<div class="tabs" style="margin-top:8px"><button data-at="v" class="${at==="v"?"on":""}">Ajustes de vídeo</button><button data-at="a" class="${at==="a"?"on":""}">Ajustes de audio</button></div>`+(at==="v"?R("Codificador de vídeo","aiEnc","Codificador principal")+`<p class="nt">Si se elige otro codificador, aparece también esto:</p>`+R("FPS","aiFps","30 Original","sel off")+R("Cambiar la escala de salida","aiEsc","1280x720","sel off")+R("Control de frecuencia","aiCbr","Tasa de bits constante","sel off")+R("Tasa de bits","aiBr","10000 Kbps","num off")+R("Intervalo de fotogramas clave","kf","0 s","num off"):R("Codificador de audio","aiAu","FFmpeg AAC")+R("Pista de audio","aiAu","Pista 1")+R("Tasa de bits","aiAu","128","num")):""}</div>`;
+const W={
+ plugins:()=>shell("Plugins","",`<p class="nt" style="font-size:15px;margin-top:2px">Son agregados que le suman funciones a OBS. Elegí uno para ver cómo está configurado.</p><div class="plh"><span>Plugin</span><span>Para qué sirve</span><span>Dónde está en OBS</span></div>${PLUG.map(([g,a])=>GR(g,a.map(([i,n,d,l])=>`<button data-w="${i}" class="plr"><b>${n}</b><span>${d}</span><i>${l}</i>${I("der")}</button>`).join(""))).join("")}`,`<button data-close>Cerrar</button>`),
+ aitum:()=>shell("Ajustes de Aitum Multistream",aiNav,`<div class="out"><b class="sp2">Lienzo principal</b>${B("aiAdd","＋ Añadir salida","b")}</div>`+aiSal("Twitch","#9146ff","T",0)+aiSal("Kick","#53fc18;color:#000","K",1),FA,1),
+ "aitum-clave":()=>shell("Aitum Multistream: editar salida","",GR("",R("Nombre de la salida","aiNom","Kick","")+R("Servidor de Kick","aiSrv","Predeterminado por Kick","off")+R("Clave de transmisión de Kick","clave","••••••••••••••••","")),`<button data-w="aitum">Volver a Aitum</button>`,1),
+ record:()=>shell("Filtros para 'GRABACION DE CAMARA GENERAL (NO TOCAR)'",B("srF",I("ojo")+"Source Record","on"),`<div class="pv" data-k="pVista"><div class="cam" style="background:linear-gradient(140deg,#24407c,#152345)">Logitech BRIO</div></div>`+GR("Record",R("Record Mode","srMode","Streaming")+R("Path","srPath","D:/Grabaciones/Grabacion Camara General","")+R("Filename Formatting","srName","%CCYY-%MM-%DD %hh-%mm-%ss_Camara general","")+R("Rec Format","srFmt","hybrid_mp4")+C("srDiv","<b>Dividir archivo automáticamente</b>")+R("Tiempo de división","srDiv","900 s","num off")+R("Tamaño de división","srDiv","2048 MB","num off")+R("Maximum Seconds","srMax","0","num"))+GR("Encoder",R("Encoder","srEnc","NVIDIA NVENC H.264")+R("Rate Control","srRate","CBR"))+GR("",C("srRep","<b>Replay Buffer</b>")+R("Duration","srRep","5s","num off"))+GR("Stream",R("Stream Mode","srStr","None")),B("porDef","Por defecto")+`<span class="sp2"></span>`+FC,1),
+ filtros:()=>shell("Filtros para 'Camara izquierda CLON'",FX.map(([k,n],i)=>B(k,I("ojo")+n,i===fi?"on":"",`data-fx="${i}"`)).join(""),`<div class="pv" data-k="pVista"><div class="cam" style="${camCss(fi)}">CAMARA</div></div>`+FXP[fi](),B("porDef","Por defecto")+`<span class="sp2"></span>`+FC,1),
+ "filtros-tra":()=>{fi=1;W.filtros()},
+ clon:()=>shell("Propiedades para 'Camara izquierda CLON'","",GR("",R("Tipo de clon","cTi","Fuente")+R("Canvas","cCan","Main")+R("Clon","cSrc","Cam derecha")+C("cAud","Audio")+R("Búfer de vídeo","cBuf","Ninguno")+C("cAct","Clon activo")),FA,1),
+ gradient:()=>shell("Propiedades para 'Gradient'","",`<div class="pv" data-k="pVista" style="background:linear-gradient(90deg,#d1d1d1,#000)"></div>`+GR("",R("Width","gTam","1920","num")+R("Height","gTam","1080","num")+RS("Rotation","gRot",75,"270,00°")+C("gRgb","sRGB")+R("Steps","gSte","1","num")+RC("From Color","gDe","#d1d1d1","#111")+RS("Opacity","gOp",100,"100,00%")+RS("Midpoint","gMid",50,"50,00%")+RC("To Color","gA","#000000","#fff")+RS("Opacity","gOp",100,"100,00%")),B("porDef","Por defecto")+`<span class="sp2"></span>`+FA,1),
+ tabla:()=>shell("Tabla de transiciones","",GR("",R("Canvas","cCan","Main"))+GR("",`<div class="tb h"><span>De escena</span><span>a escena</span><span>Transición</span><span>Duración</span></div><div class="tb">${B("tDe","&nbsp;","fl sel")}${B("tDe","&nbsp;","fl sel")}${B("tTr","Transicion ST3","fl sel")}${B("tTr","500ms","fl")}</div><div style="display:flex;justify-content:flex-end;padding:4px">${B("tAdd","Agregar","b",'style="width:auto;padding:7px 14px"')}</div>`+B("tR1","<span>Cualquiera</span><span>NOS VEMOS (NO TOCAR)</span><span>Transicion ST3</span><span>1200ms</span>","tb")+B("tR2","<span>YA COMENZAMOS (NO TOCAR)</span><span>Cualquiera</span><span>Transicion ST3</span><span>1200ms</span>","tb")),B("tBt","Exportar")+B("tBt","Importar")+B("tBt","Eliminar")+FC,1),
+ switcher:()=>shell("Advanced Scene Switcher","",`<div class="tabs"><button class="on" data-k="sLis">Macro</button></div>`+GR("Macros",B("sLis","<i>✓</i>Silenciar en la transición","ck",'style="padding:6px;width:100%;background:#2c4fac;border-radius:4px"'))+GR("Editar macro",R("Nombre","sNom","Silenciar en la transición","")+R("Perform actions","sPer","only when result changes")+`<div style="padding:4px">${B("sEje","Ejecutar macro","b")}</div>`+B("sSi",`<b>Si</b><div><span class="fl sel">Transición</span><span class="fl sel">Transición iniciada</span><span class="fl sel">Transicion ST3</span></div>`,"mac")+B("sEn",`<b>Entonces</b><div><span class="fl sel">Audio</span><span class="fl sel">Silencio</span><span class="fl sel">focusrite</span></div>`,"mac")),FC,1),
+ copiar:()=>shell("Herramientas > Copiar fuente > Main","",GR("",B("kCar","Cargar escena","li")+B("kPeg","Pegar escena","li"))+GR("Escenas",ESC.filter(e=>!e.sep).map(e=>B("kLis",`<span class="n">${e.n}</span>▸`,"li")).join("")),FC,1),
+ modo:()=>{sim=!sim;openSet("salida")},
+ grabacion:()=>{sim=false;ot="gra";openSet("salida")}
+};
+function openWin(w){const [a,b,d]=w.split(":");if(!W[a]||(b&&!F[b]))return;$("#mn").classList.remove("on");W[a](b,d);if(!/^(modo|grabacion|ajustes|atajos)$/.test(a))url(null,"","#p-"+w.replace("filtros-tra","filtros"))}
+function closeSet(){$("#dim").classList.remove("on");hide();url(null,"",location.pathname)}
+
+/* ============ BURBUJA ============ */
+const bub=$("#bub"),small=()=>matchMedia("(max-width:820px) and (min-height:501px)").matches;let yShow=0,hot=null,pin=false,th,ts;
+function show(el,p){
+ const k=el.dataset.k,x=K[k];if(!x)return;clearTimeout(th);if(hot)hot.classList.remove("hot");hot=el;pin=p;el.classList.add("hot");
+ bub.innerHTML=`<button class="cx" aria-label="Cerrar">✕</button><h4></h4><p>${x.q}</p>${x.p?`<p><b class="pq">¿Por qué?</b>${x.p}</p>`:""}${x.s?`<div class="es">${x.s[0].map(o=>`<i class="${o===x.s[1]?"on":""}">${o}</i>`).join("")}</div><div class="ep"><span>← más liviano</span><span>mejor calidad →</span></div>`:""}${x.op?`<ul class="op">${x.op[0].map(o=>`<li class="${o===x.op[1]?"on":""}">${o}</li>`).join("")}</ul>`:""}${SIN_CONFIRMAR.has(k)||x.ej?`<p class="ej">Valor de ejemplo: falta confirmarlo con la PC del stream.</p>`:""}${(x.o||[]).filter?.(o=>1).map(o=>`<button class="go" data-w="${o[0]}">${o[1]} →</button>`).join("")||""}${x.g?`<a href="./#guia/${G[x.g]}">Ver la guía →</a>`:""}`;
+ bub.querySelector("h4").textContent=x.t;bub.classList.add("on");yShow=el.getBoundingClientRect().top;
+ if(small()){const r=el.getBoundingClientRect(),top=innerHeight-bub.offsetHeight-16;if(r.bottom>top){const s=el.closest(".pg,.db");if(s)s.scrollTop+=r.bottom-top+10}return}
+ const w=bub.offsetWidth,h=bub.offsetHeight,m=10,pg=el.closest("#pg");let l,t,r=el.getBoundingClientRect();
+ /* pantalla baja (celular acostado): se sube el renglón para que la burbuja entre abajo sin taparlo */
+ if(innerHeight<=500&&pg&&p&&r.bottom+m+h>innerHeight-m){pg.scrollTop+=r.top-pg.getBoundingClientRect().top-4;r=el.getBoundingClientRect();yShow=r.top}
+ if(el.dataset.fx||el.dataset.ff){const n=$("#nav").getBoundingClientRect();l=n.left;t=n.bottom-h-6}
+ else if(r.width>500&&!el.classList.contains("rw")){l=r.left+r.width/2-w/2;t=r.top+16}
+ else if(el.classList.contains("rw")){const c=el.lastElementChild.getBoundingClientRect();l=c.left+Math.min(c.width,420)/2-w/2;t=r.bottom+m;if(t+h>innerHeight-m)t=r.top-h-m;if(t<0)l=innerWidth}
+ else if(r.right+w+m<innerWidth-m){l=r.right+m;t=r.top+r.height/2-h/2}
+ else if(r.left-w-m>m){l=r.left-w-m;t=r.top+r.height/2-h/2}
+ else{l=r.left;t=r.top-h-m}
+ bub.style.left=Math.max(m,Math.min(l,innerWidth-w-m))+"px";bub.style.top=Math.max(m,Math.min(t,innerHeight-h-m))+"px";
+}
+function hide(){clearTimeout(ts);clearTimeout(th);if(hot)hot.classList.remove("hot");hot=null;pin=false;bub.classList.remove("on")}
+const later=()=>{clearTimeout(th);if(!pin)th=setTimeout(hide,260)};
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||small())return;
+ if(bub.contains(e.target)){clearTimeout(th);return}
+ const el=e.target.closest("[data-k]");clearTimeout(ts);
+ if(!el||("menu" in el.dataset&&$("#mn").classList.contains("on"))){later();return}if(el===hot){clearTimeout(th);return}if(pin)return;
+ ts=setTimeout(()=>show(el,false),hot?90:160)});
+document.addEventListener("pointerleave",later);
+document.addEventListener("click",e=>{
+ const t=e.target;
+ const mb=t.closest("[data-menu]");if(mb){menu(mb);return}
+ if(!t.closest("#mn")&&!bub.contains(t))$("#mn").classList.remove("on");
+ const w=t.closest("[data-w]");if(w){openWin(w.dataset.w);return}
+ if(bub.contains(t)){if(t.closest(".cx"))hide();return}
+ if(t.closest("#bAj,#goSet")){openSet("emision");return}
+ if(t.closest("[data-close]")||t.id==="dim"){closeSet();return}
+ const p=t.closest("[data-p]");if(p){openSet(p.dataset.p);return}
+ const tb=t.closest("[data-tab]");if(tb){hide();$(".grid").dataset.t=tb.dataset.tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b===tb));return}
+ const a2=t.closest("[data-at]");if(a2){at=a2.dataset.at;W.aitum();return}
+ let el=t.closest("[data-k]");if(!el){hide();return}
+ clearTimeout(ts);
+ const re=(fn,q)=>{const s=$("#pg").scrollTop;fn();$("#pg").scrollTop=s;el=$(q)};
+ if(el.dataset.ot){ot=el.dataset.ot;re(()=>openSet("salida"),`[data-ot="${ot}"]`)}
+ if(el.dataset.fx){fi=+el.dataset.fx;re(W.filtros,`[data-fx="${fi}"]`)}
+ if(el.dataset.ff){const [f,i]=el.dataset.ff.split(":");re(()=>W.filt(f,i),`[data-ff="${f}:${i}"]`)}
+ if(el.dataset.yk){yk=el.dataset.yk==="1";re(()=>openSet("emision"),yk?"[data-k=clave]":"[data-k=conectar]")}
+ if("adv" in el.dataset){adv=!adv;re(W.aitum,"[data-adv]")}
+ if(el.dataset.e){const i=+el.dataset.e,top=$("#escs").scrollTop;scene(i);$("#escs").scrollTop=top;el=$(`[data-e="${i}"]`)}
+ if(el.dataset.k.startsWith("f_")&&el.closest("#fues"))pick(el.dataset.k.slice(2))
+ show(el,true)});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(hot)hide();else if($("#mn").classList.contains("on"))$("#mn").classList.remove("on");else if($("#dim").classList.contains("on"))closeSet()}
+ if((e.key==="Enter"||e.key===" ")&&e.target.matches("div[data-k]")){e.preventDefault();e.target.click()}});
+addEventListener("resize",()=>{hide();hint()});
+document.addEventListener("scroll",e=>{if(hot&&!small()&&e.target!==bub&&Math.abs(hot.getBoundingClientRect().top-yShow)>6)hide()},true);
+function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").matches||innerHeight<=500?"Tocá lo que quieras: no se rompe nada.":"Pasá el mouse por cualquier parte de OBS y te cuenta qué hace. No se rompe nada."}
+</script>
+<script src="obs-ventanas.js"></script>
+<script src="obs-recorridos.js"></script>
+<script src="obs-animado.js"></script>
+</body>
+</html>
