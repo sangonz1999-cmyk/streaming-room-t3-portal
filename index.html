@@ -390,7 +390,7 @@ function vInicio(){
      <button class="pic rvr" style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
    </div>
  </div>
- <div class="band soft"><img src="img/web/ph-mixer.webp" alt=""><div class="mq"><div class="tr">${marq}${marq}</div></div></div></div>`;
+ <div class="band soft"><img src="img/web/ph-mixer.webp" alt=""><div class="wrap"><div class="rv"><h2 class="t" style="font-size:clamp(28px,5vw,48px)">Programas y <span class="grad">herramientas</span></h2></div></div><div class="mq"><div class="tr">${marq}${marq}</div></div></div></div>`;
 }
 let rotT;
 function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
