@@ -118,7 +118,9 @@ function cierre(){TV.fin=true;TV.pausa=true;boton();dice.querySelector("[data-v=
 async function salta(n){const run=++TV.run;TV.fin=false;TV.pausa=false;limpio(TV.rec);TV.ya=true;try{for(let i=0;i<n;i++)await hace(TV.pasos[i],run)}catch(x){console.error(x)}TV.ya=false;if(run===TV.run)jugar(n)}
 function ver(rec){if(typeof rec==="string")rec=REC.find(r=>r.id===rec)||sueltos().find(r=>r.id===rec);if(!rec)return false;hide();cierraBusca();TV.rec=rec;TV.on=true;TV.fin=false;TV.pausa=false;blanco=null;document.documentElement.classList.add("tour");limpio(rec);TV.pasos=rec.p();TV.hecho=-1;if(!MARCO)history.replaceState(null,"","#ver-"+rec.id);
  mano.style.transform=`translate(${innerWidth/2}px,${innerHeight*.6}px)`;luz.style.opacity=0;jugar(0);return true}
-function salir(){TV.run++;TV.on=false;blanco=null;document.documentElement.classList.remove("tour");limpio();quieto=false;if(!MARCO)history.replaceState(null,"",location.pathname);else if(parent.cierraVer)parent.cierraVer()}
+/* si otra página mete este OBS adentro, parent no se puede tocar */
+function avisa(f){try{if(parent[f])parent[f]()}catch(e){}}
+function salir(){TV.run++;TV.on=false;blanco=null;document.documentElement.classList.remove("tour");limpio();quieto=false;if(!MARCO)history.replaceState(null,"",location.pathname);else avisa("cierraVer")}
 $("#velo").addEventListener("click",e=>{e.stopPropagation();const v=e.target.closest("[data-v]"),k=v&&v.dataset.v;
  if(e.target.closest("a"))return;
  if(k==="ant")salta(Math.max(0,TV.i-1));else if(k==="sig")salta(Math.min(TV.pasos.length-1,TV.i+1));else if(k==="otra")ver(TV.rec);else if(k==="fin")salir();
@@ -178,6 +180,6 @@ bq.addEventListener("focus",lista);bq.addEventListener("input",lista);
 bq.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=br.querySelector("[data-ver]");if(b&&bq.value.trim().length>1)ver(b.dataset.ver)}if(e.key==="Escape")cierraBusca()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ver]");if(b){ver(b.dataset.ver);return}if(!e.target.closest(".pre"))br.classList.remove("on")});
 
-const h1=decodeURIComponent(location.hash.slice(1));if(h1.startsWith("ver-"))setTimeout(()=>ver(h1.slice(4)),300);
+const h1=deHash();if(h1.startsWith("ver-"))setTimeout(()=>ver(h1.slice(4)),300);
 if(h1.startsWith("busca-")){bq.value=h1.slice(6);setTimeout(()=>{lista();bq.focus()},300)}
-if(MARCO&&parent.obsListo)parent.obsListo();
+if(MARCO)avisa("obsListo");
