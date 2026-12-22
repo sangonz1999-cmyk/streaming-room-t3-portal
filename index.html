@@ -105,6 +105,20 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pill.warn{border-color:#ffc83d99;color:var(--gold)}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 
+/* banners con foto */
+.banner{position:relative;border-radius:28px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
+.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718f2 8%,color-mix(in srgb,var(--c) 40%,#070718) 55%,#07071822)}
+.banner .in{padding:30px 32px;max-width:720px}
+.banner .in h1{margin:0 0 8px}
+.band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
+.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.55}
+.band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#070718,#07071866 30%,#07071866 70%,#070718)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.thumbs .pic{min-height:200px}
+.thumbs .pic .in{padding:16px}
+.thumbs .pic h3{margin:0;font-size:19px}
 /* marquee */
 .mq{overflow:hidden;margin:20px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .mq .tr{display:flex;gap:18px;width:max-content;animation:mq 34s linear infinite}
@@ -216,7 +230,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 </div></div>
 <button id="back" onclick="back()">← Volver</button>
 <main id="app"></main>
-<footer>Streaming Room T3 · Proyecto de la profesora Dalia y estudiantes de 6° y 7° · Página en construcción.<br>Fotos: <a href="https://commons.wikimedia.org/wiki/File:Enregistrement_d%27un_podcast.jpg" target="_blank" rel="noopener">«Enregistrement d'un podcast»</a> (CC0) y <a href="https://commons.wikimedia.org/wiki/File:20110523-FSA-RBN-0513_-_Flickr_-_USDAgov.jpg" target="_blank" rel="noopener">USDA</a> (dominio público), vía Wikimedia Commons.</footer>
+<footer>Streaming Room T3 · Proyecto de la profesora Dalia y estudiantes de 6° y 7° · Página en construcción.<br>Fotos: <a href="https://commons.wikimedia.org/wiki/File:Enregistrement_d%27un_podcast.jpg" target="_blank" rel="noopener">«Enregistrement d'un podcast»</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:20110523-FSA-RBN-0513_-_Flickr_-_USDAgov.jpg" target="_blank" rel="noopener">USDA</a> (dominio público), <a href="https://commons.wikimedia.org/wiki/File:Television_News_Control_Room.png" target="_blank" rel="noopener">Television News Control Room</a> de Asterzenback (CC0), <a href="https://commons.wikimedia.org/wiki/File:Control_room.jpg" target="_blank" rel="noopener">Control room</a> (dominio público), <a href="https://commons.wikimedia.org/wiki/File:Audio_mixer_wide_shot.jpg" target="_blank" rel="noopener">Audio mixer wide shot</a> de Lchader (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), vía Wikimedia Commons. Otras fotos de <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a> (licencia Pexels, uso libre).</footer>
 
 <script src="guias-index.js"></script>
 <script>
@@ -226,7 +240,7 @@ const D = id => `https://docs.google.com/document/d/${id}/edit`;
 const L = (slug,t)=>`<a class="ref" href="#guia/${slug}">${t}</a>`;
 
 const ROLES = {
- productor:{n:"Productor",ico:"rol-productor",col:"#2f8cff",corto:"Control y producción de transmisiones",
+ productor:{n:"Productor",ico:"rol-productor",col:"#2f8cff",corto:"Control y producción de transmisiones",foto:"ph-control",
   bio:"El productor es quien está detrás de la transmisión y se encarga de que cada programa pueda salir al aire. Trabaja junto a los locutores para organizarlo, desarrollar ideas y darle forma al programa.",
   hace:["Prepara y crea las transmisiones utilizando **OBS**.","Organiza las **escenas, fuentes, transiciones** y elementos que aparecen en pantalla.","Configura los **equipos y el hardware** necesario para conseguir una buena transmisión.","Trabaja junto a los **locutores** para organizar el programa y desarrollar nuevas ideas.","Se comunica con el **editor** para pedir logos, overlays, imágenes y videos.","Acompaña a los locutores durante el programa y **resuelve los problemas técnicos** que puedan surgir."],
   mente:"El productor tiene que pensar en el programa **como un todo**: qué lo hace interesante, qué puede aportar y por qué alguien elegiría verlo. Su trabajo es ayudar a que las ideas de los locutores se conviertan en un programa.",
@@ -235,7 +249,7 @@ const ROLES = {
   empieza:[`El productor es la persona que hace que un programa exista en pantalla. Antes de cada transmisión pasan, más o menos, estas cosas: <mark>primero se ajustan las cámaras</mark> en Logi Tune (antes de abrir OBS), <mark>después se prepara el audio</mark> con SteelSeries Sonar, <mark>luego se arman y revisan las escenas</mark> en OBS y, durante el directo, se las cambia con el panel de botones Redragon mientras se muestran el chat y los títulos.`,
    `Para arrancar, lo más cómodo es seguir las guías en este orden: ${L("03-1-1-1","qué es OBS")}, ${L("03-1-1-2","su configuración inicial")} y ${L("03-1-1-3","las escenas y fuentes")}. Después sumá el audio y las cámaras, y por último las herramientas del directo (chat, títulos, panel de botones).`,
    `Cuando algo falle en pleno programa vas a ser vos quien lo resuelva. Por eso conviene mirar las guías de ${L("03-1-1-7","problemas comunes de OBS")} antes de necesitarlas.`]},
- sonidista:{n:"Sonidista",ico:"rol-sonidista",col:"#ff2d6f",corto:"Control de audio",
+ sonidista:{n:"Sonidista",ico:"rol-sonidista",col:"#ff2d6f",corto:"Control de audio",foto:"ph-rack",
   bio:"El sonidista se encarga de que todo se escuche correctamente durante una transmisión. Trabaja con los micrófonos, la música, los efectos y las distintas fuentes de audio.",
   hace:["Controla los **niveles** de las distintas fuentes de audio y los micrófonos.","Se encarga de que los **locutores se escuchen** con un volumen adecuado.","Maneja la **música y los efectos** de sonido según lo que sucede en el programa.","Realiza y controla las **conexiones físicas y virtuales** entre los equipos.","Detecta y **soluciona problemas** cuando una fuente no se escucha o el audio no funciona como debería."],
   mente:"El sonidista tiene que conseguir que **nadie se escuche demasiado alto o demasiado bajo** y que cada sonido aparezca en el momento adecuado. Su trabajo puede pasar desapercibido cuando todo sale bien, pero se nota inmediatamente cuando algo falla.",
@@ -245,7 +259,7 @@ const ROLES = {
   empieza:[`El sonidista cuida que todo se escuche bien. En la sala <mark>el micrófono llega a OBS desde SteelSeries Sonar</mark>, y el audio se reparte entre micrófonos, auriculares, OBS y la tele con VB-Audio Matrix. Entender ese recorrido de punta a punta es lo primero.`,
    `Un buen orden para empezar: ${L("03-2-2","Sonar y la cadena de audio")} (el recorrido completo), ${L("03-2-1","VB-Audio Matrix")} (cómo se reparte el sonido) y ${L("03-1-1-4","el audio en OBS")} (niveles y transiciones).`,
    `Si algo no se escucha en pleno programa, el sonidista es quien lo detecta. Tené cerca la sección de problemas de ${L("03-2-1","VB-Audio Matrix")} y las de ${L("03-1-1-7","OBS")}.`]},
- cm:{n:"Community Manager",ico:"rol-cm",col:"#ffb020",corto:"Comunicación y redes",
+ cm:{n:"Community Manager",ico:"rol-cm",col:"#ffb020",corto:"Comunicación y redes",foto:"ph-mic",
   bio:"El Community Manager se encarga de dar visibilidad a los programas y mantener el contacto con el público a través de las redes sociales.",
   hace:["Diseña **flyers** para anunciar los próximos programas.","Prepara **videos publicitarios** para promocionar cada canal.","Busca momentos interesantes de las transmisiones para convertirlos en **clips**.","Mantiene activas la **cuenta general** del Streaming Room y las de cada programa.","Busca **tendencias**, formatos e ideas que puedan funcionar en Reels y TikTok."],
   mente:"Tiene que aprender a **mirar el contenido desde el lado del público**: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando un video.",
@@ -254,7 +268,7 @@ const ROLES = {
   empieza:[`El Community Manager es la cara pública del Streaming Room. La regla de oro del equipo es la <mark>constancia</mark>: se publica <mark>antes de cada stream</mark> para contar de qué se va a hablar, con videos verticales tipo reel que se vean bien.`,
    `Para empezar, mirá ${L("03-3-1","Instagram y TikTok")}: qué se publica y en qué cuentas. Después conocé el Drive del proyecto, donde están los logos, fondos y recursos (${L("03-1-6","guía del Drive")}).`,
    `Para el diseño de flyers vas a usar Canva (guía en preparación), y para los videos trabajás junto al editor.`]},
- editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",
+ editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",foto:"ph-edit",
   bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
   hace:["Edita **videos publicitarios** en formatos horizontales y verticales.","Crea **resúmenes y clips** a partir de las transmisiones, junto al CM.","Diseña **miniaturas, portadas, logos, overlays** y otros elementos visuales.","Prepara y adapta **imágenes y videos** para las transmisiones o las redes.","Trabaja sobre los **pedidos** del productor y del CM."],
   mente:"Tiene que **entender qué necesita cada programa** y convertir esas ideas en resultados visuales, cuidando los detalles para que representen la identidad de cada programa.",
@@ -345,6 +359,7 @@ function buscar(v){const q=norm(v).trim(),out=$("#res");if(q.length<2){out.inner
  out.innerHTML=hit.length?hit.slice(0,9).map(h=>`<a class="res" onclick="closeS()" href="${h.s?'#guia/'+h.s:'#programa/'+h.p}"><span class="pill">${h.tag}</span> <b>${h.t}</b>${h.d?`<div class="mut" style="font-size:15px">${h.d}</div>`:""}</a>`).join(""):`<div class="res mut">No encontré nada con eso. Probá con otra palabra.</div>`}
 
 /* ================= VISTAS ================= */
+const BN=(img,kick,title,txt,c)=>`<div class="banner rv" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 function vInicio(){
  const marq=Object.values(PROGS).map(p=>`<div class="ico"><img src="${ICON(p.ico)}" alt="${p.n}"></div>`).join("");
  return `<div class="view">
@@ -367,8 +382,7 @@ function vInicio(){
    </div>
  </div>
 
- <div class="wrap" data-h="330" style="margin-top:70px"><div class="rv"><span class="kicker" style="--c:#ffb020">Lo que usamos</span><h2 class="t">Programas y <span class="grad">herramientas</span></h2></div></div>
- <div class="mq"><div class="tr">${marq}${marq}</div></div>
+ <div class="band" data-h="330"><img src="img/web/ph-mixer.webp" alt=""><div class="wrap"><div class="rv"><span class="kicker" style="--c:#ffb020">Lo que usamos</span><h2 class="t">Programas y <span class="grad">herramientas</span></h2></div></div><div class="mq"><div class="tr">${marq}${marq}</div></div></div>
  </div>`;
 }
 
@@ -387,6 +401,7 @@ function vProyecto(){
    <div class="rv"><span class="kicker" style="--c:#ff2d6f">El equipo</span><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p></div>
    <div class="chain">${chain}</div>
  </div>
+ <div class="band" data-h="270"><img src="img/web/ph-podcast.webp" alt=""><div class="wrap"><div class="rv"><span class="kicker" style="--c:#2fd0d8">Así se ve</span><h2 class="t">Equipos de <span class="grad">verdad</span>, ideas de verdad</h2><p class="lead" style="color:#fff">Micrófonos, mesas de mezcla, cámaras y pantallas: los mismos tipos de equipos que se usan en estudios profesionales.</p></div><div class="thumbs">${Object.values(ROLES).map((r,i)=>`<div class="pic rv" style="--i:${i}"><img class="bg" src="img/web/${r.foto}.webp" alt=""><div class="in"><h3>${r.n}</h3></div></div>`).join("")}</div></div></div>
  <div class="wrap" data-h="330" style="margin-top:50px">
    <div class="pic rv" style="min-height:300px"><img class="bg" src="img/web/radio.webp" alt=""><div class="in"><h2 style="margin:0 0 8px;font-size:clamp(28px,4vw,44px);font-weight:900">¿Cuál es tu lugar en el equipo?</h2><p class="mut">Conocé los cuatro puestos y elegí el que más te interese.</p><span class="go" onclick="go('puestos')">Conocé nuestros puestos →</span></div></div>
  </div></div>`;
@@ -395,7 +410,7 @@ function vProyecto(){
 function vPuestos(){
  const rows=Object.entries(ROLES).map(([k,r],i)=>acc(r.n,r.corto,`<p class="a">${r.bio}</p><p class="a"><button class="btn" onclick="go('puesto/${k}')">Conocer este puesto →</button></p>`,{ico:ico(r.ico,{role:1}),c:r.col,i})).join("");
  return `<div class="view"><div class="wrap" data-h="300" style="padding-top:36px">
-  <div class="rv"><span class="kicker" style="--c:#ff2d6f">Cuatro puestos</span><h1 class="t">Conocé nuestros <span class="grad">puestos</span></h1><p class="lead">Elegí el que más te interese. Tocá un puesto para ver de qué se trata.</p></div>
+  ${BN("ph-mesa","Cuatro puestos","Conocé nuestros puestos","Elegí el que más te interese. Tocá un puesto para ver de qué se trata.","#ff2d6f")}
   <div style="margin-top:30px">${rows}</div></div></div>`;
 }
 
@@ -403,7 +418,7 @@ function vPuesto(k){
  const r=ROLES[k];if(!r)return vPuestos();
  const li=a=>`<ul class="ck">${a.map((x,i)=>`<li style="--i:${i}">${md(x)}</li>`).join("")}</ul>`;
  return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
-  <div class="rhero"><div class="row rv">${ico(r.ico,{role:1,xl:1})}<div style="flex:1;min-width:260px"><span class="kicker">Puesto</span><h1 class="t" style="margin:0">${r.n}</h1><div class="lead" style="margin-top:6px">${r.corto}</div></div></div>
+  <div class="rhero" style="padding-top:0">${BN(r.foto,"Puesto",r.n,r.corto,r.col)}
   <p class="lead rv" style="margin-top:22px;--i:1;max-width:760px;color:#fff">${md(r.bio)}</p></div>
   <div class="accgrid" style="margin-top:14px">
    ${acc("¿Qué vas a hacer?","Las tareas del puesto",li(r.hace),{c:r.col,i:0})}
@@ -418,8 +433,8 @@ function vPuesto(k){
 function vFormacion(){
  const cards=Object.entries(ROLES).map(([k,r],i)=>`<button class="card rv" style="--c:${r.col};--i:${i}" onclick="pick(this,'${k}')"><div class="row">${ico(r.ico,{role:1})}<div><h3 style="font-size:24px">${r.n}</h3><div class="mut">${r.corto}</div></div></div><span class="go" style="background:${r.col}">Acceder →</span></button>`).join("");
  return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px">
-  <div class="rv"><span class="kicker" style="--c:#2fd08a">Integrantes actuales</span><h1 class="t">Centro de <span class="grad">formación</span></h1>
-  <p class="lead">Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.</p></div>
+  ${BN("ph-mixer","Integrantes actuales","Centro de formación","","#2fd08a")}<div class="rv">
+  <p class="lead" style="color:#fff">Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.</p></div>
   <div class="grid g2" id="fcards" style="margin-top:30px">${cards}</div>
   <div class="card rv" style="margin-top:34px;--c:#8a3cff"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3>¿Ya sabés lo básico?</h3><p class="mut" style="margin:0">Buscá cualquier programa en la biblioteca, sin pasar por un puesto.</p></div><button class="btn ghost" onclick="go('biblioteca')">Biblioteca de programas →</button></div></div>
  </div></div>`;
@@ -431,7 +446,7 @@ function vFormPuesto(k){
  const li=a=>`<ul class="ck">${a.map((x,i)=>`<li style="--i:${i}">${md(x)}</li>`).join("")}</ul>`;
  return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
   <div class="mut" style="margin-bottom:10px"><a href="#formacion" style="color:#9fd0ff">Formación</a> / ${r.n}</div>
-  <div class="row rv">${ico(r.ico,{role:1,xl:1})}<div><span class="kicker">Formación</span><h1 class="t" style="margin:0">${r.n}</h1></div></div>
+  ${BN(r.foto,"Formación",r.n,r.corto,r.col)}
   <div style="margin-top:26px;max-width:780px"><h2 class="t rv" style="font-size:clamp(26px,4vw,40px)">Cómo <span class="grad">empezar</span></h2>${r.empieza.map((p,i)=>`<p class="rv lead" style="--i:${i};font-size:19px;color:#fff;max-width:none">${p}</p>`).join("")}</div>
   <div style="margin-top:26px">
    ${acc("¿Qué hace el puesto?","Las tareas principales",li(r.hace),{c:r.col})}
@@ -444,7 +459,7 @@ function vBiblioteca(){
  const sec=CATS.map((c,i)=>{const list=Object.entries(PROGS).filter(([,p])=>p.cat===c&&(!f||p.roles.includes(f)));if(!list.length)return"";
   return acc(c,list.length+" programas",`<div class="grid g3">${list.map(([id,p])=>`<a class="card" style="padding:16px;text-decoration:none" href="#programa/${id}"><div class="row">${ico(p.ico,{s:1})}<div><b>${p.n}</b>${p.guias.length?"":`<div class="mut" style="font-size:13px">En preparación</div>`}</div></div></a>`).join("")}</div>`,{open:i===0,i})}).join("");
  return `<div class="view"><div class="wrap" data-h="270" style="padding-top:36px">
-  <div class="rv"><span class="kicker" style="--c:#ffb020">Para consultar</span><h1 class="t"><span class="grad">Biblioteca</span> de programas</h1><p class="lead">Cada programa tiene su guía, sin repetirse. Filtrá por puesto o abrí una categoría.</p></div>
+  ${BN("ph-manos","Para consultar","Biblioteca de programas","Cada programa tiene su guía, sin repetirse. Filtrá por puesto o abrí una categoría.","#ffb020")}
   <div class="chips" style="margin:22px 0"><button class="chip" style="${!f?'background:var(--grad)':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="chip" style="${f===k?'background:var(--grad)':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
   ${sec}
   <a class="guide" href="#guia/03-6" style="margin-top:20px"><b>▶ Videos recomendados</b><span class="st2">Tutoriales que vio el equipo →</span></a>
