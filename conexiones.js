@@ -925,6 +925,9 @@ function ayudita(f,a){let t=0,ult="",p0=null;const muestra=(m,e)=>{if(!EXPL.hidd
 addEventListener("pointerdown",e=>{if(!e.target.closest(".foto"))sinTip()},true);pan.addEventListener("scroll",sinTip);
 
 via.ya=true;
-/* siempre se entra al mapa completo: cada uno toca lo que quiere ver */
-{const h=location.hash.slice(1);pon(h==="recorridos"?"rec":h==="matrix"?"mat":h==="conectar"?"cam":h==="falla"?"fal":"ver");via.ya=false}
+/* se entra al mapa completo, salvo que la dirección pida algo puntual (así llegan los resultados del buscador):
+   #mixer = un equipo · #mixer/gain-perilla-roja = una de sus partes · #recorrido-2 = un recorrido */
+{const h=location.hash.slice(1),[id,parte]=h.split("/"),e=EQ.find(q=>q.id===id),r=REC[(/^recorrido-(\d)$/.exec(h)||[])[1]],nom=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," y ").replace(/[^a-z0-9]+/g," ").trim().replace(/ /g,"-");
+ if(e){pon("ver",e.g,null,id);const i=parte&&fo&&fo.a?fo.a.l.findIndex(q=>nom(q.n)===parte):-1;if(i>=0)suelta([i,0])}
+ else{pon(h==="recorridos"||r?"rec":h==="matrix"?"mat":h==="conectar"?"cam":h==="falla"?"fal":"ver");if(r)recorre(r,0)}via.ya=false}
 requestAnimationFrame(cuadro);
