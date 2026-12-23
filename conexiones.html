@@ -10,9 +10,11 @@
 </head>
 <body>
 <section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
-<nav id="riel" aria-label="Equipos"><p>Tocá un equipo para acercarte</p><div></div></nav>
+<nav id="riel" aria-label="Por dónde empezar"><p>Tocá un equipo para verlo de cerca</p><div><button id="emp">Empezar por la Focusrite</button><button id="seg">Seguir el sonido</button></div></nav>
+<section id="foco" aria-label="Equipo de cerca" inert><div id="obj"><img alt="" draggable="false"><svg aria-hidden="true"></svg><div id="pun"></div></div><header><button id="fv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mapa</button><h2 tabindex="-1"></h2></header><div id="fb"></div></section>
+<section id="tar" aria-live="polite" hidden></section>
 <button id="mos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span></span></button>
-<section id="caj" aria-label="Menú del equipo" inert><div id="asa"><button id="ocu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Ocultar menú</button><i></i><button id="cer" aria-label="Cerrar y volver al mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pan"></div></section>
+<section id="caj" aria-label="Menú del equipo" inert><div id="asa"><button id="ocu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Ocultar menú</span></button><i></i><button id="cer" aria-label="Cerrar y volver al mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pan"></div></section>
 <div class="top"><div class="iz"><a href="./" id="volver" aria-label="Volver a donde estabas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver</span></a><a href="./" class="casa">Portal</a></div>
 <div class="tabs" role="tablist"><i id="ind"></i><button data-m="ver" role="tab">Equipos</button><button data-m="rec" role="tab">Recorridos</button><button data-m="fal" role="tab">Fallas</button></div>
 <button id="son" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ola" d="M17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/><path class="no" d="M17 10l4 4M21 10l-4 4"/></svg><span>Activar sonido</span></button></div>
@@ -23,6 +25,7 @@ q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen
 <script src="audio/niveles.js"></script>
 <script src="conexiones-sim.js"></script>
 <script src="conexiones-botones.js"></script>
+<script src="conexiones-guia.js"></script>
 <script src="conexiones.js"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>

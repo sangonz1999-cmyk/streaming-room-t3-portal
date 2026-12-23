@@ -1,0 +1,65 @@
+/* ============ LO MÁS IMPORTANTE DE CADA EQUIPO, DE A UN PASO ============
+   b: nombre de la parte en conexiones-botones.js · k: cuáles de sus repeticiones (si falta, todas)
+   z: sobre cuál va el número · n: título corto · t: una o dos frases. Lo demás aparece en "Saber más". */
+const GUI={
+placa:[
+ {b:"Entrada combo",k:[0],n:"Entrada 1: los locutores",t:"Acá llega el mixer con las cinco voces ya juntas."},
+ {b:"Entrada combo",k:[1],n:"Entrada 2: el sonidista",t:"Acá llega su mixer, por el cable naranja."},
+ {b:"GAIN (ganancia)",n:"La fuerza de entrada",t:"Girala mientras hablan, hasta que el aro quede en verde. En rojo, la voz se rompe."},
+ {b:"MONITOR (perilla grande)",n:"El volumen de todos los locutores",t:"Sube o baja los cinco auriculares juntos. En cero, quedan todos mudos."},
+ {b:"DIRECT MONITOR",n:"El botón para encontrar la falla",t:"Si los locutores no se escuchan, prendelo. Si ahora se escuchan, los equipos andan y el problema está en la PC."},
+ {b:"INST",n:"INST va apagado",t:"Es para guitarras. Con un mixer enchufado, el sonido entra demasiado fuerte."},
+ {b:"Luz de USB",n:"La luz del USB",t:"En verde, la PC la reconoce. Si está apagada, revisá el cable antes que nada."}],
+mixer:[
+ {b:"MIC (XLR)",n:"Un micrófono por canal",t:"Los cinco cables verdes entran acá, uno por locutor."},
+ {b:"Palanca de volumen",k:[0,1,2,3,4],n:"El volumen de cada locutor",t:"Es lo que más vas a mover: subís al que habla bajo y bajás al que tapa a los demás."},
+ {b:"MAIN (palanca general)",n:"El volumen de todos juntos",t:"Si está abajo, no sale ningún locutor aunque los canales estén bien."},
+ {b:"GAIN (perilla roja)",k:[0,1,2,3,4],n:"La fuerza de cada micrófono",t:"Se ajusta primero, antes de las palancas. Si se prende la luz PEAK, está muy alta."},
+ {b:"PAN (perilla blanca)",k:[0,1,2,3,4],z:1,n:"Izquierda o derecha",t:"Va al medio. Si un locutor se escucha de un solo lado, mirá esta."},
+ {b:"Medidor de luces",n:"Mirá las luces",t:"Verde está bien. Rojo es demasiado fuerte."},
+ {b:"MAIN OUT, L y R",n:"Por acá sale todo",t:"Es el cable celeste que va a la entrada 1 de la Focusrite."}],
+mc4u:[
+ {b:"MIC/LINE (combo)",k:[0],n:"Su micrófono",t:"El micrófono del sonidista entra por el canal 1."},
+ {b:"Palanca de volumen",k:[0],n:"Su volumen",t:"Es la palanca del canal 1. Moverla no cambia a los locutores."},
+ {b:"MAIN (palanca roja)",n:"El volumen general",t:"Si está abajo, el sonidista no sale aunque su canal esté bien."},
+ {b:"POWER",n:"Encendido",t:"Si el sonidista no suena, fijate primero que esté prendido."},
+ {b:"AUX/FX (perilla naranja)",k:[0],n:"El eco",t:"Para hablar va en cero. Si su voz suena con eco, es esta."},
+ {b:"Medidor de luces",n:"Mirá las luces",t:"Si acá se mueven y no se lo escucha, el problema está más adelante."},
+ {b:"MAIN OUT, L y R",n:"Por acá sale",t:"Es el cable naranja que va a la entrada 2 de la Focusrite."}],
+amp0:[
+ {b:"INPUT",n:"Lo que entra",t:"Es el cable rojo que viene de la Focusrite."},
+ {b:"LEVEL 1 a 5",z:2,n:"Un volumen por persona",t:"Si un locutor pide más volumen, se lo subís solo a esa persona."},
+ {b:"Salidas de auriculares",n:"Los cinco auriculares",t:"Todas las salidas tienen el mismo sonido, una para cada locutor."},
+ {b:"ON",n:"La luz de encendido",t:"Si está apagada, revisá el cable de corriente."},
+ {n:"El de la sala puede verse distinto",t:"Esta imagen es de referencia. El de verdad puede tener más salidas."}],
+pc:[
+ {p:[[260,190,130,130]],im:"img/matrix.png",n:"Matrix reparte",t:"Recibe todos los sonidos y decide quién escucha cada uno."},
+ {p:[[260,350,130,130]],im:"img/sonar.png",n:"Sonar limpia la voz",t:"Le saca el ruido de fondo antes de que salga al aire."},
+ {p:[[260,510,130,130]],im:"img/obs.png",n:"OBS lo manda al vivo",t:"Junta la voz ya limpia con la imagen."},
+ {n:"Si de golpe no se escucha nada",t:"Probá Restart Audio Engine en Matrix. Resuelve casi todos sus problemas."}],
+mic:n=>[
+ {n:"Un micrófono por locutor",t:`Este es el del locutor ${n}. Va por el cable verde al canal ${n} del mixer.`},
+ {n:"La distancia importa",t:"De muy lejos la voz se pierde. Muy pegado, suena más fuerte que los demás."},
+ {n:"¿No se escucha?",t:`Mirá la palanca ${n} del mixer. Si está abajo, su voz no pasa.`}],
+auri:n=>[
+ {n:"Para escucharse entre todos",t:"Le llegan las voces de la mesa, la música y los efectos."},
+ {n:"Su volumen",t:`Es la perilla LEVEL ${n} del amplificador. No cambia a nadie más.`},
+ {n:"¿No escucha nada?",t:"Si es uno solo, mirá su perilla. Si son los cinco, mirá la perilla grande de la Focusrite."}],
+mprod:[
+ {n:"El micrófono del sonidista",t:"Entra a su propio mixer, separado del de los locutores."},
+ {n:"Sale al aire",t:"Va por el cable naranja hasta la entrada 2 de la Focusrite, y de ahí al vivo."}],
+mcha:[
+ {n:"Para hablar sin salir al aire",t:"El productor les habla a los locutores y el público no se entera."},
+ {n:"Entra derecho a la PC",t:"Va por el cable azul, sin pasar por el mixer ni por la Focusrite. OBS no lo toma."}],
+aprod:[
+ {n:"El productor escucha todo",t:"Las voces, la música, los videos y también los avisos de Windows."},
+ {n:"Tiene su propia salida",t:"Van enchufados a la PC por el cable azul. No pasan por el amplificador."}],
+lap:[
+ {n:"De acá salen los efectos",t:"El sonidista los dispara y viajan por Wi-Fi a la PC del stream."},
+ {n:"Los escuchan todos",t:"El público también. Antes de poner algo, fijate que no quede otro sonido abierto."},
+ {n:"Y escucha lo que sale al aire",t:"OBS vuelve por Wi-Fi hasta esta notebook."}],
+ason:[
+ {n:"Escucha lo mismo que el público",t:"Si acá suena mal, al aire también."},
+ {n:"Le llega por Wi-Fi",t:"El sonido de OBS viaja hasta la notebook, y los auriculares van enchufados ahí."}]};
+/* el orden para conocer la sala entera */
+const SIGUE=["placa","mixer","m0","a0","amp0","pc","mc4u","lap","mcha","aprod"];
