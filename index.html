@@ -596,7 +596,7 @@ function vPrograma(id,ctx){
   <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
   <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
   ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}
-  ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html${id==="consolaobs"?"#lap":"#pc"}">Abrir el mapa del sonido →</a></p>`:""}
+  ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
   <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
  </div></div>`;

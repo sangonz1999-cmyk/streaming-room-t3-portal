@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Cómo viaja el sonido · Streaming Room T3</title>
 <link rel="icon" href="img/logo-chico.png">
-<link rel="stylesheet" href="conexiones.css?v=20261223l">
+<link rel="stylesheet" href="conexiones.css?v=20261223m">
 </head>
 <body>
 <section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
@@ -23,10 +23,10 @@
 (()=>{const q=s=>document.querySelector(s),d=document.documentElement,ya=()=>{d.classList.add("igual");try{sessionStorage.mapaIgual=1}catch(e){}};try{if(sessionStorage.mapaIgual)d.classList.add("igual")}catch(e){}
 q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <script src="audio/niveles.js"></script>
-<script src="conexiones-sim.js?v=20261223l"></script>
-<script src="conexiones-botones.js?v=20261223l"></script>
-<script src="conexiones-guia.js?v=20261223l"></script>
-<script src="conexiones.js?v=20261223l"></script>
+<script src="conexiones-sim.js?v=20261223m"></script>
+<script src="conexiones-botones.js?v=20261223m"></script>
+<script src="conexiones-guia.js?v=20261223m"></script>
+<script src="conexiones.js?v=20261223m"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
 </body>
