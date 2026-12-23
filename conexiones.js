@@ -27,11 +27,11 @@ const TV=["#ffd23f","#ff86cf","#b4f25c","#ff9248","#5ccfff","#b79bff","#2ee6bd"]
 /* cables: dibujados en el sentido en que viaja el sonido. Al final: ficha, sin cable, cuándo se enchufa */
 const CA=[
  ...[79,121,163,207,250].map((d,i)=>["v"+i,C.ve,`M${XL[i]} 392V${[446,446,460,474,488][i]}H${d}V558`,1,0,.35+i*.07]),
- ["mix",C.ce,"M325 545H470V600H568",1,0,.9],
- ["n1",C.na,"M479 928V958H526V805H573",1,0,.6],["n2",C.na,"M656 805V696H641V600",1,0,.95],
+ ["mix",C.ce,"M325 545V507H470V690H568V601",1,0,.9],
+ ["n1",C.na,"M479 928V958H526V760H573V805",1,0,.6],["n2",C.na,"M656 805V696H641V600",1,0,.95],
  ["usb",C.ne,"M798 582H1010",0,0,1.3],
- ["ida",C.ro,"M752 549V392H954V236H899V261",1,0,1.4],
- ...[[745,226],[774,213],[803,200],[831,187],[860,174]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 261V${y}H${XL[i]}V160`,0,0,1.75+i*.05]),
+ ["ida",C.ro,"M752 549V392H954V212H899V261",1,0,1.4],
+ ...[[745,212],[774,202],[803,192],[831,182],[860,172]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 261V${y}H${XL[i]}V160`,0,0,1.75+i*.05]),
  ["az1",C.az,"M1233 928V962H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1375V903",0,0,1.6],
  ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
  ["as",C.na,"M900 944H1071V903",0,0,2],
@@ -105,7 +105,31 @@ new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");
 /* ---------- cables y la voz viajando adentro ---------- */
 const VEL=1500,NH=160,TIC=1000/30; /* unidades por segundo; memoria de cada cable */
 const mide=d=>{const [o,p]=recto(d),s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/10),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}return {o,p,len,n,pts}};
-const CON={};function conector(c){const k=c===C.ve[0]?"ve":c===C.ce[0]?"ce":c===C.na[0]?"na":"ro";if(!CON[k]){CON[k]=new Image();CON[k].src="img/conector/m_"+k+".webp"}return CON[k]}
+/* los cables enchufados en la foto, hechos en 3D: [x, y, radio, imagen]. En ENI: alto sobre ancho, altura donde entra al equipo, ancho en radios y dónde está el centro */
+const ENI={"c_ac1":[21.9189,0.9977,2.0182,0.5],"c_ac2":[21.9189,0.9977,2.0182,0.5],"c_ac3":[19.5422,0.9977,2.2636,0.4458],"c_arj":[7.0043,0.9417,5.875,0.2702],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"r_ac1":[21.9189,0.9977,2.0182,0.5],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705]};
+const ENCH={placa:[[92,185,37,"f_ab1"],[336,185,37,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[98+i*123.2,110,29,f]),[808,73,17,"c_arj"]],mc4u:[[220,222,52,"n_ar1"],[890,222,52,"n_ar2"]],amp0:[...["c_ac1","c_ac2","c_ac3","c_ac1","c_ac2"].map((f,i)=>[[158,242,325,408,492][i],14,17,f]),[604,14,17,"r_ac1"]]};
+/* las mismas fichas 3D, en el mapa: [cable, equipo, cuál de ENCH]. Se recorta la punta y su cable se pierde de a poco en el cable del mapa.
+   PUN: hacia dónde sale (1 abajo, -1 arriba), dónde nace el cable, y desde y hasta dónde se desvanece, en radios */
+const PLUG=[...[0,1,2,3,4].map(i=>["v"+i,"mixer",i]),["mix","mixer",5],["mix","placa",0],["n2","placa",1],["n1","mc4u",0],["n2","mc4u",1],...[0,1,2,3,4].map(i=>["o"+i,"amp0",i]),["ida","amp0",5]];
+const PUN=f=>f[0]==="f"?[1,1.95,2.6,4.2,.84]:/^[vn]/.test(f)?[-1,1.72,2.4,4,.83]:f==="c_arj"?[-1,1.45,2,3,.86]:[-1,4.7,4.8,5.6,.74];
+const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const o=PUNTA[f]={l:null},i=new Image;i.onload=()=>{
+  const [,ay,n]=ENI[f],W=i.naturalWidth,H=i.naturalHeight,pr=W/n,[d,,a,b]=PUN(f),cy=H*ay,y0=Math.max(0,Math.round(d>0?0:cy-b*pr)),y1=Math.min(H,Math.round(d>0?cy+b*pr:H)),l=[];
+  let c=document.createElement("canvas"),z=CEL?.5:1;c.width=W*z;c.height=(y1-y0)*z;let x=c.getContext("2d");x.drawImage(i,0,y0,W,y1-y0,0,0,c.width,c.height);
+  const g=x.createLinearGradient(0,(cy+d*a*pr-y0)*z,0,(cy+d*b*pr-y0)*z);g.addColorStop(0,"#000");g.addColorStop(1,"transparent");x.globalCompositeOperation="destination-in";x.fillStyle=g;x.fillRect(0,0,c.width,c.height);l.push(c);
+  /* copias a la mitad, para que de lejos no se vea serruchada */
+  for(let k=0;k<4;k++){const m=document.createElement("canvas");m.width=Math.max(1,c.width>>1);m.height=Math.max(1,c.height>>1);x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,m.width,m.height);l.push(m);c=m}
+  o.arr=(cy-y0)/pr;o.alto=(y1-y0)/pr;o.l=l};i.src="img/conector/"+f+".webp";return null}
+function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:693};
+ for(const [cb,eq,n] of PLUG){const c=CO[cb];if(t<I0+c.ini*1000+500)continue;const [ex,ey,r0,f]=ENCH[eq][n],l=punta(f);if(!l)continue;
+  const e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k,X=e.x+ex*k,Y=e.y+ey*k,[,,nr,ax]=ENI[f],o=PUNTA[f],w=nr*r,[d,ini,,fin,gr]=PUN(f),px=w*D*cam.k;
+  let m=0;while(m<l.length-1&&l[m+1].width>=px)m++;
+  x.globalAlpha=LUZEQ[eq]*lim((t-I0-c.ini*1000-500)/300);x.imageSmoothingQuality="high";x.drawImage(l[m],X-w*ax,Y-o.arr*r,w,o.alto*r);
+  /* si por ahí pasa sonido, el pedacito de cable de la ficha toma el mismo color */
+  const sale=c.fin[0]!==c.pts.at(-1)[0]||Math.hypot(c.fin[0]-X,c.fin[1]-Y)>12,p=sale?0:c.len;let col=null,a=0;
+  if(FL){const q=FL.L.find(q=>q.key===cb&&!q.dentro);if(q&&(quieto||(t-FL.t0)/1000>(sale?q.ini:q.ini+q.dur))){col=q.col;a=1}}
+  else{const u=deCable(c,t,p),v=enCable(c,t,p);if(u>=0||v>.04){col=tono(u);a=u>=0?.9:Math.min(1,v)}}
+  if(col){x.globalAlpha*=a;x.strokeStyle=col;x.lineCap="round";x.lineWidth=gr*r*.92;x.beginPath();x.moveTo(X,Y+d*(ini+gr*.35)*r);x.lineTo(X,Y+d*fin*r);x.stroke();x.lineCap="butt";x.globalAlpha*=.35;x.strokeStyle="#fff";x.lineWidth=gr*r*.16;x.beginPath();x.moveTo(X-gr*r*.2,Y+d*(ini+gr*.35)*r);x.lineTo(X-gr*r*.2,Y+d*fin*r);x.stroke()}}
+ x.globalAlpha=1}
 const CAB=CA.map(([id,c,d,ficha,wi,ini])=>{const {o,p,len,n,pts}=mide(d);
  return {id,d,c,wi,ficha,ini,len,paso:len/n,pts,P:new Path2D(o),fin:p.at(-1),de:p.at(-2),h:new Float32Array(NH),q:new Int8Array(NH).fill(-1),tin:-1,al:1,meta:1,cometa:0,sal:0,vuelta:1,vc:760,rev:false,solo:false,una:false}});
 const CO=Object.fromEntries(CAB.map(c=>[c.id,c]));
@@ -172,13 +196,10 @@ function dibujaMapa(t){
    if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=3.8*g;x.stroke(P)}});
   if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=tono(deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
   else{x.strokeStyle="#fff";B.forEach((P,k)=>{const q=k%12;if(q>5){x.globalAlpha=c.av*(q-5)/12;x.lineWidth=1.2*g;x.stroke(P)}})}}
- /* el conector en 3D, metido en el equipo y mirando hacia donde sale el cable */
- for(const c of listo)if(c.ficha){const [a,b]=c.fin,v=FL?0:enCable(c,t,c.len),u=FL?-1:deCable(c,t,c.len),col=FL?FL.lleno[c.id]||c.c[0]:u<0?c.c[0]:TV[u],im=conector(c.c[0]);
-  if(im.naturalWidth){x.save();x.globalAlpha=c.av;x.translate(a,b);x.rotate(Math.atan2(c.de[1]-b,c.de[0]-a)+Math.PI/2);x.shadowColor="#05081ab0";x.shadowBlur=6;const w=62,h=w*im.naturalHeight/im.naturalWidth;x.drawImage(im,-w/2,7-h,w,h);x.restore()}
-  if(v>.1){x.globalAlpha=c.av*.4*v;x.fillStyle=col;x.beginPath();x.arc(a,b,19,0,7);x.fill()}}
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
  x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over";
  if(FL)pintaFL(x,t,g,true);
+ plugs(x,t,D);
  /* al pie de cada micrófono, el color de esa voz */
  for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[1];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
  luces(x,t)}
@@ -226,9 +247,9 @@ function destello(cs,una){const t=performance.now()+(una||via.ya?0:480),L=cs.map
 /* ---------- el recorrido: el sonido llena el cable de a poco, pasa por adentro del equipo y sigue ----------
    LLEGO: a qué equipo llega cada cable · ENTRA: el tramo por adentro, desde el enchufe · SALE: de qué equipo sale y por dónde */
 const LLEGO={v0:"mixer",v1:"mixer",v2:"mixer",v3:"mixer",v4:"mixer",mix:"placa",n1:"mc4u",n2:"placa",usb:"pc","-usb":"placa",ida:"amp0",o0:"a0",o1:"a1",o2:"a2",o3:"a3",o4:"a4",az1:"pc",az2:"aprod",w1:"lap",w2:"pc",as:"ason",aire:"aire"};
-const ENTRA={mix:"M568 600V622H641",n2:"M641 600V622",n1:"M573 805V915H683",usb:"M950 582H1060V610",az1:"M1142 690H1060V610",w2:"M952 640H1060V610",w1:"M900 784V944"};
+const ENTRA={mix:"M568 601V577H641",n2:"M641 601V577",n1:"M573 805V915H683",usb:"M950 582H1060V610",az1:"M1142 690H1060V610",w2:"M952 640H1060V610",w1:"M900 784V944"};
 [79,121,163,207,250].forEach((x,i)=>ENTRA["v"+i]=`M${x} 558V742H324`);
-const SALE={mix:["mixer","M324 742V545"],n2:["mc4u","M683 915V826H656V805"],usb:["placa","M641 622H770V582H798"],ida:["placa","M798 582H752V549"],"-usb":["pc","M1060 610V582H948"],az2:["pc","M1060 610V640H1146"],w1:["pc","M1060 610V690H948"],aire:["pc","M1060 610V432"],as:["lap","M900 944H1008"]};
+const SALE={mix:["mixer","M324 742V545"],n2:["mc4u","M683 915V826H656V805"],usb:["placa","M641 577H770V582H798"],ida:["placa","M798 582H752V549"],"-usb":["pc","M1060 610V582H948"],az2:["pc","M1060 610V640H1146"],w1:["pc","M1060 610V690H948"],aire:["pc","M1060 610V432"],as:["lap","M900 944H1008"]};
 [745,774,803,831,860].forEach((x,i)=>SALE["o"+i]=["amp0",`M899 261V300H${x}V261`]);
 const TRAZO={},trazo=(d,rev)=>TRAZO[d+(rev?"-":"")]||(TRAZO[d+(rev?"-":"")]=(()=>{const m=mide(d);if(rev)m.pts.reverse();m.P=new Path2D;m.pts.forEach((p,i)=>i?m.P.lineTo(...p):m.P.moveTo(...p));return m})());
 let FL=null;const FLT=[];
@@ -432,12 +453,7 @@ const mueve1=d=>{if(ruta)avanza(d);else if(fo&&fo.i>=0)paso(fo.i+d)};
 const foco=$("#foco"),obj=$("#obj"),AYID={placa:"placa",mixer:"mixer",mc4u:"prod",amp0:"amps"};let fo=null;
 const marco=p=>{const x=p[0]-p[2]/2,y=p[1]-p[3]/2,w=p[2],h=p[3],r=Math.min(w,h)*.22;return `M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`};
 const TAM={auris:[300,350],mic:[229,571],mano:[177,562],pc:[520,708],lap:[760,571]},INI={mics:"m0",amps:"amp0",prod:"mc4u",charla:"mcha",aurip:"aprod"};
-/* los cables enchufados en la foto, hechos en 3D: [x, y, radio, imagen]. En ENI: alto sobre ancho, altura donde entra al equipo, ancho en radios y dónde está el centro */
-const ENI={"c_ac1":[21.9189,0.9977,2.0182,0.5],"c_ac2":[21.9189,0.9977,2.0182,0.5],"c_ac3":[19.5422,0.9977,2.2636,0.4458],"c_arj":[7.0043,0.9417,5.875,0.2702],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"r_ac1":[21.9189,0.9977,2.0182,0.5],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705]};
-const ENCH={placa:[[92,185,37,"f_ab1"],[336,185,37,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[98+i*123.2,110,29,f]),[808,73,17,"c_arj"]],mc4u:[[220,222,52,"n_ar1"],[890,222,52,"n_ar2"]],amp0:[...["c_ac1","c_ac2","c_ac3","c_ac1","c_ac2"].map((f,i)=>[[158,242,325,408,492][i],14,17,f]),[604,14,17,"r_ac1"]]};
 function enchufes(id,W,H){return '<div class="ench" aria-hidden="true">'+ENCH[id].map(([x,y,r,f])=>{const [k,ay,n,ax]=ENI[f],w=n*r;return `<img src="img/conector/${f}.webp" alt="" style="left:${(x-w*ax)/W*100}%;top:${(y-w*k*ay)/H*100}%;width:${w/W*100}%">`}).join("")+"</div>"}
-/* los enchufes se bajan de antemano: así ya están cuando se abre un equipo */
-const YA=[];addEventListener("load",()=>setTimeout(()=>Object.keys(ENI).forEach(f=>{const i=new Image;i.src=`img/conector/${f}.webp`;i.decode?.().catch(()=>{});YA.push(i)}),600));
 const extra=q=>(q.u?`<h4>Cuándo usarlo</h4><p>${q.u}</p>`:"")+(q.s?`<h4>En la sala</h4><p>${q.s}</p>`:"")+(q.c?`<h4 class="oj">Cuidado</h4><p>${q.c}</p>`:"");
 function enfoca(id,de){
  const e=EQ.find(q=>q.id===id),a=AY[AYID[id]],n=+id[1]+1,g=/^m\d/.test(id)?GUI.mic(n):/^a\d/.test(id)?GUI.auri(n):GUI[id],img=$("img",obj);
