@@ -3,7 +3,7 @@
 const CERO=.76; /* posición del 0 dB en los faders del mixer */
 const nuevoEstado=()=>({
  fad:[CERO,CERO,CERO,CERO,CERO],main:CERO,dist:[.5,.5,.5,.5,.5],
- g1:.5,g2:.5,mon:.6,
+ g1:.5,g2:.5,mon:.6,fono:.6,jack:0, /* mon: la perilla grande, lo que sale por atrás · fono: la chica, solo los auriculares enchufados adelante (jack) */
  dm:0,inst:[0,0],air:[0,0],v48:0, /* botones de la Focusrite. dm: 0 apagado, 1 mono, 2 estéreo · inst y air, uno por entrada · 48V solo prende la luz: los mixers no lo usan */
  amp:[.6,.6,.6,.6,.6],
  mc:CERO,mm:CERO,nc:1,charla:0,
@@ -52,7 +52,7 @@ function mezcla(q){
  if(q==="aux"){const k=peri(S.as,.6)*1.3;z.voz=[0,1,2,3,4].map(i=>capta(i)*S.k.aux[i]*k);z.usb=S.usb*gan(S.k.gain[5])*S.k.aux[5]*k;return z}
  const c=q==="prod"?2:q==="son"?3:0;col(c);
  if(c===0){
-  const k=peri(S.mon,.6)*peri(S.amp[q],.6);
+  const k=q==="fono"?peri(S.fono,.6):peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */
   if(S.dm){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp;z.sis=soplo()}
   z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win","sis"])z[f]*=k;z.m=z.m.map(x=>x*k);
@@ -147,7 +147,7 @@ function ajusta(){
  /* lo que hacen los botones de la Focusrite; las salidas de los mixers van antes y no cambian */
  const foc=!["main","fon","aux","umain","ufon","uaux"].includes(OIDO),IN=j=>foc&&S.inst[j]?INS/.75:1,vuelve=S.eng&&S.cx[0][0];
  /* directo en estéreo: la entrada 1 al oído izquierdo y la 2 al derecho. Si Matrix también las manda, el otro lado no queda mudo */
- const lad=j=>S.dm===2&&typeof OIDO==="number"?(j?1:-1)*(vuelve?.4:1):0;
+ const lad=j=>S.dm===2&&(typeof OIDO==="number"||OIDO==="fono")?(j?1:-1)*(vuelve?.4:1):0;
  AU.vo.forEach((v,i)=>p(v,Math.min(1.8,i<5?z.voz[i]/gan(S.k.gain[i])/IN(0):z.prod/gan(S.u.gain[0])/IN(1))));
  /* las perillas del mixer */
  const pa=(a,v,s=.03)=>a.setTargetAtTime(v,t,s),k=S.k;

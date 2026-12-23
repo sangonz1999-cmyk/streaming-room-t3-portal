@@ -7,6 +7,7 @@ placa:[
  {b:"Entrada combo",k:[1],n:"Entrada 2: el sonidista",t:"Acá llega su mixer, por el cable naranja."},
  {b:"GAIN (ganancia)",n:"La fuerza de entrada",t:"Girala mientras hablan, hasta que el aro quede en verde. En rojo, la voz se rompe."},
  {b:"MONITOR (perilla grande)",n:"El volumen de todos los locutores",t:"Sube o baja los cinco auriculares juntos. En cero, quedan todos mudos."},
+ {b:"Volumen de auriculares (perilla chica)",n:"El volumen de acá adelante",t:"Maneja solo los auriculares que se enchufan abajo de esa perilla. A los locutores no les cambia nada."},
  {b:"DIRECT MONITOR",n:"El botón para encontrar la falla",t:"Si los locutores no se escuchan, prendelo. Si ahora se escuchan, los equipos andan y el problema está en la PC."},
  {b:"INST",n:"INST va apagado",t:"Es para guitarras. Con un mixer enchufado, el sonido entra demasiado fuerte."},
  {b:"Luz de USB",n:"La luz del USB",t:"En verde, la PC la reconoce. Si está apagada, revisá el cable antes que nada."}],

@@ -25,7 +25,7 @@ function armaBanco(zona,a){
  const al=ALEL;if(!m)ALEL=null;elige(m||MANDOS[0]);ALEL=al;
  /* la foto: tocar cerca de un control lo elige, y en pantallas chicas también lo acerca */
  const f=$(".foto",pan),e=$(".esc",pan);if(!f)return;
- const chica=()=>f.clientWidth<620&&MANDOS.length>3,l=lupa(e,f,true);
+ const chica=()=>f.clientWidth<620&&MANDOS.length>4,l=lupa(e,f,true);
  acerca=m=>{if(m.b&&(chica()||ZK>1))l.va(m.b,ZK>1?ZK:Math.min(4,1150/f.clientWidth))};
  $(".mesa",e).addEventListener("click",q=>{let m=null,d=34;for(const o of MANDOS){if(!o.b)continue;const r=o.b.getBoundingClientRect(),h=Math.hypot(Math.max(r.left-q.clientX,0,q.clientX-r.right),Math.max(r.top-q.clientY,0,q.clientY-r.bottom));if(h<d){d=h;m=o}}
   if(m){$(".nuevo",pan)?.classList.remove("nuevo");elige(m);if(ZK===1)acerca(m)}})}
@@ -44,7 +44,7 @@ function lupa(e,f,foto){
  mas.onclick=men.onclick=q=>{ya();const m=ZK===1&&foto&&ELEG?.b;if(m&&q.currentTarget===mas)va(m,1.9);else en(ZK*+q.currentTarget.dataset.z,e.clientWidth/2,e.clientHeight/2,1)};tod.onclick=()=>{ZK=1;pinta(1)};
  const va=(b,k)=>{ZK=lim(k,1,5);T=[e.clientWidth/2-f.offsetLeft-(b.offsetLeft+(getComputedStyle(b).transform==="none"?b.offsetWidth/2:0))*ZK,e.clientHeight/2-f.offsetTop-b.offsetTop*ZK];pinta(1)};
  e.addEventListener("pointerdown",q=>{if(q.target.closest(".zom"))return;if(q.isPrimary)P.clear();P.set(q.pointerId,pos(q));
-  if(P.size===1){const c=q.target.closest(".ctl"),ag=c&&(!foto||q.pointerType==="mouse"||c===ELEG?.b||MANDOS.length<4);mov=0;pin=null;ini=[...pos(q),...T];libre=!ag&&!q.target.closest("input");v0=ag&&foto&&ELEG?[ELEG,ELEG.lee()]:null;if(c&&!ag)q.stopPropagation()}
+  if(P.size===1){const c=q.target.closest(".ctl"),ag=c&&(!foto||q.pointerType==="mouse"||c===ELEG?.b||MANDOS.length<5);mov=0;pin=null;ini=[...pos(q),...T];libre=!ag&&!q.target.closest("input");v0=ag&&foto&&ELEG?[ELEG,ELEG.lee()]:null;if(c&&!ag)q.stopPropagation()}
   else{q.stopPropagation();if(P.size===2){pin=dos();mov=1;ya();if(v0)v0[0].da(v0[1])}}},true);
  e.addEventListener("pointermove",q=>{if(!P.has(q.pointerId))return;if(q.pointerType==="mouse"&&!q.buttons)return P.clear();P.set(q.pointerId,pos(q));
   if(pin){q.stopPropagation();if(P.size<2)return;const n=dos();T=[T[0]+n.m[0]-pin.m[0],T[1]+n.m[1]-pin.m[1]];en(ZK*n.d/pin.d,...n.m);pin=n;return}
@@ -137,6 +137,7 @@ const deAY=(g,n)=>AY[g].l.find(q=>q.n===n);
 /* lo que no está en la foto. Se fija en orden: gana la primera que coincide */
 const PTS=[
  ["#dm",()=>deAY("placa","DIRECT MONITOR")],[".tec",e=>deAY("placa",{v48:"48V",inst:"INST",air:"AIR"}[e.dataset.k])],
+ ["#jk",()=>deAY("placa","Salida de auriculares")],
  ["#eng",()=>({n:"Matrix caído",q:"Hace de cuenta que Matrix se colgó: las voces ya no vuelven por la PC.",u:"Para practicar la falla. Prendé el directo y fijate si los locutores se vuelven a escuchar."})],
  [".barras",()=>({n:"Los medidores",q:"Muestran cuánto suena cada cosa en este momento. Verde está bien y rojo es demasiado fuerte."})],
  [".sale",()=>({n:"La onda en vivo",q:"En gris se ve cómo entra el sonido y en color, cómo sale. Si lo bajás, el color se achica. En rojo, la voz se rompe."})],
