@@ -29,8 +29,9 @@ a{color:var(--ac);text-underline-offset:3px}
 .zona b{position:absolute;left:6px;color:#c9d2ee;font-weight:500;white-space:nowrap;line-height:1;font-size:calc(13px/var(--k))}
 .zona b.ar{bottom:calc(100% + 9px)}.zona b.ab{top:calc(100% + 9px)}
 .eq{position:absolute;display:block;transition:opacity .5s var(--foco);border-radius:12px}
-.eq img{position:relative;display:block;width:100%;pointer-events:none;filter:drop-shadow(0 12px 9px #060916a8);transition:transform .4s var(--ease)}
-.eq:hover img,.eq.mira img{transform:translateY(-5px) scale(1.035)}
+.eq img{position:relative;display:block;width:100%;pointer-events:none;filter:drop-shadow(0 12px 9px #060916a8);transition:filter .25s}
+/* se ilumina en su lugar: si creciera, se correría de los cables y los conectores */
+.eq:hover img,.eq.mira img{filter:drop-shadow(0 12px 9px #060916a8) brightness(1.16) drop-shadow(0 0 9px #a9c0ffb0)}
 .eq::before{content:"";position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(closest-side,var(--hc,#bcd0ff),color-mix(in srgb,var(--hc,#8fb0ff) 33%,transparent) 45%,transparent);opacity:var(--h,0);pointer-events:none}
 .eq.sel::after{content:"";position:absolute;inset:-14px;border:2.5px solid #c5d3ff;border-radius:20px;animation:marca .5s var(--ease)}
 @keyframes marca{from{opacity:0;inset:-34px}}

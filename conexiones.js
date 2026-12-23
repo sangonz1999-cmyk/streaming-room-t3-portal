@@ -1,6 +1,7 @@
 /* ============ EL MAPA, LOS PANELES, LOS RECORRIDOS Y EL JUEGO DE FALLAS ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp`;
+/* quieto: Windows o el celular tienen apagadas las animaciones. Se sacan los adornos, pero el sonido viaja igual: es lo que explica el mapa */
 const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const suave=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 
@@ -22,8 +23,9 @@ const EQ=[
 const ZO=[["Mesa de los locutores",30,44,606,372,0],["Puesto del sonidista",424,750,716,240,.3],["Puesto del productor",1180,750,286,240,1.6]];
 /* color del cable (los de la guía) y color de la luz cuando pasa sonido */
 const C={ve:["#1c9a60","#8dffc4"],ce:["#2b93cf","#a6e4ff"],ro:["#d63c40","#ffb9ad"],ne:["#0b0e18","#d5e2ff"],na:["#e07b22","#ffd7a0"],az:["#2549bd","#a9c3ff"],gr:["#8390b8","#e0e8ff"]};
-/* cada voz tiene su color (locutores 1 a 5, sonidista y productor) y lo lleva por todos los cables; la música y los efectos van en blanco */
+/* cada voz tiene su color (locutores 1 a 5, sonidista y productor) y lo lleva por todos los cables; lo que no es de una sola voz va con el color de su cable */
 const TV=["#ffd23f","#ff86cf","#b4f25c","#ff9248","#5ccfff","#b79bff","#2ee6bd"],BL="#eef2ff",tono=q=>q<0?BL:TV[q];
+const VIVO_C=new Map([[C.ve,"#38e594"],[C.ce,"#4fc3ff"],[C.ro,"#ff5f66"],[C.ne,"#93a6e0"],[C.na,"#ff9d3c"],[C.az,"#6b8dff"],[C.gr,"#b9c6ee"]]),luzDe=(c,q)=>q==null||q<0?VIVO_C.get(c.c):TV[q];
 /* cables: dibujados en el sentido en que viaja el sonido. Al final: ficha, sin cable, cuándo se enchufa */
 const CA=[
  ...[79,121,163,207,250].map((d,i)=>["v"+i,C.ve,`M${XL[i]} 392V${[446,446,460,474,488][i]}H${d}V558`,1,0,.35+i*.07]),
@@ -52,7 +54,7 @@ mapa.insertAdjacentHTML("beforeend",'<div id="capa"></div>');
 const capa=$("#capa");
 const EL=Object.fromEntries($$(".eq").map(e=>[e.dataset.id,e]));
 /* el nombre va en una capa propia para que los cables no lo tapen */
-{const t=$("#eti"),ver=b=>{const e=EQ.find(q=>q.id===b.dataset.id),ab=e.y>700;t.textContent=e.n;t.style.cssText=`opacity:1;left:${lim(e.x+e.w/2,120,1380)}px;top:${ab?e.y-12:b.offsetTop+b.offsetHeight+9}px;transform:translate(-50%,${ab?"-100%":"0"})`},no=()=>t.style.opacity=0;
+{const t=$("#eti"),ver=b=>{if(!capa.classList.contains("lejos"))return; /* el nombre fijo ya está a la vista */const e=EQ.find(q=>q.id===b.dataset.id),ab=e.y>700;t.textContent=e.n;t.style.cssText=`opacity:1;left:${lim(e.x+e.w/2,120,1380)}px;top:${ab?e.y-12:b.offsetTop+b.offsetHeight+9}px;transform:translate(-50%,${ab?"-100%":"0"})`},no=()=>t.style.opacity=0;
  $$(".eq").forEach(b=>{b.onpointerenter=e=>{if(e.pointerType==="mouse")ver(b)};b.onpointerleave=no;b.onfocus=()=>{if(b.matches(":focus-visible"))ver(b)};b.onblur=no;b.addEventListener("click",no)})}
 /* algunas fotos tardan: el alto sale de la proporción real */
 const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp5:242/693,placa:279/866,"hugel-m":1347/1300,lap:571/760};
@@ -74,7 +76,7 @@ function encuadra([x,y,X,Y],max=1.5,ms=1050){
  const {W,H}=libre();if(W<40||H<40)return;const [a,b]=centro();cam.todo=x===TODO[0]&&X===TODO[2];
  const k=Math.min(W/(X-x),H/(Y-y),max),F={cx:(x+X)/2,cy:(y+Y)/2,k};
  const I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};
- if(!ms||quieto||via.ya){via.on=false;cam.k=k;cam.x=a-F.cx*k;cam.y=b-F.cy*k;pinta();return}
+ if(!ms||via.ya){via.on=false;cam.k=k;cam.x=a-F.cx*k;cam.y=b-F.cy*k;pinta();return}
  Object.assign(via,{on:true,t:performance.now(),ms,I,F,lejos:Math.min(1,Math.hypot(F.cx-I.cx,F.cy-I.cy)*Math.min(k,I.k)/520)})}
 function viaja(t){if(!via.on)return;const p=lim((t-via.t)/via.ms),e=suave(p),{I,F}=via,m=(u,v)=>u+(v-u)*e,[a,b]=centro();
  cam.k=Math.exp(m(Math.log(I.k),Math.log(F.k)))*(1-.17*via.lejos*Math.sin(Math.PI*e));cam.x=a-m(I.cx,F.cx)*cam.k;cam.y=b-m(I.cy,F.cy)*cam.k;if(p>=1)via.on=false;pinta()}
@@ -118,7 +120,9 @@ const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const o=PUNTA[f]=
   const g=x.createLinearGradient(0,(cy+d*a*pr-y0)*z,0,(cy+d*b*pr-y0)*z);g.addColorStop(0,"#000");g.addColorStop(1,"transparent");x.globalCompositeOperation="destination-in";x.fillStyle=g;x.fillRect(0,0,c.width,c.height);l.push(c);
   /* copias a la mitad, para que de lejos no se vea serruchada */
   for(let k=0;k<4;k++){const m=document.createElement("canvas");m.width=Math.max(1,c.width>>1);m.height=Math.max(1,c.height>>1);x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,m.width,m.height);l.push(m);c=m}
-  o.arr=(cy-y0)/pr;o.alto=(y1-y0)/pr;o.l=l};i.src="img/conector/"+f+".webp";return null}
+  o.arr=(cy-y0)/pr;o.alto=(y1-y0)/pr;o.l=l;sucio=true};i.src="img/conector/"+f+".webp";return null}
+/* se cargan al arrancar, sin esperar al primer dibujo */
+Object.keys(ENI).forEach(punta);
 function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:693};
  for(const [cb,eq,n] of PLUG){const c=CO[cb];if(t<I0+c.ini*1000+500)continue;const [ex,ey,r0,f]=ENCH[eq][n],l=punta(f);if(!l)continue;
   const e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k,X=e.x+ex*k,Y=e.y+ey*k,[,,nr,ax]=ENI[f],o=PUNTA[f],w=nr*r,[d,ini,,fin,gr]=PUN(f),px=w*D*cam.k;
@@ -126,8 +130,8 @@ function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:693};
   x.globalAlpha=LUZEQ[eq]*lim((t-I0-c.ini*1000-500)/300);x.imageSmoothingQuality="high";x.drawImage(l[m],X-w*ax,Y-o.arr*r,w,o.alto*r);
   /* si por ahí pasa sonido, el pedacito de cable de la ficha toma el mismo color */
   const sale=c.fin[0]!==c.pts.at(-1)[0]||Math.hypot(c.fin[0]-X,c.fin[1]-Y)>12,p=sale?0:c.len;let col=null,a=0;
-  if(FL){const q=FL.L.find(q=>q.key===cb&&!q.dentro);if(q&&(quieto||(t-FL.t0)/1000>(sale?q.ini:q.ini+q.dur))){col=q.col;a=1}}
-  else{const u=deCable(c,t,p),v=enCable(c,t,p);if(u>=0||v>.04){col=tono(u);a=u>=0?.9:Math.min(1,v)}}
+  if(FL){const q=FL.L.find(q=>q.key===cb);if(q&&(t-FL.t0)/1000>(sale?q.ini:q.f1<1?1e9:q.ini+q.dur)){col=q.col;a=1}}
+  else{const u=deCable(c,t,p),v=enCable(c,t,p);if(u>=0||v>.04){col=luzDe(c,u);a=u>=0?.9:Math.min(1,v)}}
   if(col){x.globalAlpha*=a;x.strokeStyle=col;x.lineCap="round";x.lineWidth=gr*r*.92;x.beginPath();x.moveTo(X,Y+d*(ini+gr*.35)*r);x.lineTo(X,Y+d*fin*r);x.stroke();x.lineCap="butt";x.globalAlpha*=.35;x.strokeStyle="#fff";x.lineWidth=gr*r*.16;x.beginPath();x.moveTo(X-gr*r*.2,Y+d*(ini+gr*.35)*r);x.lineTo(X-gr*r*.2,Y+d*fin*r);x.stroke()}}
  x.globalAlpha=1}
 const CAB=CA.map(([id,c,d,ficha,wi,ini])=>{const {o,p,len,n,pts}=mide(d);
@@ -157,11 +161,11 @@ const DONDE={mixer:"mixer",placa:"placa",amps:"amp0",prod:"placa",pc:"pc",charla
 function tarde(n){const p=PT[LUGAR];return p&&(n<6||n===7)&&p[n]<INF?p[n]/1000:0}
 /* cuánto sonido hay en un punto del cable: es el que salió hace un rato */
 function enCable(c,t,s){
- let v=0;if(!c.solo){const a=s/VEL*1000-(t-tkT)+TIC,i=quieto?0:lim(a/TIC,0,NH-2),j=Math.floor(i),f=i-j;v=c.h[(TK-j+NH*9)%NH]*(1-f)+c.h[(TK-j-1+NH*9)%NH]*f}
- if(c.cometa){let e=(t-c.cometa)/1000;if(quieto)v=.8;else if(e>0){if(!c.una)e%=c.vuelta;const d=(e-c.sal)*c.vc-(c.rev?c.len-s:s);if(d>0&&d<190)v=Math.max(v,Math.pow(1-d/190,.7))}}
+ let v=0;if(!c.solo){const a=s/VEL*1000-(t-tkT)+TIC,i=lim(a/TIC,0,NH-2),j=Math.floor(i),f=i-j;v=c.h[(TK-j+NH*9)%NH]*(1-f)+c.h[(TK-j-1+NH*9)%NH]*f}
+ if(c.cometa){let e=(t-c.cometa)/1000;if(e>0){if(!c.una)e%=c.vuelta;const d=(e-c.sal)*c.vc-(c.rev?c.len-s:s);if(d>0&&d<190)v=Math.max(v,Math.pow(1-d/190,.7))}}
  return v}
 /* de quién es la voz que va por ese punto del cable */
-const deCable=(c,t,s)=>c.cometa&&DUE[c.id]!=null?DUE[c.id]:c.solo?c.tin:c.q[(TK-(quieto?0:Math.round(lim((s/VEL*1000-(t-tkT)+TIC)/TIC,0,NH-2)))+NH*9)%NH];
+const deCable=(c,t,s)=>c.cometa&&DUE[c.id]!=null?DUE[c.id]:c.solo?c.tin:c.q[(TK-Math.round(lim((s/VEL*1000-(t-tkT)+TIC)/TIC,0,NH-2))+NH*9)%NH];
 const luzc=$("#luzc"),lx=luzc.getContext("2d");
 let I0=-1e9; /* arranque de la presentación */
 const LUZEQ={}; /* brillo de cada equipo, sigue al foco */
@@ -183,7 +187,7 @@ function dibujaMapa(t){
   x.strokeStyle=c.c[0];x.lineWidth=5.2*g;x.stroke(c.P);
   x.globalAlpha=c.al*.26;x.save();x.translate(-1.1,-1.1);x.strokeStyle="#fff";x.lineWidth=1.2*g;x.stroke(c.P);x.restore();x.setLineDash([])}
  /* mientras alguien habla, el cable se pinta entero de su color, hasta donde ya llegó la voz */
- if(FL)pintaFL(x,t,g,false);
+ if(FL)pintaFL(x,t,g);
  else for(const c of listo){if(c.wi)continue;const N=c.pts.length,L=[];let u=-1;
   for(let i=0;i<N-1;i++){const q=deCable(c,t,(i+.5)*c.paso);if(q<0){u=-1;continue}const P=L[q]||(L[q]=new Path2D);if(u!==q)P.moveTo(c.pts[i][0],c.pts[i][1]);P.lineTo(c.pts[i+1][0],c.pts[i+1][1]);u=q}
   L.forEach((P,q)=>{x.globalAlpha=c.av*(c.solo?.5:1);x.strokeStyle=TV[q];x.lineWidth=6*g;x.lineCap="butt";x.stroke(P)})}
@@ -192,13 +196,12 @@ function dibujaMapa(t){
  if(!FL)for(const c of listo){
   const N=c.pts.length,V=[];let hay=false;for(let i=0;i<N;i++){V[i]=enCable(c,t,i*c.paso);if(c.wi&&deCable(c,t,i*c.paso)>=0)V[i]=Math.max(V[i],c.solo?.12:.45);if(V[i]>.04)hay=true}if(!hay)continue;
   const B=[];let u=-1;for(let i=0;i<N-1;i++){const v=V[i]*.5+(V[i-1]??V[i])*.25+V[i+1]*.25,q=v<.04?-1:(deCable(c,t,i*c.paso)+1)*12+Math.min(11,Math.floor(v*11));if(q<0){u=-1;continue}const P=B[q]||(B[q]=new Path2D);if(u!==q)P.moveTo(c.pts[i][0],c.pts[i][1]);P.lineTo(c.pts[i+1][0],c.pts[i+1][1]);u=q}
-  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=tono(Math.floor(k/12)-1);for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=w*g;x.stroke(P)}
+  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=w*g;x.stroke(P)}
    if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=3.8*g;x.stroke(P)}});
-  if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=tono(deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
+  if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=luzDe(c,deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
   else{x.strokeStyle="#fff";B.forEach((P,k)=>{const q=k%12;if(q>5){x.globalAlpha=c.av*(q-5)/12;x.lineWidth=1.2*g;x.stroke(P)}})}}
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
  x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over";
- if(FL)pintaFL(x,t,g,true);
  plugs(x,t,D);
  /* al pie de cada micrófono, el color de esa voz */
  for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[1];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
@@ -207,7 +210,7 @@ const ORIG={v0:0,v1:1,v2:2,v3:3,v4:4,n1:5,az1:6};
 /* al mostrar un camino, los cables de un solo micrófono van siempre con el color de esa voz */
 const DUE={...ORIG,n2:5};
 /* la columna de cada locutor en la foto del mixer (1035 x 731): se marca con su color cuando su voz llega */
-const COL=[[35,159],[162,282],[285,404],[407,527],[530,650]],COLY=[24,687],TIRA=[];let tTira=0;
+const COL=[[35,159],[162,282],[285,404],[407,527],[530,650]],COLY=[24,687];
 /* las dos entradas de la Focusrite (866 x 279): la 1 toma el color del locutor que habla y la 2, el del sonidista */
 const ENT=[[27,262],[272,508]],ENTY=[84,263];
 const entra=i=>{const q=OI.placa.q;return i?(q===5&&S.mc>.03&&S.mm>.03?5:-1):q>=0&&q<5&&mesa(q)>.05?q:-1},nEntra=i=>lim(i?OI.placa.p*prod():Math.max(...OI.placa.v.map((v,k)=>v*voz(k))));
@@ -215,12 +218,6 @@ const entra=i=>{const q=OI.placa.q;return i?(q===5&&S.mc>.03&&S.mm>.03?5:-1):q>=
 function luces(x,t){
  const f=t-I0;
  if(f>900){const n=enCable(CO.mix,t,0);x.globalAlpha=LUZEQ.mixer;for(const X of [838,893])[[378,.12,"#46f08c"],[363,.3,"#46f08c"],[347,.5,"#46f08c"],[331,.85,"#ffd95a"],[316,1.05,"#ff5b52"]].forEach(([Y,u,c])=>{if(n>u){const a=44+X*.3478,b=520+Y*.3478;x.fillStyle=c;x.fillRect(a-2.6,b-1.9,5.2,3.8);x.save();x.globalAlpha*=.35;x.beginPath();x.arc(a,b,6,0,7);x.fill();x.restore()}})}
- {const s=1-Math.exp(-lim(t-tTira,0,100)/35);tTira=t;
-  const z=Math.min(1,1.2/cam.k),borde=(i,q,l,X,Y,k,[a,b],[c,d],al)=>{const m=TIRA[i]||(TIRA[i]={v:0,q:0});if(q>=0)m.q=q;m.v+=((q>=0?1:0)-m.v)*s;if(m.v<.02)return;
-   x.beginPath();x.roundRect(X+a*k,Y+c*k,(b-a)*k,(d-c)*k,6);x.fillStyle=x.strokeStyle=TV[m.q];
-   for(const [w,o] of [[0,.1],[12,.12+.16*l],[3.4,1]]){x.globalAlpha=al*m.v*o;if(w){x.lineWidth=w*z;x.stroke()}else x.fill()}};
-  if(f>900)COL.forEach((c,i)=>borde(i,OI.mixer.q===i?i:-1,OI.mixer.v[i],44,520,.3478,c,COLY,LUZEQ.mixer));
-  if(f>1300)ENT.forEach((c,i)=>borde(5+i,entra(i),nEntra(i),540,546,.3002,c,ENTY,LUZEQ.placa))}
  if(f>1300){const lw=2.6;x.lineWidth=lw;[[209,enCable(CO.mix,t,CO.mix.len)*peri(S.g1,.5),roto()],[454,enCable(CO.n2,t,CO.n2.len)*peri(S.g2,.5),false]].forEach(([X,v,r])=>{const a=540+X*.3002,b=546+135*.3002;x.globalAlpha=LUZEQ.placa;x.strokeStyle=v<.06?"#3a4052":r&&v>.2?"#ff5b52":"#46f08c";x.beginPath();x.arc(a,b,10.4,0,7);x.stroke();if(v>.06){x.globalAlpha=LUZEQ.placa*.28*Math.min(1,v);x.lineWidth=9;x.stroke();x.lineWidth=lw}})}
  if(f>1700){x.globalAlpha=Math.max(CO.w1.al,CO.w2.al);x.fillStyle="#131a33";x.beginPath();x.arc(872,700,31,0,7);x.fill();x.lineWidth=2;x.strokeStyle="#ffffff40";x.stroke();
   const v=Math.max(enCable(CO.w1,t,55),enCable(CO.w2,t,90));x.strokeStyle="#ffb45e";x.fillStyle="#ffb45e";x.lineCap="round";x.lineWidth=4.4;[[8,0],[15.5,.25],[23,.5]].forEach(([r,u])=>{x.save();x.globalAlpha*=v>u+.05?1:.38;x.beginPath();x.arc(872,713,r,Math.PI*1.25,Math.PI*1.75);x.stroke();x.restore()});x.beginPath();x.arc(872,713,3.2,0,7);x.fill()}
@@ -232,7 +229,7 @@ function luces(x,t){
  x.globalAlpha=1}
 function luz(ids,cs){hayFoco=!!ids;focoIds=ids||[];focoCs=cs||[];mundo.classList.toggle("foco",hayFoco);for(const k in EL){const v=hayFoco&&focoIds.includes(k);EL[k].classList.toggle("luz",v);$(`[data-n="${k}"]`,capa).classList.toggle("luz",v)}capa.classList.toggle("foco",hayFoco);sinFL();
  for(const c of CAB){c.meta=!hayFoco?.62:focoCs.includes(c.id)?1:.07;c.cometa=0;c.solo=c.una=c.rev=false}
- $("#aire").style.opacity=!hayFoco||focoCs.includes("aire")?1:.22;if(via.ya||quieto)CAB.forEach(c=>c.al=c.meta)}
+ $("#aire").style.opacity=!hayFoco||focoCs.includes("aire")?1:.22;if(via.ya)CAB.forEach(c=>c.al=c.meta)}
 /* qué cable alimenta a cuál: el destello sigue ese orden */
 const ANTES={mix:["v0","v1","v2","v3","v4"],n2:["n1"],usb:["mix","n2"],ida:["usb"],o0:["ida"],o1:["ida"],o2:["ida"],o3:["ida"],o4:["ida"],az2:["usb"],w1:["usb"],as:["w1"],aire:["usb"]};
 const marca=ids=>{for(const k in EL)EL[k].classList.toggle("sel",ids.includes(k))};
@@ -244,44 +241,43 @@ function destello(cs,una){const t=performance.now()+(una||via.ya?0:480),L=cs.map
  const S0=H.map(sal),T=Math.max(...H.map((c,i)=>S0[i]+c.len/vc))+.55;
  L.forEach(([c,b],i)=>Object.assign(c,{cometa:t,sal:S0[i],vuelta:T,vc,rev:b,una:!!una,solo:!una,tin:VIVO.fijo??(S.charla?6:-1)}));
  if(una)setTimeout(()=>H.forEach(c=>{if(c.una&&c.cometa===t)c.cometa=0}),T*1000+200)}
-/* ---------- el recorrido: el sonido llena el cable de a poco, pasa por adentro del equipo y sigue ----------
-   LLEGO: a qué equipo llega cada cable · ENTRA: el tramo por adentro, desde el enchufe · SALE: de qué equipo sale y por dónde */
+/* ---------- el recorrido: el sonido llena el cable de a poco, llega al equipo y sigue por el próximo cable ----------
+   Solo se pintan los cables: nada por adentro de los equipos. LLEGO: a qué equipo llega cada uno · SALE: de qué equipo sale */
 const LLEGO={v0:"mixer",v1:"mixer",v2:"mixer",v3:"mixer",v4:"mixer",mix:"placa",n1:"mc4u",n2:"placa",usb:"pc","-usb":"placa",ida:"amp0",o0:"a0",o1:"a1",o2:"a2",o3:"a3",o4:"a4",az1:"pc",az2:"aprod",w1:"lap",w2:"pc",as:"ason",aire:"aire"};
-const ENTRA={mix:"M568 601V577H641",n2:"M641 601V577",n1:"M573 805V915H683",usb:"M950 582H1060V610",az1:"M1142 690H1060V610",w2:"M952 640H1060V610",w1:"M900 784V944"};
-[79,121,163,207,250].forEach((x,i)=>ENTRA["v"+i]=`M${x} 558V742H324`);
-const SALE={mix:["mixer","M324 742V545"],n2:["mc4u","M683 915V826H656V805"],usb:["placa","M641 577H770V582H798"],ida:["placa","M798 582H752V549"],"-usb":["pc","M1060 610V582H948"],az2:["pc","M1060 610V640H1146"],w1:["pc","M1060 610V690H948"],aire:["pc","M1060 610V432"],as:["lap","M900 944H1008"]};
-[745,774,803,831,860].forEach((x,i)=>SALE["o"+i]=["amp0",`M899 261V300H${x}V261`]);
+const SALE={mix:"mixer",n2:"mc4u",usb:"placa",ida:"placa","-usb":"pc",az2:"pc",w1:"pc",aire:"pc",as:"lap",o0:"amp0",o1:"amp0",o2:"amp0",o3:"amp0",o4:"amp0"};
 const TRAZO={},trazo=(d,rev)=>TRAZO[d+(rev?"-":"")]||(TRAZO[d+(rev?"-":"")]=(()=>{const m=mide(d);if(rev)m.pts.reverse();m.P=new Path2D;m.pts.forEach((p,i)=>i?m.P.lineTo(...p):m.P.moveTo(...p));return m})());
 let FL=null;const FLT=[];
 const sinFL=()=>{FLT.splice(0).forEach(clearTimeout);FL=null};
 /* un equipo titila cuando le llega el sonido */
-function titila(id){const e=id==="aire"?$("#aire"):EL[id];if(!e||quieto)return;(id==="aire"?e:e.firstChild).animate([{filter:"brightness(1)"},{filter:"brightness(1.55) drop-shadow(0 0 16px #ffe08a)"},{filter:"brightness(1)"}],{duration:520,iterations:2,easing:"ease-in-out"})}
+function titila(id){const e=id==="aire"?$("#aire"):EL[id];if(!e)return;(id==="aire"?e:e.firstChild).animate([{filter:"brightness(1)"},{filter:"brightness(1.55) drop-shadow(0 0 16px #ffe08a)"},{filter:"brightness(1)"}],{duration:520,iterations:2,easing:"ease-in-out"})}
 /* pasos ya vistos: llenos · el paso k: se llena ahora · todo: el camino entero de corrido */
 function llena(pasos,k,q,todo){
- sinFL();const L=[],V=new Set(),E=new Set(),av=[];let fin=0;
+ sinFL();const L=[],V=new Set(),av=[];let fin=0;
+ /* si el paso muestra solo de dónde sale, el sonido queda a mitad de camino y sigue en el paso siguiente */
+ const mitad=(i,c)=>!todo&&pasos[i]&&pasos[i+1]&&pasos[i][1].includes(c)&&pasos[i+1][1].includes(c)&&!pasos[i][0].includes(LLEGO[c]);
  pasos.forEach((p,i)=>{if(!todo&&i>k)return;const viejo=!todo&&i<k,base=todo?fin:0;let ult=base;const llega={};
-  const pon=(d,key,ini,dentro)=>{const c=CO[cb(key)],rev=!dentro&&key[0]==="-",m=dentro?trazo(d):trazo(c.d,rev),dur=todo?lim(m.len/240,.45,2.2):lim(m.len/(dentro?170:155),.7,3);
-   L.push({m,dentro,rev,wi:!dentro&&c.wi,key,ini:viejo?-1e6:ini,dur,col:tono(DUE[cb(key)]??q)});ult=Math.max(ult,ini+dur);return ini+dur};
-  /* lo que ya había llegado a ese equipo lo atraviesa */
-  const cruza=(eq,ini)=>{let f=ini;for(const c of V)if(LLEGO[c]===eq&&ENTRA[c]&&!E.has(c)){E.add(c);f=Math.max(f,pon(ENTRA[c],c,ini,1))}return f};
-  let hubo=false;for(const c of p[1]){if(V.has(c))continue;hubo=true;const s=SALE[c];let t=base;if(s){t=cruza(s[0],Math.max(base,llega[s[0]]||0));t=pon(s[1],c,t,1)}
-   t=pon(null,c,t);V.add(c);llega[LLEGO[c]]=Math.max(llega[LLEGO[c]]||0,t);if(!viejo)av.push([LLEGO[c],t])}
-  if(!hubo){for(const e of p[0])cruza(e,base);if(!viejo)av.push([p[0].at(-1),base])}
+  const pon=(key,ini)=>{const c=CO[cb(key)],rev=key[0]==="-",m=trazo(c.d,rev),f0=!viejo&&mitad(i-1,key)?.4:0,f1=!viejo&&mitad(i,key)?.4:1,dur=todo?lim(m.len/240,.45,2.2):lim(m.len*(f1-f0)/130,.9,3.6);
+   L.push({f0,f1,m,rev,wi:c.wi,key,ini:viejo?-1e6:ini,dur,col:luzDe(c,DUE[cb(key)]??q)});ult=Math.max(ult,ini+dur);return ini+dur};
+  let hubo=false;for(const c of p[1]){if(V.has(c)||(i<k&&i===k-1&&mitad(i,c)))continue;hubo=true;const s=SALE[c];let t=base;if(s&&llega[s])t=Math.max(base,llega[s]+.25);
+   t=pon(c,t);V.add(c);llega[LLEGO[c]]=Math.max(llega[LLEGO[c]]||0,t);if(!viejo&&!mitad(i,c))av.push([LLEGO[c],t])}
+  if(!hubo){ult=base+.6;if(!viejo)av.push([p[0].at(-1),base])}
   fin=viejo?0:ult});
  /* los pasos con muchos cables se apuran un poco */
- const z=Math.min(1,(todo?9:8.5)/Math.max(fin,.1));for(const l of L)if(l.ini>=0){l.ini*=z;l.dur*=z}fin*=z;
- const esp=via.ya||quieto?0:todo?150:550;FL={t0:performance.now()+esp,L,fin,lleno:{}};
+ const z=Math.min(1,(todo?9:10)/Math.max(fin,.1));for(const l of L)if(l.ini>=0){l.ini*=z;l.dur*=z}fin*=z;
+ /* el cable queda apagado hasta que el sonido pasa: así se ve por dónde va */
+ for(const l of L)if(l.ini>=0&&!(l.rev&&V.has("usb")))CO[cb(l.key)].meta=.34;
+ const esp=via.ya?0:todo?150:800;FL={t0:performance.now()+esp,L,fin,lleno:{}};
  const ya={};for(const [e,t] of av)ya[e]=Math.max(ya[e]||0,t*z);for(const e in ya)FLT.push(setTimeout(()=>titila(e),esp+ya[e]*1000));
  return esp+fin*1000}
-function pintaFL(x,t,g,dentro){const s=(t-FL.t0)/1000;x.lineJoin="round";
- for(const l of FL.L){if(!!l.dentro!==dentro)continue;const f=quieto?1:lim((s-l.ini)/l.dur);if(f<=0)continue;if(f>=1&&!dentro)FL.lleno[l.key]=l.col;
+function pintaFL(x,t,g){const s=(t-FL.t0)/1000;x.lineJoin="round";
+ for(const l of FL.L){const f=l.f0+(l.f1-l.f0)*lim((s-l.ini)/l.dur);if(f<=0)continue;if(f>=1)FL.lleno[l.key]=l.col;
   const {pts}=l.m,n=f*(pts.length-1),j=Math.floor(n),a=pts[j],b=pts[Math.min(j+1,pts.length-1)],px=a[0]+(b[0]-a[0])*(n-j),py=a[1]+(b[1]-a[1])*(n-j);
   let P=l.m.P;if(f<1){P=new Path2D;for(let i=0;i<=j;i++)i?P.lineTo(...pts[i]):P.moveTo(...pts[i]);P.lineTo(px,py)}
   x.save();if(l.rev)x.translate(0,10); /* la vuelta va por al lado de la ida */
   x.strokeStyle=l.col;const tr=(w,al)=>{x.globalAlpha=al;x.lineWidth=w*g;x.stroke(P)};
   if(l.wi){x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);tr(13,.16);tr(5.4,1)}
-  else{x.lineCap=dentro?"round":"butt";if(dentro){x.strokeStyle="#060a18";tr(11,.62);x.strokeStyle=l.col}tr(20,.1);tr(12,.2);tr(dentro?4.6:l.rev?4.4:6.4,1);
-   if(f>=1&&!quieto){x.lineCap="round";x.setLineDash([12,58]);x.lineDashOffset=-t*.11;x.strokeStyle="#fff";tr(2,.75)}}
+  else{x.lineCap="butt";tr(20,.1);tr(12,.2);tr(l.rev?4.4:6.4,1);
+   if(f>=1){x.lineCap="round";x.setLineDash([12,58]);x.lineDashOffset=-t*.11;x.strokeStyle="#fff";tr(2,.75)}}
   x.setLineDash([]);
   if(f<1){x.fillStyle=l.col;for(const [r,al] of [[24,.16],[14,.35]]){x.globalAlpha=al;x.beginPath();x.arc(px,py,r*Math.sqrt(g),0,7);x.fill()}x.globalAlpha=1;x.fillStyle="#fff";x.beginPath();x.arc(px,py,5.6*Math.sqrt(g),0,7);x.fill()}
   x.restore()}x.globalAlpha=1}
