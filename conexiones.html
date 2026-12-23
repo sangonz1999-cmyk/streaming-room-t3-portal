@@ -19,7 +19,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Cómo viaja el sonido · Streaming Room T3</title>
 <link rel="icon" href="img/logo-chico.png">
-<link rel="stylesheet" href="conexiones.css?v=20261223t">
+<link rel="stylesheet" href="conexiones.css?v=20261223zb">
+<link rel="stylesheet" href="conexiones-caminos.css?v=20261223zb">
 </head>
 <body>
 <section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
@@ -29,19 +30,20 @@
 <button id="mos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span></span></button>
 <section id="caj" aria-label="Menú del equipo" inert><div id="asa"><button id="ocu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Ocultar menú</span></button><i></i><b id="prb"></b><button id="rst" hidden>Volver todo a su lugar</button><button id="son2" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ola" d="M17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/><path class="no" d="M17 10l4 4M21 10l-4 4"/></svg><span>Activar sonido</span></button><button id="cer" aria-label="Cerrar y volver al mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pan"></div></section>
 <div class="top"><div class="iz"><a href="./" id="volver" aria-label="Volver a donde estabas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver</span></a><a href="./" class="casa">Portal</a></div>
-<div class="tabs" role="tablist"><i id="ind"></i><button data-m="ver" role="tab">Equipos</button><button data-m="rec" role="tab">Recorridos</button><button data-m="mat" role="tab">Matrix</button><button data-m="fal" role="tab">Fallas</button></div>
+<div class="tabs" role="tablist"><i id="ind"></i><button data-m="ver" role="tab">Equipos</button><button data-m="rec" role="tab">Recorridos</button><button data-m="mat" role="tab">Matrix</button><button data-m="cam" role="tab">Conectar</button><button data-m="fal" role="tab">Fallas</button></div>
 <button id="son" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ola" d="M17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/><path class="no" d="M17 10l4 4M21 10l-4 4"/></svg><span>Activar sonido</span></button></div>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>El mapa es ancho. En horizontal los equipos se ven más grandes.</p><p class="pc"><b>En una PC se ve todavía mejor:</b> entra completo y lo recorrés con el mouse.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
 (()=>{const q=s=>document.querySelector(s),d=document.documentElement,ya=()=>{d.classList.add("igual");try{sessionStorage.mapaIgual=1}catch(e){}};try{if(sessionStorage.mapaIgual)d.classList.add("igual")}catch(e){}
 q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <script src="audio/niveles.js"></script>
-<script src="conexiones-sim.js?v=20261223t"></script>
-<script src="conexiones-botones.js?v=20261223t"></script>
-<script src="conexiones-guia.js?v=20261223t"></script>
-<script src="conexiones-matrix.js?v=20261223t"></script>
-<script src="conexiones-probar.js?v=20261223t"></script>
-<script src="conexiones.js?v=20261223t"></script>
+<script src="conexiones-sim.js?v=20261223zb"></script>
+<script src="conexiones-botones.js?v=20261223zb"></script>
+<script src="conexiones-guia.js?v=20261223zb"></script>
+<script src="conexiones-matrix.js?v=20261223zb"></script>
+<script src="conexiones-caminos.js?v=20261223zb"></script>
+<script src="conexiones-probar.js?v=20261223zb"></script>
+<script src="conexiones.js?v=20261223zb"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
 </body>
