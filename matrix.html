@@ -7,7 +7,7 @@
 <title>Matrix por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-chico.png">
 <style>
-:root{--gr:#33383b;--gr2:#2b3033;--te:#8fb0bb;--cy:#4fd3e6;--or:#d9a11a;--bad:#ff2a1a;--mut:#9a9a9a;--ring:#ffc83d;--bu:#171a2e;--bo:#4a5189;--ac:#a3b4ff}
+:root{--gr:#35393d;--gr2:#2b3033;--te:#8fb0bb;--cy:#4fd3e6;--or:#d9a11a;--bad:#ff2a1a;--mut:#9a9a9a;--ring:#ffc83d;--bu:#171a2e;--bo:#4a5189;--ac:#a3b4ff}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:#0a0c14;color:#f2f2f2;font:13px/1.35 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -29,9 +29,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .vt{position:absolute;transform-origin:0 0;font-family:Arial,Helvetica,sans-serif;user-select:none;-webkit-user-select:none}
 /* ventana principal: medidas del programa real, 1006 x 785 */
 #mx{width:1006px;height:785px;background:var(--gr);border:2px solid #0c0d0e;box-shadow:0 22px 60px #000b;z-index:1}
-#mx .cb{position:absolute;left:0;top:0;right:0;height:47px;background:#2c3134;border-bottom:2px solid #0f1112}
+#mx .cb{position:absolute;left:0;top:0;right:0;height:47px;background:#35393d;border-bottom:2px solid #0f1112}
 #bBurger{position:absolute;left:0;top:0;width:60px;height:45px;border-right:2px solid #0f1112;display:grid;place-content:center;gap:4px}#bBurger i{display:block;width:26px;height:3px;background:var(--or)}#bBurger:hover{background:#3b4144}
-.logo{position:absolute;left:75px;top:9px;width:160px;height:34px;color:var(--or)}
+#bLogo{position:absolute;left:63px;top:3px;width:166px;height:42px}#bLogo img{display:block;width:100%;height:100%}#bLogo:hover{filter:brightness(1.18)}#bLogo:focus-visible{outline:2px solid #fff}
 #estado{position:absolute;left:266px;top:8px;width:296px;height:34px;display:grid;place-items:center;font-weight:700;font-size:13.5px;color:#c9b27a}#estado.ac{background:#6b8ea1;color:#fff}
 .tk{position:absolute;left:569px;width:80px;height:18px;border:1px solid #0b0c0d;border-radius:3px;background:#383d40;color:#0c0d0e;font:700 11.5px Arial;text-align:center;line-height:16px}
 .cj{position:absolute;top:7px;height:18px;border:1px solid #6d7f88;background:#1c2830;color:#e8eef0;font:700 10.5px Arial;text-align:center;line-height:16px}
@@ -43,9 +43,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .sl{position:absolute;height:71px;background:#000;border-radius:6px;color:#7d7d7d;font-size:11px;overflow:hidden;cursor:default}
 .sl .n{position:absolute;left:6px;top:5px;font-size:11px;line-height:14px;white-space:nowrap}.sl .bg{position:absolute;top:4px;left:65px;width:48px;height:16px;border-radius:3px;text-align:center;font:700 11px/16px Arial;background:#3b3408;color:#0c0c0c}.sl .b2{position:absolute;top:4px;left:118px;width:35px;height:16px;border-radius:3px;background:#33383b;text-align:center;font:700 10.5px/16px Arial;color:#0c0c0c}
 .sl .bg.v{background:#27424c}.sl p{position:absolute;left:5px;top:24px;margin:0;font-size:11px;line-height:15px;white-space:nowrap}
-.sl.on{color:#fff}.sl.on .n{font-weight:700}.sl.on .bg.v{background:#58e1f2}.sl.on .bg.m{background:#dba514}
+.sl.on{color:#fff}.sl.on .n{font-weight:700}.sl.on .bg.v{background:#69e8ff}.sl.on .bg.m{background:#dba514}
 .sl .f{position:absolute;top:45px;height:20px;width:70px;left:5px;border:1px solid #3aa7b5;border-radius:4px;color:#56cfe0;font:13.5px/18px Arial;text-align:center}.sl .f+.f{left:80px}.sl .f.z{border-color:#1c5b98;color:#2f7fd0}
 .sl .ch{position:absolute;right:42px;width:26px;height:32px;border:1px solid #8b9498;border-radius:4px;color:#fff;font:11px/14px Arial;text-align:center;background:#000}.sl .ch i{font-style:normal;color:#aeb8bc;display:block;font-size:10.5px}
+.sl .st{position:absolute;left:5px;height:26px}.sl .st b{position:absolute;left:0;top:0;width:20px;height:16px;border-radius:3px;background:#27424c;color:#0c0c0c;font:700 11px/16px Arial;text-align:center}.sl .st.si b{background:#1fa032}.sl .st span{position:absolute;left:25px;top:-3px;white-space:nowrap;font:10px/11px Arial;letter-spacing:-.1px}.sl .st em{display:block;font-style:normal;color:#17aeb4;font-size:9.5px;line-height:10px}
 .sl .me{position:absolute;right:6px;top:9px;width:30px;height:55px}
 .sl.bad{color:var(--bad)}.sl.bad .n{color:#9a9a9a}.sl.bad .f{opacity:.35}.sl:hover{box-shadow:inset 0 0 0 1px #6b767c}
 /* menús de Windows */
@@ -77,11 +78,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .bad .ff,.bad .cc{color:var(--bad)}.bad .ff span,.bad .cc span{color:var(--bad)}
 .ce{position:relative}.ce div{position:absolute;width:27px;height:27px;border:1px solid #26333d;color:#fff;font:11px/13px Arial;text-align:center;cursor:pointer}.ce .on{background:#3c4043;border-color:#3c4043}.ce div:hover,.ce .sel{border-color:#fff}
 /* ventana de VBAN */
-#vban{width:1010px;height:640px;background:#151c20;color:#7d929c}
-#vban .vc{height:58px;background:#222d36;display:flex;align-items:center;gap:22px;padding:0 10px;font:13px Arial}#vban .vc button{width:90px;height:40px;border-radius:3px;background:#6b8ea1;color:#000;font:700 13.5px/17px Arial;text-align:center}#vban .vc button.on{background:#66e0f0}#vban .vc h4{margin:0;font:700 32px/40px Arial;color:#6b8ea1;border:2px solid #6b8ea1;border-width:2px 14px;padding:0 14px;background:#222d36}
-#vban h5{font:700 20px Arial;color:var(--te);margin:16px 12px 4px;border-bottom:1px solid #6b8ea1;padding-bottom:5px}
-#vban .vr{display:grid;grid-template-columns:36px 140px 140px 110px 36px 140px 90px 90px 1fr;gap:9px;padding:4px 12px;font:13px/22px Arial}#vban .vr>*{height:22px;border-radius:3px;background:#000;color:#fff;text-align:center;overflow:hidden;white-space:nowrap}#vban .vr>:first-child{background:#222d36;color:#0a0f12}#vban .vr.on>:first-child{background:#66e0f0;color:#000}#vban .vr.t>*{background:none;color:#7d929c;text-align:left}
-#vban .vr .c{color:#66e0f0;border:1px solid #222d36}
+#vban{width:1010px;height:663px;background:#151c20;color:#7d929c}#vban .wt{height:30px}
+#vban .vz{position:absolute;left:0;right:0;top:30px;height:60px;background:#222d36}
+#vban .q{position:absolute;white-space:nowrap;overflow:hidden;font:13px/20px Arial}#vban .k{height:22px;line-height:22px;border-radius:3px;background:#000;color:#fff;text-align:center}#vban .k.z{text-align:left;padding-left:5px}#vban .k.c{color:#66e0f0;background:#151c20;border:1px solid #000;line-height:20px}#vban .k.w{background:#151c20;border:1px solid #000;color:#5d6f79;line-height:20px}
+#vban .o{width:34px;height:22px;border-radius:3px;background:#222d36;color:#0a0f12;text-align:center;line-height:22px}#vban .o.on{background:#66e0f0;color:#000}#vban .o:hover{box-shadow:0 0 0 1px #6b8ea1}
+#vban .bt{height:40px;width:90px;border-radius:3px;background:#6b8ea1;color:#000;font:13.5px/18px Arial;text-align:center;white-space:normal}#vban .bt b{display:block}#vban .bt.on{background:#66e0f0}
+#vban [data-l]{font:700 11px/14px Arial;color:#6b8ea1}#vban [data-l="2"]{line-height:20px}#vban [data-l="3"]{text-align:right}#vban .t5{font:700 22px/28px Arial;color:var(--te)}#vban .ln{position:absolute;left:12px;width:980px;height:1px;background:#6b8ea1}
 /* celular: conviene acostado, y mejor en la PC */
 #gira{display:none;position:fixed;inset:0;z-index:99;background:#0b1020;place-items:center;text-align:center;padding:24px;font-size:17px;line-height:1.4;overflow:auto}#gira h2{margin:16px 0 6px;font-size:28px}#gira p{margin:0 auto 14px;max-width:310px}#gira .pc{background:#ffffff12;border-radius:12px;padding:12px 16px;color:#dfe5ff}#gira small{display:block;color:#b9bdd9;margin:12px 0 18px;font-size:14px}#gira a{color:#a9c0ff}#gira button{display:block;margin:0 auto 12px;border-radius:12px;padding:13px 22px;font-weight:700;background:#ffffff1f}#gira #girar{background:#3b5bfd}#gira #girar[hidden]{display:none}
 #gira .ce{width:84px;height:84px;fill:none;stroke:#fff;stroke-width:1.4;animation:gir 2.6s ease-in-out infinite}@keyframes gir{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}}
@@ -126,11 +128,11 @@ q("#enpc button").onclick=()=>{d.classList.add("pcok");try{sessionStorage.mxpc=1
 if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un locutor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
 <div class="chips" id="chips"></div>
-<div id="que"><span>Matrix tiene <b>dos ventanas</b>: esta, donde se eligen los dispositivos, y la <b>Routing Grid</b>, donde se conecta cada entrada con cada salida. Pasá el mouse por cualquier parte y acá te digo qué es. Los nombres son un ejemplo de cómo puede estar armada la sala.</span></div>
+<div id="que"><span>Matrix tiene <b>dos ventanas</b>: esta, donde se eligen los dispositivos, y la <b>Routing Grid</b>, donde se conecta cada entrada con cada salida y que se abre tocando el logo. Pasá el mouse por cualquier parte y acá te digo qué es. Los nombres son un ejemplo de cómo puede estar armada la sala.</span></div>
 <div id="esc"><div id="lon">
  <div class="vt" id="mx">
   <div class="cb"><button id="bBurger" aria-label="Menú principal"><i></i><i></i><i></i></button>
-   <svg class="logo" viewBox="0 0 160 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 13h4l5-4v16l-5-4H2zM33 13h-4l-5 4v-8l5 4zM33 13v8h-4l-5 4V9"/><path d="M12 6q2-2 0-4M16 6q2-2 0-4M20 6q2-2 0-4M24 6q2-2 0-4"/></g><circle cx="15" cy="16" r="1.6" fill="currentColor"/><circle cx="20" cy="16" r="1.6" fill="currentColor"/><text x="43" y="23" font-family="Arial,sans-serif" font-size="22" letter-spacing="2.5" fill="currentColor" textLength="103">MATRIX</text><text x="45" y="33" font-family="Arial,sans-serif" font-size="9.5" fill="#9a7d2c">práctica</text></svg>
+   <button id="bLogo" aria-label="Matrix: abrir la grilla"><img src="img/matrix-logo.png" alt="" width="166" height="42" draggable="false"></button>
    <div id="estado"></div><div class="tk" style="top:7px">Talkback</div><div class="tk" style="top:26px">Monitor</div><div class="cj" style="left:658px;width:50px">M</div><div class="cj" style="left:714px;width:86px">DSP: 1%</div><div class="hz">48000 Hz | 512</div><button class="vb" id="bVban">VBAN</button><div class="wb" style="left:905px">?</div><div class="wb" style="left:935px">_</div><div class="wb" style="left:965px">X</div></div>
   <div id="dev"></div>
   <div class="wm" id="menu"></div><div class="wm" id="sel"></div>
@@ -150,7 +152,7 @@ const ENT=[
  {id:"vaio1",d:"VAIO1",c:8,a:"Matrix VAIO 1",b:"VBMatrix In 1",q:"la música, los videos y los efectos de la PC"},
  {id:"vaio2",d:"VAIO2",c:8,a:"Matrix VAIO 2",b:"VBMatrix In 2",q:"el sonido de OBS"},
  {id:"vaio3",d:"VAIO3",c:8,a:"Matrix VAIO 3",b:"VBMatrix In 3",q:"los sonidos y avisos de Windows"},
- {id:"vban1",d:"VBAN1",c:2,a:"NOTEBOOK-SONIDO",b:"Stream1",q:"la notebook del sonidista, que llega por la red"}];
+ {id:"vban1",d:"VBAN1",c:8,a:"NOTEBOOK-SONIDO",b:"Stream1",q:"la notebook del sonidista, que llega por la red"}];
 const SAL=[
  {id:"w1out",d:"WIN1.OUT",c:2,a:"Auriculares (Realtek(R) Audio)",b:"",q:"los auriculares del productor"},
  {id:"w2out",d:"WIN2.OUT",c:2,a:"Altavoces (Focusrite USB Audio)",b:"",q:"la Focusrite, que va a los auriculares de los locutores"},
@@ -158,33 +160,33 @@ const SAL=[
  {id:"vaio1",d:"VAIO1",c:8,a:"Matrix VAIO 1",b:"VBMatrix Out 1",q:"la salida virtual hacia Sonar y OBS"},
  {id:"vaio2",d:"VAIO2",c:8,a:"Matrix VAIO 2",b:"VBMatrix Out 2",q:"una salida virtual libre"},
  {id:"vaio3",d:"VAIO3",c:8,a:"Matrix VAIO 3",b:"VBMatrix Out 3",q:"una salida virtual libre"},
- {id:"vbanO",d:"VBAN1",c:2,a:"NOTEBOOK-SONIDO",b:"Stream1",q:"los auriculares del sonidista, por la red"}];
+ {id:"vbanO",d:"VBAN1",c:8,a:"NOTEBOOK-SONIDO",b:"Stream1",q:"los auriculares del sonidista, por la red"}];
 let n0=0;for(const l of [ENT,SAL]){n0=0;for(const e of l){e.p=n0;n0+=e.c}}
 const NF=ENT.reduce((s,e)=>s+e.c,0),NC=SAL.reduce((s,e)=>s+e.c,0);
 const DISP=["WDM: Micrófono (Realtek(R) Audio)","WDM: Analogue 1 + 2 (Focusrite USB Audio)","MME: Micrófono (Realtek(R) Audio)","KS: Realtek HD Audio Mic input"],DISO=["WDM: Auriculares (Realtek(R) Audio)","WDM: Altavoces (Focusrite USB Audio)","WDM: TV (NVIDIA High Definition Audio)","MME: Auriculares (Realtek(R) Audio)"];
 /* casilleros de la ventana principal: [id, nombre, x, y, ancho, tipo, texto cuando está vacío] */
-const VAC="CTL+Click here to select Device",OFF="VBAN Service is OFF",VOF="This Virtual ASIO is Offline",X4=[40,279,518,757];
+const VAC="CTL+Click here to select Device",OFF="VBAN Service is OFF",ENA="CTL+Click 'Online' to enable",IPE="192.168.1.50",VOF="This Virtual ASIO is Offline",X4=[40,279,518,757];
 const SEC=[["ASIO Devices",50,159],["Windows Devices",210,163],["VAIO",374,83],["VBAN Streams",458,162],["Virtual ASIO",621,160]];
 const SLO=[["clk","CLOCK",40,55,176,"m","Sync by Internal Clock"],["a128","ASIO128",228,55,761,"m",VAC],["a64a","ASIO64A",40,133,469,"m",VAC],["a64b","ASIO64B",519,133,470,"m",VAC],
  ...["w1in","w2in","w3in","w4in"].map((d,i)=>[d,"WIN"+(i+1)+".IN",X4[i],216,231,"m",VAC]),...["w1out","w2out","w3out","w4out"].map((d,i)=>[d,"WIN"+(i+1)+".OUT",X4[i],294,231,"m",VAC]),
  ...[1,2,3,4].map((n,i)=>["vaio"+n,"VAIO"+n,X4[i],379,231,"v","Matrix VAIO is Offline"]),...[1,2,3,4].map((n,i)=>["vban"+n,"VBAN"+n,X4[i],463,231,"v",OFF]),["vban64","VBAN64",40,541,949,"v",OFF],
  ["vs8","VASIO8",40,627,231,"v",VOF],["vs128","VASIO128",280,627,709,"v",VOF],["vs64a","VASIO64A",40,704,469,"v",VOF],["vs64b","VASIO64B",519,704,470,"v",VOF]];
-const EXP={clk:"El reloj: marca la velocidad a la que trabaja todo. Se deja como está.",a128:"Lugar para un dispositivo ASIO, el tipo de conexión de las placas profesionales. En la sala no se usa.",w:"Lugar vacío para un dispositivo de Windows. Con Ctrl + clic se elige uno.",wo:"Lugar vacío para una salida de Windows. Con Ctrl + clic se elige una.",va:"Entradas y salidas virtuales: cables de audio que existen solo adentro de la PC.",vb:"Audio que viaja por la red entre dos computadoras.",vs:"Conexión virtual para programas de música. En la sala no se usa."};
-let on,gain,badD,sel,estado,vbanOn;
+const EXP={clk:"El reloj: marca la velocidad a la que trabaja todo. Se deja como está.",a128:"Lugar para un dispositivo ASIO, el tipo de conexión de las placas profesionales. En la sala no se usa.",w:"Lugar vacío para un dispositivo de Windows. Con Ctrl + clic se elige uno.",wo:"Lugar vacío para una salida de Windows. Con Ctrl + clic se elige una.",va:"Entradas y salidas virtuales: cables de audio que existen solo adentro de la PC.",vb:"Audio que viaja por la red entre dos computadoras. Este casillero está libre: se prende con Ctrl + clic en Online.",vs:"Conexión virtual para programas de música. En la sala no se usa."};
+let on,gain,badD,sel,estado,vbanOn,vb1,vbS; /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
 const EI=Object.fromEntries(ENT.map((e,i)=>[e.id,i])),SI=Object.fromEntries(SAL.map((e,i)=>[e.id,i]));
 /* un cruce son los canales 1 y 2 de la entrada con los canales 1 y 2 de la salida */
 const cruce=(i,o,v=1)=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++)on[ENT[i].p+a][SAL[o].p+b]=v?1:0};
 function base(){
- on=Array.from({length:NF},()=>Array(NC).fill(0));gain=ENT.map(()=>SAL.map(()=>0));badD=new Set();sel=null;estado="";vbanOn=1;for(const v of ["#gridwin","#vban"])$(v).classList.remove("on");
+ on=Array.from({length:NF},()=>Array(NC).fill(0));gain=ENT.map(()=>SAL.map(()=>0));badD=new Set();sel=null;estado="";vbanOn=vb1=1;vbS={i:[1,0,0,0,0,0,0],o:[1,0,0,0,0,0,0]};for(const v of ["#gridwin","#vban"])$(v).classList.remove("on");
  const c=(a,...l)=>l.forEach(b=>cruce(EI[a],SI[b]));
  c("w1in","w2out");c("w2in","w2out","vaio1");c("vaio1","w1out","w2out","w3out");c("vaio2","w1out","vbanO");c("vaio3","w1out");c("vban1","w1out","w2out","vaio1")}
-const LED=(n,v)=>{let s="";for(let c=0;c<n;c++)for(let y=0;y<14;y++){const p=y<v*14;s+=`<rect x="${c*(30/n)}" y="${52-y*4}" width="${30/n-1}" height="3" fill="${p?(y>11?"#e33":y>9?"#e2b21c":"#2fc24a"):"#25282a"}"/>`}return `<svg class="me" viewBox="0 0 30 55">${s}</svg>`};
+const LED=(n,v,w)=>{let s="";const m=w==null?1:2,R=14/m;for(let c=0;c<n;c++)for(let k=0;k<m;k++)for(let y=0;y<R;y++){const p=y<(k?w:v)*R,h=(y+1)/R;s+=`<rect x="${c*(30/n)}" y="${(m===1?52:k?52:24)-y*(m===1?4:3.8)}" width="${30/n-1}" height="${m===1?3:2.6}" fill="${p?(h>.85?"#e33":h>.7?"#e2b21c":"#2fc24a"):"#25282a"}"/>`}return `<svg class="me" viewBox="0 0 30 55">${s}</svg>`};
 function pintaDev(){$("#dev").innerHTML=SEC.map(([n,y,h])=>`<div class="sc" style="top:${y}px;height:${h}px"><b>${n}</b></div>`).join("")+SLO.map(([id,n,x,y,w,t,tx])=>{
-  const e=ENT.find(q=>q.id===id),s=SAL.find(q=>q.id===id),vb=/^vban\d/.test(id),v=(e||s)&&(!vb||vbanOn),m=badD.has(id),on1=v||id==="clk",c=(e||s||{}).c;
-  const txt=v?(vb?"NOTEBOOK-SONIDO: Stream1":(e||s).a):vb&&vbanOn?"Not Connected":tx;
-  return `<div class="sl${on1?" on":""}${m?" bad":""}" data-d="${id}" style="left:${x}px;top:${y}px;width:${w}px"><span class="n">${n}</span><span class="bg ${id==="clk"?"m":t==="v"?"v":""}">${t==="v"?"Online":"Master"}</span>${id==="clk"?"":`<span class="b2">${v&&t==="m"?"WDM":""}</span>`}<p${v?' style="max-width:155px;overflow:hidden"':""}>${txt}</p>`
-   +(on1?`<span class="f">48000 Hz</span><span class="f${t==="v"?" z":""}">${m?"0":t==="v"?(vb?"256":"7168"):"512"} smp</span>`:"")
-   +(v?(e&&s?`<span class="ch" style="top:2px"><i>in</i>8</span><span class="ch" style="top:36px">8<i>out</i></span>`:`<span class="ch" style="top:36px">${e?"<i>in</i>"+c:c+"<i>out</i>"}</span>`)+LED(c>2?8:2,m?0:{w2in:.62,w1out:.7,w2out:.66,vaio1:.5,vaio2:.7,vban1:.2,w3out:.4}[id]||0):"")+"</div>"}).join("")}
+  const e=ENT.find(q=>q.id===id),s=SAL.find(q=>q.id===id),vb=/^vban\d/.test(id),v=(e||s)&&(!vb||vbanOn&&vb1),m=badD.has(id),on1=v||id==="clk",c=(e||s||{}).c;
+  const txt=v?(e||s).a:vb&&vbanOn?ENA:tx,st=(o,y,t)=>`<div class="st${o?" si":""}" style="top:${y}px"><b>On</b><span>Stream1 ${t} ${IPE}<em>2x 48000Hz - PCM 16 bits</em></span></div>`;
+  return `<div class="sl${on1?" on":""}${m?" bad":""}" data-d="${id}" style="left:${x}px;top:${y}px;width:${w}px"><span class="n">${n}</span><span class="bg ${id==="clk"?"m":t==="v"?"v":""}">${t==="v"?"Online":"Master"}</span>${id==="clk"?"":`<span class="b2">${v&&t==="m"?"WDM":""}</span>`}${v&&vb?st(vbS.i[0],23,"from")+st(vbS.o[0],49,"to"):`<p${v?' style="max-width:155px;overflow:hidden"':""}>${txt}</p>`}`
+   +(on1&&!vb?`<span class="f">48000 Hz</span><span class="f${t==="v"?" z":""}">${m?"0":t==="v"?"7168":"512"} smp</span>`:"")
+   +(v?(e&&s||vb?`<span class="ch" style="top:2px"><i>in</i>8</span><span class="ch" style="top:36px">8<i>out</i></span>`:`<span class="ch" style="top:36px">${e?"<i>in</i>"+c:c+"<i>out</i>"}</span>`)+LED(c>2?8:2,m?0:{w2in:.62,w1out:.7,w2out:.66,vaio1:.5,vaio2:.7,vban1:vbS.i[0]?.3:0,w3out:.4}[id]||0,c>2?{vaio1:.6,vban1:vbS.o[0]?.6:0}[id]||0:null):"")+"</div>"}).join("")}
 const fmt=g=>g>0?"+"+g:g<0?String(g):"0dB";
 function armaGrid(){
  const col=SAL.map((s,o)=>`<div class="gp" data-o="${o}" style="width:${s.c*30}px"><b>${s.d}</b>${Array.from({length:s.c},(_,k)=>`<div class="cc" data-c="${s.p+k}" style="left:${k*30+1}px"><i></i><span>${s.b?`<em>${s.b}</em> `:""}${s.a}</span></div><div class="nm" data-c="${s.p+k}" style="left:${k*30+1}px">${k+1}</div>`).join("")}</div>`).join("");
@@ -199,6 +201,8 @@ function pinta(){pintaDev();
  document.querySelectorAll(".ff,.cc").forEach(e=>e.classList.toggle("mira2",!!sel&&(e.dataset.r?+e.dataset.r===sel[0]:+e.dataset.c===sel[1])));document.querySelectorAll(".fn,.nm").forEach(e=>e.classList.toggle("num2",!!sel&&(e.dataset.r?+e.dataset.r===sel[0]:+e.dataset.c===sel[1])));
  const x=$(".mp canvas").getContext("2d");x.clearRect(0,0,168,149);x.fillStyle="#5a6064";on.forEach((f,r)=>f.forEach((v,c)=>{if(v)x.fillRect(c*168/NC,r*149/NF,168/NC,149/NF)}));if(sel){x.fillStyle="#fff";x.font="11px Arial";x.textAlign="right";x.fillText(`x:${sel[1]+1} / y:${sel[0]+1}`,164,144)}
  const es=$("#estado");es.textContent=estado||"Ejemplo para practicar";es.classList.toggle("ac",!!estado);$("#bVban").classList.toggle("on",!!vbanOn)}
+/* Ctrl + clic en Online prende o apaga el casillero, igual que en el programa */
+$("#dev").addEventListener("click",e=>{const b=e.target.closest(".bg.v"),c=b&&b.closest(".sl");if(!c||!e.ctrlKey||TV.on||!/^vban/.test(c.dataset.d))return;if(!vbanOn)return que("<b>VBAN está apagado.</b> Prendelo primero desde el botón VBAN, arriba a la derecha.");if(c.dataset.d!=="vban1")return que("Ese casillero se prende igual, con Ctrl + clic en Online. En la sala alcanza con VBAN1.");vb1=vb1?0:1;pinta()});
 /* ---- explicación de lo que hay debajo del mouse ---- */
 const que=t=>{$("#que span").innerHTML=t};
 function explica(e){const t=e.target;let m;
@@ -207,9 +211,11 @@ function explica(e){const t=e.target;let m;
  if(m=t.closest(".gp"))return `<b>${SAL[m.dataset.o].d}, una salida.</b> Lo que se conecte en esta columna va a ${SAL[m.dataset.o].q}.`;
  if(t.closest(".mp"))return "<b>Vista general.</b> Es la grilla entera en chiquito: cada marca es una conexión.";
  if(t.closest("#pr"))return "<b>Presets.</b> Lugares para guardar la grilla armada y volver a cargarla después.";
+ if((m=t.closest(".st"))){const sa=m.matches(":nth-of-type(2)"),y=m.classList.contains("si");return `<b>${sa?"Lo que sale por la red.":"Lo que llega por la red."}</b> ${sa?"Stream1 va hacia la notebook del sonidista: así escucha OBS.":"Stream1 viene de la notebook del sonidista: son sus efectos."} ${y?"El On verde quiere decir que está prendido.":"Está apagado: se prende desde el botón VBAN."} La dirección es un ejemplo: ahí va la de la otra compu.`}
  if(m=t.closest(".sl")){const id=m.dataset.d,a=ENT.find(q=>q.id===id),b=SAL.find(q=>q.id===id),mal=badD.has(id)?" <b>Está en rojo: Matrix no reconoce el dispositivo.</b>":"";
-  if(a||b)return `<b>${(a||b).d}.</b> ${a?"Entra "+a.q+". ":""}${b?"Sale hacia "+b.q+".":""}${mal} Clic derecho para cambiar el dispositivo.`;
+  if(a||b)return `<b>${(a||b).d}.</b> ${a?"Entra "+a.q+". ":""}${b?"Sale hacia "+b.q+".":""}${mal} ${dW(id)?"Clic derecho para cambiar el dispositivo.":id==="vban1"?"Con Ctrl + clic en Online se prende o se apaga.":""}`;
   return EXP[id]||(id.startsWith("a")?EXP.a128:/^w.in/.test(id)?EXP.w:id[0]==="w"?EXP.wo:id.startsWith("vaio")?EXP.va:id.startsWith("vban")?EXP.vb:EXP.vs)}
+ if(t.closest("#bLogo"))return "<b>El logo de Matrix.</b> Con un clic se abre la Routing Grid, la ventana donde se conecta cada entrada con cada salida.";
  if(t.closest("#bBurger"))return "<b>El menú.</b> Desde acá se reinicia el motor de audio y se abre la grilla.";
  if(t.closest("#bVban"))return "<b>VBAN.</b> El audio por la red. Con un clic se abre su configuración.";
  if(t.closest("#estado"))return "<b>Estado.</b> Acá avisa cuando el motor de audio se está reiniciando. En el programa sin registrar dice Unregistered License.";
@@ -233,13 +239,26 @@ $("#dev").addEventListener("click",e=>{const c=e.target.closest(".sl");if(c&&e.c
 $("#sel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;const id=$("#sel").dataset.i;if(b.dataset.ctx){const r=$("#sel").getBoundingClientRect();return selector(id,r.left,r.top)}$("#sel").classList.remove("on");if(b.dataset.d==="x"&&(id in EI||id in SI))badD.add(id);else if(b.dataset.d)badD.delete(id);pinta()});
 const abreGrid=()=>{$("#gridwin").classList.add("on");$("#gs").scrollTo(0,0);acomoda()};
 $("#gx").onclick=()=>$("#gridwin").classList.remove("on");
+$("#bLogo").onclick=()=>{if(!TV.on)abreGrid()};
 $("#bBurger").onclick=()=>$("#menu").classList.toggle("on");
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;$("#menu").classList.remove("on");({rest:reinicia,grid:abreGrid,vban:abreVban})[b.dataset.m]?.();if(!b.dataset.m)que("Esa opción existe en el programa, pero acá no hace nada: en la práctica solo andan reiniciar el motor, la grilla y VBAN.")});
-function abreVban(){const f=(n,a,s,ip,o)=>`<div class="vr${o?" on":""}"><span>On</span><span>${n}</span><span>${ip}</span><span class="c">48000 Hz</span><span class="c">2</span><span class="c">PCM 16 bits</span><span>${a}</span><span>Matrix</span><span></span></div>`,t=(a,b,c)=>`<div class="vr t"><span></span><span>Stream Name:</span><span>${a}</span><span>SamplerRate:</span><span>Ch:</span><span>Format:</span><span>Net Quality:</span><span>${b}</span><span>Errors:</span></div>`;
- $("#vban").innerHTML=`<div class="wt"><i></i><span>VB-Audio Network Configuration</span><button class="cx" data-x="1" aria-label="Cerrar">✕</button></div><div class="vc"><button data-p="1" class="${vbanOn?"on":""}">VBAN<br>is ${vbanOn?"ON":"OFF"}</button><h4>VBAN</h4><span>UDP Port: <b style="color:#fff">6980</b></span><span>Main Stream <b>48000 Hz</b></span></div><h5>Incoming Streams:</h5>${t("IP Address From:","Destination:")}${[1,2,3,4,5].map(n=>f("Stream"+n,"Fast","",n===1?"notebook":"",vbanOn&&n===1)).join("")}<h5>Outgoing Streams:</h5>${t("IP Address To:","Source:")}${[1,2,3,4,5].map(n=>f("Stream"+n,"Optimal","",n===1?"notebook":"",vbanOn&&n===1)).join("")}`;
- $("#vban").classList.add("on");acomoda()}
+function abreVban(){const q=(x,y,w,t,c="",a="")=>`<div class="q ${c}" style="left:${x}px;top:${y}px;${w?"width:"+w+"px":""}" ${a}>${t}</div>`,bo=(x,y,t,c,a)=>`<button class="q ${c}" style="left:${x}px;top:${y}px" ${a}>${t}</button>`,ro=(l,y,n)=>bo(12,y,"On","o"+(vbanOn&&vbS[l][n]?" on":""),`data-s="${l}${n}" aria-pressed="${!!vbS[l][n]}"`),er=(x,y,n)=>`<div class="q" style="left:${x}px;top:${y}px;width:100px;height:22px;border:1px solid #000;border-radius:3px">${Array.from({length:n},(_,i)=>`<i style="position:absolute;left:${7+i*18}px;top:5px;width:14px;height:10px;border-radius:5px;background:#000"></i>`).join("")}</div>`;
+ let h=`<div class="wt"><i></i><span>VB-Audio Network Configuration</span><button tabindex="-1" aria-hidden="true">─</button><button tabindex="-1" aria-hidden="true" style="color:#bbb">☐</button><button class="cx" data-x="1" aria-label="Cerrar">✕</button></div><div class="vz"></div>`
+  +bo(12,40,`<b>VBAN</b><b>is ${vbanOn?"ON":"OFF"}</b>`,"bt"+(vbanOn?" on":""),'data-p="1"')
+  +'<div class="q" style="left:117px;top:40px;width:150px;height:40px;border:solid #6b8ea1;border-width:1px 15px;font:700 35px/38px Arial;color:#6b8ea1;text-align:center">VBAN</div>'
+  +q(273,39,0,"VB<br>Audio<br>Network","",'data-l="1"')+q(347,37,0,"<b>UDP Port:</b>","",'data-l="2"')+q(342,58,60,"6980","k")+q(425,39,48,"IP<br>Host<br>Address","",'data-l="3"')+'<div class="q" style="left:478px;top:38px;width:1px;height:46px;background:#6b8ea1"></div>'+q(483,35,110,IPE.replace(/\d+$/,"20"))
+  +q(606,40,0,"Main Stream")+q(607,58,0,"<b style=\"font-size:16px\">48000 Hz</b>")+["Reset","Load","Save"].map((t,i)=>bo(702+i*100,40,`<b>${t}</b>Config`,"bt",'data-n="1"')).join("")
+  +q(12,100,0,"Incoming Streams:","t5")+q(212,105,0,vbanOn&&vbS.i[0]?"":"-none-")+'<div class="q" style="left:703px;top:96px;width:32px;height:30px;border-radius:3px;background:#6b8ea1"></div>'+q(747,92,0,"HostName:")+q(747,111,0,"UserName:")+'<div class="ln" style="top:130px"></div>';
+ for(const [x,t] of [[61,"Stream Name:"],[206,"IP Address From:"],[351,"Info:"],[421,"SamplerRate:"],[531,"Ch:"],[571,"Format:"],[721,"Net Quality:"],[811,"Destination:"],[901,"Errors:"]])h+=q(x,138,0,t);
+ for(let n=0;n<7;n++){const y=160+n*30,a=n<5;h+=ro("i",y,n)+q(57,y,135,a?"Stream"+(n+1):n===5?"MIDI1":"Command1","k z")+q(202,y,135,n?"":IPE,"k z")+q(347,y,20,"i","k w")+(n===6?q(372,y,0,"M"):"")
+  +(a?q(417,y,100,"48000 Hz","k c")+q(527,y,30,"2","k c")+q(567,y,140,"PCM 16 bits","k c")+q(717,y,80,"Fast","k"):q(417,y,140,n===5?"Serial":"ASCII","k c")+q(567,y,230,"","k c"))+q(807,y,80,a?"Matrix":n===5?"MidiMap":"Remoting","k")+er(897,y,5)}
+ h+=q(12,380,0,"Outgoing Streams:","t5")+'<div class="ln" style="top:410px"></div>';
+ for(const [x,t] of [[61,"Source:"],[151,"Stream Name:"],[296,"IP Address To:"],[441,"Info:"],[511,"SamplerRate:"],[621,"Ch:"],[661,"Format:"],[811,"Net Quality:"],[901,"Errors:"]])h+=q(x,418,0,t);
+ for(let n=0;n<7;n++){const y=440+n*30,a=n<5,v=n===6;h+=ro("o",y,n)+q(57,y,80,a?"Matrix":v?"App View":"","k")+q(147,y,135,a?"Stream"+(n+1):v?"VIDEO1":"MIDI1","k z")+q(292,y,135,n?"":IPE,"k z")+q(437,y,20,"i","k w")
+  +(a?q(507,y,100,"48000 Hz","k")+q(617,y,30,n===4?"8":"2","k")+q(657,y,140,"PCM 16 bits","k")+q(807,y,80,"Optimal","k"):v?q(507,y,100,"20 FPS","k")+q(617,y,50,"50 %","k")+q(677,y,120,"JPG","k")+q(807,y,80,"12 mbps","k"):q(507,y,140,"115200 bps Serial","k w")+q(657,y,230,"","k w"))+er(897,y,2)}
+ $("#vban").innerHTML=h;$("#vban").classList.add("on");acomoda()}
 $("#bVban").onclick=()=>{if(!TV.on)abreVban()};
-$("#vban").addEventListener("click",e=>{if(e.target.closest("[data-x]"))$("#vban").classList.remove("on");else if(e.target.closest("[data-p]")){vbanOn=vbanOn?0:1;pinta();abreVban()}});
+$("#vban").addEventListener("click",e=>{if(e.target.closest("[data-x]"))$("#vban").classList.remove("on");else if(e.target.closest("[data-p]")){vbanOn=vbanOn?0:1;pinta();abreVban()}else{const s=e.target.closest("[data-s]");if(s){const [l,n]=s.dataset.s;vbS[l][n]^=1;pinta();abreVban();if(n>0)que("Ese stream está libre: en la sala se usa el primero de cada lista.")}else if(e.target.closest("[data-n]"))que("Ese botón existe en el programa, pero acá no hace nada.")}});
 function reinicia(){estado="Stopping Audio Engine...";pinta();setTimeout(()=>{estado="Starting Audio Engine...";pinta()},600);setTimeout(()=>{badD.clear();estado="";pinta()},1300)}
 addEventListener("keydown",e=>{if(TV.on||!e.ctrlKey)return;const f={r:reinicia,"4":abreGrid,"1":abreVban}[e.key.toLowerCase()];if(f){e.preventDefault();f()}});
 document.addEventListener("click",e=>{if(!e.target.closest("#sel,#bBurger,#menu")){$("#sel").classList.remove("on");$("#menu").classList.remove("on")}},true);
@@ -247,7 +266,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#sel,#bBurger,#menu"
 const POS={};
 function acomoda(){const E=$("#esc"),W=E.clientWidth,H=E.clientHeight;ESC=Math.max(W<700?.62:.5,Math.min(1.2,(W-24)/1006,(H-24)/785));const m=$("#mx");m.style.transform=`scale(${ESC})`;const mx=Math.max(8,(W-1006*ESC)/2),my=Math.max(8,(H-785*ESC)/2);m.style.left=mx+"px";m.style.top=my+"px";
  const g=$("#gridwin"),e=H<330?.62:W<700?.8:Math.min(1,Math.max(.75,ESC*1.05)),gw=Math.min(1256,(W-(W<700?8:56))/e),gh=Math.min(871,(H-(W<700?8:36))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${POS.gridwin?.[0]??(W-gw*e)/2}px;top:${POS.gridwin?.[1]??(H-gh*e)/2}px`;$(".gz").style.gridTemplateColumns=gw<760?"minmax(0,1fr)":"";$("#pr").hidden=gw<760;
- const v=$("#vban");v.style.transform=`scale(${ESC})`;v.style.left=(POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20))+"px";v.style.top=(POS.vban?.[1]??Math.max(8,(H-640*ESC)/2))+"px";
+ const v=$("#vban");v.style.transform=`scale(${ESC})`;v.style.left=(POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20))+"px";v.style.top=(POS.vban?.[1]??Math.max(8,(H-663*ESC)/2))+"px";
  $("#lon").style.cssText=`width:${Math.max(W-1,1006*ESC+16)}px;height:${Math.max(H-1,785*ESC+16)}px`}
 new ResizeObserver(acomoda).observe($("#esc"));
 /* las ventanas se mueven desde la barra de título */
@@ -262,7 +281,7 @@ const tarj=id=>T(`.sl[data-d="${id}"]`),burger=()=>[$("#bBurger")];
 const fila=e=>[0,1].flatMap(k=>T(`.ff[data-r="${ENT[EI[e]].p+k}"]`)),colh=s=>[0,1].flatMap(k=>T(`.cc[data-c="${SAL[SI[s]].p+k}"]`));
 const mnu=m=>T(`#menu button[data-m="${m}"]`),marcaC=(e,a,s,b)=>{sel=[ENT[EI[e]].p+a,SAL[SI[s]].p+b]};
 const cl=(s,t,d,k)=>({s,t,d,c:1,k}),ve=(s,t,d)=>({s,t,d});
-const ABRE=[cl(burger,"Esta es la ventana principal: acá se eligen los dispositivos. La grilla está en otra ventana. Abrí el menú de las tres barritas.",()=>$("#menu").classList.add("on")),cl(()=>mnu("grid"),"Elegí Routing Grid. Se abre la segunda ventana.",()=>{$("#menu").classList.remove("on");abreGrid()})];
+const ABRE=[cl(()=>[$("#bLogo")],"Esta es la ventana principal: acá se eligen los dispositivos. La grilla está en otra ventana: tocá el logo de Matrix y se abre.",()=>abreGrid())];
 const dormirMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function bajaDb(e,s,hasta,ya){const i=EI[e],o=SI[s],p=hasta<gain[i][o]?-1:1;marcaC(e,0,s,0);while(gain[i][o]!==hasta){gain[i][o]+=p;pinta();if(!ya)await dormirMs(160)}}
 const REC=[
@@ -301,7 +320,7 @@ const REC=[
    cl(()=>T("#sel button[data-ctx]").concat(T('#sel button[data-d="0"]')).slice(0,1),"Elegí Open Device Selector.",()=>{const r=$("#sel").getBoundingClientRect();selector("w1in",r.left,r.top)}),
    cl(()=>T('#sel button[data-d="0"]'),"Elegí el micrófono de la lista.",()=>{badD.delete("w1in");$("#sel").classList.remove("on");pinta()}),
    ve(()=>tarj("w1in"),"Ahora está en blanco: Matrix lo reconoce."),
-   cl(burger,"Falta ver si está conectado. Abrí el menú.",ABRE[0].d),cl(()=>mnu("grid"),"Elegí Routing Grid.",ABRE[1].d),
+   cl(()=>[$("#bLogo")],"Falta ver si está conectado. Tocá el logo de Matrix para abrir la grilla.",ABRE[0].d),
    ve(()=>cru("w1in","w2out"),"Este es el cruce del micrófono con los auriculares de los locutores. Está vacío: por eso no lo escuchan."),
    cl(()=>cru("w1in","w2out"),"Prendé los cuatro cuadritos.",()=>{cruce(EI.w1in,SI.w2out,1);marcaC("w1in",1,"w2out",1);pinta()}),
    cl(()=>cru("w1in","w2out"),"Está en −24 dB, muy bajo. Subilo con Ctrl y la rueda hacia arriba.",async ya=>{await bajaDb("w1in","w2out",0,ya)},"Ctrl + rueda ↑"),
@@ -320,7 +339,7 @@ const REC=[
   r:"El sonido de OBS entra por Matrix 2 y se conecta con la salida VBAN, que viaja por la red hasta la notebook.",g:"03-2-3/-/s3",
   a:()=>{base();cruce(EI.vaio2,SI.vbanO,0);pinta()},
   p:()=>[
-   ve(()=>tarj("vban1"),"VBAN es audio por la red. Por acá llega la notebook del sonidista, y por acá también se le manda sonido."),...ABRE.map((p,n)=>cl(p.s,n?"Elegí Routing Grid.":"Abrí el menú.",p.d)),
+   ve(()=>tarj("vban1"),"VBAN es audio por la red. Por acá llega la notebook del sonidista, y por acá también se le manda sonido."),cl(ABRE[0].s,"Tocá el logo de Matrix para abrir la grilla.",ABRE[0].d),
    ve(()=>fila("vaio2"),"El sonido de OBS entra por esta fila, Matrix 2."),
    ve(()=>colh("vbanO"),"Esta es la salida que va a la notebook."),
    cl(()=>cru("vaio2","vbanO"),"Prendé los cuatro cuadritos del cruce.",()=>{cruce(EI.vaio2,SI.vbanO,1);marcaC("vaio2",0,"vbanO",0);pinta()}),
