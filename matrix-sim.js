@@ -3,20 +3,20 @@
 
 /* ============ DISPOSITIVOS QUE SE PUEDEN AGREGAR ============ s: qué suena por ahí */
 const DEVI=[
- {n:"Micrófono (Realtek(R) Audio)",t:"WDM",b:"Line In",s:"prod",nom:"Micrófono del productor",q:"el micrófono independiente del productor, enchufado atrás de la PC"},
- {n:"Analogue 1 + 2 (Focusrite USB Audio)",t:"WDM",b:"Analogue",s:"loc",nom:"Locutores (Focusrite)",q:"la Focusrite: el canal 1 son los locutores y el 2, el productor"},
- {n:"Micrófono (Cámara USB)",t:"WDM",b:"Mic",s:"cam",nom:"Micrófono de la cámara",q:"el micrófono de una cámara web, puesto como ejemplo"},
- {n:"Micrófono (Realtek(R) Audio)",t:"MME",b:"Line In",s:"prod",nom:"Micrófono del productor",q:"el micrófono del productor, conectado por MME"}];
+ {n:"Microphone (High Definition Audio Device)",t:"WDM",b:"",s:"prod",nom:"Micrófono del productor",q:"el micrófono independiente del productor, enchufado atrás de la PC"},
+ {n:"Microphone (USB Camera)",t:"WDM",b:"",s:"cam",nom:"Micrófono de la cámara",q:"el micrófono de una cámara web, puesto como ejemplo"},
+ {n:"Microphone (High Definition Audio Device)",t:"MME",b:"",s:"prod",nom:"Micrófono del productor",q:"el micrófono del productor, conectado por MME"}];
+/* los tres primeros son los de la compu del streaming, en su orden: WIN1, WIN2 y WIN3 */
 const DEVO=[
- {n:"Auriculares (Realtek(R) Audio)",t:"WDM",nom:"Auriculares del productor",q:"los auriculares del productor"},
- {n:"Altavoces (Focusrite USB Audio)",t:"WDM",nom:"Auriculares de los locutores",q:"la Focusrite, que va a los auriculares de los locutores"},
- {n:"TV (NVIDIA High Definition Audio)",t:"WDM",nom:"La tele",q:"la tele"},
- {n:"Altavoces (USB Audio)",t:"WDM",nom:"Parlantes USB",q:"unos parlantes USB, puestos como ejemplo"}];
+ {n:"TeleStreaming (NVIDIA High Definition Audio)",t:"WDM",nom:"La tele",q:"la tele"},
+ {n:"Headphones (High Definition Audio Device)",t:"WDM",nom:"Auriculares del productor",q:"los auriculares del productor"},
+ {n:"Headphones (High Definition Audio Device)",t:"MME",nom:"Auriculares por MME",q:"los mismos auriculares, pero por MME, una conexión más vieja de Windows"},
+ {n:"Speakers (USB Audio Device)",t:"WDM",nom:"Parlantes USB",q:"unos parlantes USB, puestos como ejemplo"}];
 
 /* ============ QUÉ SUENA ============ */
 const SUE={prod:1,loc:1,cam:1,mus:1,obs:1,win:1,efe:1},LV={prod:0,loc:0,cam:0,mus:0,win:0,efe:0};
 const DEQ={prod:[6],loc:[0,1,2,3],cam:[4]},SEG=()=>performance.now()/1000;
-let OYE="w1out",HAB=null,VZ=null,usada=-1,ultK="",EV={efe:{t:-99,d:1.6},win:{t:-99,d:.6}},prox={efe:SEG()+4,win:SEG()+9},m0=SEG(),nEfe=0;
+let OYE="w2out",HAB=null,VZ=null,usada=-1,ultK="",EV={efe:{t:-99,d:1.6},win:{t:-99,d:.6}},prox={efe:SEG()+4,win:SEG()+9},m0=SEG(),nEfe=0;
 const ent=i=>ENT[i],hay=e=>!!(e&&e.a),viva=e=>hay(e)&&!badD.has(e.id)&&!estado&&(e.id!=="vban1"||vbanOn&&vb1&&vbS.i[0]),sale=s=>hay(s)&&!badD.has(s.id)&&!estado&&(s.id!=="vbanO"||vbanOn&&vb1&&vbS.o[0]);
 const mult=(i,o)=>Math.pow(10,gain[i][o]/20);
 /* canales con sonido de cada entrada: por la Focusrite los locutores entran por el 1 */
@@ -70,7 +70,7 @@ function late(){if(document.hidden)return;const t=SEG();
  const m={prod:0,loc:0,cam:0,mus:SUE.mus?.14+.5*MUSICA.v[Math.floor((t-m0)*30)%MUSICA.v.length]/9:0};if(VZ)m[VZ.k]=(+VZ.f[3][Math.floor((t-VZ.t)*30)]||0)/9*.86;for(const k of ["efe","win"]){const d=t-EV[k].t;m[k]=SUE[k]&&d<EV[k].d?.8*(1-d/EV[k].d):0}
  for(const k in LV)LV[k]+=(m[k]-LV[k])*(m[k]>LV[k]?.8:.35);
  const I=ENT.map((e,i)=>[nivIn(i,0),nivIn(i,1)]),O=SAL.map((s,o)=>hay(s)?[nivOut(o,0),nivOut(o,1)]:[0,0]),lar=(v,n)=>Array.from({length:n},(_,k)=>v[k]||0);
- document.querySelectorAll("#dev .me").forEach(c=>{const id=c.dataset.m,i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&o!=null)medidor(c,lar(I[i],8),lar(O[o],8));else medidor(c,i!=null?I[i]:O[o])});
+ document.querySelectorAll("#dev .me").forEach(c=>{const id=c.dataset.m,i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&o!=null)medidor(c,lar(I[i],ENT[i].c),lar(O[o],SAL[o].c));else medidor(c,i!=null?I[i]:O[o])});
  if($("#gridwin").classList.contains("on")){
   const po=(e,v)=>{v=Math.round(v*24)/24;if(e.v!==v){e.v=v;e.style.setProperty("--v",v)}};
   document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");po(e,a<2?I[i][a]:0)});document.querySelectorAll(".cc i").forEach(e=>{const [o,b]=e.dataset.m.split(",");po(e,b<2?O[o][b]:0)});
@@ -94,9 +94,9 @@ function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[
  $("#oir").innerHTML=`<h4>Estás escuchando lo que sale por</h4><select id="osel" aria-label="Salida que estás escuchando">${op.map(s=>`<option value="${s.id}"${s.id===OYE?" selected":""}>${s.nom}</option>`).join("")}</select>${LR}<p class="lle" id="lle1" data-n="1"></p><button id="bSon" class="${s?"":"go"}">${s?"Silenciar":"🔊 Activar el sonido"}</button>`;
  const d=document.querySelector("#dice [data-v=son]");if(d)d.textContent=s?"🔊":"🔇";const n=document.querySelector("#dice .oq");if(n)n.textContent=SAL[SI[OYE]].nom}
 const LR='<div class="lr"><span>Oído izq.</span><u><i data-b="0"></i></u><span>Oído der.</span><u><i data-b="1"></i></u></div>';
-function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
+function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&e.s&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
 function escucha(id){OYE=id;pintaOir();ajusta()}
-const MIS=[["Abrí la grilla tocando el logo",()=>$("#gridwin").classList.contains("on")],["Hacé que el productor se escuche en la tele",()=>{const o=SAL.findIndex(s=>s.nom==="La tele");return o>=0&&ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,o))}],["Sacale la música a los locutores",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares de los locutores");return o>=0&&!cruza(EI.vaio1,o)}],["Agregá el micrófono de la cámara y conectalo con el productor",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}]],HECHO=new Set;
+const MIS=[["Abrí la grilla tocando el logo",()=>$("#gridwin").classList.contains("on")],["Agregá el micrófono del productor y conectalo con los locutores",()=>{const o=SI.a128;return o>=0&&ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,o))}],["Sacale la música a los locutores",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares de los locutores");return o>=0&&!cruza(EI.vaio1,o)}],["Agregá el micrófono de la cámara y conectalo con el productor",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}]],HECHO=new Set;
 function pintaMis(){if(TV.on)return;let c=!$("#mis").innerHTML;MIS.forEach((m,n)=>{if(!HECHO.has(n)&&m[1]()){HECHO.add(n);c=1}});if(c)$("#mis").innerHTML=`<h4>Probá vos</h4><ul>${MIS.map((m,n)=>`<li class="${HECHO.has(n)?"si":""}">${m[0]}</li>`).join("")}</ul>${HECHO.size===MIS.length?"<p><b>¡Listo!</b> Ya sabés lo básico de Matrix.</p>":""}`}
 function armaPanel(){
  $("#pan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;if(b.dataset.b)BT[b.dataset.b][1](e);else if(b.id==="bSon")AU&&AU.on?calla():prende();else if(b.dataset.k){const k=b.dataset.k;SUE[k]=SUE[k]?0:1;if(SUE[k])resalta(k);else if(HAB===k)HAB=null;pintaSue();ajusta()}});
@@ -108,7 +108,7 @@ function oidos(i,o){const e=ENT[i],s=SAL[o];return[0,1].map(b=>canales(e).some(a
 function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c);if(!t)return;const i=+t.dataset.i,o=+t.dataset.o,e=ENT[i],s=SAL[o],a=r-e.p,b=c-s.p,v=on[r][c],[L,R]=oidos(i,o);
  let p="";
  if(a>1||b>1)p="En la sala solo se usan los canales 1 y 2. Por los demás no viaja sonido, así que este cuadrito no cambia nada.";
- else if(e.s==="loc"&&a===1&&!L&&!R)p+="Este es el canal 2 de la Focusrite. Los locutores entran por el canal 1, que es la fila de arriba.";
+ else if(e.s==="loc"&&a===1&&!L&&!R)p+="Este es el canal 2 de la Focusrite, por donde entra el sonidista. Los locutores entran por el canal 1, que es la fila de arriba.";
  else p+=L&&R?"Se escucha por los dos oídos.":L?"Se escucha solo por el oído izquierdo. Falta la columna 2, que es el derecho.":R?"Se escucha solo por el oído derecho. Falta la columna 1, que es el izquierdo.":"No están conectados: por esta salida no se lo escucha.";
  if(e.s==="obs"&&s.id==="vaio1"&&(L||R))p="<b>Cuidado:</b> le estás mandando a OBS su propio sonido. En la realidad eso hace un acople. Conviene cortarlo.";
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
@@ -138,25 +138,25 @@ function elige(id,n){const [L,D,X]=lado0(id),d=D[n],e=L[X[id]],nuevo=!hay(e);pon
 function saca(id){const [L,,X]=lado0(id),e=L[X[id]],n=e.nom,en=L===ENT;limpiaCruces(id);pone(id);badD.delete(id);sel=null;armaGrid();pinta();pintaSue();pintaOir();ajusta();marca(id);
  ficha(`Sacaste: ${minu(n)}`,`${e.d} quedó libre. ${en?"Su fila":"Su columna"} ya no está en la grilla y se cortaron sus conexiones.`,[["Agregar otro",ev=>abreSel(id),"go"]])}
 function abreSel(id){const r=document.querySelector(`.sl[data-d="${id}"]`).getBoundingClientRect();for(const v of ["#gridwin","#vban"])$(v).classList.remove("on");selector(id,r.left+20,r.top+r.height*.75);que(`<b>Elegí ${/out/.test(id)?"una salida":"un micrófono o una entrada"} de la lista.</b> Es la misma lista que muestra el programa con Ctrl + clic.`)}
-function verGrilla(id){abreGrid();const i=EI[id],o=SI[id];if(i!=null&&hay(ENT[i]))sel=[ENT[i].p,SAL[SI.w1out].p];else if(o!=null)sel=[ENT[EI.w2in].p,SAL[o].p];pintaG();const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(t){$("#gs").scrollTo({left:Math.max(0,t.offsetLeft-200),top:Math.max(0,t.offsetTop-120)});guia();fichaCruce(...sel)}}
+function verGrilla(id){abreGrid();const i=EI[id],o=SI[id];if(i!=null&&hay(ENT[i]))sel=[ENT[i].p,SAL[SI[i===EI.a128?"a128":"w2out"]].p];else if(o!=null)sel=[ENT[EI.a128].p,SAL[o].p];pintaG();const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(t){$("#gs").scrollTo({left:Math.max(0,t.offsetLeft-200),top:Math.max(0,t.offsetTop-120)});guia();fichaCruce(...sel)}}
 
 /* ============ FICHAS DE LA VENTANA PRINCIPAL ============ */
 const PZ={
  ".bg.m":["Master","El dispositivo que marca el ritmo. Todos los demás se acomodan a su velocidad para que el sonido no se corte."],
  ".bg.v":["Online","Prende o apaga este casillero. En el programa se hace con Ctrl + clic."],
- ".b2":["Tipo de conexión","WDM, MME y KS son maneras en que Windows le pasa el sonido a un programa. WDM tiene poco retraso. MME es más vieja: anda con casi todo, pero el sonido llega más tarde."],
+ ".b2":["Etiqueta","Dice cómo se conecta, y el color sirve para reconocerlo rápido: la Focusrite en rojo, los auriculares en rosa. ASIO es la más rápida, la de las placas de sonido. WDM, MME y KS son maneras en que Windows le pasa el sonido a un programa. WDM tiene poco retraso. MME es más vieja: anda con casi todo, pero el sonido llega más tarde."],
  ".f:not(.f+.f)":["48000 Hz","Cuántas veces por segundo se mide el sonido. Todo tiene que estar en 48000, igual que en OBS."],
  ".f+.f":["Tamaño del buffer","El sonido viaja en tandas. Con tandas más chicas hay menos retraso, pero la PC trabaja más. 512 a 48000 Hz son unos 11 milisegundos."],
  ".ch":["Canales","Cuántos canales tiene. Dos canales son izquierdo y derecho. Los virtuales tienen 8, pero acá alcanza con los dos primeros."],
  ".me":["Medidor","Se mueve cuando hay sonido. Verde está bien, amarillo es fuerte y rojo es demasiado. Si no se mueve, no está llegando nada."],
  ".st":["Stream1","Un envío de sonido por la red. Arriba, lo que llega de la notebook del sonidista. Abajo, lo que se le manda."]};
-const SECX={"ASIO Devices":"Lugar para placas de sonido profesionales que usan ASIO. En la sala no se usan estos casilleros.","Windows Devices":"Los dispositivos que reconoce Windows. Se divide en dos: arriba las <b>entradas</b> (IN), donde van los micrófonos, y abajo las <b>salidas</b> (OUT), donde van los auriculares, los parlantes y la tele.","VAIO":"Cables virtuales: existen solo adentro de la PC. Sirven para llevar sonido de un programa a otro, por ejemplo de Matrix a OBS.","VBAN Streams":"Sonido que viaja por la red entre dos computadoras. En la sala une la PC con la notebook del sonidista.","Virtual ASIO":"Conexiones virtuales para programas de música. En la sala no se usan."};
+const SECX={"ASIO Devices":"Lugar para placas de sonido que usan ASIO, la conexión con menos retraso. Acá está la <b>Focusrite</b>, en ASIO128: por ahí entran las voces y sale lo que escuchan los locutores.","Windows Devices":"Los dispositivos que reconoce Windows. Se divide en dos: arriba las <b>entradas</b> (IN), donde van los micrófonos, y abajo las <b>salidas</b> (OUT), donde van la tele y los auriculares.","VAIO":"Cables virtuales: existen solo adentro de la PC. Sirven para llevar sonido de un programa a otro, por ejemplo de Matrix a OBS.","VBAN Streams":"Sonido que viaja por la red entre dos computadoras. En la sala une la PC con la notebook del sonidista.","Virtual ASIO":"Conexiones virtuales para programas de música. En la sala no se usan."};
 function fichaCas(id,pz){const i=EI[id],o=SI[id==="vban1"?"vbanO":id],e=i!=null&&hay(ENT[i])?ENT[i]:null,s=o!=null&&hay(SAL[o])?SAL[o]:null,sl=SLO.find(x=>x[0]===id),W=dW(id),en=/in$/.test(id);marca(id);let t,p,b=[];
  if(e||s){t=`${sl[1]}: ${e&&s?minu(e.nom)+" y "+minu(s.nom):(e||s).nom}`;p="";
   if(e){const d=destinos(i);p+=`<b>Entrada.</b> Por acá llega ${e.q}. ${d.length?"Va a: "+lis(d.map(x=>minu(SAL[x].nom)))+".":"Todavía no está conectada con ninguna salida."} `}
   if(s){const c=conectadas(o);p+=`<b>Salida.</b> Va hacia ${s.q}. ${c.length?"Le llega: "+lis(c.map(x=>minu(ENT[x].nom)))+".":"No le llega nada todavía."}`}
   if(badD.has(id))p="<b>Está en rojo: Matrix no reconoce el dispositivo.</b> Elegilo de nuevo o reiniciá el motor de audio.";
-  if(e)b.push(["Escuchar solo esto",()=>{for(const k in SUE)SUE[k]=k===e.s||k==="obs"?1:0;const d=destinos(i);if(d.length)escucha(SAL[d[0]].id);if(e.s==="obs")for(const k in SUE)SUE[k]=1;resalta(e.s);pintaSue();if(!AU||!AU.on)prende();que(d.length?`<b>Suena solo ${minu(e.nom)}.</b> Para volver a oír el resto, prendelos en “Qué está sonando”.`:"<b>No se escucha porque no está conectado con ninguna salida.</b> Conectalo en la grilla.")}]);
+  if(e&&e.s)b.push(["Escuchar solo esto",()=>{for(const k in SUE)SUE[k]=k===e.s||k==="obs"?1:0;const d=destinos(i);if(d.length)escucha(SAL[d[0]].id);if(e.s==="obs")for(const k in SUE)SUE[k]=1;resalta(e.s);pintaSue();if(!AU||!AU.on)prende();que(d.length?`<b>Suena solo ${minu(e.nom)}.</b> Para volver a oír el resto, prendelos en “Qué está sonando”.`:"<b>No se escucha porque no está conectado con ninguna salida.</b> Conectalo en la grilla.")}]);
   if(s&&!e)b.push(["Escuchar lo que sale",()=>{escucha(s.id);if(!AU||!AU.on)prende()}]);
   b.push(["Ver en la grilla",()=>verGrilla(e?id:s.id),"go"]);if(W)b.push(["Cambiar",()=>abreSel(id)],["Sacar",()=>saca(id)]);
   if(id==="vban1")b.push(["Apagar",()=>{vb1=0;pinta();ajusta();fichaCas(id)}]);if(id==="vban1"&&!(vbanOn&&vb1)){p="VBAN está apagado: no llega ni sale nada por la red. El sonidista se queda sin escuchar y sus efectos no entran.";b=[["Prender",()=>{vbanOn=vb1=1;pinta();ajusta();fichaCas(id)},"go"]]}}
