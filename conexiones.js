@@ -451,32 +451,37 @@ const marco=p=>{const x=p[0]-p[2]/2,y=p[1]-p[3]/2,w=p[2],h=p[3],r=Math.min(w,h)*
 const TAM={auris:[300,350],mic:[229,571],mano:[177,562],pc:[520,708],lap:[760,571]},INI={mics:"m0",amps:"amp0",prod:"mc4u",charla:"mcha",aurip:"aprod"};
 function enchufes(id,W,H){return '<div class="ench" aria-hidden="true">'+ENCH[id].map(([x,y,r,f])=>{const [k,ay,n,ax]=ENI[f],w=n*r;return `<img src="img/conector/${f}.webp" alt="" style="left:${(x-w*ax)/W*100}%;top:${(y-w*k*ay)/H*100}%;width:${w/W*100}%">`}).join("")+"</div>"}
 /* ---------- el sonido pasando por los cables, visto de cerca ----------
-   MOLDE: de cada imagen queda solo el cable, sin la ficha ni la sombra. mas: su forma con un resplandor alrededor · som: su relieve */
+   MOLDE: de cada imagen, los puntos que son cable (lo de color que está pegado al cable: la goma negra, el aro y la sombra quedan afuera).
+   De cada punto: dónde está (K), cuánto tapa (A), su relieve (G), su distancia a la ficha (Y) y cuánto se atrasa por estar lejos del medio (B): así los bordes salen redondos */
 const MOLDE={};
 function molde(f){if(MOLDE[f])return MOLDE[f].ok?MOLDE[f]:null;const m=MOLDE[f]={ok:false},i=new Image;i.onload=()=>{
-  const [,ay,n]=ENI[f],[d,ini,,,gr]=PUN(f),w=Math.min(i.naturalWidth,CEL?150:260),h=Math.round(w*i.naturalHeight/i.naturalWidth),pr=w/n,cy=h*ay,cv=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
-  const a=cv(),som=cv(),x=a.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,w,h);const D=x.getImageData(0,0,w,h),p=D.data,y0=cy+d*ini*pr,luz=k=>p[k]*.3+p[k+1]*.59+p[k+2]*.11;let mx=1;
-  for(let k=0;k<p.length;k+=4){const fila=Math.floor(k/4/w);if((fila-y0)*d<0||p[k+3]<120){p[k+3]=0;continue}p[k+3]=lim((p[k+3]-120)/90)*255;mx=Math.max(mx,luz(k))}
-  x.putImageData(D,0,0);
-  for(let k=0;k<p.length;k+=4)if(p[k+3]){const g=lim(.42+.75*luz(k)/mx);p[k]=p[k+1]=p[k+2]=0;p[k+3]*=1-g}
-  som.getContext("2d").putImageData(D,0,0);
-  const mas=cv(),z=mas.getContext("2d"),q=document.createElement("canvas"),e=Math.max(2,Math.round(gr*pr*.42));q.width=Math.max(4,Math.round(w/e));q.height=Math.round(h/e);const u=q.getContext("2d");u.imageSmoothingQuality=z.imageSmoothingQuality="high";u.drawImage(a,0,0,q.width,q.height);z.globalAlpha=.42;z.drawImage(q,0,0,w,h);z.globalAlpha=1;z.drawImage(a,0,0);
-  Object.assign(m,{ok:true,w,h,pr,cy,d,ini,som,mas})};i.src="img/conector/"+f+".webp";return null}
+  const [,ay,n]=ENI[f],[d,ini,,,gr]=PUN(f),w=Math.min(i.naturalWidth,Math.round((CEL?26:45)*n)),h=Math.round(w*i.naturalHeight/i.naturalWidth),pr=w/n,cy=h*ay,c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,w,h);const p=x.getImageData(0,0,w,h).data,N=w*h,al=new Float32Array(N),ok=new Uint8Array(N),pila=[],lejos=(ini+1)*pr;let mx=1;
+  for(let k=0;k<N;k++){const o=k*4,y=(Math.floor(k/w)-cy)*d;if(y<(ini-.9)*pr||p[o+3]<120)continue;
+   const col=Math.max(p[o],p[o+1],p[o+2])-Math.min(p[o],p[o+1],p[o+2]);al[k]=lim((p[o+3]-120)/90)*(y>lejos?1:lim((col-16)/30));if(y>lejos&&al[k]>.05){ok[k]=1;pila.push(k)}}
+  while(pila.length){const k=pila.pop(),u=k%w;for(const j of [u?k-1:-1,u<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<N&&!ok[j]&&al[j]>.05){ok[j]=1;pila.push(j)}}
+  const K=[],A=[],G=[],Y=[],B=[];let y0=1e9;
+  for(let y=0;y<h;y++){let l=-1,r=-1;for(let u=0;u<w;u++)if(ok[y*w+u]&&al[y*w+u]>.5){if(l<0)l=u;r=u}if(l<0)continue;const R=gr*pr*.5,me=(l+r)/2,yy=(y-cy)*d;
+   for(let u=0;u<w;u++){const k=y*w+u;if(!ok[k])continue;const o=k*4,g=p[o]*.3+p[o+1]*.59+p[o+2]*.11,t=lim(Math.abs(u-me)/R);mx=Math.max(mx,g);y0=Math.min(y0,yy);K.push(k);A.push(al[k]);G.push(g);Y.push(yy);B.push(R*(1-Math.sqrt(1-t*t)))}}
+  Object.assign(m,{ok:K.length>0,w,h,pr,y0,L:Math.ceil((d>0?h-cy:cy)-y0)+1,K:Uint32Array.from(K),A:Float32Array.from(A),G:Float32Array.from(G,g=>lim(.42+.75*g/mx)),Y:Float32Array.from(Y,y=>y-y0),B:Float32Array.from(B)})};i.src="img/conector/"+f+".webp";return null}
+const RGB={},rgbDe=c=>RGB[c]||(RGB[c]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
 /* pinta cada cable con el color de la voz que lleva, y unos pulsos corren para donde va el sonido */
 function pasaPor(caja,id){$$("img",caja).forEach((im,n)=>{const [cb]=PLUG.find(p=>p[1]===id&&p[2]===n)||[],c=CO[cb],[,,r,f]=ENCH[id][n];if(!c)return;
-  const cv=document.createElement("canvas"),entra=LLEGO[cb]===id,LARGO=11*r,x=cv.getContext("2d");cv.style.cssText=im.style.cssText;caja.append(cv);let limpio=true;
-  cada.push(t=>{const m=molde(f);if(!m)return;if(cv.width!==m.w||cv.height!==m.h){cv.width=m.w;cv.height=m.h;cv.style.aspectRatio=m.w+"/"+m.h}
-   const u=r/m.pr,L=m.d>0?m.h-m.cy:m.cy,P=4,G=[];
-   for(let y=Math.round(m.ini*m.pr);y<L;y+=P){const e=(y-m.ini*m.pr)*u,s=entra?c.len*lim(1-e/LARGO):e*3,v=enCable(c,t,s),q=deCable(c,t,s);if(q>=0||v>=.05)G.push([y,e,Math.min(1,v),q])}
-   if(!G.length){if(!limpio){x.clearRect(0,0,m.w,m.h);limpio=true}return}
-   limpio=false;x.globalCompositeOperation="source-over";x.clearRect(0,0,m.w,m.h);
-   const barra=y=>x.fillRect(0,Math.round(m.d>0?m.cy+y:m.cy-y-P),m.w,P);
-   for(const [y,,v,q] of G){x.globalAlpha=q>=0?.9:Math.min(.9,.25+v);x.fillStyle=luzDe(c,q);barra(y)}
-   x.globalAlpha=1;x.globalCompositeOperation="source-atop";x.drawImage(m.som,0,0);
-   /* los pulsos: más fuertes cuanto más fuerte es el sonido */
-   x.fillStyle="#fff";const paso=r*5.2,vel=r*.0105;
-   for(const [y,e,v] of G){const k=(((entra?e:-e)+t*vel)%paso+paso)%paso,o=Math.min(k,paso-k)/(r*.95);if(o>2)continue;x.globalAlpha=Math.exp(-o*o)*(.3+.6*v);barra(y)}
-   x.globalAlpha=1;x.globalCompositeOperation="destination-in";x.drawImage(m.mas,0,0)})})}
+  const cv=document.createElement("canvas"),entra=LLEGO[cb]===id,LARGO=11*r,x=cv.getContext("2d");cv.style.cssText=im.style.cssText;caja.append(cv);let limpio=true,I,T,S;
+  cada.push(t=>{const m=molde(f);if(!m)return;if(!I){cv.width=m.w;cv.height=m.h;cv.style.aspectRatio=m.w+"/"+m.h;I=x.createImageData(m.w,m.h);T=new Float32Array((m.L+1)*5);S=new Float32Array((m.L+1)*5)}
+   const u=r/m.pr,L=m.L,P=3,paso=r*5.2,vel=r*.0105;let hay=false;
+   /* fila por fila del cable: color, cuánto se ve y pulso */
+   for(let y=0;y<=L;y+=P){const e=y*u,s=entra?c.len*lim(1-e/LARGO):e*3,v=Math.min(1,enCable(c,t,s)),q=deCable(c,t,s),va=q>=0||v>=.05,a=va?q>=0?.92:Math.min(.92,.25+v):0,C=va?rgbDe(luzDe(c,q)):null;if(va)hay=true;
+    const k=(((entra?e:-e)+t*vel)%paso+paso)%paso,o=Math.min(k,paso-k)/(r*.95),z=va?Math.exp(-o*o)*(.25+.5*v):0;
+    for(let j=y;j<y+P&&j<=L;j++){const i=j*5;T[i]=va?C[0]*a:0;T[i+1]=va?C[1]*a:0;T[i+2]=va?C[2]*a:0;T[i+3]=a;T[i+4]=z}}
+   if(!hay){if(!limpio){x.clearRect(0,0,m.w,m.h);limpio=true}return}
+   limpio=false;
+   /* el cambio de un color a otro se funde en un tramo corto */
+   const R=Math.max(2,Math.round(m.pr*.22)),W=2*R+1;for(let b=0;b<5;b++){let a=0;for(let j=-R;j<=R;j++)a+=T[lim(j,0,L)*5+b];for(let y=0;y<=L;y++){S[y*5+b]=a/W;a+=T[Math.min(L,y+R+1)*5+b]-T[Math.max(0,y-R)*5+b]}}
+   const D=I.data,{K,A,G,Y,B}=m;
+   for(let n=0;n<K.length;n++){const y=Math.max(0,Math.min(L,Math.round(entra?Y[n]-B[n]:Y[n]+B[n])))*5,o=K[n]*4,a=S[y+3];if(a<.004){D[o+3]=0;continue}
+    const z=S[y+4],g=G[n]*(1-z)/a,w=255*z;D[o]=S[y]*g+w;D[o+1]=S[y+1]*g+w;D[o+2]=S[y+2]*g+w;D[o+3]=255*a*A[n]}
+   x.putImageData(I,0,0)})})}
 const extra=q=>(q.u?`<h4>Cuándo usarlo</h4><p>${q.u}</p>`:"")+(q.s?`<h4>En la sala</h4><p>${q.s}</p>`:"")+(q.c?`<h4 class="oj">Cuidado</h4><p>${q.c}</p>`:"");
 function enfoca(id,de){
  const e=EQ.find(q=>q.id===id),a=AY[AYID[id]],n=+id[1]+1,g=/^m\d/.test(id)?GUI.mic(n):/^a\d/.test(id)?GUI.auri(n):GUI[id],img=$("img",obj);
