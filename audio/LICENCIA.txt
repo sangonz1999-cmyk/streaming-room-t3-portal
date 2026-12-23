@@ -1,4 +1,4 @@
-Audios del mapa del sonido (conexiones.html)
+Audios del mapa del sonido (conexiones.html) y de Matrix (matrix.html)
 
 voces.mp3 y niveles.js
   Fuente: "Crowdsourced high-quality Argentinian Spanish speech data set" (SLR61)

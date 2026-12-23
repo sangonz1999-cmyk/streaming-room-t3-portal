@@ -238,6 +238,31 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 
 @media(max-width:700px){.tabs button{padding:6px 11px;font-size:14px}.ib{width:38px;height:38px}.ib svg{width:19px;height:19px}.bar{padding:6px 10px;gap:6px}.brand img{width:30px;height:30px}.tabs{padding:2px 6px;gap:5px}.accgrid{grid-template-columns:1fr}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
 .doc a,.doc code,.doc strong{overflow-wrap:anywhere}
+/* guía completa: índice al costado y capítulos seguidos */
+.libro{display:grid;grid-template-columns:290px minmax(0,1fr);gap:44px;align-items:start}
+.ind{position:sticky;top:78px;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3a8a transparent;font-size:16px;line-height:1.35;padding-right:6px}
+.ind input{width:100%;background:#ffffff14;border:1px solid #ffffff30;border-radius:12px;color:#fff;font:inherit;padding:10px 14px;margin-bottom:10px}.ind input::placeholder{color:#c3c7f2}
+.ind a{display:block;text-decoration:none;border-radius:10px;padding:9px 12px;color:#e4e6ff}.ind a:hover{background:#ffffff16}
+.ind .ic{font-weight:700}.ind .ic.on{background:#2f8cff33;color:#fff}
+.ind .is{display:none;margin:2px 0 8px 14px;border-left:2px solid var(--line)}.ind .on+.is,.ind.busca .is{display:block}.ind .is a{padding:6px 12px;font-size:15px;font-weight:500}.ind .is a.on{color:var(--gold);font-weight:700}
+.ind [hidden]{display:none!important}.ind .nada{padding:8px 12px;color:var(--mut)}
+#indb{display:none}
+.doc img{height:auto}
+.cap{scroll-margin-top:84px}.cap>h2{font-size:clamp(27px,4vw,40px);line-height:1.15;font-weight:900;margin:0 0 14px;text-wrap:balance}
+.cap{background:#0d0d2a;border:1px solid var(--line);border-radius:18px;padding:22px 28px 26px;margin-bottom:40px}.cph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;font-size:15px;color:var(--mut)}.cph b{color:var(--gold)}.cph span{flex:1;min-width:150px}.cph button{background:#ffffff14;border:1px solid #ffffff30;border-radius:10px;padding:6px 13px;font-size:15px;font-weight:700}.cph button:hover{background:#ffffff2b}.cph [aria-pressed=true]{background:#1d6b45;border-color:#3ecf8e}
+.solo .cap:not(.ver){display:none}
+.ind .ic{display:flex;gap:8px}.ind .ic small{flex:none;color:#aab0ea;font-size:13px;line-height:1.65;min-width:56px}.ind .ic span{flex:1}.ind .ic.rev::after{content:"✓";color:#3ecf8e;font-weight:900}
+@media(max-width:700px){.cap{padding:16px 15px 18px;border-radius:14px}}
+.cap h3.sec{font-size:clamp(21px,2.6vw,26px);line-height:1.25;color:#fff;margin:40px 0 10px;scroll-margin-top:92px}
+.cap h4.sub{font-size:19px;color:#9fd0ff;margin:24px 0 8px;scroll-margin-top:92px}
+.cap p,.cap li{max-width:74ch}
+.dcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.dcs .card{display:block;text-decoration:none;padding:20px}.dcs h3{margin:0 0 6px;font-size:23px}.dcs p{margin:0 0 12px;font-size:16px}
+.dcs .icos{display:flex;gap:8px;margin-bottom:12px}
+@media(max-width:940px){.libro{display:block}
+ #indb{display:flex;align-items:center;gap:10px;position:sticky;top:66px;z-index:20;width:100%;background:#16164af2;border:1px solid var(--blue);border-radius:14px;padding:11px 16px;font-weight:700;text-align:left;margin-bottom:18px}#indb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ind{display:none;position:fixed;left:10px;right:10px;top:122px;bottom:76px;max-height:none;z-index:24;background:#0f0f2e;border:1px solid var(--blue);border-radius:16px;padding:12px;box-shadow:0 20px 60px #000c}.ind.ab{display:block}
+ .cap{scroll-margin-top:134px}.cap h3.sec,.cap h4.sub{scroll-margin-top:134px}}
 .row>div{min-width:0}
 :focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
 @media(max-width:480px){.guide b{min-width:0;overflow-wrap:break-word}.guide .st2{white-space:normal;text-align:right}.ico.xl{width:84px;height:84px;border-radius:24px}.ico.xl img{width:56px;height:56px}.ico.xl+div h1.t{font-size:clamp(26px,8.6vw,40px);overflow-wrap:anywhere}}
@@ -355,7 +380,30 @@ const PROGS = {
 };
 /* sin esto, una dirección como #guia/constructor rompe la página */
 [GI,PROGS,ROLES,GSLUG].forEach(o=>Object.setPrototypeOf(o,null));
-const CATS=["Producción","Audio","Chat y herramientas propias","Edición y diseño","Redes"];
+/* Cada documento junta varias guías: [guía, nombre del capítulo]. Las direcciones viejas (#guia/03-1-1-3) abren el capítulo que corresponde. */
+const DOCS=[
+ {id:"intro",t:"Introducción al Streaming Room",s:"Qué es el proyecto, qué hace cada puesto y cómo empezar.",roles:["productor","sonidista","cm","editor"],p:[],c:[["intro-proyecto","El proyecto"],["intro-puestos","Los puestos"],["intro-empezar","Cómo empezar en cada puesto"],["03-6","Videos recomendados"]]},
+ {id:"obs",t:"OBS Studio",s:"Todo sobre el programa con el que se arma y se emite la transmisión, desde instalarlo hasta resolver problemas en vivo.",roles:["productor","sonidista"],p:["obs"],c:[["03-1-1-1","Qué es y cómo funciona"],["03-1-1-0","Instalación"],["03-1-1-2","Configuración inicial"],["03-1-1-3","Escenas y fuentes"],["03-1-1-10","Filtros y propiedades"],["03-1-1-4","Audio y transiciones"],["03-1-1-13","Agregar y configurar transiciones"],["03-1-1-12","Transiciones automáticas"],["03-1-1-11","Modo Estudio"],["03-1-1-5","Paneles y atajos"],["03-1-1-9","Plugins"],["03-1-1-8","Multistream y rendimiento"],["03-1-1-6","Seguridad y copias de seguridad"],["03-1-1-7","Problemas comunes"]]},
+ {id:"audio",t:"Audio de la sala",s:"Cómo viaja el sonido, qué hace cada programa y qué revisar cuando algo no se escucha.",roles:["productor","sonidista"],p:["matrix","sonar","consolaobs"],c:[["03-2-3","Diagrama de conexiones"],["03-2-1","VB-Audio Matrix"],["03-2-2","SteelSeries Sonar y cadena de audio"],["03-2-4","Preguntas frecuentes"]]},
+ {id:"equipos",t:"Equipos y herramientas",s:"Las cámaras, el panel de botones, el control remoto y el Drive del proyecto.",roles:["productor","cm","editor"],p:["logitune","redragon","rustdesk","drive"],c:[["03-1-4","Logi Tune: las cámaras"],["03-1-7","Redragon Stream Station"],["03-1-5","RustDesk: control remoto"],["03-1-6","Google Drive del streaming"]]},
+ {id:"chat",t:"Chat y títulos en vivo",s:"Lo que aparece en pantalla durante el programa: el chat del público y los títulos.",roles:["productor"],p:["ssn","chatlimpio","titulos","proyector","reloj"],c:[["03-1-3","Social Stream Ninja"],["03-5-1","Chat Limpio"],["03-5-2","Títulos en Vivo"]]},
+ {id:"gimp",t:"GIMP",s:"El programa de imágenes, desde instalarlo hasta terminar una miniatura.",roles:["editor"],p:["gimp"],c:[["03-4-1-1","Qué es y por qué lo usamos"],["03-4-1-2","Instalación"],["03-4-1-3","La interfaz"],["03-4-1-4","Manejo básico"],["03-4-1-5","Herramientas"],["03-4-1-6","Hacer una miniatura, primera parte"],["03-4-1-7","Hacer una miniatura, segunda parte"],["03-4-1-8","Problemas comunes"]]},
+ {id:"video",t:"Edición de video",s:"DaVinci Resolve: cómo descargarlo e instalarlo.",roles:["editor"],p:["davinci","capcut"],c:[["03-4-2-1","DaVinci Resolve: descarga e instalación"]]},
+ {id:"redes",t:"Redes y diseño",s:"Qué publicamos en Instagram y TikTok y cómo se manejan las cuentas.",roles:["cm","editor"],p:["instagram","tiktok","canva"],c:[["03-3-1","Instagram y TikTok"]]}
+];
+/* cada parte conserva su número y su nombre de siempre, y van en ese orden */
+const numDe=s=>/^\d/.test(s)?s.replace(/^(\d+-\d+-\d+)-(\d+)$/,"$1/$2").replace(/-/g,".").replace("/","-"):"";
+for(const d of DOCS){const l=d.c.filter(c=>numDe(c[0]));for(const c of l){const t=GI[c[0]].t.replace(/^(OBS Studio|GIMP|Audio): /,"");c[1]=t[0].toUpperCase()+t.slice(1)}
+ if(d.id!=="intro")d.c.sort((a,b)=>a[0].localeCompare(b[0],"es",{numeric:true}))}
+let VISTA={};try{VISTA=JSON.parse(localStorage.st3partes||"{}")}catch(e){}
+function revisada(b,s){VISTA[s]?delete VISTA[s]:VISTA[s]=1;try{localStorage.st3partes=JSON.stringify(VISTA)}catch(e){}b.setAttribute("aria-pressed",!!VISTA[s]);b.textContent=VISTA[s]?"✓ Revisada":"Marcar como revisada";$(`.ind .ic[data-s="${s}"]`).classList.toggle("rev",!!VISTA[s])}
+function soloParte(s){const L=$("#app .libro"),a=L.classList.contains("solo");L.classList.toggle("solo",!a);document.querySelectorAll(".cap").forEach(c=>c.classList.toggle("ver",c.id==="cap-"+s));document.querySelectorAll(".bsolo").forEach(b=>b.textContent=a?"Ver solo esta parte":"Ver la guía completa");irA(s)}
+const docDe=s=>DOCS.find(d=>d.id===s)||DOCS.find(d=>d.c.some(c=>c[0]===s));
+const VIRT={
+ "intro-proyecto":()=>`<p>El Streaming Room es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p><p>Los propios estudiantes llevan adelante sus canales. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.</p><h2 id="s1">¿Qué podés aprender?</h2><ul>${["Manejar transmisiones","Trabajar con sonido","Editar videos","Diseñar contenido","Manejar redes sociales","Trabajar en equipo"].map(x=>`<li>${x}</li>`).join("")}</ul><p>También ganás experiencia, desarrollás tus propias ideas y llevás adelante un proyecto real.</p><h2 id="s2">Cómo trabajamos</h2><p>Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p>`,
+ "intro-puestos":()=>Object.values(ROLES).map((r,i)=>`<h2 id="s${i+1}">${r.n}</h2><p>${md(r.bio)}</p><h3>Qué hace</h3><ul>${r.hace.map(x=>`<li>${md(x)}</li>`).join("")}</ul><h3>Qué vas a aprender</h3><ul>${r.aprende.map(x=>`<li>${md(x)}</li>`).join("")}</ul><h3>Cómo tiene que pensar</h3><p>${md(r.mente)}</p>`).join(""),
+ "intro-empezar":()=>Object.values(ROLES).map((r,i)=>`<h2 id="s${i+1}">${r.n}</h2>`+r.empieza.map(p=>p.startsWith("## ")?`<h3>${p.slice(3)}</h3>`:`<p>${p}</p>`).join("")).join("")
+};
 
 /* videos recomendados (de otro canal) por guía */
 const VIDEOS={"03-1-1-1":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-2":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-5":["PYPNOBj_17c","12 herramientas de OBS Studio"],"03-1-4":["H7CM37Mx9c4","Configurá tu webcam paso a paso"],"03-1-7":["iMMYzhM3LGM","Stream Deck: menos clics y más control en vivo (es de Elgato; el de la sala es Redragon)"],"03-1-3":["mdITAeT7tXA","Chat en pantalla con OBS y Social Stream Ninja"]};
@@ -383,7 +431,6 @@ const md=t=>t.replace(/\*\*([^*]+)\*\*/g,"<mark>$1</mark>");
 const ico=(n,o={})=>`<span class="ico ${o.s?'s ':''}${o.role?'role ':''}${o.xl?'xl':''}"><img src="${ICON(n)}" alt=""></span>`;
 const go=h=>{location.hash=h};
 const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
-const gl=id=>{const g=GUIAS[id];return g?`<a class="guide" href="#guia/${g.s}"><b>${g.t}</b>${g.b?`<span class="pill warn">${g.b}</span>`:""}<span class="st2">Leer →</span></a>`:""};
 function acc(title,sub,body,o={}){return `<div class="acc ${o.open?'open':''} ${o.cls||''} rv" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}"><button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
 function tg(b){const a=b.parentElement;a.classList.toggle("open");b.setAttribute("aria-expanded",a.classList.contains("open"));if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
 function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">Ver más →</a>`:`<span class="pill warn">Guía en preparación</span>`;
@@ -510,7 +557,7 @@ function vFormacion(){
   ${BN("ph-mixer","Integrantes actuales","Centro de formación","","#2fd08a")}<div class="rv">
   <p class="lead" style="color:#fff">Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.</p></div>
   <div class="grid g2" id="fcards" style="margin-top:30px">${cards}</div>
-  <div class="card rv" style="margin-top:34px;--c:#8a3cff"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3>¿Ya sabés lo básico?</h3><p class="mut" style="margin:0">Buscá cualquier programa en la biblioteca, sin pasar por un puesto.</p></div><button class="btn ghost" onclick="go('biblioteca')">Biblioteca de programas →</button></div></div>
+  <div class="card rv" style="margin-top:34px;--c:#8a3cff"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3>¿Ya sabés lo básico?</h3><p class="mut" style="margin:0">Entrá directo a las guías, sin pasar por un puesto.</p></div><button class="btn ghost" onclick="go('biblioteca')">Ver todas las guías →</button></div></div>
  </div></div>`;
 }
 function pick(b,k){const g=$("#fcards");g.querySelectorAll(".card").forEach(c=>{if(c!==b){c.style.transition=".35s";c.style.opacity=0;c.style.transform="scale(.9)"}});b.style.transition=".45s";b.style.transform="translateX(-30px) scale(1.04)";setTimeout(()=>go("formacion/"+k),380)}
@@ -522,6 +569,7 @@ function vFormPuesto(k){
   <div class="mut" style="margin-bottom:10px"><a href="#formacion" style="color:#9fd0ff">Formación</a> / ${r.n}</div>
   ${BN(r.foto,"Formación",r.n,r.corto,r.col)}
   <div style="margin-top:26px;max-width:780px"><h2 class="t rv" style="font-size:clamp(26px,4vw,40px)">Cómo <span class="grad">empezar</span></h2>${r.empieza.map((p,i)=>p.startsWith("## ")?`<h3 class="rv" style="--i:${i};font-size:22px;margin:26px 0 8px;color:#fff">${p.slice(3)}</h3>`:`<p class="rv lead" style="--i:${i};font-size:19px;color:#fff;max-width:none">${p}</p>`).join("")}</div>
+  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:34px">Tus <span class="grad">guías</span></h2><div class="dcs">${DOCS.filter(d=>d.id!=="intro"&&d.roles.includes(k)).map(d=>tarDoc(d,k)).join("")}</div>
   <div style="margin-top:26px">
    ${acc("¿Qué hace el puesto?","Las tareas principales",li(r.hace),{c:r.col})}
    ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(k==="sonidista"?`<a class="guide" href="conexiones.html"><b>Mapa interactivo del sonido</b><span class="st2">Abrir →</span></a>`:"")+(r.extra?(r.extra.u[0]==="#"?`<a class="guide" href="${r.extra.u}"><b>${r.extra.t}</b><span class="st2">Leer →</span></a>`:`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`):""),{c:r.col,open:1})}
@@ -529,14 +577,11 @@ function vFormPuesto(k){
 }
 
 function vBiblioteca(){
- const f=window.__f||"";
- const sec=CATS.map((c,i)=>{const list=Object.entries(PROGS).filter(([,p])=>p.cat===c&&(!f||p.roles.includes(f)));if(!list.length)return"";
-  return acc(c,list.length+" programas",`<div class="grid g3">${list.map(([id,p])=>`<a class="card" style="padding:16px;text-decoration:none" href="#programa/${id}"><div class="row">${ico(p.ico,{s:1})}<div><b>${p.n}</b>${p.guias.length?"":`<div class="mut" style="font-size:13px">En preparación</div>`}</div></div></a>`).join("")}</div>`,{open:i===0,i})}).join("");
+ const f=window.__f||"",sec=`<div class="dcs">${DOCS.filter(d=>!f||d.roles.includes(f)).map(d=>tarDoc(d,f)).join("")}</div>`;
  return `<div class="view"><div class="wrap" data-h="270" style="padding-top:36px">
-  ${BN("ph-manos","Para consultar","Biblioteca de programas","Cada programa tiene su guía, sin repetirse. Filtrá por puesto o abrí una categoría.","#ffb020")}
+  ${BN("ph-manos","Para consultar","Guías","Una guía completa por tema. Adentro, el índice te lleva a la parte que necesitás.","#ffb020")}
   <div class="chips" style="margin:22px 0"><button class="chip" style="${!f?'background:var(--grad)':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="chip" style="${f===k?'background:var(--grad)':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
   ${sec}
-  <a class="guide" href="#guia/03-6" style="margin-top:20px"><b>▶ Videos recomendados</b><span class="st2">Tutoriales que vio el equipo →</span></a>
  </div></div>`;
 }
 function filt(f){window.__f=f;route(true)}
@@ -552,66 +597,71 @@ function vPrograma(id,ctx){
   ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}
   ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html${id==="consolaobs"?"#lap":"#pc"}">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
-  <div>${p.guias.length?p.guias.map((i,n)=>`<div class="rv" style="--i:${n}">${gl(i)}</div>`).join(""):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
+  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
  </div></div>`;
 }
 
+const tarDoc=(d,ctx)=>`<a class="card rv" href="#guia/${d.id}${ctx?'/'+ctx:''}">${d.p.length?`<div class="icos">${d.p.map(p=>ico(PROGS[p].ico,{s:1})).join("")}</div>`:""}<h3>${d.t}</h3><p class="mut">${d.s}</p><div class="pills">${d.roles.length===4?'<span class="pill">Todos los puestos</span>':pills(d.roles)}</div></a>`;
+const enPrep=d=>d.p.filter(p=>!PROGS[p].guias.length).map(p=>PROGS[p].n);
+
 /* ---- guia ---- */
-function enhance(html){
- const d=document.createElement("div");d.innerHTML=html;
- /* los enlaces a páginas del propio portal se abren en la misma pestaña */
- d.querySelectorAll("a[target]").forEach(l=>{const m=/^https:\/\/sangonz1999-cmyk\.github\.io\/streaming-room-t3-portal\/(.*)$/.exec(l.getAttribute("href")||"");if(m){l.setAttribute("href","./"+m[1]);l.removeAttribute("target");l.removeAttribute("rel")}});
- d.querySelectorAll(".prob").forEach(pb=>{const h=pb.querySelector("h4");const t=h?h.innerHTML:"Problema";if(h)h.remove();const w=document.createElement("div");w.innerHTML=acc(t,"",pb.innerHTML,{cls:"sm"}).replace(" rv","");pb.replaceWith(w.firstElementChild)});
- const out=[],kids=[...d.childNodes];let intro="",cur=null;
- for(const k of kids){
-  if(k.nodeType===1&&k.tagName==="H2"){cur={id:k.id,t:k.innerHTML,h:""};out.push(cur)}
-  else if(cur)cur.h+=k.outerHTML||k.textContent;else intro+=k.outerHTML||k.textContent}
- const menu=out.length>1?`<div class="rv"><h3 style="font-size:24px;margin-top:6px">¿Qué estás buscando?</h3><div class="menu">${out.map((s,i)=>`<button onclick="openSec('${s.id}')"><span class="n">${i+1}</span><span>${s.t.replace(/^\d+\.\s*/,"")}</span></button>`).join("")}</div></div>`:"";
- const secs=out.map(s=>acc(s.t.replace(/^\d+\.\s*/,""),"",s.h,{c:"#2f8cff"}).replace('<div class="acc ','<div id="'+s.id+'" class="acc ')).join("");
- return {intro,menu,secs};
-}
-function openSec(id){const e=document.getElementById(id);if(!e)return;e.classList.add("open");const b=e.querySelector(".acc-h");if(b)b.setAttribute("aria-expanded",true);e.querySelectorAll("li,p.a").forEach((x,i)=>x.style.setProperty("--i",Math.min(i,8)));e.scrollIntoView({behavior:"smooth",block:"start"})}
-function allSecs(o){document.querySelectorAll(".doc>.acc").forEach(a=>a.classList.toggle("open",o));document.querySelectorAll(".doc>.acc>.acc-h").forEach(b=>b.setAttribute("aria-expanded",o))}
 function vid(slug){const v=VIDEOS[slug];if(!v)return"";return `<div class="vid rv" onclick="playV(this,'${v[0]}')"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><div class="pl"><i></i></div></div><div class="vcap">▶ Video recomendado: ${v[1]}. Es de otro canal (Luces, Cámara, Aprendo), no del Streaming Room.</div>`}
 function playV(e,id){e.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;e.onclick=null}
+function capitulo(html,slug){
+ const d=document.createElement("div");d.innerHTML=html;
+ d.querySelectorAll("a[target]").forEach(l=>{const m=/^https:\/\/sangonz1999-cmyk\.github\.io\/streaming-room-t3-portal\/(.*)$/.exec(l.getAttribute("href")||"");if(m){l.setAttribute("href","./"+m[1]);l.removeAttribute("target");l.removeAttribute("rel")}});
+ d.querySelectorAll(".prob").forEach(pb=>{const h=pb.querySelector("h4"),t=h?h.innerHTML:"Problema";if(h)h.remove();const w=document.createElement("div");w.innerHTML=acc(t,"",pb.innerHTML,{cls:"sm"}).replace(" rv","");pb.replaceWith(w.firstElementChild)});
+ d.querySelectorAll("[id]").forEach(e=>e.id=slug+"--"+e.id);
+ const cambia=(e,tag,cl)=>{const n=document.createElement(tag);n.innerHTML=e.innerHTML;if(e.id)n.id=e.id;n.className=cl;e.replaceWith(n);return n};
+ d.querySelectorAll("h3").forEach(e=>cambia(e,"h4","sub"));
+ const secs=[...d.querySelectorAll("h2")].map((e,i)=>{const n=cambia(e,"h3","sec");n.innerHTML=n.innerHTML.replace(/^\d+\.\s*/,"");if(!n.id)n.id=slug+"--x"+i;return{id:n.id.split("--")[1],t:n.textContent}});
+ return{h:d.innerHTML,secs}}
+const EXTRA={"03-2-3":'<p><a class="btn" href="conexiones.html">Abrir el mapa interactivo →</a></p>',"03-2-1":'<p><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>',"03-1-1-1":'<p><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>'};
 async function vGuia(slug,ctx){
- const g=GI[slug];if(!g)return vBiblioteca();
- const gid=Object.keys(GSLUG).find(k=>GSLUG[k]===slug);
- const pid=Object.keys(PROGS).find(p=>PROGS[p].guias.includes(gid));const P=pid?PROGS[pid]:null;
- const sibs=P?P.guias.map(i=>GSLUG[i]):[];const ix=sibs.indexOf(slug),prev=sibs[ix-1],next=sibs[ix+1];
- let body;try{const r=await fetch("guias/"+slug+".html");if(!r.ok)throw 0;body=await r.text()}catch(e){body='<div class="box pend"><p><b>No se pudo cargar</b> Abrí la página desde el sitio publicado (no como archivo suelto).</p></div>'}
- const e=enhance(body);
- const from=ctx&&ROLES[ctx]?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
- const hue=Array.from(slug).reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360;
- return `<div class="view"><div class="wrap" data-h="${hue}" style="padding-top:26px;max-width:900px">
-  <div class="mut" style="margin-bottom:8px">${from}${P?`<a href="#programa/${pid}${ctx?'/'+ctx:''}" style="color:#9fd0ff">${P.n}</a> / `:""}${g.t}</div>
-  ${vid(slug)}
-  <h1 class="t rv" style="font-size:clamp(32px,6vw,58px)">${g.t}</h1><p class="lead rv" style="--i:1">${g.s}</p>
-  ${slug==="03-2-3"?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa interactivo →</a></p>`:""}${miraOBS(slug)}
-  <div class="doc">${e.intro}${e.menu}
-   ${e.secs?`<div class="tools"><button onclick="allSecs(true)">Abrir todo</button><button onclick="allSecs(false)">Cerrar todo</button></div>`:""}
-   ${e.secs}
-  </div>
-  <div class="pn">${prev?`<a href="#guia/${prev}${ctx?'/'+ctx:''}">← ${GI[prev].t}</a>`:"<span></span>"}${next?`<a href="#guia/${next}${ctx?'/'+ctx:''}">${GI[next].t} →</a>`:"<span></span>"}</div>
-  ${P&&sibs.length>1?acc("Más de "+P.n,"Las otras guías del programa",P.guias.map(i=>`<a class="guide ${GSLUG[i]===slug?'off':''}" href="#guia/${GSLUG[i]}${ctx?'/'+ctx:''}"><b>${GUIAS[i].t}</b></a>`).join(""),{}):""}
- </div></div>`;
+ const D=docDe(slug);if(!D)return vBiblioteca();
+ const caps=await Promise.all(D.c.map(async([s,t])=>{let b;if(VIRT[s])b=VIRT[s]();else try{const r=await fetch("guias/"+s+".html");if(!r.ok)throw 0;b=await r.text()}catch(e){b='<div class="box pend"><p><b>No se pudo cargar</b> Revisá la conexión y volvé a abrir la guía.</p></div>'}return{s,t,...capitulo(b,s)}}));
+ const cx=ctx&&ROLES[ctx]?"/"+ctx:"",vs=new Set,i=DOCS.indexOf(D),sig=DOCS[i+1],pre=DOCS[i-1],falta=enPrep(D);
+ const from=cx?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
+ const vi=s=>{const v=VIDEOS[s];if(!v||vs.has(v[0]))return"";vs.add(v[0]);return vid(s)};
+ return `<div class="view"><div class="wrap" data-h="225" style="padding-top:26px;max-width:1240px">
+  <div class="mut" style="margin-bottom:8px">${from}${D.t}</div>
+  <h1 class="t" style="font-size:clamp(34px,6vw,60px)">${D.t}</h1><p class="lead">${D.s}</p>
+  <button id="indb" onclick="abreInd()" aria-expanded="false"><span>Índice</span>▾</button>
+  <div class="libro" data-doc="${D.id}" data-ctx="${cx}"><nav class="ind" aria-label="Índice de la guía"><input placeholder="Buscar en esta guía" aria-label="Buscar en esta guía" oninput="buscaInd(this.value)">
+   ${caps.map((c,n)=>`<a class="ic${VISTA[c.s]?" rev":""}" data-s="${c.s}" href="#guia/${c.s}${cx}">${numDe(c.s)?`<small>${numDe(c.s)}</small>`:""}<span>${c.t}</span></a><div class="is">${c.secs.map(x=>`<a data-i="${c.s}--${x.id}" href="#guia/${c.s}/${cx.slice(1)||"-"}/${x.id}">${x.t}</a>`).join("")}</div>`).join("")}<p class="nada" hidden>No encontré eso en esta guía.</p></nav>
+  <div class="doc">${caps.map((c,n)=>`<section class="cap" id="cap-${c.s}"><div class="cph"><span><b>${numDe(c.s)}</b> Parte ${n+1} de ${caps.length}</span>${caps.length>1?`<button class="bsolo" onclick="soloParte('${c.s}')">Ver solo esta parte</button>`:""}<button onclick="revisada(this,'${c.s}')" aria-pressed="${!!VISTA[c.s]}">${VISTA[c.s]?"✓ Revisada":"Marcar como revisada"}</button></div><h2>${c.t}</h2>${EXTRA[c.s]||""}${c.h}${miraOBS(c.s)}${vi(c.s)}</section>`).join("")}
+   ${falta.length?`<div class="box pend"><p><b>En preparación</b> ${falta.join(", ")}.</p></div>`:""}
+   <div class="pn">${pre?`<a href="#guia/${pre.id}${cx}">← ${pre.t}</a>`:"<span></span>"}${sig?`<a href="#guia/${sig.id}${cx}">${sig.t} →</a>`:"<span></span>"}</div>
+  </div></div></div></div>`;
 }
+/* ir a un capítulo o sección sin volver a armar la página */
+function irA(slug,sec){const L=$("#app .libro");if(!L)return;const D=docDe(slug),e=sec&&document.getElementById(slug+"--"+sec)||document.getElementById("cap-"+slug);cierraInd();
+ if(L.classList.contains("solo")){document.querySelectorAll(".cap").forEach(c=>c.classList.toggle("ver",c.id==="cap-"+slug));if(!sec){$(".libro").scrollIntoView({behavior:"instant"});scrollBy({top:-84,behavior:"instant"});return marcaInd()}}
+ if(!e||!sec&&D.c[0][0]===slug){if(!sec)scrollTo({top:0,behavior:"instant"});return marcaInd()}
+ const va=()=>e.scrollIntoView({behavior:"instant",block:"start"});va();requestAnimationFrame(()=>{va();marcaInd()})}
+function abreInd(){const a=$(".ind").classList.toggle("ab");$("#indb").setAttribute("aria-expanded",a)}
+function cierraInd(){const n=$(".ind");if(n){n.classList.remove("ab");$("#indb").setAttribute("aria-expanded",false)}}
+function marcaInd(){const n=$("#app .ind");if(!n)return;const y=innerWidth>940?130:180;let c=null,s=null;
+ for(const e of document.querySelectorAll(".cap"))if(e.offsetParent&&e.getBoundingClientRect().top<=y)c=e;c=c||$(".solo .ver")||$(".cap");
+ for(const e of c.querySelectorAll("h3.sec"))if(e.getBoundingClientRect().top<=y)s=e;
+ const k=c.id+(s?s.id:"");if(n.dataset.k===k)return;n.dataset.k=k;
+ n.querySelectorAll("a").forEach(a=>{const on=a.dataset.s?"cap-"+a.dataset.s===c.id:!!s&&a.dataset.i===s.id;a.classList.toggle("on",on);if(on&&!n.classList.contains("busca")){const r=a.getBoundingClientRect(),q=n.getBoundingClientRect();if(q.height&&(r.top<q.top+50||r.bottom>q.bottom-10))n.scrollTop+=r.top-q.top-q.height*.35}});
+ const b=$("#indb span");if(b)b.textContent=n.querySelector(".ic.on span").textContent+(s?" · "+s.textContent:"")}
+addEventListener("scroll",marcaInd,{passive:true});
+/* busca en los títulos y en el texto, y deja a la vista solo las secciones donde aparece */
+let ixInd=null;
+function buscaInd(v){const n=$(".ind"),ws=norm(v).split(/\s+/).filter(w=>w.length>1);n.classList.toggle("busca",!!ws.length);
+ if(!ixInd||ixInd.n!==n){ixInd={n,m:{}};document.querySelectorAll(".cap").forEach(c=>{let k=c.id;for(const e of c.querySelectorAll("h2,h3.sec,h4,p,li,td,.acc-h,figcaption")){if(e.matches("h3.sec"))k=e.id;ixInd.m[k]=(ixInd.m[k]||"")+" "+norm(e.textContent)}})}
+ let hay=0;n.querySelectorAll(".ic").forEach(a=>{const ok=k=>ws.every(w=>(ixInd.m[k]||"").includes(w));let q=0;a.nextElementSibling.querySelectorAll("a").forEach(b=>{const s=!ws.length||ok(b.dataset.i);b.hidden=!s;if(s)q++});const t=!ws.length||q||ok("cap-"+a.dataset.s);a.hidden=!t;if(t)hay++});
+ n.querySelector(".nada").hidden=!!hay}
 function zoom(img){const o=document.createElement("div");o.className="zoom";o.innerHTML='<img src="'+img.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o)}
 
 
 const DRV={"03-2-4":["03.2.4 Audio - Preguntas frecuentes","12VlYbq8yBKBhnwYgt2eUT1_JcV8xvp1T0SWGLmN33Hg"],"00":["00 - Plan general del proyecto","1-qUUSk7HqoqfuR4eO72_6dgXATX-eDNSpVwaR7aAHSI"],"01":["01 - Introducción al Streaming Room","19tYhYY5CK-U9TOqC2cQ5W4ZtC215bNhfKbo2wtZyUJk"],"02":["02 - Formación por puestos","1p1_JK2yRVj9RhrmbZdJ40m_AA9O_KuFlt9u1Dr29ZVA"],"030":["03.0 Cómo empezar en cada puesto","1m7bqK5e2w9tIPuUSEo3XNqx2PFUSfI9BzGGhGriEQ0A"],"03i":["03.0 Biblioteca de programas (índice)","198PofCHKbg4fa_6c8KQym754GvO-_XUWJlG5KqN6iUU"],"031":["03.1 Programas de producción","1ZqvBdgCCi9a_4sphQXS-7PRjf7Pmy_EU78jri0UmJFs"],"03-1-1-0":["03.1.1-0 OBS Studio - Instalación","1v5X0vqDd1W0olguHUZzhUiBdbsroKOcCrZXK5SQ-eqU"],"03-1-1-1":["03.1.1-1 OBS Studio - Qué es y cómo funciona","1JzU-oZggRR1tVIjr5JGwe6pB8N5yF5DGy8tYD6omfW4"],"03-1-1-2":["03.1.1-2 OBS Studio - Configuración inicial","1KY51rA96yJLqTK3C8BYQrlGDE3JLPbZ3i7xFaq1FB9k"],"03-1-1-3":["03.1.1-3 OBS Studio - Escenas y fuentes","1vCBgcWgMbCZAGNtZdSAuJYJ8M44GSBUJ81Z9hzMdGtE"],"03-1-1-10":["03.1.1-10 OBS Studio - Filtros y propiedades","1I2mfbLPVq6Tm747AnnPUnGQJcHKNY7u6wultg83UMdA"],"03-1-1-11":["03.1.1-11 OBS Studio - Modo Estudio","1ua591Wt1J32FvLPg0t5sP5RrESv2MGv-uWK7iO9H_Dg"],"03-1-1-12":["03.1.1-12 OBS Studio - Transiciones automáticas","1bVuAoAoP0vqQ2Df4kqo1j0kv6BRlZ5gkVRGZtjjZ-cU"],"03-1-1-13":["03.1.1-13 OBS Studio - Agregar y configurar transiciones","13LF-BvIwE1VQmPv3uNI0oJjEmus86YyaKsUQwZgpmDQ"],"03-2-3":["03.2.3 - Diagrama de conexiones del audio","1UddZTY9RLLAVB0MXAzdB2JDBYkJuH56OHnNnXc8y_Ic"],"03-1-1-4":["03.1.1-4 OBS Studio - Audio y transiciones","1lLmaP5eg-aB8zdcdch3qgZFaDz3sB8payamGzW61Etc"],"03-1-1-5":["03.1.1-5 OBS Studio - Paneles y atajos","14syRoLEV2GXwQ14W-CZl8gqGCTHcF_D6g3yKw7IvYRM"],"03-1-1-6":["03.1.1-6 OBS Studio - Seguridad y copias de seguridad","1Wr3OJVVj820ZGLUI1jYKSBSnYRrd2An_6d4WqbE7BwI"],"03-1-1-7":["03.1.1-7 OBS Studio - Problemas comunes","1KwF7jwhFJg97VRTuqZEE_EVyaQO-kP8UTatpKBjW3m0"],"03-1-1-8":["03.1.1-8 OBS Studio - Multistream y rendimiento","16P7YGk0LnZFPhbkbzJPhty5HCmmNAzD87xAfVarau8c"],"03-1-1-9":["03.1.1-9 OBS Studio - Plugins","1puW_kIJf49-zg6VfRaXdwQXnBB9gge_BhuCwoKKxFck"],"03-1-3":["03.1.3 - Social Stream Ninja","1g8JoynjABBuu7qX48J1K7kVGgSQyBHOF80KMFpyT2rk"],"03-1-4":["03.1.4 Logi Tune - Las cámaras Logitech","1U8cq-xfUKzoCwB4D2EIYUG0AR788EmLmKEn5W2veMOI"],"03-1-5":["03.1.5 RustDesk - Control remoto","1xT2xCuBchBBB69_kDVWg9tANPRaWCdr_WuMk5PTsOb8"],"03-1-6":["03.1.6 Google Drive del streaming","1gU5NNrymfaZhzW83_ADGBuvjlug83CThIyVnnvRzf_A"],"03-1-7":["03.1.7 Redragon Stream Station","1PCczUrN5Bx6ZzkKAnEBgYlordXm0UTD85iE8aVmwvw8"],"03-2-1":["03.2.1 - VB-Audio Matrix","1gjj-1qJadIDgACgVl-8bXaz3rw7IhoGrzC6ccHGzn3M"],"03-2-2":["03.2.2 - SteelSeries Sonar y cadena de audio","1bhaAPmXdJbFlowk9yDxlqikzvcAKgjUtJc8NZ8VZ9bw"],"03-3-1":["03.3 Instagram y TikTok","1AZ5sSbBizpxKu4yKGpqlBu92LQTJPBvT57nwLesID5M"],"03-4-1-1":["03.4.1-1 GIMP - Qué es y por qué lo usamos","1XnsTM6liON0gvLT2g8vQk-Qp7Lp2R2hZiHH-ITNFZ6g"],"03-4-1-2":["03.4.1-2 GIMP - Instalación","12SiI7AbWIk68W7c9DuR3g1PG-NWx4bcaQ0rkyerCjGU"],"03-4-1-3":["03.4.1-3 GIMP - La interfaz","1dLr_3Z3tHrPEdYOViQ0meytXOlANWr7rXoKfqPcuoAU"],"03-4-1-4":["03.4.1-4 GIMP - Manejo básico","1LM09eJreDzCD8zDdRJdIkCeBTRX6V5W18dkb1u0ZCpg"],"03-4-1-5":["03.4.1-5 GIMP - Herramientas","1Dfrc-1xN_7g0ZH6BU2Mlj8Xhl_SQO6IWfZAE2glFpM8"],"03-4-1-6":["03.4.1-6 GIMP - Miniatura, primera parte","1v_QcG03yOj1Ja-YTXDwJInonFNDIvqRcQyQV-WZkUVI"],"03-4-1-7":["03.4.1-7 GIMP - Miniatura, segunda parte","1rmOrBo4hW4psoELkLzp9GWQFqd132IDe_c7O3aYOfF8"],"03-4-1-8":["03.4.1-8 GIMP - Problemas comunes","1Z9hqyO6PB9F4z93iQLPoVdAzWcgcoe5bdy66tbr25CE"],"03-4-2-1":["03.4.2-1 DaVinci Resolve - Descarga e instalación","1QfOt65KRy7vXOl5efgcofW_RRIu2Gv8RAAbeSPfxAZ0"],"03-5-1":["03.5.1 - Chat Limpio","1AzT9ZS18ivRH1-WUs2h-gSU9aP9R_LHKiD_N0Ugre1Y"],"03-5-2":["03.5.2 - Titulos en Vivo","1P-WeNc9kPe3Hoy0IBa_-nr2_zenxUm-3eS-W4j-vMYU"],"03-6":["03.6 Videos recomendados","1nixGBggmuFFY4FkRu68saNpC8ktt1kfVWchRFMaTHko"]};
 const dl=k=>{const d=DRV[k];return d?`<a class="guide" href="https://docs.google.com/document/d/${d[1]}/edit" target="_blank" rel="noopener"><b>${d[0]}</b><span class="st2">Abrir en Drive ↗</span></a>`:""};
-function matGrupo(t,items,vacio){return `<h3 class="t" style="font-size:clamp(22px,3.2vw,30px);margin:34px 0 12px">${t}</h3>${items.length?items.map(dl).join(""):`<p class="mut">${vacio}</p>`}`}
-function vMaterial(){
- const intro=["00","01","02","030","03i","031"];
- const porRol=r=>{const out=[];Object.values(PROGS).filter(p=>p.roles.includes(r)).forEach(p=>p.guias.forEach(g=>{const k=GSLUG[g];if(DRV[k]&&!out.includes(k))out.push(k)}));return out.sort()};
- const todas=Object.keys(DRV).filter(k=>/^03-/.test(k)).sort((a,b)=>DRV[a][0].localeCompare(DRV[b][0],"es",{numeric:true}));
- return `<h2 class="t" style="font-size:clamp(30px,5vw,46px);margin-top:46px">Todo el <span class="grad">material</span></h2><p class="lead">Los documentos del Drive del proyecto, ordenados por tema. Cada uno abre directamente el Google Doc.</p>`
-  +matGrupo("Material de introducción",intro)
-  +matGrupo("Manuales de roles",[],"Todavía no hay manuales de roles en el Drive. Cuando se carguen, van a aparecer acá.")
-  +Object.entries(ROLES).map(([k,r])=>matGrupo("Material de "+r.n.toLowerCase(),porRol(k),"Todavía no hay guías para este puesto.")).join("")
-  +matGrupo("Material de guías",todas);
-}
+function vMaterial(){return `<h2 class="t" style="font-size:clamp(30px,5vw,46px);margin-top:46px">Todo el <span class="grad">material</span></h2><p class="lead">Una guía por tema, sin repetir. Al lado de cada una figuran los puestos que la usan.</p>`
+ +DOCS.map(d=>`<a class="guide" href="#guia/${d.id}" style="flex-wrap:wrap"><b style="flex:1;min-width:200px">${d.t}</b><span class="pills">${d.roles.length===4?'<span class="pill">Todos los puestos</span>':pills(d.roles)}</span></a>`).join("")
+ +`<h3 class="t" style="font-size:clamp(22px,3.2vw,30px);margin:34px 0 12px">Interno del equipo</h3>${dl("00")}`}
 function vDocentes(){return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px"><span class="kicker">Docentes</span><h1 class="t">Acceso para <span class="grad">docentes</span></h1><p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p><div class="card" style="margin-top:20px"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#9fd0ff">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.</p></div>${vMaterial()}</div></div>`}
 
 /* ================= ANIMACIONES DE SCROLL ================= */
@@ -630,7 +680,8 @@ addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onS
 /* ================= RUTAS ================= */
 async function route(keep){
  const [a,b,c,d]=(location.hash.slice(1)||"").split("/");
- let h="",n=a||"";
+ if(a==="guia"){const D=docDe(b),L=$("#app .libro");if(D&&L&&L.dataset.doc===D.id&&L.dataset.ctx===(c&&ROLES[c]?"/"+c:"")){irA(D.id===b?D.c[0][0]:b,d);return}}
+ const pide=location.hash;let h="",n=a||"";
  if(!a)h=vInicio();
  else if(a==="proyecto")h=vProyecto();
  else if(a==="puestos")h=vPuestos();
@@ -642,6 +693,7 @@ async function route(keep){
  else if(a==="creditos"){h=vCreditos();n=""}
  else if(a==="docentes"){h=vDocentes();n="docentes"}
  else h=vInicio();
+ if(location.hash!==pide)return; /* ya tocaron otra cosa mientras cargaba */
  $("#app").innerHTML=h;nav(n);
  const h1=$("#app h1");document.title=(a&&h1?h1.textContent.trim()+" · ":"")+"Streaming Room T3";
  document.querySelectorAll("#app .acc-h").forEach(b=>b.setAttribute("aria-expanded",b.parentElement.classList.contains("open")));
@@ -649,7 +701,7 @@ async function route(keep){
  $("#back").style.display=a?"block":"none";
  if(!keep)window.scrollTo(0,0);
  setupFx();onScroll();startRot();
- if(a==="guia"&&d)setTimeout(()=>openSec(d),150);
+ if(a==="guia"&&docDe(b))irA(docDe(b).id===b?docDe(b).c[0][0]:b,d);
 }
 addEventListener("hashchange",()=>{if($("#so").classList.contains("on"))closeS();route()});route();
 </script>
