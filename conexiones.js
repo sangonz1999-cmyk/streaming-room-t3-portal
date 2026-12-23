@@ -350,10 +350,18 @@ function vuela(a,b){if(CEL||quieto||via.ya||!a||!b)return;const i=$("img",b),r=a
 let vivos=[],cada=[]; /* vivos: en cada latido · cada: en cada cuadro */
 const HAY=new Map(); /* control → función que lo repinta */
 function cambia(){HAY.forEach(f=>f());ajusta();revisa()}
+/* el ajuste normal de un control es el del arranque: se lee sobre un estado nuevo */
+const normal=lee=>{const s=S;S=nuevoEstado();const v=lee();S=s;return v};
+let FUERA=[]; /* de cada control del panel: ¿está corrido de su ajuste normal? */
 function control(cls,img,x,y,w,nom,lee,pone,pint,alto){
  const b=document.createElement("div");b.className="ctl "+cls;b.tabIndex=0;b.setAttribute("role","slider");b.setAttribute("aria-label",nom);b.setAttribute("aria-valuemin",0);b.setAttribute("aria-valuemax",100);
  b.style.cssText=`left:${x}%;top:${y}%;width:${w}%`;if(img)b.innerHTML=`<img src="${IM(img)}" alt="" draggable="false">`;
  const rep=()=>{const v=lee();b.style.setProperty("--v",v.toFixed(3));b.setAttribute("aria-valuenow",Math.round(v*100));pint(b,v)};rep();HAY.set(b,rep);
+ /* la marca verde del ajuste normal. En las fallas no va, porque daría la respuesta */
+ if(modo!=="fal"){const nor=normal(lee),m=document.createElement("i"),fu=()=>Math.abs(lee()-nor)>.015;m.className="nor";
+  if(alto){m.className="nor pa";m.style.cssText=`left:${x}%;width:${w}%`;pint(m,nor);queueMicrotask(()=>b.before(m))}
+  else{const g=/hu/.test(cls)?280:/kn/.test(cls)?300:270;m.style.transform=`rotate(${nor*g-g/2}deg)`;b.append(m)}
+  FUERA.push(fu);HAY.set(m,()=>m.classList.toggle("si",fu()));b.addEventListener("dblclick",()=>{pone(nor);cambia()})}
  const da=v=>{pone(lim(v));cambia()};let q=null;
  b.addEventListener("pointerdown",e=>{q=[e.clientX,e.clientY,lee()];b.setPointerCapture(e.pointerId);b.closest(".nuevo")?.classList.remove("nuevo");e.preventDefault();b.focus({preventScroll:true})});
  b.addEventListener("pointermove",e=>{if(q)da(q[2]+((q[1]-e.clientY)+(alto?0:e.clientX-q[0]))/(alto?alto(b):130))});
@@ -361,6 +369,11 @@ function control(cls,img,x,y,w,nom,lee,pone,pint,alto){
  b.addEventListener("keydown",e=>{const d={ArrowUp:.04,ArrowRight:.04,ArrowDown:-.04,ArrowLeft:-.04,Home:-1,End:1}[e.key];if(d){e.preventDefault();da(lee()+d)}});
  return b}
 const perilla=(f,img,x,y,w,nom,lee,pone,base)=>f.append(control("per val",img,x,y,w,nom,lee,pone,(b,v)=>b.firstChild.style.transform=`rotate(${v*270-135-base}deg)`));
+/* debajo de la foto: qué es la marca verde y el botón para volver todo a su lugar */
+function vuelta0(r){const d=$(".mesa~.dice",r);if(!FUERA.length||!d)return;
+ const e=document.createElement("div");e.className="norm";e.innerHTML=`<p><i></i><span></span></p><button class="bot g">Volver al ajuste normal</button>`;d.after(e);const b=$("button",e),t=$("span",e);
+ b.onclick=()=>{const {us,usb,dm,nc,eng,cx,charla}=S;S=Object.assign(nuevoEstado(),{us,usb,dm,nc,eng,cx,charla});const f=$(".mesa",r);f.classList.add("vuelve");setTimeout(()=>f.classList.remove("vuelve"),400);cambia()};
+ HAY.set(e,()=>{const n=FUERA.filter(f=>f()).length;b.disabled=!n;t.textContent=n?(n===1?"Hay un control corrido":`Hay ${n} controles corridos`)+". La marca verde muestra dónde va"+(n>1?" cada uno.":"."):"Todo está en su ajuste normal, donde indica la marca verde."});HAY.get(e)()}
 /* perillas de la Focusrite: la foto está en perspectiva, así que la perilla queda quieta y gira solo su raya blanca.
    Medidas sobre la foto de 2598x837: [centro x, centro y, radio x, radio y] de la tapa y [dx, dy] hasta la base del cilindro */
 const AROS=[[520,262,222,194],[1240,262,232,194]];
@@ -402,6 +415,24 @@ function tablero(f,oye){
     oye(k==="aux"||k==="as"?"aux":k==="ph"?"fon":OIDO==="aux"&&!["gain","hi","mid","lo"].includes(k)?"main":OIDO)}},(b,v)=>b.firstChild.style.transform=`rotate(${v*300-150}deg)`);f.append(c)};
  for(const k in PK)PK[k].forEach((c,i)=>una(k,i,c,()=>S.k[k][i],v=>S.k[k][i]=v));
  for(const k in PG)una(k,null,PG[k],()=>S[k],v=>S[k]=v)}
+/* las 20 perillas del mixer del sonidista: centro de cada una en la foto de 1752x1816 */
+const UK={gain:[[238,791],[529,793],[819,795]],pan:[[385,793],[676,793],[820,1323]],hi:[[238,970],[528,970],[820,973]],mid:[[238,1147],[529,1148]],lo:[[241,1323],[529,1323],[820,1146]],fx:[[243,1497],[530,1497],[818,1498]]},UG={pa:[1127,1419],le:[1128,1562],uf:[1312,1561]};
+const UN={gain:["GAIN","r"],pan:["PAN","b"],hi:["HIGH","v"],mid:["MID","v"],lo:["LOW","v"],fx:["AUX/FX","n"],pa:["PARAMETER","n"],le:["LEVEL del FX","n"],uf:["PHONES","r"]};
+function cuentaU([k,i],v){
+ const p=Math.round(v*10),db=Math.round((v-.5)*30),N=UN[k][0]+(i==null?"":[" del sonidista"," del canal 2"," del canal 3/4"][i]);
+ if(i&&!S.us[i])return ["En el "+["","2","3/4"][i]+" no hay nada sonando. Poné la música de prueba y movela otra vez.",""];
+ switch(k){
+  case"gain":return v>.74?[N+": muy alta. Se prende PEAK y el sonido se rompe.","mal"]:v<.2?[N+": muy baja, casi no entra.","mal"]:[N+": "+(v>.54?"entra más fuerte.":v<.46?"entra más bajito.":"en su punto."),"bien"];
+  case"pan":return Math.abs(v-.5)<.04?[N+": al medio, se escucha en los dos oídos.","bien"]:[N+": "+(v<.03?"todo a la izquierda.":v>.97?"todo a la derecha.":v<.5?"más a la izquierda.":"más a la derecha."),""];
+  case"hi":case"mid":case"lo":{const q={hi:"agudos",mid:"medios",lo:"graves"}[k];return [N+": "+(db?(db>0?"+":"")+db+" dB, "+(db>0?"más ":"menos ")+q+".":"al medio, no cambia nada."),db?"":"bien"]}
+  case"fx":return v<.03?[N+": en cero, sin efecto.","bien"]:OIDO==="uaux"?[N+": "+p+" de 10 en la salida AUX.",""]:S.le<.03?["Hay AUX/FX abierto, pero el LEVEL del FX está en cero: no se escucha el efecto.",""]:[N+": efecto en "+p+" de 10.",""];
+  case"uf":return v<.03?["PHONES: en cero. Los auriculares del mixer quedan mudos, pero al vivo sale igual.",""]:["PHONES: volumen de los auriculares del mixer, "+p+" de 10. No cambia lo que va al vivo.",""]}
+ return [(k==="pa"?"PARAMETER: el efecto "+(v<.1?"se corta enseguida.":v>.7?"dura mucho.":"dura un poco."):v<.03?"LEVEL del FX: en cero, no hay efecto en ningún canal.":"LEVEL del FX: volumen del efecto, "+p+" de 10.")+(S.u.fx.some(x=>x>.03)?"":" Abrí el AUX/FX de algún canal para escucharlo."),""]}
+function tableroU(f,oye){
+ const una=(k,i,[x,y],lee,pone)=>f.append(control("per val kn hu","perno-"+UN[k][1],x/17.52,y/18.16,4.11,UN[k][0]+(i==null?"":[" del canal 1"," del canal 2"," del canal 3/4"][i]),lee,v=>{
+   pone(v);S.ult=[k,i];if(modo!=="fal")oye(k==="uf"?"ufon":OIDO==="aire"||OIDO==="uaux"&&(i==null||k==="pan")?"umain":OIDO)},(b,v)=>b.firstChild.style.transform=`rotate(${v*280-140}deg)`));
+ for(const k in UK)UK[k].forEach((c,i)=>una(k,i,c,()=>S.u[k][i],v=>S.u[k][i]=v));
+ for(const k in UG)una(k,null,UG[k],()=>S[k],v=>S[k]=v)}
 const des=(f,img,x,nom,lee,pone)=>f.append(control("fad",img,x/10.35,50,3.5,nom,lee,v=>{S.ult=null;pone(v)},(b,v)=>b.style.top=(641-189*v)/7.31+"%",b=>b.parentNode.clientHeight*189/731));
 const led=(f,x,y,c,fn)=>{const i=document.createElement("i");i.className="led";i.style.cssText=`left:${x}%;top:${y}%;--c:${c}`;f.append(i);vivos.push(()=>i.style.opacity=fn()?1:0)};
 /* el borde de color sobre una parte de la foto. fn: de quién es la voz que entra ahí, o -1 */
@@ -440,18 +471,18 @@ mixer:{t:"Mixer",pf:0,n:"Mixer de los locutores",f:"mixer-m",c:"Junta los cinco 
  h:`<p>Junta las cinco voces en una sola señal. Cada palanca blanca es el volumen de un locutor y la roja, el de todos juntos. Las perillas también andan: girá una y escuchá qué cambia.</p><div class="mesa nuevo ancha"><div class="foto"><img src="${IM("mixer")}" alt="Mixer de siete canales"></div></div><p class="nota desl">Deslizá la foto hacia el costado para ver todo el mixer.</p><div class="dice"></div><div class="salidas" role="group" aria-label="Qué salida del mixer escuchar">${[["main","MAIN, lo que va al vivo"],["fon","PHONES"],["aux","AUX"]].map(([k,t])=>`<button class="bot g" data-o="${k}">${t}</button>`).join("")}</div><button class="bot g" id="mus67"></button>`+barras([...Lo.map((x,i)=>[`<em class="pt" style="--t:${TV[i]}"></em>`+x]),["Canal 6/7"],["Sale por MAIN"],["Sale por PHONES"],["Sale por AUX"]])+`<p class="nota">En la sala no hay nada enchufado en AUX ni en el 6/7: acá podés probarlos igual.</p>`,
  i(r){const f=$(".foto",r);
   COL.forEach((c,i)=>tira(f,c,COLY,1035,731,()=>OI.mixer.q===i?i:-1,()=>OI.mixer.v[i]));
-  [69,191,312.4,434.5,558].forEach((x,i)=>{des(f,"fader",x,"Volumen del locutor "+(i+1),()=>S.fad[i],v=>S.fad[i]=v);led(f,[115,236,358,481,605][i]/10.35,654/7.31,"#ff4338",()=>OI.mixer.v[i]*capta(i)>1.05)});des(f,"fader",680.6,"Volumen del canal 6/7",()=>S.f6,v=>S.f6=v);led(f,728/10.35,659/7.31,"#ff4338",()=>S.usb&&OI.mixer.mus*gan(S.k.gain[5])>1.05);
+  [69,191,312.4,434.5,558].forEach((x,i)=>{des(f,"fader",x,"Volumen del locutor "+(i+1),()=>S.fad[i],v=>S.fad[i]=v);led(f,[115,236,358,481,605][i]/10.35,654/7.31,"#ff4338",()=>OI.mixer.v[i]*capta(i)>1.05)});des(f,"fader",680.6,"Volumen del canal 6/7",()=>S.f6,v=>S.f6=v);led(f,728/10.35,659/7.31,"#ff4338",()=>S.usb&&VIVO.mus*gan(S.k.gain[5])>1.05);
   des(f,"fader-r",805,"Volumen de todos",()=>S.main,v=>S.main=v);
-  const t=()=>Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)),usb()*OI.mixer.mus);
+  const t=()=>Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)),usb()*VIVO.mus);
   /* el medidor tiene una columna por lado: PAN las separa */
-  const lado=d=>Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)*Math.min(1,2*(d?S.k.pan[i]:1-S.k.pan[i]))),usb()*OI.mixer.mus*Math.min(1,2*(d?S.k.pan[5]:1-S.k.pan[5])));
+  const lado=d=>Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)*Math.min(1,2*(d?S.k.pan[i]:1-S.k.pan[i]))),usb()*VIVO.mus*Math.min(1,2*(d?S.k.pan[5]:1-S.k.pan[5])));
   const oye=o=>{if(o!==OIDO){OIDO=o;HAY.get("oy")?.()}$$("[data-o]",r).forEach(b=>{b.classList.toggle("on",b.dataset.o===OIDO);b.setAttribute("aria-pressed",b.dataset.o===OIDO)})};
   tablero(f,oye);const sa=$(".salidas",r),mb=$("#mus67",r);sa.hidden=modo==="fal";
   $$("[data-o]",r).forEach(b=>b.onclick=()=>{S.ult=null;oye(b.dataset.o);cambia()});mb.onclick=()=>{S.usb=+!S.usb;S.ult=null;if(S.usb&&OIDO==="aux"&&modo!=="fal")oye("main");cambia()};
   HAY.set(mb,()=>{mb.textContent=S.usb?"Sacar la música del 6/7":"Poner música de prueba en el 6/7";mb.classList.toggle("on",!!S.usb)});HAY.get(mb)();if(modo!=="fal")oye("main");
   for(const [x,d] of [[838,0],[893,1]])[[378,.12,"#35e07a"],[363,.3,"#35e07a"],[347,.5,"#35e07a"],[331,.85,"#ffd23d"],[316,1.05,"#ff4338"]].forEach(([y,u,c])=>led(f,x/10.35,y/7.31,c,()=>lado(d)>u));
-  mueve(r,[...Lo.map((_,i)=>["",()=>OI.mixer.v[i]*capta(i)*fader(S.fad[i])*.75]),["",()=>S.usb*OI.mixer.mus*gan(S.k.gain[5])*fader(S.f6)*.75],["",()=>t()*.75],...["fon","aux"].map(q=>["",()=>{const n=nivel(mezcla(q),OI.mixer);return Math.max(n.voz,n.mus)*.75}])]);
-  dice(r,()=>{if(S.ult){const [k,i]=S.ult;return cuenta(S.ult,i==null?S[k]:S.k[k][i])}const b=S.fad.findIndex(v=>v<.12),a=S.fad.findIndex(v=>v>.9);return S.main<.12?["Con la palanca roja abajo no se escucha a nadie de la mesa.","mal"]:b>=0?[`Al locutor ${b+1} no se lo escucha: su palanca está abajo.`,"mal"]:S.main>.92?["Todo junto está muy fuerte y puede saturar.","mal"]:a>=0?[`El locutor ${a+1} tapa a los demás.`,"mal"]:["Todos se escuchan parejos.","bien"]})}},
+  mueve(r,[...Lo.map((_,i)=>["",()=>OI.mixer.v[i]*capta(i)*fader(S.fad[i])*.75]),["",()=>S.usb*VIVO.mus*gan(S.k.gain[5])*fader(S.f6)*.75],["",()=>t()*.75],...["fon","aux"].map(q=>["",()=>{const n=nivel(mezcla(q),{...OI.mixer,mus:VIVO.mus});return Math.max(n.voz,n.mus)*.75}])]);
+  dice(r,()=>{if(S.ult){const [k,i]=S.ult;return cuenta(S.ult,i==null?S[k]:S.k[k][i])}const b=S.fad.findIndex(v=>v<.12),a=S.fad.findIndex(v=>v>.9);return S.main<.12?["Con la palanca roja abajo no se escucha a nadie de la mesa.","mal"]:b>=0?[`Al locutor ${b+1} no se lo escucha: su palanca está abajo.`,"mal"]:S.main>.92?["Todo junto está muy fuerte y puede saturar.","mal"]:a>=0?[`El locutor ${a+1} tapa a los demás.`,"mal"]:S.main<.55?["Todos se escuchan bajito: la palanca roja está baja.","mal"]:S.fad.some(v=>v<.55)?[`Al locutor ${S.fad.findIndex(v=>v<.55)+1} se lo escucha más bajito que a los demás.`,"mal"]:["Todos se escuchan parejos.","bien"]})}},
 placa:{t:"Focusrite",pf:0,n:"Focusrite",f:"placa",c:"La interfaz de audio",e:["placa","mixer","mc4u","amp0","pc"],s:["placa"],co:["mix","n2","usb","ida"],o:0,
  h:`<p>Convierte el sonido de los equipos en algo que la PC entiende, y hace el camino de vuelta hacia los auriculares. La entrada 1 es el mixer de los locutores y la 2, el del sonidista.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("placa-p")}" alt="Interfaz de audio Focusrite de dos entradas"></div></div><div class="dice"></div>`+barras([["Entrada 1"],["Entrada 2"],["A los auriculares"]])+`<h3>El botón directo</h3><p>Pasa el micrófono derecho a los auriculares, sin dar la vuelta por la PC. Sirve para saber si una falla está en los equipos o en los programas.</p><button class="bot" id="dm"></button><button class="bot g" id="eng"></button><p class="nota" id="dmt"></p>`,
  i(r){const f=$(".foto",r);ENT.forEach((c,i)=>tira(f,c,ENTY,866,279,()=>entra(i),()=>nEntra(i)));aros(f);
@@ -469,12 +500,21 @@ amps:{t:"Auriculares y amplificador",pf:0,n:"Amplificador y auriculares",f:"amp5
   mueve(r,Lo.map((_,i)=>["",()=>suma(mezcla(i),OI.amp0)]));
   dice(r,()=>{const n=S.amp.findIndex(v=>v<.08);return n>=0?[`El locutor ${n+1} no escucha nada, y los demás siguen igual.`,"mal"]:["Cada uno se escucha a sí mismo y a los demás.","bien"]})}},
 prod:{t:"Mixer del sonidista",pf:0,n:"Micrófono y mixer del sonidista",f:"hugel-m",c:"Para cuando el sonidista habla al aire",e:["mc4u","mprod","placa"],s:["mc4u","mprod"],co:["n1","n2"],o:"aire",
- h:`<p>El sonidista tiene su mixer aparte. Así ajusta su volumen sin tocar el de los locutores, y entra por la segunda entrada de la Focusrite. Mové la palanca del canal 1 y la roja, que es la general.</p><div class="mesa nuevo"><div class="foto" style="max-width:380px"><img src="${IM("hugel")}" alt="Mixer Hügel MQ04 de cuatro canales"></div></div><div class="dice"></div>`+barras([["Sonidista"],["Locutores"]]),
- i(r){if(modo==="ver")VIVO.pref=5;const f=$(".foto",r),pal=(img,x,w,nom,lee,pone)=>f.append(control("fad",img,x/13,50,w,nom,lee,pone,(b,v)=>b.style.top=(1142-356*v)/13.47+"%",b=>b.parentNode.clientHeight*356/1347));
-  pal("hugel-f",290,5.85,"Volumen del sonidista, canal 1",()=>S.mc,v=>S.mc=v);pal("hugel-fr",1119,5.7,"Volumen general del mixer",()=>S.mm,v=>S.mm=v);
-  led(f,160/13,1197/13.47,"#ff4338",()=>OI.placa.p*prod()>1.05);
-  mueve(r,[["",()=>OI.placa.p*prod()*.75],["",()=>Math.max(...OI.placa.v.map((v,i)=>v*voz(i)))*.75]]);
-  dice(r,()=>S.mc<.12||S.mm<.12?[S.mm<.12?"La palanca roja está abajo: de este mixer no sale nada.":"El sonidista no sale al aire. Los locutores siguen igual.","mal"]:S.mc>.92||S.mm>.92?["El sonidista suena más fuerte que la mesa.","mal"]:["El sonidista se escucha parejo con la mesa.","bien"])}},
+ h:`<p>El sonidista tiene su mixer aparte. Así ajusta su volumen sin tocar el de los locutores, y entra por la segunda entrada de la Focusrite. Su micrófono va en el canal 1 y la palanca roja es la general. Las perillas también andan: girá una y escuchá qué cambia.</p><div class="mesa nuevo ancha hu"><div class="foto"><img src="${IM("hugel")}" alt="Mixer Hügel MQ04 de cuatro canales"></div></div><p class="nota desl">Deslizá la foto hacia el costado para ver todo el mixer.</p><div class="dice"></div><div class="salidas" role="group" aria-label="Qué escuchar">${[["umain","MAIN"],["ufon","PHONES"],["uaux","AUX"],["aire","El vivo, con la mesa"]].map(([k,t])=>`<button class="bot g" data-o="${k}">${t}</button>`).join("")}</div><div class="salidas">${[1,2].map(i=>`<button class="bot g" data-m="${i}"></button>`).join("")}</div>`+barras([["Sonidista"],["Canal 2"],["Canal 3/4"],["Sale por MAIN"],["Sale por PHONES"],["Sale por AUX"],["Locutores, al vivo"]])+`<p class="nota">La música en el 2 y en el 3/4 es solo para probar. De los 16 efectos que trae, acá suena un eco.</p>`,
+ i(r){const f=$(".foto",r),A=OI.placa,mu=()=>VIVO.mus,en=i=>(i?S.us[i]*mu():A.p)*gan(S.u.gain[i]);
+  const pal=(img,x,w,nom,lee,pone)=>f.append(control("fad",img,x/13,50,w,nom,lee,v=>{S.ult=null;pone(v)},(b,v)=>b.style.top=(1142-356*v)/13.47+"%",b=>b.parentNode.clientHeight*356/1347));
+  pal("hugel-f",290,5.85,"Volumen del sonidista, canal 1",()=>S.mc,v=>S.mc=v);pal("hugel-f",505,5.85,"Volumen del canal 2",()=>S.m2,v=>S.m2=v);pal("hugel-f",726,5.85,"Volumen del canal 3/4",()=>S.m3,v=>S.m3=v);pal("hugel-fr",1119,5.7,"Volumen general del mixer",()=>S.mm,v=>S.mm=v);
+  [213,499,786].forEach((x,i)=>led(f,x/17.52,1612/18.16,"#ff4338",()=>en(i)>1.05));
+  const lado=d=>Math.max(...[0,1,2].map(i=>(i?mu():A.p)*suyo(i)*Math.min(1,2*(d?S.u.pan[i]:1-S.u.pan[i]))))*fader(S.mm);
+  for(const [x,d] of [[1255,0],[1370,1]])[[1464,.12,"#35e07a"],[1424,.3,"#35e07a"],[1384,.5,"#35e07a"],[1344,.85,"#ffd23d"],[1304,1.05,"#ff4338"]].forEach(([y,u,c])=>led(f,x/17.52,y/18.16,c,()=>lado(d)>u));
+  const oye=o=>{if(o!==OIDO){OIDO=o;HAY.get("oy")?.()}if(modo!=="fal"){const v=o==="aire";VIVO.fijo=v?null:5;VIVO.pref=v?5:null}$$("[data-o]",r).forEach(b=>{b.classList.toggle("on",b.dataset.o===OIDO);b.setAttribute("aria-pressed",b.dataset.o===OIDO)})};
+  tableroU(f,oye);$(".salidas",r).hidden=modo==="fal";
+  $$("[data-o]",r).forEach(b=>b.onclick=()=>{S.ult=null;oye(b.dataset.o);cambia()});
+  $$("[data-m]",r).forEach(b=>{const i=+b.dataset.m;b.onclick=()=>{S.us[i]=+!S.us[i];S.ult=null;if(S.us[i]&&OIDO==="uaux"&&modo!=="fal")oye("umain");cambia()};
+   HAY.set(b,()=>{b.textContent=(S.us[i]?"Sacar la música del ":"Poner música en el ")+["","2","3/4"][i];b.classList.toggle("on",!!S.us[i])});HAY.get(b)()});
+  if(modo!=="fal")oye("umain");
+  mueve(r,[...[0,1,2].map(i=>["",()=>(i?mu():A.p)*suyo(i)*.75]),...["umain","ufon","uaux"].map(q=>["",()=>{const n=nivel(mezcla(q),{...A,mus:mu()});return Math.max(n.voz,n.mus)*.75}]),["",()=>Math.max(...A.v.map((v,i)=>v*voz(i)))*.75]]);
+  dice(r,()=>{if(S.ult){const [k,i]=S.ult;return cuentaU(S.ult,i==null?S[k]:S.u[k][i])}return S.mc<.12||S.mm<.12?[S.mm<.12?"La palanca roja está abajo: de este mixer no sale nada.":"El sonidista no sale al aire. Los locutores siguen igual.","mal"]:S.mc>.92||S.mm>.92?["El sonidista suena más fuerte que la mesa.","mal"]:suyo(0)*fader(S.mm)<.6?["El sonidista se escucha más bajito que la mesa.","mal"]:["El sonidista se escucha parejo con la mesa.","bien"]})}},
 pc:{t:"PC del stream",pf:1,n:"PC del stream",f:"pc",c:"Matrix, Sonar y OBS",e:["pc","placa","mcha","aprod","lap"],s:["pc"],co:["usb","az1","az2","w1","w2","aire"],o:"aire",
  h:`<p>Recibe todo el sonido, lo reparte, limpia la voz y la manda al vivo.</p><div class="cad"><div><img src="${IM("placa")}" alt="">Focusrite</div><u></u><div><img src="img/matrix.png" alt="">Matrix</div><u></u><div><img src="img/sonar.png" alt="" style="filter:invert(1)">Sonar</div><u></u><div><img src="img/obs.png" alt="">OBS</div></div>
  <h3>Sonar limpia la voz</h3><canvas class="onda" id="onda"></canvas><button class="bot" id="nc" style="margin-top:12px"></button><p class="nota" id="nct"></p>
@@ -505,7 +545,7 @@ lap:{t:"Notebook del sonidista",pf:1,n:"Notebook del sonidista",f:"lap",c:"Efect
   $$(".oye div",r).forEach(d=>{const q=d.dataset.q;vivos.push(()=>{const o=nivel(mezcla(q==="0"?0:q),OI[q]).efe>.06,t=o?"Lo escucha"+(q==="0"?"n":""):"En silencio",s=$("small",d);d.classList.toggle("si",o);if(s.textContent!==t)s.textContent=t})})}}
 };
 const ORD=["mics","mixer","placa","amps","prod","pc","charla","aurip","lap"];
-const OYE={aire:"lo que sale al aire",main:"la salida MAIN del mixer",fon:"los auriculares del mixer (PHONES)",aux:"la salida AUX del mixer",0:"los auriculares de un locutor",prod:"los auriculares del productor",son:"los auriculares del sonidista"};
+const OYE={aire:"lo que sale al aire",main:"la salida MAIN del mixer",fon:"los auriculares del mixer (PHONES)",aux:"la salida AUX del mixer",umain:"la salida MAIN del mixer del sonidista",ufon:"los auriculares del mixer del sonidista (PHONES)",uaux:"la salida AUX del mixer del sonidista",0:"los auriculares de un locutor",prod:"los auriculares del productor",son:"los auriculares del sonidista"};
 
 /* ---------- dibujos en vivo: el locutor que se acerca y la onda de Sonar ---------- */
 const lienzo=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
@@ -667,7 +707,7 @@ function abre(g,de,id){
  HAY.set("oy",()=>$("#oy",pan).textContent=AU&&AU.on?"Estás escuchando "+OYE[OIDO]+".":"");HAY.get("oy")();
  if(de)vuela(de,$(".pf,.foto",pan));
  {const k={placa:"placa",mixer:"mixer",prod:"mc4u",amps:"amp0"}[g],f=k&&$(".foto",pan),a=k&&AY[AYID[k]];if(f)$("img",f).insertAdjacentHTML("afterend",enchufes(k,a.W,a.H))}
- e.i(pan);if(AY[g])$$(".foto",pan).forEach(f=>ayudita(f,AY[g]));
+ FUERA=[];e.i(pan);if(!fal)vuelta0(pan);if(AY[g])$$(".foto",pan).forEach(f=>ayudita(f,AY[g]));
  ajusta();if(fal){luz(e.e,e.co);marca(e.s);mira(e.e,56);cartel()}else $("#ocu").focus({preventScroll:true})}
 
 /* ---------- el camino completo de cada equipo ---------- */
@@ -792,7 +832,7 @@ function niveles(t){
  V.forEach((v,i)=>HV[i][j]=v);HV[5][j]=VIVO.p;HV[6][j]=VIVO.efe;HV[7][j]=VIVO.win;HV[8][j]=VIVO.cha;HV[9][j]=VIVO.mus;AQ[j]=VIVO.quien;escucha();
  const W=OI.placa,b=Math.max(...W.v.map((v,i)=>v*voz(i))),R=S.eng?OI.ida:OI.dir,ai=mezcla("aire"),n=nivel(ai,OI.pc);
  for(let i=0;i<5;i++){FN["v"+i]=V[i]*boca(S.dist[i]);FN["o"+i]=suma(mezcla(i),OI.amp0)}
- FN.mix=Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)));FN.n1=VIVO.p;FN.n2=OI.mc4u.p*fader(S.mc)*fader(S.mm);FN.usb=Math.max(b,W.p*prod());
+ FN.mix=Math.max(...OI.mixer.v.map((v,i)=>v*mesa(i)));FN.n1=VIVO.p;FN.n2=OI.mc4u.p*suyo(0)*fader(S.mm);FN.usb=Math.max(b,W.p*prod());
  const vuelta=w=>S.mon<.03?0:Math.max(S.eng||S.dm?Math.max(...w.v.map((v,i)=>v*voz(i)),w.p*prod()):0,S.eng?Math.max(S.cx[2][0]*w.mus*.62,S.cx[3][0]*w.efe,S.cx[1][0]*w.cha,S.cx[5][0]*w.win):0);
  FN.ida=vuelta(R);
  FN.az1=VIVO.cha;FN.az2=suma(mezcla("prod"),OI.pc);const so=mezcla("son");FN.w1=suma(so,OI.pc);FN.as=suma(so,OI.notebook);FN.w2=VIVO.efe;

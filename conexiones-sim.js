@@ -8,6 +8,8 @@ const nuevoEstado=()=>({
  mc:CERO,mm:CERO,nc:1,charla:0,
  /* las perillas del mixer de los locutores: una por canal (el último es el 6/7) y las generales */
  k:{gain:Array(6).fill(.5),pan:Array(6).fill(.5),hi:Array(6).fill(.5),mid:Array(6).fill(.5),lo:Array(6).fill(.5),aux:Array(6).fill(0),eff:Array(6).fill(0)},
+ /* y las del mixer del sonidista: canales 1, 2 y 3/4 (el 3/4 no tiene MID) */
+ u:{gain:[.5,.5,.5],pan:[.5,.5,.5],hi:[.5,.5,.5],mid:[.5,.5,.5],lo:[.5,.5,.5],fx:[0,0,0]},pa:.4,le:.6,uf:.6,m2:CERO,m3:CERO,us:[1,0,0],
  dl:.4,rp:.4,ph:.6,as:.6,es:.6,f6:CERO,usb:0,ult:null,
  eng:1, /* motor de Matrix: se reinicia con Restart Audio Engine */
  /* los cruces de Matrix. Filas: voces, micrófono del productor, música, efectos, OBS y Windows · columnas: locutores, OBS (el público), productor y sonidista */
@@ -24,23 +26,27 @@ const usb=()=>S.usb?gan(S.k.gain[5])*fader(S.f6)*fader(S.main):0; /* lo que suen
 const eq=v=>(v-.5)*30;
 const mesa=i=>capta(i)*fader(S.fad[i])*fader(S.main); /* lo que sale del mixer */
 const voz=i=>mesa(i)*peri(S.g1,.5);
-const prod=()=>fader(S.mc)*fader(S.mm)*peri(S.g2,.5); /* el sonidista */
+/* el mixer del sonidista, canal por canal: 0 es su micrófono, 1 y 2 la música de prueba */
+const suyo=i=>S.us[i]*gan(S.u.gain[i])*fader([S.mc,S.m2,S.m3][i]);
+const prod=()=>suyo(0)*fader(S.mm)*peri(S.g2,.5); /* el sonidista */
 const roto=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6;
-/* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (locutor) o una salida del mixer: "main", "fon", "aux" */
+/* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (locutor) o una salida del mixer: "main", "fon", "aux" (con u adelante, las del mixer del sonidista) */
 function mezcla(q){
- const z={voz:[0,0,0,0,0],prod:0,usb:0,mus:0,efe:0,cha:0,win:0,sop:0},V=[0,1,2,3,4].map(voz),ub=usb()*peri(S.g1,.5);
+ const z={voz:[0,0,0,0,0],prod:0,usb:0,mus:0,efe:0,cha:0,win:0,sop:0,m:[0,0]},V=[0,1,2,3,4].map(voz),ub=usb()*peri(S.g1,.5),mp=[1,2].map(i=>suyo(i)*fader(S.mm)*peri(S.g2,.5));
  /* lo que entra por la columna c; OBS trae adentro todo lo de la suya */
- const col=c=>{if(!S.eng)return;const x=S.cx;if(x[0][c]){z.voz=V;z.prod=prod();z.usb=ub}if(x[1][c])z.cha=S.charla;if(x[2][c])z.mus=1;if(x[3][c])z.efe=1;if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
+ const col=c=>{if(!S.eng)return;const x=S.cx;if(x[0][c]){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp}if(x[1][c])z.cha=S.charla;if(x[2][c])z.mus=1;if(x[3][c])z.efe=1;if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
  if(q==="aire"){col(1);return z}
  if(q==="main"||q==="fon"){const k=q==="fon"?peri(S.ph,.6):1;z.voz=[0,1,2,3,4].map(i=>mesa(i)*k);z.usb=usb()*k;return z}
+ if(q==="umain"||q==="ufon"){const k=fader(S.mm)*(q==="ufon"?peri(S.uf,.6):1);z.prod=suyo(0)*k;z.m=[1,2].map(i=>suyo(i)*k);return z}
+ if(q==="uaux"){const a=i=>suyo(i)*S.u.fx[i]*1.3;z.prod=a(0);z.m=[a(1),a(2)];return z}
  /* AUX: mezcla aparte, no depende de las palancas */
  if(q==="aux"){const k=peri(S.as,.6)*1.3;z.voz=[0,1,2,3,4].map(i=>capta(i)*S.k.aux[i]*k);z.usb=S.usb*gan(S.k.gain[5])*S.k.aux[5]*k;return z}
  const c=q==="prod"?2:q==="son"?3:0;col(c);
  if(c===0){
   const k=peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */
-  if(S.dm){z.voz=V;z.prod=prod();z.usb=ub}
-  z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win"])z[f]*=k;
+  if(S.dm){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp}
+  z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win"])z[f]*=k;z.m=z.m.map(x=>x*k);
  }
  return z;
 }
@@ -73,7 +79,7 @@ function late(){
  for(const p of suenan)p.k++;
 }
 /* w: lo que suena en ese lugar en este momento (el sonido tarda en llegar) */
-const nivel=(z,w=VIVO)=>({voz:Math.max(...z.voz.map((x,i)=>x*w.v[i]),z.prod*w.p),mus:Math.max(z.mus,z.usb)*w.mus,efe:z.efe*w.efe,cha:z.cha*w.cha,win:z.win*w.win,sop:z.sop*.2});
+const nivel=(z,w=VIVO)=>({voz:Math.max(...z.voz.map((x,i)=>x*w.v[i]),z.prod*w.p),mus:Math.max(z.mus,z.usb,...z.m)*w.mus,efe:z.efe*w.efe,cha:z.cha*w.cha,win:z.win*w.win,sop:z.sop*.2});
 
 /* de quién es lo que se oye en un lugar: 0 a 4 locutores, 5 sonidista, 6 productor, -1 música y efectos */
 const deQuien=(z,w)=>z.cha*w.cha>.05?6:z.efe*w.efe>.25?-1:w.q>=0&&(w.q<5?z.voz[w.q]:z.prod)>.05?w.q:-1;
@@ -91,11 +97,13 @@ async function prende(){
   /* el eco del mixer: cada canal manda lo suyo (EFF), DLAY es la demora y REP cuánto vuelve a entrar */
   const eco=G(0,vz),dl=c.createDelay(1.2),fb=G(0,dl);dl.connect(eco);dl.connect(fb);
   /* un canal: GAIN, corte cuando se pasa, LOW, MID, HIGH y PAN. Después va a la mezcla (env) y al eco (eff) */
-  const canal=()=>{const env=G(0,vz),eff=G(0,dl);env.connect(sh);env.connect(eff);const F=(t,f)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;return b};
+  /* el efecto del mixer del sonidista: PARAMETER es cuánto dura y LEVEL cuánto se escucha */
+  const eco2=G(0,vz),dl2=c.createDelay(1.2),fb2=G(0,dl2);dl2.delayTime.value=.3;dl2.connect(eco2);dl2.connect(fb2);
+  const canal=dl=>{const env=G(0,vz),eff=G(0,dl);env.connect(sh);env.connect(eff);const F=(t,f)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;return b};
    const g=c.createGain(),cl=c.createWaveShaper(),lo=F("lowshelf",220),mid=F("peaking",1300),hi=F("highshelf",3800),pan=c.createStereoPanner?c.createStereoPanner():null;mid.Q.value=.7;cl.curve=new Float32Array([-1,0,1]);
    let u=g;for(const n of [cl,lo,mid,hi,pan,env])if(n){u.connect(n);u=n}return {g,lo,mid,hi,pan,env,eff}};
-  AU.can=[0,1,2,3,4,5].map(canal);AU.eco=eco;AU.dl=dl;AU.fb=fb;
-  for(let i=0;i<5;i++)AU.vo.push(AU.can[i].env);{const env=G(0,vz);env.connect(sh);AU.vo.push(env)} /* cinco locutores y el sonidista */
+  AU.can=[dl,dl,dl,dl,dl,dl,dl2,dl2,dl2].map(canal);AU.eco2=eco2;AU.fb2=fb2;AU.pr=[];AU.eco=eco;AU.dl=dl;AU.fb=fb;
+  for(const i of [0,1,2,3,4,6])AU.vo.push(AU.can[i].env); /* cinco locutores y el sonidista */
   for(const n of ["mus","efe","win","cha","sop"])AU.bus[n]=G(0,sal);
   const s=c.createBufferSource();s.buffer=ru;s.loop=true;const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1800;s.connect(hp);hp.connect(AU.bus.sop);s.start();
  }
@@ -117,7 +125,7 @@ function sona(t){
   if(!va)continue;
   if(p.s){if(mus&&Math.abs(ya-pos-p.t0)>.12)p.k=Math.max(0,p.k+Math.round((ya-p.t0-pos)/TS));continue} /* la música sigue de largo y la luz la alcanza */
   const s=p.s=AU.c.createBufferSource(),g=p.g=AU.c.createGain(),de=Math.max(0,pos),antes=p.q<6&&!de?Math.max(0,...suenan.map(o=>o!==p&&o.q<6&&o.s&&!o.x?o.fin+.04:0)):0,en=Math.max(ya+Math.max(0,-pos),antes);p.t0=en-de;p.fin=p.t0+p.n*TS;
-  s.buffer=AU.b[+mus];s.connect(g);g.connect(mus?AU.bus.mus:p.q===8?AU.bus.cha:p.q<5?AU.can[p.q].g:AU.vo[p.q]);g.gain.setValueAtTime(0,en);g.gain.linearRampToValueAtTime(1,en+.012);
+  s.buffer=AU.b[+mus];s.connect(g);g.connect(mus?AU.bus.mus:p.q===8?AU.bus.cha:AU.can[p.q<5?p.q:6].g);g.gain.setValueAtTime(0,en);g.gain.linearRampToValueAtTime(1,en+.012);
   if(mus){s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.start(en,.06+(de+MUSICA.largo-.06)%MUSICA.largo)}else s.start(en,p.f[1]*TS+de,Math.max(.01,p.f[2]*TS-de))}
 }
 function nota(f,t,d,tipo,v,a){const o=AU.c.createOscillator(),g=AU.c.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(a);o.start(t);o.stop(t+d+.05)}
@@ -126,10 +134,14 @@ function ruido(t,d,v,f,a,q=.8){const s=AU.c.createBufferSource(),b=AU.c.createBi
 function aviso(){VIVO.win=1;if(AU&&AU.on){const t=AU.c.currentTime+.02+tarde(7);nota(880,t,.35,"sine",.2,AU.bus.win);nota(1175,t+.12,.5,"sine",.2,AU.bus.win)}}
 function ajusta(){
  if(!AU)return;const z=mezcla(OIDO),t=AU.c.currentTime,p=(g,v)=>g.gain.setTargetAtTime(v,t,.05);
- AU.vo.forEach((v,i)=>p(v,Math.min(1.8,i<5?z.voz[i]/gan(S.k.gain[i]):z.prod)));
+ AU.vo.forEach((v,i)=>p(v,Math.min(1.8,i<5?z.voz[i]/gan(S.k.gain[i]):z.prod/gan(S.u.gain[0]))));
  /* las perillas del mixer */
  const pa=(a,v,s=.03)=>a.setTargetAtTime(v,t,s),k=S.k;
- AU.can.forEach((c,i)=>{pa(c.g.gain,gan(k.gain[i]));pa(c.lo.gain,eq(k.lo[i]));pa(c.mid.gain,eq(k.mid[i]));pa(c.hi.gain,eq(k.hi[i]));if(c.pan)pa(c.pan.pan,OIDO==="aux"?0:lim(k.pan[i])*2-1);pa(c.eff.gain,k.eff[i])});
+ AU.can.forEach((c,j)=>{const i=j%6,k=j<6?S.k:S.u;pa(c.g.gain,gan(k.gain[i]));pa(c.lo.gain,eq(k.lo[i]));pa(c.mid.gain,eq(k.mid[i]));pa(c.hi.gain,eq(k.hi[i]));if(c.pan)pa(c.pan.pan,OIDO==="aux"||OIDO==="uaux"?0:lim(k.pan[i])*2-1);pa(c.eff.gain,(k.eff||k.fx)[i])});
+ pa(AU.eco2.gain,OIDO==="uaux"?0:S.le*1.5);pa(AU.fb2.gain,S.pa*.85);
+ for(const i of [1,2]){const c=AU.can[6+i];pa(c.env.gain,Math.min(1.8,z.m[i-1]/gan(S.u.gain[i]))*.5);
+  if(S.us[i]&&AU.b&&!AU.pr[i]){const s=AU.pr[i]=AU.c.createBufferSource();s.buffer=AU.b[1];s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.connect(c.g);s.start(t,MUSICA.largo*i/3)}
+  if(!S.us[i]&&AU.pr[i]){AU.pr[i].stop(t+.25);AU.pr[i]=null}}
  pa(AU.eco.gain,OIDO==="aux"?0:S.es*1.5);pa(AU.dl.delayTime,.06+S.dl*.54,.08);pa(AU.fb.gain,S.rp*.82);
  pa(AU.can[5].env.gain,Math.min(1.8,z.usb/gan(k.gain[5]))*.5);
  if(S.usb&&AU.b&&!AU.us){const s=AU.us=AU.c.createBufferSource();s.buffer=AU.b[1];s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.connect(AU.can[5].g);s.start(t,MUSICA.largo/2)}
