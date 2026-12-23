@@ -1,0 +1,16 @@
+Audios del mapa del sonido (conexiones.html)
+
+voces.mp3 y niveles.js
+  Fuente: "Crowdsourced high-quality Argentinian Spanish speech data set" (SLR61)
+  https://www.openslr.org/61/  -  Copyright 2018, 2019 Google, Inc.
+  Licencia: Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/deed.es
+  Cambios: 29 frases elegidas, con los silencios recortados y el volumen emparejado, unidas en un archivo.
+  Estos dos archivos se comparten con la misma licencia.
+  Las personas grabadas leyeron frases sueltas: no participan del streaming ni lo recomiendan.
+
+musica.mp3
+  Fuente: "Lofi Hip Hop loop", de omfgdude (OMF-Games)
+  https://opengameart.org/content/lofi-hip-hop-loop
+  Licencia: CC0 (dominio público)
+  Cambios: pasada a mono y con el volumen ajustado.
