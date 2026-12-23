@@ -6,7 +6,7 @@ const FLE=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>
 function banco(g){
  const m=$(".mesa",pan),ba=$(".barras",pan),d=$(".dice",pan),oy=$("#oy",pan),ops=[...$$(".salidas",pan),...[...pan.children].filter(e=>e.matches(".bot"))],dm=$("#dmt",pan);
  const z=document.createElement("div");z.className="banco b-"+g;
- z.innerHTML=`<div class="esc"><button class="bot verT" hidden>Ver todo</button></div><div class="ops"></div><aside class="lado"><div class="mando"><div class="mn"><button data-p="-1" aria-label="Control anterior">${FLE("M15 5l-7 7 7 7")}</button><b></b><output></output><button data-p="1" aria-label="Control siguiente">${FLE("M9 5l7 7-7 7")}</button></div><input type="range" min="0" max="1" step="0.01"></div><h3 class="env"><i></i>En vivo</h3><div class="sale"><p><span><i></i>Como entra</span><span class="co"><i></i>Como sale</span></p><canvas aria-hidden="true"></canvas></div></aside>`;
+ z.innerHTML=`<div class="esc"></div><div class="ops"></div><aside class="lado"><div class="mando"><div class="mn"><button data-p="-1" aria-label="Control anterior">${FLE("M15 5l-7 7 7 7")}</button><b></b><output></output><button data-p="1" aria-label="Control siguiente">${FLE("M9 5l7 7-7 7")}</button></div><input type="range" min="0" max="1" step="0.01"></div><h3 class="env"><i></i>En vivo</h3><div class="sale"><p><span><i></i>Como entra</span><span class="co"><i></i>Como sale</span></p><canvas aria-hidden="true"></canvas></div></aside>`;
  $(".esc",z).prepend(m);$(".ops",z).append(...ops,...(dm?[dm]:[]),oy);$(".mando",z).append(d);$(".env",z).after(ba);
  const a=AY[g]||AY[AYID[{prod:"mc4u",amps:"amp0"}[g]]],f=$(".foto",m);if(f&&a)f.style.setProperty("--r",a.W/a.H);
  $$("span",ba).forEach(e=>e.innerHTML=e.innerHTML.replace("Locutor ",'Loc<u class="larga">utor</u><u class="corta">.</u> '));
@@ -24,17 +24,35 @@ function armaBanco(zona,a){
  let m=null;if(zona&&a){let d=1e9;for(const q of MANDOS){if(!q.b)continue;const x=parseFloat(q.b.style.left)/100*a.W-zona[0],y=parseFloat(q.b.style.top)/100*a.H-zona[1];if(Math.abs(x)<=zona[2]*.6&&Math.abs(y)<=zona[3]*.6&&Math.hypot(x,y)<d){d=Math.hypot(x,y);m=q}}}
  const al=ALEL;if(!m)ALEL=null;elige(m||MANDOS[0]);ALEL=al;
  /* la foto: tocar cerca de un control lo elige, y en pantallas chicas también lo acerca */
- const f=$(".foto",pan),e=$(".mesa",pan),vt=$(".verT",pan);if(!f)return;let p=null,mov=0,T=[0,0];
- const chica=()=>f.clientWidth<620&&MANDOS.length>3,pinta=()=>f.style.transform=ZK>1?`translate(${T[0]}px,${T[1]}px) scale(${ZK})`:"";
- const topa=()=>{const W=f.offsetWidth*ZK,H=f.offsetHeight*ZK,b=50;T=[lim(T[0],Math.min(0,e.clientWidth-W-b)-f.offsetLeft,b-f.offsetLeft),lim(T[1],Math.min(0,e.clientHeight-H-b)-f.offsetTop,b-f.offsetTop)]};
- acerca=m=>{if(!m.b||!chica()&&ZK===1)return;ZK=Math.min(3.4,1150/f.clientWidth);T=[e.clientWidth/2-f.offsetLeft-parseFloat(m.b.style.left)/100*f.offsetWidth*ZK,e.clientHeight/2-f.offsetTop-parseFloat(m.b.style.top)/100*f.offsetHeight*ZK];topa();f.style.transition="transform .35s";pinta();vt.hidden=false};
- const aleja=()=>{ZK=1;f.style.transition="transform .35s";pinta();vt.hidden=true};vt.onclick=aleja;
- e.addEventListener("pointerdown",q=>{mov=0;p=[q.clientX,q.clientY,!q.target.closest(".ctl")&&ZK>1,...T]},true);
- e.addEventListener("pointermove",q=>{if(!p)return;const x=q.clientX-p[0],y=q.clientY-p[1];if(Math.hypot(x,y)>7)mov=1;if(mov&&p[2]){T=[p[3]+x,p[4]+y];topa();f.style.transition="none";pinta()}});
- for(const n of ["pointerup","pointercancel"])addEventListener(n,()=>p=null);
- e.addEventListener("click",q=>{if(mov)return;let m=null,d=34;for(const o of MANDOS){if(!o.b)continue;const r=o.b.getBoundingClientRect(),h=Math.hypot(Math.max(r.left-q.clientX,0,q.clientX-r.right),Math.max(r.top-q.clientY,0,q.clientY-r.bottom));if(h<d){d=h;m=o}}
-  if(m){$(".nuevo",pan)?.classList.remove("nuevo");elige(m);if(ZK===1)acerca(m)}else if(ZK>1)aleja()});
- cada.push(()=>{if(ZK>1&&!chica())aleja()})}
+ const f=$(".foto",pan),e=$(".esc",pan);if(!f)return;
+ const chica=()=>f.clientWidth<620&&MANDOS.length>3,l=lupa(e,f,true);
+ acerca=m=>{if(m.b&&(chica()||ZK>1))l.va(m.b,ZK>1?ZK:Math.min(4,1150/f.clientWidth))};
+ $(".mesa",e).addEventListener("click",q=>{let m=null,d=34;for(const o of MANDOS){if(!o.b)continue;const r=o.b.getBoundingClientRect(),h=Math.hypot(Math.max(r.left-q.clientX,0,q.clientX-r.right),Math.max(r.top-q.clientY,0,q.clientY-r.bottom));if(h<d){d=h;m=o}}
+  if(m){$(".nuevo",pan)?.classList.remove("nuevo");elige(m);if(ZK===1)acerca(m)}})}
+/* zoom: dos dedos para acercar, uno para correr la imagen, y botones para el que no se da cuenta.
+   En la foto de un equipo, con el dedo solo se mueve el control ya elegido: así correrla no desacomoda nada */
+let sabeLupa=false;try{sabeLupa=!!localStorage.mapaLupa}catch(e){}
+function lupa(e,f,foto){
+ const z=document.createElement("div");z.className="zom";z.innerHTML=`<button data-z="1.6" aria-label="Acercar">${FLE("M12 5v14M5 12h14")}</button><button data-z=".625" aria-label="Alejar">${FLE("M5 12h14")}</button><button class="tod" hidden>Ver todo</button>`;e.append(z);
+ const [mas,men,tod]=$$("button",z),pi=document.createElement("p");pi.className="pelliz";pi.innerHTML="<i></i><i></i>Separá dos dedos para acercar";pi.hidden=sabeLupa;e.append(pi);
+ const P=new Map;let T=[0,0],mov=0,ini=null,pin=null,libre=false,v0=null,wh=[e.clientWidth,e.clientHeight];ZK=1;
+ const eje=(t,lado,largo,off)=>{const G=largo*ZK,b=foto?60:12;return G<=lado?(lado-G)/2-off:lim(t,lado-G-b-off,b-off)};
+ const pinta=s=>{if(ZK<=1.02){ZK=1;T=[0,0]}else T=[eje(T[0],e.clientWidth,f.offsetWidth,f.offsetLeft),eje(T[1],e.clientHeight,f.offsetHeight,f.offsetTop)];f.style.transition=s?"transform .3s":"none";f.style.transform=ZK>1?`translate(${T[0]}px,${T[1]}px) scale(${ZK})`:"";tod.hidden=men.disabled=ZK===1;tod.hidden=ZK===1;mas.disabled=ZK>=5};
+ const en=(k,x,y,s)=>{k=lim(k,1,5);const a=x-f.offsetLeft-T[0],b=y-f.offsetTop-T[1];T=[T[0]+a-a*k/ZK,T[1]+b-b*k/ZK];ZK=k;pinta(s)};
+ const ya=()=>{pi.hidden=true;if(!sabeLupa){sabeLupa=true;try{localStorage.mapaLupa=1}catch(q){}}},pos=q=>{const r=e.getBoundingClientRect();return [q.clientX-r.left,q.clientY-r.top]};
+ const dos=()=>{const [a,b]=[...P.values()];return {d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+ mas.onclick=men.onclick=q=>{ya();const m=ZK===1&&foto&&ELEG?.b;if(m&&q.currentTarget===mas)va(m,1.9);else en(ZK*+q.currentTarget.dataset.z,e.clientWidth/2,e.clientHeight/2,1)};tod.onclick=()=>{ZK=1;pinta(1)};
+ const va=(b,k)=>{ZK=lim(k,1,5);T=[e.clientWidth/2-f.offsetLeft-(b.offsetLeft+(getComputedStyle(b).transform==="none"?b.offsetWidth/2:0))*ZK,e.clientHeight/2-f.offsetTop-b.offsetTop*ZK];pinta(1)};
+ e.addEventListener("pointerdown",q=>{if(q.target.closest(".zom"))return;if(q.isPrimary)P.clear();P.set(q.pointerId,pos(q));
+  if(P.size===1){const c=q.target.closest(".ctl"),ag=c&&(!foto||q.pointerType==="mouse"||c===ELEG?.b||MANDOS.length<4);mov=0;pin=null;ini=[...pos(q),...T];libre=!ag&&!q.target.closest("input");v0=ag&&foto&&ELEG?[ELEG,ELEG.lee()]:null;if(c&&!ag)q.stopPropagation()}
+  else{q.stopPropagation();if(P.size===2){pin=dos();mov=1;ya();if(v0)v0[0].da(v0[1])}}},true);
+ e.addEventListener("pointermove",q=>{if(!P.has(q.pointerId))return;if(q.pointerType==="mouse"&&!q.buttons)return P.clear();P.set(q.pointerId,pos(q));
+  if(pin){q.stopPropagation();if(P.size<2)return;const n=dos();T=[T[0]+n.m[0]-pin.m[0],T[1]+n.m[1]-pin.m[1]];en(ZK*n.d/pin.d,...n.m);pin=n;return}
+  const [x,y]=pos(q);if(Math.hypot(x-ini[0],y-ini[1])>7)mov=1;if(mov&&libre&&ZK>1){T=[ini[2]+x-ini[0],ini[3]+y-ini[1]];pinta()}},true);
+ for(const n of ["pointerup","pointercancel"])e.addEventListener(n,q=>P.delete(q.pointerId),true);
+ e.addEventListener("click",q=>{if(mov&&!q.target.closest(".zom")){mov=0;q.stopPropagation();q.preventDefault()}},true);
+ cada.push(()=>{if(e.clientWidth!==wh[0]||e.clientHeight!==wh[1]){wh=[e.clientWidth,e.clientHeight];ZK=1;pinta()}});pinta();
+ return {va}}
 let acerca=()=>{};
 /* la onda de lo que sale. fn: e lo que entra, s lo que sale, q de quién es, r si se rompe, y el eco y el tono si el equipo los tiene */
 function salida(r,fn){
@@ -80,6 +98,7 @@ function consola(){
  HAY.set("tema",()=>{$(".ahora b",r).textContent=TEMAS[K.t][0];$(".ahora small",r).textContent=(K.on?"Sonando":"Detenida")+" · Música de fondo";$(".pl img",r).src=`img/consola/${K.on?"pause":"play"}.svg`;$("[data-c=z]",r).classList.toggle("on",!!K.z);t1.textContent=mm(du());$$("[data-t]",r).forEach((b,i)=>b.classList.toggle("on",i===K.t))});HAY.get("tema")();
  vivos.push(()=>{const s=MUS.k*TS%du(),x=mm(s);if(t0.textContent!==x)t0.textContent=x;ba.value=s/du();ba.style.setProperty("--v",s/du())});
  $$("[data-q]",r).forEach(d=>{const q=d.dataset.q==="0"?0:d.dataset.q;vivos.push(()=>{const n=nivel(mezcla(q),OI[q]);d.classList.toggle("si",Math.max(n.efe,n.mus)>.06)})});
+ lupa($(".esc",r),$(".compu",r),false);
  carriles(r,()=>ult);
  dice(r,()=>msj)}
 /* una onda por fuente, en gris lo que entra y en color lo que sale, y abajo todo junto como le llega al stream */
@@ -88,7 +107,7 @@ function carriles(r,ult){
  const K=S.con,H=[],pi=$$(".pi",r),cv=pi.map(p=>$("canvas",p)),es=pi.map(p=>$("p span",p));
  vivos.push(()=>{const V=OI.pc.v.map((v,j)=>v*voz(j)),p=OI.pc.p*prod();let m=0,q=-1;V.forEach((v,j)=>{if(v>m){m=v;q=j}});if(p>m){m=p;q=5}
   const e=[m,VIVO.mus*1.3,VIVO.efe*1.1].map(v=>Math.min(1,v));H.push({e,s:e.map((v,i)=>v*gCon(i)),q,z:.6+.4*Math.random()});if(H.length>420)H.shift();
-  const db=i=>K.f[i]<.01?"En cero":(-60*(1-K.f[i])).toFixed(0).replace("-","−")+" dB",t=[0,1,2].map(i=>K.m[i]?"Silencio":i===1&&!K.on?"En pausa":i===2&&e[2]>.05&&ult()?ult():i===2&&!ult()&&!K.m[2]?"Tocá un botón":db(i)),n=[0,1,2].map(i=>Math.max(...H.slice(-14).map(o=>o.s[i])));
+  const db=i=>K.f[i]<.01?"En cero":(-60*(1-K.f[i])).toFixed(0).replace("-","−")+" dB",t=[0,1,2].map(i=>K.m[i]?"Silencio":i===1&&!K.on?"En pausa":i===2&&e[2]>.05&&ult()?ult():i===2&&!ult()&&!K.m[2]?"Tocá uno":db(i)),n=[0,1,2].map(i=>Math.max(...H.slice(-14).map(o=>o.s[i])));
   t.push(["voces","música","efectos"].filter((_,i)=>n[i]>.03).join(" + ")||"Silencio");
   t.forEach((x,i)=>{if(es[i].textContent!==x)es[i].textContent=x;pi[i].classList.toggle("cor",i<3&&(!!K.m[i]||K.f[i]<.01))})});
  cada.push(t=>{const co=lim((t-tkT)/TIC),A=5;cv.forEach((c,k)=>{const [x,w,h]=lienzo(c),m=h/2;x.fillStyle="#ffffff24";x.fillRect(0,m-.5,w,1);
