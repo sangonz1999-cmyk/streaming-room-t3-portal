@@ -25,7 +25,7 @@ const campo=e=>e&&(e.querySelector(".fl,.ck")||e);
 let relojes={};
 const hms=s=>[s/3600|0,(s/60|0)%60,s%60].map(n=>String(n).padStart(2,"0")).join(":");
 function cuenta(k,on,pre){clearInterval(relojes[k]);let s=0;const b=$(`.st [data-k=${k}]`),p=()=>b.innerHTML=pre+hms(s);p();b.style.color=on?"#ff6b74":"";if(on)relojes[k]=setInterval(()=>{s++;p()},1000/Math.min(TV.vel,1))}
-function vivo(on){const b=$("[data-k=inTx]");b.textContent=on?"Detener Transmisión":"Iniciar Transmisión";b.classList.toggle("act",!!on);$(".a-pre").classList.toggle("aire",!!on);cuenta("sTx",on,I("ant"));if(!on)red(0)}
+function vivo(on){const b=$("[data-k=inTx]");b.textContent=on?"Detener Transmisión":"Iniciar Transmisión";b.classList.toggle("act",!!on);$(".a-pre").classList.toggle("aire",!!on);cuenta("sTx",on,I(on?"antOn":"ant"));if(!on)red(0)}
 function graba(on){const b=$("[data-k=inGr]"),antes=b.classList.contains("act");b.textContent=on?"Detener Grabación":"Iniciar Grabación";b.classList.toggle("act",!!on);cuenta("sGr",on,"● ");if(antes&&!on)aviso("Grabación guardada en 'D:/Videos/2026-12-21 19-16-58.mp4'")}
 function aviso(t){let a=$("#aviso");if(!a){a=document.createElement("span");a.id="aviso";$(".st").prepend(a)}a.textContent=t||"";a.hidden=!t}
 function red(mal){$(".st [data-k=sRed]").style.color=mal?"#ff4d57":""}
@@ -75,7 +75,7 @@ const filt=(f,i,t)=>[cl("f:"+f,`Elegí la fuente ${F[f].n}.`,()=>pick(f)),cl(".a
 
 /* ============ REPRODUCTOR ============ */
 const TV={on:false,vel:1,run:0,i:0,rec:null,pasos:[],pausa:false,ya:false,hecho:-1};
-document.body.insertAdjacentHTML("beforeend",`<div id="velo"><div id="luz"></div><div id="mano"><svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1L9 21z"/></svg><i></i></div><div id="dice" role="dialog" aria-live="polite"><div class="ba"><i></i></div><b class="ti"></b><p></p><div class="bo2"><button data-v="ant" aria-label="Paso anterior">‹</button><button data-v="pau" aria-label="Pausar"></button><button data-v="sig" aria-label="Paso siguiente">›</button><span></span><button data-v="fin" class="ok"></button></div></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="velo"><div id="luz"></div><div id="mano"><svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1L9 21z"/></svg><i></i></div><div id="dice" role="dialog" aria-live="polite"><div class="ba"><i></i></div><b class="ti"></b><p></p><small class="rp">Se repite hasta que toques ›</small><div class="bo2"><button data-v="ant" aria-label="Paso anterior">‹</button><button data-v="pau" aria-label="Pausar"></button><button data-v="sig" aria-label="Paso siguiente">›</button><span></span><button data-v="fin" class="ok"></button></div></div></div>`);
 const luz=$("#luz"),mano=$("#mano"),dice=$("#dice");
 const dormir=(ms,run)=>new Promise((ok,no)=>{let q=ms/TV.vel;const t=()=>{if(run!==TV.run)return no("corte");if(!TV.pausa)q-=40;q<=0?ok():setTimeout(t,40)};q<40?(run!==TV.run?no("corte"):ok()):t()});
 function limpio(rec){quieto=true;chau();$("#mn").classList.remove("on");closeSet();estudio(0);vivo(0);graba(0);aviso("");admin(0);panel(".a-mez",1);LV.foc=.68;sim=false;ot="emi";yk=false;adv=false;fi=0;const t=$("#tit");if(t)t.removeAttribute("id");
@@ -99,7 +99,7 @@ function cartel(){if(!blanco)return;const w=dice.offsetWidth,h=dice.offsetHeight
  const tapa=([x,y])=>zs.reduce((s,z)=>s+Math.max(0,Math.min(x+w,z.r+16)-Math.max(x,z.l-16))*Math.max(0,Math.min(y+h,z.b+16)-Math.max(y,z.t-16)),0);
  const [x,y]=op.map((p,i)=>[p,tapa(p),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2])[0][0];dice.style.left=x+"px";dice.style.top=y+"px"}
 const boton=()=>{dice.querySelector("[data-v=pau]").textContent=TV.pausa?"Seguir":"Pausa"};
-function dibuja(){const s=TV.pasos[TV.i],fin=TV.i===TV.pasos.length-1;dice.querySelector(".ti").textContent=TV.rec.t;dice.querySelector("p").textContent=s.t;dice.querySelector("span").textContent=`${TV.i+1} de ${TV.pasos.length}`;dice.querySelector(".ba i").style.width=(TV.i+1)/TV.pasos.length*100+"%";dice.querySelector("[data-v=fin]").textContent="Cerrar";dice.querySelector("[data-v=ant]").disabled=!TV.i;dice.querySelector("[data-v=sig]").disabled=fin;const x=dice.querySelector(".fi");if(x)x.remove();dice.querySelector("[data-v=pau]").hidden=false;boton()}
+function dibuja(){const s=TV.pasos[TV.i],fin=TV.i===TV.pasos.length-1;dice.querySelector(".ti").textContent=TV.rec.t;dice.querySelector("p").textContent=s.t;dice.querySelector("span").textContent=`${TV.i+1} de ${TV.pasos.length}`;dice.querySelector(".ba i").style.width=(TV.i+1)/TV.pasos.length*100+"%";dice.querySelector("[data-v=fin]").textContent="Cerrar";dice.querySelector("[data-v=ant]").disabled=!TV.i;dice.querySelector("[data-v=sig]").disabled=false;dice.querySelector("[data-v=sig]").title=fin?"Terminar":"Paso siguiente";dice.querySelector(".rp").hidden=false;const x=dice.querySelector(".fi");if(x)x.remove();dice.querySelector("[data-v=pau]").hidden=false;boton()}
 async function hace(s,run){if(s.v!==undefined){const e=campo(el(s.s));if(!e)throw Error("falta "+s.s);if(TV.ya){e.textContent=s.v}else{e.textContent="";e.classList.add("esc");for(const c of s.v){e.textContent+=c;await dormir(45,run)}e.classList.remove("esc")}}if(s.d)s.d()}
 const lectura=t=>900+t.split(" ").length*290;
 async function paso(run){
@@ -107,13 +107,15 @@ async function paso(run){
  let e=el(s.s);if(!e){console.error("Recorrido",TV.rec.id,"paso",TV.i+1,"no encuentra",s.s);await dormir(lectura(s.t),run);return}
  traer(e);await dormir(e===blanco?0:260,run);blanco=el(s.s)||e;luz.style.opacity=1;sigue();cartel();
  await dormir(750,run);traer(blanco,true);sigue();cartel();if(TV.ver)TV.ver(TV.rec,TV.i,s,blanco);
- const L=lectura(s.t);await dormir(L*(s.c?.55:.3),run);
+ const L=lectura(s.t)*(TV.rep?.55:1);await dormir(L*(s.c?.55:.3),run);
  if(s.c){mano.classList.add("clic");await dormir(260,run);mano.classList.remove("clic")}
  TV.hecho=TV.i;await hace(s,run);
  const n=el(s.s);if(n&&s.c&&!s.v&&s.d&&n!==blanco&&!n.classList.contains("rw"))blanco=n;if(s.c&&s.d&&!s.v)luz.style.opacity=seVe(blanco)&&capa().contains(blanco)?1:0;
  await dormir(L*(s.c?.45:.7),run)}
-async function jugar(n){const run=++TV.run;TV.i=n;try{for(;;){await paso(run);if(TV.i>=TV.pasos.length-1)break;TV.i++}cierre()}catch(x){if(x!=="corte")console.error(TV.rec.id,TV.i+1,x)}}
-function cierre(){TV.fin=true;TV.pausa=true;boton();dice.querySelector("[data-v=pau]").hidden=true;const g=TV.rec.g;if(!dice.querySelector(".fi"))dice.querySelector("p").insertAdjacentHTML("afterend",`<div class="fi">${TV.rec.r?`<em>${TV.rec.r}</em>`:""}<button data-v="otra">Ver de nuevo</button>${g?`<a href="./#guia/${g}">Ver la guía →</a>`:""}</div>`);cartel();if(TV.alFin)TV.alFin(TV.rec)}
+/* cada paso se repite (el mouse va, hace clic, pasa lo que pasa, se vuelve a empezar) hasta que se toca Siguiente */
+async function repite(run){await dormir(1800,run);mano.classList.remove("clic");limpio(TV.rec);TV.ya=true;try{for(let j=0;j<TV.i;j++)await hace(TV.pasos[j],run)}finally{TV.ya=false}}
+async function jugar(n){const run=++TV.run;TV.i=n;TV.rep=false;try{for(;;){await paso(run);await repite(run);TV.rep=true}}catch(x){if(x!=="corte")console.error(TV.rec.id,TV.i+1,x)}}
+function cierre(){dice.querySelector(".rp").hidden=true;TV.fin=true;TV.pausa=true;boton();dice.querySelector("[data-v=pau]").hidden=true;const g=TV.rec.g;if(!dice.querySelector(".fi"))dice.querySelector("p").insertAdjacentHTML("afterend",`<div class="fi">${TV.rec.r?`<em>${TV.rec.r}</em>`:""}<button data-v="otra">Ver de nuevo</button>${g?`<a href="./#guia/${g}">Ver la guía →</a>`:""}</div>`);cartel();if(TV.alFin)TV.alFin(TV.rec)}
 /* ir a un paso: se arranca de cero y se hacen de golpe los anteriores */
 async function salta(n){const run=++TV.run;TV.fin=false;TV.pausa=false;limpio(TV.rec);TV.ya=true;try{for(let i=0;i<n;i++)await hace(TV.pasos[i],run)}catch(x){console.error(x)}TV.ya=false;if(run===TV.run)jugar(n)}
 /* un clic en cualquier lado o la barra espaciadora: paso siguiente */
@@ -125,7 +127,7 @@ function avisa(f){try{if(parent[f])parent[f]()}catch(e){}}
 function salir(){TV.run++;TV.on=false;blanco=null;document.documentElement.classList.remove("tour");limpio();quieto=false;if(!MARCO)history.replaceState(null,"",location.pathname);else avisa("cierraVer")}
 $("#velo").addEventListener("click",e=>{e.stopPropagation();const v=e.target.closest("[data-v]"),k=v&&v.dataset.v;
  if(e.target.closest("a"))return;
- if(k==="ant")salta(Math.max(0,TV.i-1));else if(k==="sig")salta(Math.min(TV.pasos.length-1,TV.i+1));else if(k==="otra")ver(TV.rec);else if(k==="fin")salir();
+ if(k==="ant")salta(Math.max(0,TV.i-1));else if(k==="sig"){if(TV.i>=TV.pasos.length-1){TV.run++;cierre()}else salta(TV.i+1)}else if(k==="otra")ver(TV.rec);else if(k==="fin")salir();
  else if(k==="pau"){TV.pausa=!TV.pausa;boton()}else if(!TV.fin)avanza()});
 addEventListener("keydown",e=>{if(!TV.on)return;const k={ArrowLeft:"ant",ArrowRight:"sig"," ":"pasa",Escape:"fin"}[e.key];if(k){e.preventDefault();e.stopImmediatePropagation();if(k==="pasa"){if(!e.repeat&&!TV.fin)avanza()}else dice.querySelector(`[data-v=${k}]`).click()}},true);
 addEventListener("resize",()=>{if(TV.on){$("#ops")&&0;cartel()}});

@@ -5,7 +5,7 @@ const nuevoEstado=()=>({
  fad:[CERO,CERO,CERO,CERO,CERO],main:CERO,dist:[.5,.5,.5,.5,.5],
  g1:.5,g2:.5,mon:.6,dm:0,
  amp:[[.6,.6,.6,.6],[.6,.6,.5,.5]],
- mc:.6,nc:1,charla:0,
+ mc:CERO,mm:CERO,nc:1,charla:0,
  eng:1, /* motor de Matrix: se reinicia con Restart Audio Engine */
  /* filas: Matrix 1, 2 y 3 · columnas: locutores, productor, sonidista */
  gr:[[1,1,0],[0,1,1],[0,1,0]]
@@ -15,7 +15,7 @@ const fader=v=>v<.02?0:Math.pow(v/CERO,1.6),peri=(v,med)=>v<.03?0:v/med;
 /* cerca se escucha fuerte, lejos se pierde */
 const boca=d=>d<.5?.25+d*1.5:1+(d-.5)*1.7;
 const voz=i=>boca(S.dist[i])*fader(S.fad[i])*fader(S.main)*peri(S.g1,.5);
-const prod=()=>peri(S.mc,.6)*peri(S.g2,.5);
+const prod=()=>fader(S.mc)*fader(S.mm)*peri(S.g2,.5);
 const roto=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6;
 /* lo que le llega a cada par de oídos. q: "aire", "prod", "son" o 0..4 (locutor) */
 function mezcla(q){

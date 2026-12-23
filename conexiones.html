@@ -11,10 +11,13 @@
 <body>
 <section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><button id="todo" hidden>Ver todo</button></section>
 <section id="pan"></section>
-<div class="top"><a href="./" aria-label="Volver al portal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Portal</span></a>
+<div class="top"><div class="iz"><a href="./" id="volver" aria-label="Volver a donde estabas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver</span></a><a href="./" class="casa">Portal</a></div>
 <div class="tabs" role="tablist"><i id="ind"></i><button data-m="ver" role="tab">Equipos</button><button data-m="rec" role="tab">Recorridos</button><button data-m="fal" role="tab">Fallas</button></div>
 <button id="son" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ola" d="M17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/><path class="no" d="M17 10l4 4M21 10l-4 4"/></svg><span>Activar sonido</span></button></div>
 <script src="conexiones-sim.js"></script>
+<script src="conexiones-botones.js"></script>
 <script src="conexiones.js"></script>
+<script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
+document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
 </body>
 </html>
