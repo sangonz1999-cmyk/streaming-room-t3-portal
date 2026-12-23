@@ -7,8 +7,8 @@ const nuevoEstado=()=>({
  amp:[.6,.6,.6,.6,.6],
  mc:CERO,mm:CERO,nc:1,charla:0,
  eng:1, /* motor de Matrix: se reinicia con Restart Audio Engine */
- /* filas: Matrix 1, 2 y 3 · columnas: locutores, productor, sonidista */
- gr:[[1,1,0],[0,1,1],[0,1,0]]
+ /* los cruces de Matrix. Filas: voces, micrófono del productor, música, efectos, OBS y Windows · columnas: locutores, OBS (el público), productor y sonidista */
+ cx:[[1,1,0,0],[1,0,0,0],[1,1,1,0],[1,1,1,0],[0,0,1,1],[0,0,1,0]]
 });
 let S=nuevoEstado();
 const fader=v=>v<.02?0:Math.pow(v/CERO,1.6),peri=(v,med)=>v<.03?0:v/med;
@@ -21,17 +21,15 @@ const roto=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6;
 /* lo que le llega a cada par de oídos. q: "aire", "prod", "son" o 0..4 (locutor) */
 function mezcla(q){
  const z={voz:[0,0,0,0,0],prod:0,mus:0,efe:0,cha:0,win:0,sop:0},V=[0,1,2,3,4].map(voz);
- const obs=()=>{if(!S.eng)return;z.voz=V;z.prod=prod();z.mus=1;z.efe=1;z.sop=S.nc?0:1};
- if(q==="aire"){obs();return z}
- const c=q==="prod"?1:q==="son"?2:0;
- if(S.eng&&S.gr[0][c]){z.mus=1;z.efe=1}
- if(S.gr[1][c])obs();
- if(S.eng&&S.gr[2][c])z.win=1;
+ /* lo que entra por la columna c; OBS trae adentro todo lo de la suya */
+ const col=c=>{if(!S.eng)return;const x=S.cx;if(x[0][c]){z.voz=V;z.prod=prod()}if(x[1][c])z.cha=S.charla;if(x[2][c])z.mus=1;if(x[3][c])z.efe=1;if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
+ if(q==="aire"){col(1);return z}
+ const c=q==="prod"?2:q==="son"?3:0;col(c);
  if(c===0){
   const k=peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */
-  const v=S.eng||S.dm?1:0;z.voz=V.map(x=>x*v);z.prod=prod()*v;z.cha=S.eng?S.charla:0;
-  z.voz=z.voz.map(x=>x*k);for(const f of ["prod","mus","efe","cha","win"])z[f]*=k;
+  if(S.dm){z.voz=V;z.prod=prod()}
+  z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","mus","efe","cha","win"])z[f]*=k;
  }
  return z;
 }
