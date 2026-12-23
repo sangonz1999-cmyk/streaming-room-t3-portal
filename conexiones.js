@@ -85,19 +85,25 @@ let ult=ms=>encuadra(TODO,1.5,ms);
 const caja=(ids,m)=>{const e=EQ.filter(q=>ids.includes(q.id));return [Math.min(...e.map(q=>q.x))-m,Math.min(...e.map(q=>q.y))-m,Math.max(...e.map(q=>q.x+q.w))+m,Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]))+m]};
 function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):TODO,1.5,ms);ult()}
 new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");ult(0);indica();if(fo)encaja(0)}).observe(mapa);
-{const ps=new Map();let mov=0,ini=null;
+{const ps=new Map();let mov=0,ini=null,dedo=false,tm=0,largo=false,ult1=[-1e9,0,0,null];
  const zoom=(f,cx,cy)=>{via.on=false;cam.todo=false;const k=lim(cam.k*f,.15,7);cam.x=cx-(cx-cam.x)*k/cam.k;cam.y=cy-(cy-cam.y)*k/cam.k;cam.k=k;pinta()};
- mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#zum"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}});
- addEventListener("pointermove",e=>{const a=ps.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(ps.size===1&&Math.hypot(b[0]-ini[0],b[1]-ini[1])<7&&!mov)return;mov=1;mapa.classList.add("arr");
+ mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#zum"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}
+  /* con el dedo: un toque muestra el camino; mantener apretado o tocar dos veces abre el equipo */
+  dedo=e.pointerType!=="mouse";clearTimeout(tm);largo=false;if(!dedo||ps.size>1||ruta||modo==="fal")return;
+  const b=e.target.closest(".eq")||cerca(e);if(b)tm=setTimeout(()=>{if(mov||ps.size!==1)return;largo=true;navigator.vibrate?.(25);tocan(b.dataset.g,$("img",b),b.dataset.id)},480)});
+ mapa.addEventListener("contextmenu",e=>{if(dedo)e.preventDefault()});
+ addEventListener("pointermove",e=>{const a=ps.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(ps.size===1&&Math.hypot(b[0]-ini[0],b[1]-ini[1])<7&&!mov)return;mov=1;clearTimeout(tm);mapa.classList.add("arr");
   if(ps.size===1){via.on=false;cam.todo=false;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
   else{const o=[...ps].find(([i])=>i!==e.pointerId)[1],r=mapa.getBoundingClientRect(),d=p=>Math.hypot(p[0]-o[0],p[1]-o[1]);zoom(d(b)/Math.max(1,d(a)),(b[0]+o[0])/2-r.left,(b[1]+o[1])/2-r.top)}
   ps.set(e.pointerId,b)});
- const fin=e=>{ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
+ const fin=e=>{clearTimeout(tm);ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
  /* la rueda acerca de a poco, sin saltos */
  let rz=0,rx=0,ry=0;const gira=()=>{if(Math.abs(rz)<.004){rz=0;return}zoom(Math.exp(rz*.22),rx,ry);rz*=.78;requestAnimationFrame(gira)};
  mapa.addEventListener("wheel",e=>{e.preventDefault();const r=mapa.getBoundingClientRect(),q=rz===0;rx=e.clientX-r.left;ry=e.clientY-r.top;rz=lim(rz-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)/500),-.6,.6);if(q)requestAnimationFrame(gira)},{passive:false});
- mapa.addEventListener("click",e=>{if(e.target.closest("#zum"))return;if(mov&&e.detail){mov=0;return}if(ruta){avanza(1);return}
-  const b=e.target.closest(".eq")||cerca(e);if(b)tocan(b.dataset.g,$("img",b),b.dataset.id)});
+ mapa.addEventListener("click",e=>{if(e.target.closest("#zum"))return;if(largo){largo=false;return}if(mov&&e.detail){mov=0;return}if(ruta){avanza(1);return}
+  const b=e.target.closest(".eq")||cerca(e);if(!dedo||!e.detail||modo==="fal"){if(b)tocan(b.dataset.g,$("img",b),b.dataset.id);return}
+  const t=performance.now(),[t0,x0,y0,b0]=ult1;if(b0&&t-t0<380&&Math.hypot(e.clientX-x0,e.clientY-y0)<40){ult1=[-1e9,0,0,null];tocan(b0.dataset.g,$("img",b0),b0.dataset.id);return}
+  ult1=[t,e.clientX,e.clientY,b];if(b)muestra(b.dataset.id);else if(TOC)luz(null)});
  /* con el dedo no hace falta acertarle justo: vale el equipo más cercano */
  const cerca=e=>{let m=null,d=26;for(const b of Object.values(EL)){const r=b.getBoundingClientRect(),x=Math.max(r.left-e.clientX,0,e.clientX-r.right),y=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),h=Math.hypot(x,y);if(h<d){d=h;m=b}}return m};
  const paso=f=>{const [a,b]=centro(),I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};cam.todo=false;Object.assign(via,{on:true,t:performance.now(),ms:260,I,F:{...I,k:lim(cam.k*f,.15,7)},lejos:0})};
@@ -108,12 +114,13 @@ new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");
 const VEL=1500,NH=160,TIC=1000/30; /* unidades por segundo; memoria de cada cable */
 const mide=d=>{const [o,p]=recto(d),s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/(CEL?10:5)),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}return {o,p,len,n,pts}};
 /* los cables enchufados en la foto, hechos en 3D: [x, y, radio, imagen]. En ENI: alto sobre ancho, altura donde entra al equipo, ancho en radios y dónde está el centro */
-const ENI={"c_ac1":[21.9189,0.9977,2.0182,0.5],"c_ac2":[21.9189,0.9977,2.0182,0.5],"c_ac3":[19.5422,0.9977,2.2636,0.4458],"c_arj":[7.0043,0.9417,5.875,0.2702],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"r_ac1":[21.9189,0.9977,2.0182,0.5],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705]};
+const ENI={"c_ac1":[21.9189,0.9977,2.0182,0.5],"c_ac2":[21.9189,0.9977,2.0182,0.5],"c_ac3":[19.5422,0.9977,2.2636,0.4458],"c_arj":[7.0043,0.9417,5.875,0.2702],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"m_ab1":[1.4615,.2895,5.2,.5],"m_ab2":[1.4615,.2895,5.2,.5],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"r_ac1":[21.9189,0.9977,2.0182,0.5],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705]};
 const ENCH={placa:[[92,185,37,"f_ab1"],[336,185,37,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[98+i*123.2,110,29,f]),[808,73,17,"c_arj"]],mc4u:[[220,222,52,"n_ar1"],[890,222,52,"n_ar2"]],amp0:[...["c_ac1","c_ac2","c_ac3","c_ac1","c_ac2"].map((f,i)=>[[158,242,325,408,492][i],14,17,f]),[604,14,17,"r_ac1"]]};
 /* las mismas fichas 3D, en el mapa: [cable, equipo, cuál de ENCH]. Se recorta la punta, sin su cable: entra el del mapa.
+   Las de la Focusrite (m_ab) ya vienen sin cable: en ese lugar traen solo el relieve, que se pierde hacia abajo.
    PUN: hacia dónde sale (1 abajo, -1 arriba), dónde nace el cable y su grosor, en radios */
 const PLUG=[...[0,1,2,3,4].map(i=>["v"+i,"mixer",i]),["mix","mixer",5],["mix","placa",0],["n2","placa",1],["n1","mc4u",0],["n2","mc4u",1],...[0,1,2,3,4].map(i=>["o"+i,"amp0",i]),["ida","amp0",5]];
-const PUN=f=>f[0]==="f"?[1,1.95,.84]:/^[vn]/.test(f)?[-1,1.72,.83]:f==="c_arj"?[-1,1.45,.86]:[-1,4.7,.74];
+const PUN=f=>f[0]==="f"?[1,1.95,.84]:f[0]==="m"?[1,1.95,.66]:/^[vn]/.test(f)?[-1,1.72,.83]:f==="c_arj"?[-1,1.45,.86]:[-1,4.7,.74];
 /* qué puntos de la imagen son cable: lo de color que está pegado al cable. La goma negra, el aro y la sombra quedan afuera */
 function soloCable(p,w,h,cy,d,ini,pr){const N=w*h,al=new Float32Array(N),ok=new Uint8Array(N),pila=[],lejos=(ini+1)*pr;
  for(let k=0;k<N;k++){const o=k*4,y=(Math.floor(k/w)-cy)*d;if(y<(ini-.9)*pr||p[o+3]<120)continue;
@@ -121,32 +128,27 @@ function soloCable(p,w,h,cy,d,ini,pr){const N=w*h,al=new Float32Array(N),ok=new 
  while(pila.length){const k=pila.pop(),u=k%w;for(const j of [u?k-1:-1,u<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<N&&!ok[j]&&al[j]>.05){ok[j]=1;pila.push(j)}}
  return {al,ok}}
 const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const o=PUNTA[f]={l:null},i=new Image;i.onload=()=>{
-  const [,ay,n]=ENI[f],W=i.naturalWidth,H=i.naturalHeight,pr=W/n,[d,ini]=PUN(f),b=ini+1.8,cy=H*ay,y0=Math.max(0,Math.round(d>0?0:cy-b*pr)),y1=Math.min(H,Math.round(d>0?cy+b*pr:H)),l=[],z=CEL?.5:1;
-  let c=document.createElement("canvas");const w=c.width=Math.round(W*z),h=c.height=Math.round((y1-y0)*z);let x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,y0,W,y1-y0,0,0,w,h);
+  const [,ay,n]=ENI[f],W=i.naturalWidth,H=i.naturalHeight,pr=W/n,[d,ini]=PUN(f),b=f[0]==="m"?9:ini+1.8,cy=H*ay,y0=Math.max(0,Math.round(d>0?0:cy-b*pr)),y1=Math.min(H,Math.round(d>0?cy+b*pr:H)),l=[],z=CEL?.5:1;
+  const lista=f[0]==="m";let c=document.createElement("canvas");const w=c.width=Math.round(W*z),h=c.height=Math.round((y1-y0)*z);let x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,y0,W,y1-y0,0,0,w,h);
   /* se le saca su pedacito de cable: en ese lugar se ve el cable del mapa, que entra por debajo de la goma */
-  const I=x.getImageData(0,0,w,h),p=I.data,cz=(cy-y0)*z,{al,ok}=soloCable(p,w,h,cz,d,ini,pr*z),R=Math.max(1,Math.round(pr*z*.04)),borde=(ini+.12)*pr*z;
+  if(!lista){const I=x.getImageData(0,0,w,h),p=I.data,cz=(cy-y0)*z,{al,ok}=soloCable(p,w,h,cz,d,ini,pr*z),R=Math.max(1,Math.round(pr*z*.04)),borde=(ini+.12)*pr*z;
   for(let y=0;y<h;y++)for(let u=0;u<w;u++){const k=y*w+u,q=k*4;if(!p[q+3])continue;if(ok[k]){p[q+3]*=1-al[k]}
    let cerca=ok[k]>0;for(let j=1;j<=R&&!cerca;j++)cerca=(u>=j&&ok[k-j])||(u+j<w&&ok[k+j])||(y>=j&&ok[k-j*w])||(y+j<h&&ok[k+j*w]);if(!cerca)continue;
    if((y-cz)*d>borde&&!ok[k])p[q+3]=0;else p[q]=p[q+1]=p[q+2]=Math.min(p[q],p[q+1],p[q+2])*.6}
-  /* en la Focusrite el cable tapaba la goma por delante: se cierra el hueco y termina redondeada */
-  if(d>0){const e=pr*z,ya=Math.floor(cz+(ini-.2)*e),lin=y=>{let l=-1,r=-1;for(let u=0;u<w;u++)if(ok[y*w+u]&&al[y*w+u]>.3){if(l<0)l=u;r=u}return [l,r]},m=R+2;let fin=null;
-   const tinta=(y,l,r,A,B)=>{for(let u=l;u<=r;u++){const q=(y*w+u)*4,t=(u-l)/Math.max(1,r-l),v=A+(B-A)*t+20*Math.sin(Math.PI*t);p[q]=v;p[q+1]=v;p[q+2]=v*1.06;p[q+3]=255}};
-   for(let y=ya;y<h;y++){const [l,r]=lin(y);if(l<0){if(fin)break;continue}const L=l-m,T=r+m;if(L<0||T>=w)break;const i=(y*w+L)*4,j=(y*w+T)*4;if(p[i+3]<170||p[j+3]<170){if(y>cz+(ini+.25)*e)break;continue}tinta(y,L,T,p[i],p[j]);fin=[y,L,T,p[i],p[j]]}
-   if(fin){const [y0,l,r,A,B]=fin,me=(l+r)/2,hw=(r-l)/2,al2=.2*e;for(let y=y0+1;y<y0+al2&&y<h;y++){const q=hw*Math.sqrt(1-((y-y0)/al2)**2);tinta(y,Math.round(me-q),Math.round(me+q),A*.8,B*.8)}}}
   x.putImageData(I,0,0);
-  const g=x.createLinearGradient(0,cz+d*(d>0?ini+.9:ini+.3)*pr*z,0,cz+d*b*pr*z);g.addColorStop(0,"#000");g.addColorStop(1,"transparent");x.globalCompositeOperation="destination-in";x.fillStyle=g;x.fillRect(0,0,w,h);l.push(c);
+  const g=x.createLinearGradient(0,cz+d*(ini+.3)*pr*z,0,cz+d*b*pr*z);g.addColorStop(0,"#000");g.addColorStop(1,"transparent");x.globalCompositeOperation="destination-in";x.fillStyle=g;x.fillRect(0,0,w,h)}l.push(c);
   /* copias a la mitad, para que de lejos no se vea serruchada */
   for(let k=0;k<4;k++){const m=document.createElement("canvas");m.width=Math.max(1,c.width>>1);m.height=Math.max(1,c.height>>1);x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,m.width,m.height);l.push(m);c=m}
   o.arr=(cy-y0)/pr;o.alto=(y1-y0)/pr;o.l=l;sucio=true};i.src="img/conector/"+f+".webp";return null}
 /* se cargan al arrancar, sin esperar al primer dibujo */
-Object.keys(ENI).forEach(punta);
+Object.keys(ENI).filter(f=>f[0]!=="f").forEach(punta);
 function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:693};
- for(const [cb,eq,n] of PLUG){const c=CO[cb];if(t<I0+c.ini*1000+500)continue;const [ex,ey,r0,f]=ENCH[eq][n],l=punta(f);if(!l)continue;
+ for(const [cb,eq,n] of PLUG){const c=CO[cb];if(t<I0+c.ini*1000+500)continue;const [ex,ey,r0,f0]=ENCH[eq][n],f=f0.replace(/^f/,"m"),l=punta(f);if(!l)continue;
   const e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k,X=e.x+ex*k,Y=e.y+ey*k,[,,nr,ax]=ENI[f],o=PUNTA[f],w=nr*r,[d,ini,gr]=PUN(f),px=w*D*cam.k;
   let m=0;while(m<l.length-1&&l[m+1].width>=px)m++;
   x.globalAlpha=LUZEQ[eq]*lim((t-I0-c.ini*1000-500)/300);x.imageSmoothingQuality="high";x.drawImage(l[m],X-w*ax,Y-o.arr*r,w,o.alto*r);
   /* el hueco de la goma, por detrás del cable */
-  x.globalCompositeOperation="destination-over";x.fillStyle="#0b0d14";x.beginPath();x.ellipse(X,Y+d*(ini+.06)*r,gr*r*.5,gr*r*.26,0,0,7);x.fill();x.globalCompositeOperation="source-over"}
+  if(f[0]!=="m"){x.globalCompositeOperation="destination-over";x.fillStyle="#0b0d14";x.beginPath();x.ellipse(X,Y+d*(ini+.06)*r,gr*r*.5,gr*r*.26,0,0,7);x.fill();x.globalCompositeOperation="source-over"}}
  x.globalAlpha=1}
 const CAB=CA.map(([id,c,d,ficha,wi,ini])=>{const {o,p,len,n,pts}=mide(d);
  return {id,d,c,wi,ficha,ini,len,paso:len/n,pts,P:new Path2D(o),fin:p.at(-1),de:p.at(-2),h:new Float32Array(NH),q:new Int8Array(NH).fill(-1),tin:-1,al:1,meta:1,cometa:0,sal:0,vuelta:1,vc:760,rev:false,solo:false,una:false}});
@@ -182,6 +184,7 @@ function enCable(c,t,s){
 const deCable=(c,t,s)=>c.cometa&&DUE[c.id]!=null?DUE[c.id]:c.solo?c.tin:c.q[(TK-Math.round(lim((s/VEL*1000-(t-tkT)+TIC)/TIC,0,NH-2))+NH*9)%NH];
 const luzc=$("#luzc"),lx=luzc.getContext("2d");
 let I0=-1e9; /* arranque de la presentación */
+var TOC=null;
 const LUZEQ={}; /* brillo de cada equipo, sigue al foco */
 EQ.forEach(e=>LUZEQ[e.id]=1);let tDib=0,luzAire=1,hayFoco=false,focoIds=[],focoCs=[];
 function dibujaMapa(t){
@@ -241,7 +244,7 @@ function luces(x,t){
   for(let i=0;i<=w/bw;i++){const q=(B-i)*2,h=1.6+21*Math.min(1,q<1||TK-q>NH-2?0:Math.max(c.h[q%NH],c.h[(q-1)%NH]));const u=q<1||TK-q>NH-2?0:c.q[q%NH]+1;(G[u]||(G[u]=new Path2D)).roundRect(a+w-(P-B+i)*bw,m-h,bw-1.4,h*2,1.3)}
   G.forEach((p,u)=>{x.fillStyle=roto()?"#ff7385":tono(u-1);x.fill(p)});x.restore()}
  x.globalAlpha=1}
-function luz(ids,cs){hayFoco=!!ids;focoIds=ids||[];focoCs=cs||[];mundo.classList.toggle("foco",hayFoco);for(const k in EL){const v=hayFoco&&focoIds.includes(k);EL[k].classList.toggle("luz",v);$(`[data-n="${k}"]`,capa).classList.toggle("luz",v)}capa.classList.toggle("foco",hayFoco);sinFL();
+function luz(ids,cs){hayFoco=!!ids;focoIds=ids||[];focoCs=cs||[];mundo.classList.toggle("foco",hayFoco);for(const k in EL){const v=hayFoco&&focoIds.includes(k);EL[k].classList.toggle("luz",v);$(`[data-n="${k}"]`,capa).classList.toggle("luz",v)}capa.classList.toggle("foco",hayFoco);sinFL();if(!ids)nomToque(null);
  for(const c of CAB){c.meta=!hayFoco?.62:focoCs.includes(c.id)?1:.07;c.cometa=0;c.solo=c.una=c.rev=false}
  $("#aire").style.opacity=!hayFoco||focoCs.includes("aire")?1:.22;if(via.ya)CAB.forEach(c=>c.al=c.meta)}
 /* qué cable alimenta a cuál: el destello sigue ese orden */
@@ -551,7 +554,13 @@ function pone(h){limpia();pan.innerHTML=h;pan.scrollTop=0;[...pan.children].forE
 const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
 const LUG=[["Lo que une todo",["placa","pc"]],["Mesa de los locutores",["mics","mixer","amps"]],["Puesto del sonidista",["prod","lap"]],["Puesto del productor",["charla","aurip"]]];
 const botones=()=>LUG.map(([t,l])=>`<h3 class="lug">${t}</h3><div class="est">${l.map(k=>`<button data-g="${k}"><span><img src="${IM(G[k].f)}" alt=""></span>${G[k].t}</button>`).join("")}</div>`).join("");
-$("#emp").onclick=()=>enfoca("placa",1);$("#seg").onclick=()=>pon("rec");
+$("#emp").onclick=()=>enfoca(TOC||"placa",1);
+/* el equipo que se tocó en el celular: se ve su camino y el botón de abajo lo abre */
+function nomToque(id){if(TOC===id)return;TOC=id;const e=EQ.find(q=>q.id===id);$("#emp").textContent=e?"Abrir "+(/^(PC|Foc)/.test(e.n)?e.n:e.n[0].toLowerCase()+e.n.slice(1)):"Empezar por la Focusrite"}
+function verCamino(id){const r=camino(id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)}
+function muestra(id){if(modo!=="ver")pon("ver");if(!cam.todo)mira([]);verCamino(id);nomToque(id)}
+if(matchMedia("(pointer:coarse)").matches)$("p",riel).textContent="Tocá un equipo para ver por dónde pasa el sonido. Mantenelo apretado para abrirlo.";
+$("#seg").onclick=()=>pon("rec");
 /* pasar por un equipo del estante lo levanta también en el mapa */
 const engancha=()=>$$("[data-g]",pan).forEach(b=>{const k=b.dataset.g,m=v=>G[k].s.forEach(i=>EL[i].classList.toggle("mira",v));b.onclick=()=>tocan(k,$("img",b));b.onpointerenter=e=>{if(e.pointerType==="mouse")m(true)};b.onpointerleave=()=>m(false)});
 function tocan(g,de,id){if(modo==="fal")abre(g,de,id);else{if(modo!=="ver")pestana("ver");enfoca(id||INI[g]||g,de)}}
@@ -714,7 +723,7 @@ function cuadro(t){requestAnimationFrame(cuadro);
  if(!CEL||n||sucio){sucio=false;if(menu!=="foco"&&menu!=="lleno")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}
 escucha();
 {let t=0;const no=()=>{clearTimeout(t);if(modo==="ver"&&!actual&&hayFoco)luz(null)};
- $$(".eq").forEach(b=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse"||modo!=="ver"||actual)return;clearTimeout(t);t=setTimeout(()=>{if(actual||modo!=="ver")return;const r=camino(b.dataset.id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)},160)});b.addEventListener("pointerleave",no)})}
+ $$(".eq").forEach(b=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse"||modo!=="ver"||actual)return;clearTimeout(t);t=setTimeout(()=>{if(actual||modo!=="ver")return;verCamino(b.dataset.id)},160)});b.addEventListener("pointerleave",no)})}
 
 /* ---------- qué es cada botón: ayuda al pasar por la foto de "Probarlo" ---------- */
 /* el control que está debajo del puntero; si hay dos encimados, el más chico */
