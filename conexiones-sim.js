@@ -3,7 +3,8 @@
 const CERO=.76; /* posición del 0 dB en los faders del mixer */
 const nuevoEstado=()=>({
  fad:[CERO,CERO,CERO,CERO,CERO],main:CERO,dist:[.5,.5,.5,.5,.5],
- g1:.5,g2:.5,mon:.6,dm:0,
+ g1:.5,g2:.5,mon:.6,
+ dm:0,inst:[0,0],air:[0,0],v48:0, /* botones de la Focusrite. dm: 0 apagado, 1 mono, 2 estéreo · inst y air, uno por entrada · 48V solo prende la luz: los mixers no lo usan */
  amp:[.6,.6,.6,.6,.6],
  mc:CERO,mm:CERO,nc:1,charla:0,
  /* las perillas del mixer de los locutores: una por canal (el último es el 6/7) y las generales */
@@ -29,16 +30,20 @@ const usb=()=>S.usb?gan(S.k.gain[5])*fader(S.f6)*fader(S.main):0; /* lo que suen
 /* EQ de -15 a +15 dB, como dice el equipo */
 const eq=v=>(v-.5)*30;
 const mesa=i=>capta(i)*fader(S.fad[i])*fader(S.main); /* lo que sale del mixer */
-const voz=i=>mesa(i)*peri(S.g1,.5);
+/* INST está hecho para una guitarra: con un mixer enchufado, entra mucho más fuerte y se rompe */
+const INS=3.2,ent=j=>peri([S.g1,S.g2][j],.5)*(S.inst[j]?INS:1);
+const voz=i=>mesa(i)*ent(0);
 /* el mixer del sonidista, canal por canal: 0 es su micrófono, 1 y 2 la música de prueba */
 const suyo=i=>S.us[i]*gan(S.u.gain[i])*fader([S.mc,S.m2,S.m3][i]);
-const prod=()=>suyo(0)*fader(S.mm)*peri(S.g2,.5); /* el sonidista */
-const roto=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6;
+const prod=()=>suyo(0)*fader(S.mm)*ent(1); /* el sonidista */
+const pasado=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6,roto=()=>pasado()||!!S.inst[0]&&S.g1>.2;
+/* el soplido que suman INST y AIR */
+const soplo=()=>[0,1].reduce((a,j)=>a+[S.g1,S.g2][j]*2*(S.inst[j]?1:S.air[j]?.16:0),0);
 /* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (locutor) o una salida del mixer: "main", "fon", "aux" (con u adelante, las del mixer del sonidista) */
 function mezcla(q){
- const z={voz:[0,0,0,0,0],prod:0,usb:0,mus:0,efe:0,cha:0,win:0,sop:0,m:[0,0]},V=[0,1,2,3,4].map(voz),ub=usb()*peri(S.g1,.5),mp=[1,2].map(i=>suyo(i)*fader(S.mm)*peri(S.g2,.5));
+ const z={voz:[0,0,0,0,0],prod:0,usb:0,mus:0,efe:0,cha:0,win:0,sop:0,sis:0,m:[0,0]},V=[0,1,2,3,4].map(voz),ub=usb()*ent(0),mp=[1,2].map(i=>suyo(i)*fader(S.mm)*ent(1));
  /* lo que entra por la columna c; OBS trae adentro todo lo de la suya */
- const col=c=>{if(!S.eng)return;const x=S.cx;const g=c===1?gCon(0):1;if(x[0][c]){z.voz=V.map(v=>v*g);z.prod=prod()*g;z.usb=ub*g;z.m=mp.map(v=>v*g)}if(x[1][c])z.cha=S.charla;if(x[2][c]&&(c===1||S.con.a[1]))z.mus=gCon(1);if(x[3][c]&&(c===1||S.con.a[2]))z.efe=gCon(2);if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
+ const col=c=>{if(!S.eng)return;const x=S.cx;const g=c===1?gCon(0):1;if(x[0][c]){z.voz=V.map(v=>v*g);z.prod=prod()*g;z.usb=ub*g;z.m=mp.map(v=>v*g);z.sis=soplo()*g}if(x[1][c])z.cha=S.charla;if(x[2][c]&&(c===1||S.con.a[1]))z.mus=gCon(1);if(x[3][c]&&(c===1||S.con.a[2]))z.efe=gCon(2);if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
  if(q==="aire"){col(1);return z}
  if(q==="main"||q==="fon"){const k=q==="fon"?peri(S.ph,.6):1;z.voz=[0,1,2,3,4].map(i=>mesa(i)*k);z.usb=usb()*k;return z}
  if(q==="umain"||q==="ufon"){const k=fader(S.mm)*(q==="ufon"?peri(S.uf,.6):1);z.prod=suyo(0)*k;z.m=[1,2].map(i=>suyo(i)*k);return z}
@@ -49,8 +54,8 @@ function mezcla(q){
  if(c===0){
   const k=peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */
-  if(S.dm){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp}
-  z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win"])z[f]*=k;z.m=z.m.map(x=>x*k);
+  if(S.dm){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp;z.sis=soplo()}
+  z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win","sis"])z[f]*=k;z.m=z.m.map(x=>x*k);
  }
  return z;
 }
@@ -139,20 +144,24 @@ function ruido(t,d,v,f,a,q=.8){const s=AU.c.createBufferSource(),b=AU.c.createBi
 function aviso(){VIVO.win=1;if(AU&&AU.on){const t=AU.c.currentTime+.02+tarde(7);nota(880,t,.35,"sine",.2,AU.bus.win);nota(1175,t+.12,.5,"sine",.2,AU.bus.win)}}
 function ajusta(){
  if(!AU)return;const z=mezcla(OIDO),t=AU.c.currentTime,p=(g,v)=>g.gain.setTargetAtTime(v,t,.05);
- AU.vo.forEach((v,i)=>p(v,Math.min(1.8,i<5?z.voz[i]/gan(S.k.gain[i]):z.prod/gan(S.u.gain[0]))));
+ /* lo que hacen los botones de la Focusrite; las salidas de los mixers van antes y no cambian */
+ const foc=!["main","fon","aux","umain","ufon","uaux"].includes(OIDO),IN=j=>foc&&S.inst[j]?INS/.75:1,vuelve=S.eng&&S.cx[0][0];
+ /* directo en estéreo: la entrada 1 al oído izquierdo y la 2 al derecho. Si Matrix también las manda, el otro lado no queda mudo */
+ const lad=j=>S.dm===2&&typeof OIDO==="number"?(j?1:-1)*(vuelve?.4:1):0;
+ AU.vo.forEach((v,i)=>p(v,Math.min(1.8,i<5?z.voz[i]/gan(S.k.gain[i])/IN(0):z.prod/gan(S.u.gain[0])/IN(1))));
  /* las perillas del mixer */
  const pa=(a,v,s=.03)=>a.setTargetAtTime(v,t,s),k=S.k;
- AU.can.forEach((c,j)=>{const i=j%6,k=j<6?S.k:S.u;pa(c.g.gain,gan(k.gain[i]));pa(c.lo.gain,eq(k.lo[i]));pa(c.mid.gain,eq(k.mid[i]));pa(c.hi.gain,eq(k.hi[i]));if(c.pan)pa(c.pan.pan,OIDO==="aux"||OIDO==="uaux"?0:lim(k.pan[i])*2-1);pa(c.eff.gain,(k.eff||k.fx)[i])});
+ AU.can.forEach((c,j)=>{const i=j%6,k=j<6?S.k:S.u,e=+(j>5);pa(c.g.gain,gan(k.gain[i])*(foc&&S.inst[e]?7:1));pa(c.lo.gain,eq(k.lo[i]));pa(c.mid.gain,eq(k.mid[i]));pa(c.hi.gain,eq(k.hi[i])+(foc&&S.air[e]?8:0));if(c.pan)pa(c.pan.pan,OIDO==="aux"||OIDO==="uaux"?0:lim(lim(k.pan[i])*2-1+lad(e),-1,1));pa(c.eff.gain,(k.eff||k.fx)[i])});
  pa(AU.eco2.gain,OIDO==="uaux"?0:S.le*1.5);pa(AU.fb2.gain,S.pa*.85);
- for(const i of [1,2]){const c=AU.can[6+i];pa(c.env.gain,Math.min(1.8,z.m[i-1]/gan(S.u.gain[i]))*.5);
+ for(const i of [1,2]){const c=AU.can[6+i];pa(c.env.gain,Math.min(1.8,z.m[i-1]/gan(S.u.gain[i])/IN(1))*.5);
   if(S.us[i]&&AU.b&&!AU.pr[i]){const s=AU.pr[i]=AU.c.createBufferSource();s.buffer=AU.b[1];s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.connect(c.g);s.start(t,MUSICA.largo*i/3)}
   if(!S.us[i]&&AU.pr[i]){AU.pr[i].stop(t+.25);AU.pr[i]=null}}
  pa(AU.eco.gain,OIDO==="aux"?0:S.es*1.5);pa(AU.dl.delayTime,.06+S.dl*.54,.08);pa(AU.fb.gain,S.rp*.82);
- pa(AU.can[5].env.gain,Math.min(1.8,z.usb/gan(k.gain[5]))*.5);
+ pa(AU.can[5].env.gain,Math.min(1.8,z.usb/gan(k.gain[5])/IN(0))*.5);
  if(S.usb&&AU.b&&!AU.us){const s=AU.us=AU.c.createBufferSource();s.buffer=AU.b[1];s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.connect(AU.can[5].g);s.start(t,MUSICA.largo/2)}
  if(!S.usb&&AU.us){AU.us.stop(t+.25);AU.us=null}
-const r=roto();p(AU.vz,r?0:1);p(AU.rt,r?.4:0);
- p(AU.bus.mus,z.mus*.36);p(AU.bus.efe,z.efe*.6);p(AU.bus.win,z.win*.6);p(AU.bus.cha,z.cha);p(AU.bus.sop,z.sop*.02);
+const r=pasado();p(AU.vz,r?0:1);p(AU.rt,r?.4:0);
+ p(AU.bus.mus,z.mus*.36);p(AU.bus.efe,z.efe*.6);p(AU.bus.win,z.win*.6);p(AU.bus.cha,z.cha);p(AU.bus.sop,z.sop*.02+Math.min(1.5,z.sis)*.05);
  p(AU.sal,AU.on?.95:0);
 }
 const EFE={

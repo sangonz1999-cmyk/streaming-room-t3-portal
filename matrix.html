@@ -488,6 +488,8 @@ addEventListener("resize",()=>{if(TV.on)cartel()});
 armaPanel();base();pinta();acomoda();pintaOir();pintaSue();pintaMis();
 ficha("Tocá y probá","Esto anda como el Matrix de la sala. Tocá cualquier parte para saber para qué sirve, agregá o sacá dispositivos y conectalos en la grilla para escucharlos.",[["Abrir la grilla",()=>abreGrid(),"go"],["Mostrame cómo",()=>abre("agregar")]]);
 const h0=location.hash.match(/^#ver-(.+)$/);if(h0)setTimeout(()=>abre(h0[1]),300);
+/* #grilla: entra con la grilla ya abierta (botón "Verlo como el programa" de la guía de conexiones) */
+if(location.hash==="#grilla")abreGrid();
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>

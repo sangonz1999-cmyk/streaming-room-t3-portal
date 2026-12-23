@@ -4,10 +4,10 @@ const corrido=m=>Math.abs(m.lee()-m.nor)>.015;
 const FLE=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 /* toma lo que ya tiene la ficha del equipo y lo acomoda: foto grande, botones abajo y medidores a la derecha */
 function banco(g){
- const m=$(".mesa",pan),ba=$(".barras",pan),d=$(".dice",pan),oy=$("#oy",pan),ops=[...$$(".salidas",pan),...[...pan.children].filter(e=>e.matches(".bot"))],dm=$("#dmt",pan);
+ const m=$(".mesa",pan),ba=$(".barras",pan),d=$(".dice",pan),oy=$("#oy",pan),ops=[...$$(".salidas",pan),...[...pan.children].filter(e=>e.matches(".bot"))];
  const z=document.createElement("div");z.className="banco b-"+g;
  z.innerHTML=`<div class="esc"></div><div class="ops"></div><aside class="lado"><div class="mando"><div class="mn"><button data-p="-1" aria-label="Control anterior">${FLE("M15 5l-7 7 7 7")}</button><b></b><output></output><button data-p="1" aria-label="Control siguiente">${FLE("M9 5l7 7-7 7")}</button></div><input type="range" min="0" max="1" step="0.01"></div><h3 class="env"><i></i>En vivo</h3><div class="sale"><p><span><i></i>Como entra</span><span class="co"><i></i>Como sale</span></p><canvas aria-hidden="true"></canvas></div></aside>`;
- $(".esc",z).prepend(m);$(".ops",z).append(...ops,...(dm?[dm]:[]),oy);$(".mando",z).append(d);$(".env",z).after(ba);
+ $(".esc",z).prepend(m);$(".ops",z).append(...ops,oy);$(".mando",z).append(d);$(".env",z).after(ba);
  const a=AY[g]||AY[AYID[{prod:"mc4u",amps:"amp0"}[g]]],f=$(".foto",m);if(f&&a)f.style.setProperty("--r",a.W/a.H);
  $$("span",ba).forEach(e=>e.innerHTML=e.innerHTML.replace("Locutor ",'Loc<u class="larga">utor</u><u class="corta">.</u> '));
  pan.replaceChildren(z)}

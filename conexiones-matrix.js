@@ -30,7 +30,7 @@ const icoM=e=>`<span class="ft ${e.k||""}">${e.x?DIB[e.x]:e.k==="tri"?`<img src=
 
 function armaM(){const v=MX.v=document.createElement("section");v.id="mtx";v.setAttribute("aria-label","Adentro de Matrix");
  v.innerHTML=`<div class="gr"><div class="pl"></div><canvas></canvas><div class="esq"><b>Qué suena</b><b>Quién escucha</b></div>${MXO.map((o,c)=>`<button class="sa" data-c="${c}" style="--c:${c}">${icoM(o)}<span class="nm"><b>${o.n}</b><small></small><em>${o.p}</em></span></button>`).join("")}${MXI.map((e,r)=>`<button class="en" data-r="${r}" style="--r:${r};--k:${e.c}">${icoM(e)}<span class="nm"><b>${e.n}</b><small>${e.d}</small><em>${e.p}</em></span></button>${MXO.map((o,c)=>`<button class="cr" data-r="${r}" data-c="${c}" style="--r:${r};--c:${c};--k:${e.c}"><u><i></i></u><s><i></i><i></i><i></i><i></i></s></button>`).join("")}`).join("")}</div>
- <div class="pie2"><p class="di" aria-live="polite"></p><div class="bo"><button class="bot" data-a="guia">Mostrame cómo funciona</button><button class="bot g" data-a="des">Desafíos</button><button class="bot g" data-a="prog" aria-pressed="false">Verlo como el programa</button></div></div>`;
+ <div class="pie2"><p class="di" aria-live="polite"></p><div class="bo"><button class="bot" data-a="guia">Mostrame cómo funciona</button><button class="bot g" data-a="des">Desafíos</button><button class="bot g" data-a="prog">Verlo como el programa</button></div></div>`;
  document.body.append(v);v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b){if(MX.sel&&MX.g<0){MX.sel=null;pintaM()}return}
   if(b.dataset.a)return ACM[b.dataset.a]();if(MX.g>=0)return;const {r,c}=b.dataset;
   if(r!=null&&c!=null)cruzaM(+r,+c);
@@ -85,9 +85,9 @@ function desM(pista){const d=MXD[MX.d],q=baseM();for(const [r,c,v] of d.v||[])q[
  const p=$(".di",MX.v);if(!mal.length){MX.ok=1;MX.sel=null;p.className="di bien";p.innerHTML=`<span><b>¡Eso!</b> ${d.f}</span> <button data-a="${MX.d<MXD.length-1?"sig":"fin"}">${MX.d<MXD.length-1?"Siguiente desafío":"Terminar"}</button>`}
  else{p.className="di mal";MX.sel=pista?{r}:null;p.innerHTML=`<span><b>Desafío ${MX.d+1} de ${MXD.length}.</b> ${falta?d.t:"Eso ya está, pero cambiaste otro cruce que estaba bien. Fijate cuál."}${pista?` <b>Pista:</b> mirá la fila de ${MXI[r].n}.`:""}</span>${pista?"":falta?' <button data-a="pista">Una pista</button>':' <button data-a="otra">Empezar de nuevo</button>'} <button data-a="fin">Salir</button>`}
  pintaM()}
-const progM=v=>{MX.v.classList.toggle("prog",v);const b=$("[data-a=prog]",MX.v);b.setAttribute("aria-pressed",v);b.textContent=v?"Volver a los cables":"Verlo como el programa"};
+const progM=v=>MX.v.classList.toggle("prog",v);
 const ACM={guia:()=>{MX.d=-1;pasoM(0)},des:()=>{progM(false);arrancaM(0)},sig:()=>arrancaM(MX.d+1),otra:()=>arrancaM(MX.d),pista:()=>desM(1),fin:()=>{MX.d=-1;MX.sel=null;S.cx=baseM();cambia();diceM(INIM)},vuelve:()=>{S.cx=baseM();MX.sel=null;cambia();diceM(INIM)},
- prog:()=>{const v=!MX.v.classList.contains("prog");progM(v);if(MX.d<0)diceM(v?'Así es la grilla de verdad: cada cruce son cuatro cuadritos, para los lados izquierdo y derecho. En gris, conectado; en verde, pasando sonido. <a href="matrix.html">Abrir el Matrix completo</a>':INIM)}};
+ prog:()=>{location.href="matrix.html?v=2#grilla"}};
 
 /* ---- entrar ---- */
 function entraM(){if(!MX.v)armaM();pestana("mat");pone("");actual=null;S=nuevoEstado();OIDO="aire";ajusta();Object.assign(MX,{sel:null,g:-1,d:-1,ok:0,ant:performance.now()});
