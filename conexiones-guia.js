@@ -56,7 +56,7 @@ aprod:[
  {n:"Tiene su propia salida",t:"Van enchufados a la PC por el cable azul. No pasan por el amplificador."}],
 lap:[
  {n:"De acá salen los efectos",t:"El sonidista los dispara y viajan por Wi-Fi a la PC del stream."},
- {n:"Los escuchan todos",t:"El público también. Antes de poner algo, fijate que no quede otro sonido abierto."},
+ {n:"Los escuchan todos",t:"Desde la PC les llegan a los locutores, al productor y al público. Antes de poner algo, fijate que no quede otro sonido abierto."},
  {n:"Y escucha lo que sale al aire",t:"OBS vuelve por Wi-Fi hasta esta notebook."}],
 ason:[
  {n:"Escucha lo mismo que el público",t:"Si acá suena mal, al aire también."},

@@ -44,16 +44,18 @@ const TS=1/30,suenan=[];let turno=null,aparte=null,ULT={d:-1,c:-1};
 const pista=(q,f)=>{const p={q,f,k:0,n:f[2]};suenan.push(p);return p};
 const busca=(i,ok)=>{for(let j=1;j<=FRASES.length;j++){const x=(i+j)%FRASES.length;if(ok(FRASES[x][0]))return x}};
 const fuerza=p=>p&&p.k<p.n?p.f[3][p.k]/9:0;
+/* se sigue oyendo: el próximo espera a que termine la frase, así no se pisan */
+const sigue=p=>!!(AU&&AU.on&&AU.c.state==="running"&&p.s&&p.fin>AU.c.currentTime+tarde(p.q)+.05);
 const MUS={q:9,k:0,n:Infinity};suenan.push(MUS);
 function late(){
  /* el productor y el sonidista comparten la persona grabada: no hablan a la vez */
  const no=S.charla?5:-1,mal=turno&&(VIVO.fijo!=null&&VIVO.quien!==VIVO.fijo||VIVO.quien===no);
- if(!turno||mal||turno.k>=turno.n+3){
-  if(mal)turno.n=Math.min(turno.n,turno.k);
+ if(!turno||mal||turno.k>=turno.n+3&&!sigue(turno)){
+  if(mal){turno.n=Math.min(turno.n,turno.k);turno.x=1}
   const {fijo,pref}=VIVO,ant=VIVO.quien;ULT.d=busca(ULT.d,q=>q<6&&q!==no&&(fijo!=null&&fijo!==no?q===fijo:pref==null?!turno||q!==ant:(ant===pref?q!==pref:q===pref)));
   turno=pista(FRASES[ULT.d][0],FRASES[ULT.d]);VIVO.quien=turno.q;if(Math.random()<.08)aviso()}
  if(S.charla&&(!aparte||aparte.k>=aparte.n+8)){ULT.c=busca(ULT.c,q=>q===6);aparte=pista(8,FRASES[ULT.c])}
- if(!S.charla&&aparte){aparte.n=Math.min(aparte.n,aparte.k);aparte=null}
+ if(!S.charla&&aparte){aparte.n=Math.min(aparte.n,aparte.k);aparte.x=1;aparte=null}
  const g=fuerza(turno);for(let i=0;i<5;i++)VIVO.v[i]+=((VIVO.quien===i?g:0)-VIVO.v[i])*.65;
  VIVO.p+=((VIVO.quien===5?g:0)-VIVO.p)*.65;
  VIVO.efe*=.93;VIVO.win*=.9;VIVO.cha+=(fuerza(aparte)-VIVO.cha)*.65;VIVO.mus+=(.14+.44*MUSICA.v[Math.floor(MUS.k%(MUSICA.largo/TS))%MUSICA.v.length]/9-VIVO.mus)*.6;
@@ -87,13 +89,16 @@ function calla(){AU.on=0;ajusta();for(const p of suenan)corta(p)}
 function corta(p){if(!p.s)return;const t=AU.c.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,.012);try{p.s.stop(t+.09)}catch(e){}p.s=null}
 /* Pone cada grabación en su lugar justo: suena cuando la luz llega al equipo que se mira (tarde), y se
    adelanta lo que demoran los parlantes o auriculares de quien visita la página.
-   Si cambia quién escucha, o la página se trabó, la reacomoda. */
+   Una voz que ya empezó no se mueve más: rebobinarla haría repetir las últimas palabras. Si se abre otro
+   equipo o la página se traba, esa frase termina como venía y la próxima vuelve a ir justa con la luz. */
 function sona(t){
  const va=AU&&AU.on&&AU.b&&AU.c.state==="running",ya=va&&AU.c.currentTime,dem=va?AU.c.outputLatency||AU.c.baseLatency||0:0;
  for(let i=suenan.length;i--;){const p=suenan[i],mus=p===MUS,pos=(p.k-1)*TS+(performance.now()-t)/1000-tarde(p.q)+Math.min(dem,tarde(p.q)+.06);
-  if(pos>p.n*TS){if(AU)corta(p);if(p!==turno&&p!==aparte)suenan.splice(i,1);continue} /* la del turno sigue contando hasta que hable otro */
-  if(!va||p.s&&Math.abs(ya-pos-p.t0)<.12)continue;
-  corta(p);const s=p.s=AU.c.createBufferSource(),g=p.g=AU.c.createGain(),en=ya+Math.max(0,-pos),de=Math.max(0,pos);p.t0=ya-pos;
+  if(p.s&&!p.x&&!mus&&ya<p.fin)continue;
+  if(p.ok||pos>p.n*TS||p.s&&!mus&&ya>=p.fin){p.ok=1;if(AU)corta(p);if(p!==turno&&p!==aparte&&pos>p.n*TS)suenan.splice(i,1);continue} /* la del turno sigue contando hasta que hable otro */
+  if(!va)continue;
+  if(p.s){if(mus&&Math.abs(ya-pos-p.t0)>.12)p.k=Math.max(0,p.k+Math.round((ya-p.t0-pos)/TS));continue} /* la música sigue de largo y la luz la alcanza */
+  const s=p.s=AU.c.createBufferSource(),g=p.g=AU.c.createGain(),de=Math.max(0,pos),antes=p.q<6&&!de?Math.max(0,...suenan.map(o=>o!==p&&o.q<6&&o.s&&!o.x?o.fin+.04:0)):0,en=Math.max(ya+Math.max(0,-pos),antes);p.t0=en-de;p.fin=p.t0+p.n*TS;
   s.buffer=AU.b[+mus];s.connect(g);g.connect(mus?AU.bus.mus:p.q===8?AU.bus.cha:AU.vo[p.q]);g.gain.setValueAtTime(0,en);g.gain.linearRampToValueAtTime(1,en+.012);
   if(mus){s.loop=true;s.loopStart=.06;s.loopEnd=.06+MUSICA.largo;s.start(en,.06+(de+MUSICA.largo-.06)%MUSICA.largo)}else s.start(en,p.f[1]*TS+de,Math.max(.01,p.f[2]*TS-de))}
 }
