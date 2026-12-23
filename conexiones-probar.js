@@ -54,21 +54,23 @@ const PADS=[["Aplausos","👏","v"],["Risa","😂","v"],["Correcto","👍","v"],
 const FU=["Locutores","Música","Efectos de sonido"];
 function consola(){
  const I=n=>`<img src="img/consola/${n}.svg" alt="" draggable="false">`,bot=(c,t,i,k="")=>`<button data-c="${c}" class="${k}" aria-label="${t}" title="${t}">${I(i)}</button>`;
- pan.innerHTML=`<div class="cobs"><header><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20.700v6.600M17 16.800v14.400M24 13.200v21.600M31 18.600v10.800M38 15.300v17.400"/></svg></i><div><b>CONSOLA OBS</b><small>Panel de control de audio para OBS Studio</small></div><em>CONECTADO</em></header>
+ pan.innerHTML=`<div class="banco b-lap"><div class="esc"><div class="compu"><div class="pant"><div class="cobs"><header><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20.700v6.600M17 16.800v14.400M24 13.200v21.600M31 18.600v10.800M38 15.300v17.400"/></svg></i><div><b>CONSOLA OBS</b><small>Panel de control de audio para OBS Studio</small></div><em>CONECTADO</em></header>
  <section class="fue"><h3>FUENTES DE AUDIO</h3><div>${FU.map((n,i)=>`<div class="can" data-i="${i}"><b>${n.replace(" de sonido",'<u class="larga"> de sonido</u>')}</b><output></output><div class="ce"><div class="vu"><i></i></div><div class="esq">${[0,12,24,36,48,60].map(d=>`<span style="top:${d/.6}%">${d}</span>`).join("")}</div><div class="rie"><u></u></div></div><div class="bs"><button data-m aria-label="Silenciar ${n}">${I("audio")}</button><button data-a aria-label="Escuchar ${n} en los auriculares">${I("auricular")}</button></div></div>`).join("")}</div></section>
  <section class="efe"><h3>EFECTOS DE SONIDO</h3><div>${PADS.map(([n,e,c])=>`<button data-e="${n}" class="bo-${c}"><i>${e}</i>${n}</button>`).join("")}</div></section>
  <footer><div class="tie"><span></span><input type="range" min="0" max="1" step=".001" aria-label="Por dónde va el tema"><span></span></div><div class="ahora"><b></b><small></small></div><div class="play">${bot("z","Repetir o mezclar","repetir","sec")+bot(-1,"Tema anterior","anterior")+bot(0,"Reproducir o pausar","pause","pl")+bot(1,"Tema siguiente","siguiente")+bot("s","Detener","stop")+bot("r","Volver a empezar el tema","reiniciar","sec")}</div><button class="bib" aria-expanded="false">${I("nota")}<span>Biblioteca</span></button><div class="lis" hidden>${TEMAS.map(([n],i)=>`<button data-t="${i}">${n}</button>`).join("")}</div></footer></div>
- <div class="abajo"><div class="dice"></div><div class="oyen"><span>Lo que ponés les llega a</span>${[["0","Locutores"],["prod","Productor"],["aire","Público"]].map(([q,n])=>`<b data-q="${q}">${n}</b>`).join("")}</div><p id="oy"></p></div>`;
- const r=pan,K=S.con;K.f=[1,.85,1];let msj=["Tocá un sonido o bajá la música. Lo que hagas acá es de prueba.",""];const di=(t,c)=>{msj=[t,c||""];cambia()};
+ </div></div></div><aside class="lado"><div class="dice"></div><h3 class="env"><i></i>En vivo</h3><p class="ley"><span><i></i>Lo que entra</span><span><i class="co"></i>Lo que sale</span></p>
+ <div class="pis">${[...FU,"Sale al stream"].map((n,i)=>`<div class="pi${i>2?" tot":""}"><p><b>${n}</b><span></span></p><canvas aria-hidden="true"></canvas></div>`).join("")}</div>
+ <div class="oyen"><span>Música y efectos les llegan a</span>${[["0","Locutores"],["prod","Productor"],["aire","Público"]].map(([q,n])=>`<b data-q="${q}">${n}</b>`).join("")}</div><p id="oy"></p></aside></div>`;
+ const r=pan,K=S.con;K.f=[1,.85,1];let ult="",msj=["Tocá un sonido o bajá la música y mirá qué cambia.",""];const di=(t,c)=>{msj=[t,c||""];cambia()};
  $$(".can",r).forEach((c,i)=>{const n=FU[i],rie=$(".rie",c),ga=()=>gCon(i),L=()=>[Math.max(...OI.pc.v.map((v,j)=>v*voz(j)),OI.pc.p*prod()),VIVO.mus*1.15,VIVO.efe][i];
   const de=[["Sin los locutores, en el stream no se escucha a nadie hablar.","mal"],["La música deja de sonar en el stream. El tema sigue corriendo.","mal"],["Los efectos quedan mudos: aunque toques un botón, no salen.","mal"]][i];
-  rie.append(control("cfad",null,50,0,100,"Volumen de "+n,()=>K.f[i],v=>{K.f[i]=v;msj=v<.01?de:v<.7?[`${n}: se escucha bajito en el stream.`,""]:[`${n}: volumen en ${(-60*(1-v)).toFixed(1)} dB.`,""]},(b,v)=>{b.style.top=100-100*v+"%";rie.style.setProperty("--v",v)},()=>rie.clientHeight));
+  rie.append(control("cfad",null,50,0,100,"Volumen de "+n,()=>K.f[i],v=>{K.f[i]=v;msj=v<.01?de:i===1&&v>.96?["La música está al máximo y les compite a las voces. Bajala un poco.","mal"]:v<.7?[`${n}: se escucha bajito en el stream.`,""]:[`${n}: volumen en ${(-60*(1-v)).toFixed(1)} dB.`,""]},(b,v)=>{b.style.top=100-100*v+"%";rie.style.setProperty("--v",v)},()=>rie.clientHeight));
   $("[data-m]",c).onclick=()=>{K.m[i]=+!K.m[i];K.m[i]?di(...de):di(`${n}: vuelve a sonar en el stream.`,"bien")};
   $("[data-a]",c).onclick=()=>{K.a[i]=+!K.a[i];di(K.a[i]?`${n}: auricular en verde. Se escucha en el stream y también en la sala.`:`${n}: auricular apagado. Sale solo en el stream.`,K.a[i]?"bien":"")};
   $("[data-a]",c).disabled=!i;
   HAY.set(c,()=>{$("output",c).textContent=K.f[i]<.01?"SILENCIO":(-60*(1-K.f[i])).toFixed(1)+" dB";c.classList.toggle("mudo",!!K.m[i]);$("[data-m] img",c).src=`img/consola/${K.m[i]?"mute":"audio"}.svg`;$("[data-a] img",c).src=`img/consola/auricular${i&&K.a[i]?"":"-off"}.svg`;$("[data-m]",c).setAttribute("aria-pressed",!!K.m[i]);$("[data-a]",c).classList.toggle("ve",i>0&&!!K.a[i]);$("[data-a]",c).setAttribute("aria-pressed",!!K.a[i])});HAY.get(c)();
   let v=0,s=0;const u=$(".vu i",c);vivos.push(()=>{const g=L()*ga();v=g>.02?lim(1+(20*Math.log10(g)-[10,5,4][i])/60):0});cada.push((t,dt)=>{s+=(v-s)*(1-Math.exp(-dt/(v>s?28:170)));u.style.clipPath=`inset(${(100-100*s).toFixed(1)}% 0 0 0)`})});
- $$("[data-e]",r).forEach(b=>b.onclick=()=>{dispara(b.dataset.e);b.classList.add("ya");setTimeout(()=>b.classList.remove("ya"),900);gCon(2)?di(`${b.dataset.e}: viaja por Wi-Fi y lo escuchan todos, también el público.`,"bien"):di("El canal de efectos está mudo: el botón anda, pero no se escucha.","mal")});
+ $$("[data-e]",r).forEach(b=>b.onclick=()=>{dispara(b.dataset.e);ult=b.textContent;b.classList.add("ya");setTimeout(()=>b.classList.remove("ya"),900);gCon(2)?di(`${b.dataset.e}: viaja por Wi-Fi y lo escuchan todos, también el público.`,"bien"):di("El canal de efectos está mudo: el botón anda, pero no se escucha.","mal")});
  /* la música */
  const li=$(".lis",r),bi=$(".bib",r),ba=$(".tie input",r),[t0,t1]=$$(".tie span",r),RI=()=>TEMAS[K.t][1],du=()=>MUSICA.largo/RI(),mm=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
  const va=(s)=>{MUS.k=Math.round(s/TS);corta(MUS)},tema=i=>{K.t=(i+TEMAS.length)%TEMAS.length;K.on=1;va(0);di(`Suena "${TEMAS[K.t][0]}". Fijate el volumen: no tiene que tapar las voces.`,"bien")};
@@ -78,7 +80,22 @@ function consola(){
  HAY.set("tema",()=>{$(".ahora b",r).textContent=TEMAS[K.t][0];$(".ahora small",r).textContent=(K.on?"Sonando":"Detenida")+" · Música de fondo";$(".pl img",r).src=`img/consola/${K.on?"pause":"play"}.svg`;$("[data-c=z]",r).classList.toggle("on",!!K.z);t1.textContent=mm(du());$$("[data-t]",r).forEach((b,i)=>b.classList.toggle("on",i===K.t))});HAY.get("tema")();
  vivos.push(()=>{const s=MUS.k*TS%du(),x=mm(s);if(t0.textContent!==x)t0.textContent=x;ba.value=s/du();ba.style.setProperty("--v",s/du())});
  $$("[data-q]",r).forEach(d=>{const q=d.dataset.q==="0"?0:d.dataset.q;vivos.push(()=>{const n=nivel(mezcla(q),OI[q]);d.classList.toggle("si",Math.max(n.efe,n.mus)>.06)})});
+ carriles(r,()=>ult);
  dice(r,()=>msj)}
+/* una onda por fuente, en gris lo que entra y en color lo que sale, y abajo todo junto como le llega al stream */
+const CAR=["","#6f8dff","#f4f6ff"];
+function carriles(r,ult){
+ const K=S.con,H=[],pi=$$(".pi",r),cv=pi.map(p=>$("canvas",p)),es=pi.map(p=>$("p span",p));
+ vivos.push(()=>{const V=OI.pc.v.map((v,j)=>v*voz(j)),p=OI.pc.p*prod();let m=0,q=-1;V.forEach((v,j)=>{if(v>m){m=v;q=j}});if(p>m){m=p;q=5}
+  const e=[m,VIVO.mus*1.3,VIVO.efe*1.1].map(v=>Math.min(1,v));H.push({e,s:e.map((v,i)=>v*gCon(i)),q,z:.6+.4*Math.random()});if(H.length>420)H.shift();
+  const db=i=>K.f[i]<.01?"En cero":(-60*(1-K.f[i])).toFixed(0).replace("-","−")+" dB",t=[0,1,2].map(i=>K.m[i]?"Silencio":i===1&&!K.on?"En pausa":i===2&&e[2]>.05&&ult()?ult():i===2&&!ult()&&!K.m[2]?"Tocá un botón":db(i)),n=[0,1,2].map(i=>Math.max(...H.slice(-14).map(o=>o.s[i])));
+  t.push(["voces","música","efectos"].filter((_,i)=>n[i]>.03).join(" + ")||"Silencio");
+  t.forEach((x,i)=>{if(es[i].textContent!==x)es[i].textContent=x;pi[i].classList.toggle("cor",i<3&&(!!K.m[i]||K.f[i]<.01))})});
+ cada.push(t=>{const co=lim((t-tkT)/TIC),A=5;cv.forEach((c,k)=>{const [x,w,h]=lienzo(c),m=h/2;x.fillStyle="#ffffff24";x.fillRect(0,m-.5,w,1);
+  const ba=(X,a,f)=>{if(a<.012)return;const G=Math.max(1.2,a*m*.97);x.fillStyle=f;x.fillRect(X,m-G,3.2,2*G)},col=(o,i)=>i?CAR[i]:tono(o.q);
+  for(let i=0;i<H.length&&i*A<w+A*2;i++){const o=H[H.length-1-i],X=w-(i+co)*A;
+   if(k<3){ba(X,o.e[k]*o.z,"#ffffff3d");ba(X,o.s[k]*o.z,col(o,k))}
+   else for(const j of [0,1,2].sort((a,b)=>o.s[b]-o.s[a]))ba(X,o.s[j]*o.z,col(o,j))}})})}
 
 /* ---------- en el celular: que se note que mantener apretado abre el equipo ---------- */
 const APR=document.createElement("div"),PIS=document.createElement("div");
