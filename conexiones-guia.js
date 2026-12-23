@@ -42,17 +42,17 @@ mic:n=>[
  {n:"La distancia importa",t:"De muy lejos la voz se pierde. Muy pegado, suena más fuerte que los demás."},
  {n:"¿No se escucha?",t:`Mirá la palanca ${n} del mixer. Si está abajo, su voz no pasa.`}],
 auri:n=>[
- {n:"Para escucharse entre todos",t:"Le llegan las voces de la mesa, la música y los efectos."},
+ {n:"Para escucharse entre todos",t:"Le llegan las cinco voces de la mesa, el sonidista, el productor, la música y los efectos."},
  {n:"Su volumen",t:`Es la perilla LEVEL ${n} del amplificador. No cambia a nadie más.`},
  {n:"¿No escucha nada?",t:"Si es uno solo, mirá su perilla. Si son los cinco, mirá la perilla grande de la Focusrite."}],
 mprod:[
  {n:"El micrófono del sonidista",t:"Entra a su propio mixer, separado del de los locutores."},
- {n:"Sale al aire",t:"Va por el cable naranja hasta la entrada 2 de la Focusrite, y de ahí al vivo."}],
+ {n:"Sale al aire y lo escuchan todos",t:"Va por el cable naranja hasta la entrada 2 de la Focusrite. De ahí llega al vivo y a todos los auriculares."}],
 mcha:[
  {n:"Para hablar sin salir al aire",t:"El productor les habla a los locutores y el público no se entera."},
  {n:"Entra derecho a la PC",t:"Va por el cable azul, sin pasar por el mixer ni por la Focusrite. OBS no lo toma."}],
 aprod:[
- {n:"El productor escucha todo",t:"Las voces, la música, los videos y también los avisos de Windows."},
+ {n:"El productor escucha todo",t:"Los cinco micrófonos, el del sonidista, lo que suena en la PC y lo que sale de la notebook."},
  {n:"Tiene su propia salida",t:"Van enchufados a la PC por el cable azul. No pasan por el amplificador."}],
 lap:[
  {n:"De acá salen los efectos",t:"El sonidista los dispara y viajan por Wi-Fi a la PC del stream."},
@@ -60,6 +60,6 @@ lap:[
  {n:"Y escucha lo que sale al aire",t:"OBS vuelve por Wi-Fi hasta esta notebook."}],
 ason:[
  {n:"Escucha lo mismo que el público",t:"Si acá suena mal, al aire también."},
- {n:"Le llega por Wi-Fi",t:"El sonido de OBS viaja hasta la notebook, y los auriculares van enchufados ahí."}]};
+ {n:"Le llega por Wi-Fi",t:"El sonido sale de la PC, viaja hasta la notebook, y los auriculares van enchufados ahí. No pasan por la Focusrite."}]};
 /* el orden para conocer la sala entera */
 const SIGUE=["placa","mixer","m0","a0","amp0","pc","mc4u","lap","mcha","aprod"];

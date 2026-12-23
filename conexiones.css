@@ -70,8 +70,6 @@ body:not([data-menu=no]) #riel{transform:translateY(120%);opacity:0}
 #capa{position:absolute;left:0;top:0;width:1500px;height:1030px;transform-origin:0 0;pointer-events:none;z-index:2}
 .nom{position:absolute;transform:translateX(-50%);background:#0d1122d9;color:#e6ebfb;border-radius:6px;padding:.12em .55em;font-size:calc(12.5px/var(--k));font-weight:500;line-height:1.4;white-space:nowrap;transition:opacity .35s}
 .foco .nom:not(.luz){opacity:0}.lejos .nom:not(.luz){opacity:0}.lejos.foco .nom{opacity:0}.intro~#capa{opacity:0}
-#nums button{position:absolute;transform:translate(-50%,-50%);width:calc(25px/var(--k));height:calc(25px/var(--k));border-radius:50%;background:#fff;color:#141a33;font-weight:700;font-size:calc(14px/var(--k));text-align:center;line-height:1;pointer-events:auto;box-shadow:0 0 0 calc(3px/var(--k)) #0d1122b3;transition:background .2s}
-#nums button:hover{background:#cfdaff}#nums .es{background:var(--am)}#nums button:not(.es):where(.foco #nums:has(.es) *){opacity:.55}
 
 /* panel */
 #caj{position:absolute;z-index:7;right:14px;top:14px;bottom:14px;width:var(--ancho);display:flex;flex-direction:column;background:var(--pan);border-radius:20px;box-shadow:0 0 0 1px #ffffff1f,0 30px 70px #050815b3;overflow:hidden;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
@@ -108,6 +106,8 @@ body:not([data-menu=no]) #riel{transform:translateY(120%);opacity:0}
 /* mesa de prueba */
 .mesa{position:relative;background:radial-gradient(110% 100% at 50% 0,#66749f,#3a4569 78%);border-radius:16px;padding:18px;margin:16px 0 14px;color:#fff}
 .foto{position:relative;margin:0 auto;user-select:none}.foto>img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 14px 12px #0009)}
+.ench{position:absolute;inset:0;pointer-events:none}.ench img{position:absolute;height:auto;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;filter:none}.foto .ench{clip-path:inset(-18px 0)}
+.bot.sigue{animation:sigue 1.3s ease-in-out infinite}@keyframes sigue{50%{box-shadow:0 0 0 7px #6f90ff47;filter:brightness(1.18)}}@media(prefers-reduced-motion:reduce){.bot.sigue{animation:none}}
 .ctl{position:absolute;touch-action:none;cursor:grab;padding:0;outline-offset:6px}.ctl:active{cursor:grabbing}.ctl img{position:relative;display:block;width:100%;pointer-events:none}
 .ctl::before{content:"";position:absolute;inset:-9px}
 .per{transform:translate(-50%,-50%);border-radius:50%}.per img{filter:drop-shadow(0 2px 2px #0008)}
