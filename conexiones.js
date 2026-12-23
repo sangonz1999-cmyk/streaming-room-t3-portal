@@ -88,12 +88,12 @@ function viaja(t){if(!via.on)return;const p=lim((t-via.t)/via.ms),e=suave(p),{I,
    Cada eje se mueve como un resorte suave, así no hay arranques ni frenadas */
 var SEG=null;
 function sigueLuz(){const {W,H}=libre(),c=centro(),ll=Math.min(W/(TODO[2]-TODO[0]),H/(TODO[3]-TODO[1]));via.on=false;cam.todo=false;
- SEG={c,W,H,min:ll,max:lim(Math.min(W/430,H/215),ll*1.9,1.7),v:[0,0,0],m:null,t:performance.now()}}
+ SEG={c,W,H,min:ll,max:lim(Math.min(W/560,H/325),ll*1.9,1.7),v:[0,0,0],m:null,t:performance.now()}}
 function acompana(t){if(!SEG)return;if(!FL){SEG=null;return}const q=SEG,dt=lim((t-q.t)/1000,0,.05);q.t=t;const s=(t-FL.t0)/1000;
  if(s>FL.fin+1.1){SEG=null;mira([]);return}
  /* mira apenas adelante de la punta */
  let x=1e9,y=1e9,X=-1e9,Y=-1e9,n=0;const s2=Math.max(0,s)+.3;for(const l of FL.L){if(l.ini<0||s2<l.ini||s>l.ini+l.dur+.12)continue;const {pts}=l.m,p=pts[Math.round(lim((s2-l.ini)/l.dur)*(pts.length-1))];n++;x=Math.min(x,p[0]);X=Math.max(X,p[0]);y=Math.min(y,p[1]);Y=Math.max(Y,p[1])}
- if(n){const k=lim(Math.min(q.W/(X-x+230),q.H/(Y-y+150)),q.min,q.max);q.m=[(x+X)/2,(y+Y)/2,Math.log(k)]}
+ if(n){const k=lim(Math.min(q.W/(X-x+320),q.H/(Y-y+230)),q.min,q.max);q.m=[(x+X)/2,(y+Y)/2,Math.log(k)]}
  if(!q.m)return;const A=[(q.c[0]-cam.x)/cam.k,(q.c[1]-cam.y)/cam.k,Math.log(cam.k)],w=[4.6,4.6,3.4],B=A.map((a,i)=>{const o=w[i]*dt,e=1/(1+o+.48*o*o+.235*o*o*o),d=a-q.m[i],u=(q.v[i]+w[i]*d)*dt;q.v[i]=(q.v[i]-w[i]*u)*e;return q.m[i]+(d+u)*e});
  cam.k=Math.exp(B[2]);cam.x=q.c[0]-B[0]*cam.k;cam.y=q.c[1]-B[1]*cam.k;pinta()}
 const TODO=[10,-14,1490,1030];
