@@ -116,6 +116,8 @@ async function jugar(n){const run=++TV.run;TV.i=n;try{for(;;){await paso(run);if
 function cierre(){TV.fin=true;TV.pausa=true;boton();dice.querySelector("[data-v=pau]").hidden=true;const g=TV.rec.g;if(!dice.querySelector(".fi"))dice.querySelector("p").insertAdjacentHTML("afterend",`<div class="fi">${TV.rec.r?`<em>${TV.rec.r}</em>`:""}<button data-v="otra">Ver de nuevo</button>${g?`<a href="./#guia/${g}">Ver la guía →</a>`:""}</div>`);cartel();if(TV.alFin)TV.alFin(TV.rec)}
 /* ir a un paso: se arranca de cero y se hacen de golpe los anteriores */
 async function salta(n){const run=++TV.run;TV.fin=false;TV.pausa=false;limpio(TV.rec);TV.ya=true;try{for(let i=0;i<n;i++)await hace(TV.pasos[i],run)}catch(x){console.error(x)}TV.ya=false;if(run===TV.run)jugar(n)}
+/* un clic en cualquier lado o la barra espaciadora: paso siguiente */
+async function avanza(){if(TV.i<TV.pasos.length-1)return salta(TV.i+1);const run=++TV.run;TV.pausa=false;if(TV.hecho!==TV.i){TV.ya=true;try{await hace(TV.pasos[TV.i],run)}catch(x){}TV.ya=false}if(run===TV.run){TV.hecho=TV.i;cierre()}}
 function ver(rec){if(typeof rec==="string")rec=REC.find(r=>r.id===rec)||sueltos().find(r=>r.id===rec);if(!rec)return false;hide();cierraBusca();TV.rec=rec;TV.on=true;TV.fin=false;TV.pausa=false;blanco=null;document.documentElement.classList.add("tour");limpio(rec);TV.pasos=rec.p();TV.hecho=-1;if(!MARCO)history.replaceState(null,"","#ver-"+rec.id);
  mano.style.transform=`translate(${innerWidth/2}px,${innerHeight*.6}px)`;luz.style.opacity=0;jugar(0);return true}
 /* si otra página mete este OBS adentro, parent no se puede tocar */
@@ -124,8 +126,8 @@ function salir(){TV.run++;TV.on=false;blanco=null;document.documentElement.class
 $("#velo").addEventListener("click",e=>{e.stopPropagation();const v=e.target.closest("[data-v]"),k=v&&v.dataset.v;
  if(e.target.closest("a"))return;
  if(k==="ant")salta(Math.max(0,TV.i-1));else if(k==="sig")salta(Math.min(TV.pasos.length-1,TV.i+1));else if(k==="otra")ver(TV.rec);else if(k==="fin")salir();
- else if(k==="pau"||!e.target.closest("#dice")){if(TV.fin)return ver(TV.rec);TV.pausa=!TV.pausa;boton()}});
-addEventListener("keydown",e=>{if(!TV.on)return;const k={ArrowLeft:"ant",ArrowRight:"sig"," ":"pau",Escape:"fin"}[e.key];if(k){e.preventDefault();e.stopImmediatePropagation();dice.querySelector(`[data-v=${k}]`).click()}},true);
+ else if(k==="pau"){TV.pausa=!TV.pausa;boton()}else if(!TV.fin)avanza()});
+addEventListener("keydown",e=>{if(!TV.on)return;const k={ArrowLeft:"ant",ArrowRight:"sig"," ":"pasa",Escape:"fin"}[e.key];if(k){e.preventDefault();e.stopImmediatePropagation();if(k==="pasa"){if(!e.repeat&&!TV.fin)avanza()}else dice.querySelector(`[data-v=${k}]`).click()}},true);
 addEventListener("resize",()=>{if(TV.on){$("#ops")&&0;cartel()}});
 
 /* ============ CUALQUIER OPCIÓN DE OBS, AUNQUE NO TENGA RECORRIDO ============

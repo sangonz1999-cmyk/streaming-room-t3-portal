@@ -1,0 +1,376 @@
+/* ============ EL MAPA, LOS PANELES, LOS RECORRIDOS Y EL JUEGO DE FALLAS ============ */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp`;
+const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const suave=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+
+/* ---------- equipos: grupo, foto, lugar en el mapa (1500 x 1030) y cuándo se enciende ---------- */
+const XL=[100,215,330,445,560];
+const EQ=[
+ ...XL.map((x,i)=>({id:"a"+i,g:"amps",f:"auris",x:x-41,y:66,w:82,d:2.1+i*.06,n:"Auriculares del locutor "+(i+1)})),
+ ...XL.map((x,i)=>({id:"m"+i,g:"mics",f:"mic",x:x-29,y:250,w:58,d:.1+i*.07,n:"Micrófono del locutor "+(i+1)})),
+ {id:"amp0",g:"amps",f:"amp",x:690,y:258,w:150,d:1.7,n:"Amplificador 1"},{id:"amp1",g:"amps",f:"amp",x:890,y:258,w:150,d:1.8,n:"Amplificador 2"},
+ {id:"mixer",g:"mixer",f:"mixer-m",x:44,y:520,w:360,d:.6,n:"Mixer de los locutores"},
+ {id:"placa",g:"placa",f:"placa",x:540,y:546,w:260,d:1.05,n:"Focusrite"},
+ {id:"mc4u",g:"prod",f:"mc4u",x:556,y:774,w:140,d:.75,n:"Mixer del productor"},
+ {id:"mprod",g:"prod",f:"mano",x:458,y:796,w:42,d:.45,n:"Micrófono del productor"},
+ {id:"pc",g:"pc",f:"pc",x:940,y:430,w:210,d:1.45,n:"PC del stream"},
+ {id:"mcha",g:"charla",f:"mano",x:752,y:796,w:42,d:1.2,n:"Micrófono independiente"},
+ {id:"aprod",g:"aurip",f:"auris",x:826,y:800,w:90,d:2,n:"Auriculares del productor"},
+ {id:"ason",g:"lap",f:"auris",x:1050,y:800,w:90,d:2.2,n:"Auriculares del sonidista"},
+ {id:"lap",g:"lap",f:"lap",x:1176,y:776,w:270,d:1.9,n:"Notebook del sonidista"}];
+const ZO=[["Mesa de los locutores",30,44,606,372,0],["Puesto del productor",424,750,510,240,.3],["Puesto del sonidista",1026,750,440,240,1.6]];
+/* color del cable (los de la guía) y color de la luz cuando pasa sonido */
+const C={ve:["#1c9a60","#8dffc4"],ce:["#2b93cf","#a6e4ff"],ro:["#d63c40","#ffb9ad"],ne:["#0b0e18","#d5e2ff"],na:["#e07b22","#ffd7a0"],az:["#2549bd","#a9c3ff"],gr:["#8390b8","#e0e8ff"]};
+/* cables: dibujados en el sentido en que viaja el sonido. Al final: ficha, sin cable, segundos que tarda en llegar, cuándo se enchufa */
+const CA=[
+ ...[79,121,163,207,250].map((d,i)=>["v"+i,C.ve,`M${XL[i]} 392V${[446,446,460,474,488][i]}H${d}V558`,1,0,0,.35+i*.07]),
+ ["mix",C.ce,"M325 545H470V600H568",1,0,.6,.9],
+ ["n1",C.na,"M479 928V958H528V811H577",1,0,0,.6],["n2",C.na,"M664 805V696H641V600",1,0,.3,.95],
+ ["usb",C.ne,"M798 582H954",0,0,.95,1.3],
+ ["ida",C.ro,"M752 549V392H862V240H817V261",1,0,1.2,1.4],["cad",C.ro,"M794 261V226H1017V261",1,0,1.65,1.85],
+ ...[[731,220],[752,207],[773,194],[931,181],[952,168]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 261V${y}H${XL[i]}V160`,0,0,1.65,1.75+i*.05]),
+ ["az1",C.az,"M773 928V964H992V728H1042V712",0,0,0,1.4],["az2",C.az,"M1008 712V716H962V936H871V903",0,0,.3,1.6],
+ ["w1",C.na,"M1146 590H1336V788",0,1,.3,1.7],["w2",C.na,"M1296 788V630H1146",0,1,0,1.7],
+ ["as",C.na,"M1212 942H1095V903",0,0,.8,2],
+ ["aire",C.gr,"M1060 440V140H1234",0,1,1.15,1.8]];
+
+const recto=d=>{ /* esquinas redondeadas */
+ const p=[];let x=0,y=0;for(const [,c,a] of d.matchAll(/([MHV])([\d. ]+)/g)){const n=a.trim().split(" ").map(Number);if(c==="M")[x,y]=n;else if(c==="H")x=n[0];else y=n[0];p.push([x,y])}
+ let o="M"+p[0];for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[i-1],p[i],p[i+1]],r=k=>{const l=Math.hypot(k[0]-b[0],k[1]-b[1]),q=Math.min(20,l/2)/l;return [b[0]+(k[0]-b[0])*q,b[1]+(k[1]-b[1])*q]};o+="L"+r(a)+"Q"+b+" "+r(c)}
+ return [o+"L"+p.at(-1),p]};
+const mundo=$("#mundo"),mapa=$("#mapa"),pan=$("#pan"),raiz=document.documentElement;
+mundo.innerHTML=ZO.map(([n,x,y,w,h,d],i)=>`<div class="zona" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--d:${d}s"><b class="${i?"ab":"ar"}">${n}</b></div>`).join("")
+ +EQ.map(e=>`<button class="eq" data-id="${e.id}" data-g="${e.g}" style="left:${e.x}px;top:${e.y}px;width:${e.w}px;--d:${e.d}s" aria-label="${e.n}"><img src="${IM(e.f)}" alt="" draggable="false"></button>`).join("")
+ +`<div id="aire" style="--d:2.2s"><b><i></i>En vivo</b><small>Lo que escucha el público</small></div><div id="eti"></div>`;
+const EL=Object.fromEntries($$(".eq").map(e=>[e.dataset.id,e]));
+/* el nombre va en una capa propia para que los cables no lo tapen */
+{const t=$("#eti"),ver=b=>{const e=EQ.find(q=>q.id===b.dataset.id),ab=e.y>700;t.textContent=e.n;t.style.cssText=`opacity:1;left:${lim(e.x+e.w/2,120,1380)}px;top:${ab?e.y-12:b.offsetTop+b.offsetHeight+9}px;transform:translate(-50%,${ab?"-100%":"0"})`},no=()=>t.style.opacity=0;
+ $$(".eq").forEach(b=>{b.onpointerenter=e=>{if(e.pointerType==="mouse")ver(b)};b.onpointerleave=no;b.onfocus=()=>{if(b.matches(":focus-visible"))ver(b)};b.onblur=no;b.addEventListener("click",no)})}
+/* algunas fotos tardan: el alto sale de la proporción real */
+const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp:334/588,placa:279/866,mc4u:669/521,lap:571/760};
+
+/* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
+const cam={x:0,y:0,k:1,todo:true},via={on:false,ya:false};
+const arriba=()=>parseFloat(getComputedStyle(raiz).getPropertyValue("--cab"))||0;
+function pinta(){$("#todo").hidden=cam.todo;mundo.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;mundo.style.setProperty("--k",lim(cam.k,.42,1.4));sucio=true}
+let sucio=true;
+function centro(){const W=mapa.clientWidth,H=mapa.clientHeight,t=arriba();return [W/2,t+(H-t-(innerWidth<=820&&innerHeight>innerWidth?18:0))/2]}
+function encuadra([x,y,X,Y],max=1.5,ms=1050){
+ const W=mapa.clientWidth,H=mapa.clientHeight;if(!W||!H)return;const [a,b]=centro();cam.todo=x===TODO[0]&&X===TODO[2];
+ const k=Math.min(W/(X-x),2*(b-arriba())/(Y-y),max),F={cx:(x+X)/2,cy:(y+Y)/2,k};
+ const I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};
+ if(!ms||quieto||via.ya){via.on=false;cam.k=k;cam.x=a-F.cx*k;cam.y=b-F.cy*k;pinta();return}
+ Object.assign(via,{on:true,t:performance.now(),ms,I,F,lejos:Math.min(1,Math.hypot(F.cx-I.cx,F.cy-I.cy)*Math.min(k,I.k)/520)})}
+function viaja(t){if(!via.on)return;const p=lim((t-via.t)/via.ms),e=suave(p),{I,F}=via,m=(u,v)=>u+(v-u)*e,[a,b]=centro();
+ cam.k=Math.exp(m(Math.log(I.k),Math.log(F.k)))*(1-.17*via.lejos*Math.sin(Math.PI*e));cam.x=a-m(I.cx,F.cx)*cam.k;cam.y=b-m(I.cy,F.cy)*cam.k;if(p>=1)via.on=false;pinta()}
+const TODO=[10,-14,1490,1030];
+let ult=ms=>encuadra(TODO,1.5,ms);
+const caja=(ids,m)=>{const e=EQ.filter(q=>ids.includes(q.id));return [Math.min(...e.map(q=>q.x))-m,Math.min(...e.map(q=>q.y))-m,Math.max(...e.map(q=>q.x+q.w))+m,Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]))+m]};
+function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):TODO,1.5,ms);ult()}
+new ResizeObserver(()=>{ult(0);indica()}).observe(mapa);
+{const ps=new Map();let mov=0,ini=null;
+ const zoom=(f,cx,cy)=>{via.on=false;cam.todo=false;const k=lim(cam.k*f,.15,3);cam.x=cx-(cx-cam.x)*k/cam.k;cam.y=cy-(cy-cam.y)*k/cam.k;cam.k=k;pinta()};
+ mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#todo"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}});
+ addEventListener("pointermove",e=>{const a=ps.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(ps.size===1&&Math.hypot(b[0]-ini[0],b[1]-ini[1])<7&&!mov)return;mov=1;mapa.classList.add("arr");
+  if(ps.size===1){via.on=false;cam.todo=false;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
+  else{const o=[...ps].find(([i])=>i!==e.pointerId)[1],r=mapa.getBoundingClientRect(),d=p=>Math.hypot(p[0]-o[0],p[1]-o[1]);zoom(d(b)/Math.max(1,d(a)),(b[0]+o[0])/2-r.left,(b[1]+o[1])/2-r.top)}
+  ps.set(e.pointerId,b)});
+ const fin=e=>{ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
+ /* la rueda acerca de a poco, sin saltos */
+ let rz=0,rx=0,ry=0;const gira=()=>{if(Math.abs(rz)<.004){rz=0;return}zoom(Math.exp(rz*.22),rx,ry);rz*=.78;requestAnimationFrame(gira)};
+ mapa.addEventListener("wheel",e=>{e.preventDefault();const r=mapa.getBoundingClientRect(),q=rz===0;rx=e.clientX-r.left;ry=e.clientY-r.top;rz=lim(rz-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)/500),-.6,.6);if(q)requestAnimationFrame(gira)},{passive:false});
+ mapa.addEventListener("click",e=>{if(e.target.closest("#todo"))return;if(mov&&e.detail){mov=0;return}if(modo==="rec"&&ruta){avanza(1);return}const b=e.target.closest(".eq");if(b)tocan(b.dataset.g,$("img",b))});
+}
+
+/* ---------- cables y la voz viajando adentro ---------- */
+const VEL=900,NH=160,TIC=33; /* unidades por segundo; memoria de cada cable */
+const CAB=CA.map(([id,c,d,ficha,wi,t0,ini])=>{const [o,p]=recto(d),s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/10),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}
+ return {id,c,wi,ficha,t0,ini,len,paso:len/n,pts,P:new Path2D(o),fin:p.at(-1),h:new Float32Array(NH),al:1,meta:1,cometa:0,solo:false,una:false}});
+const CO=Object.fromEntries(CAB.map(c=>[c.id,c]));
+let TK=0,tkT=0;
+/* cuánto sonido hay en un punto del cable: es el que salió hace un rato */
+function enCable(c,t,s){
+ let v=0;if(!c.solo){const a=(c.t0+s/VEL)*1000-(t-tkT),i=quieto?0:lim(a/TIC,0,NH-2),j=Math.floor(i),f=i-j;v=c.h[(TK-j+NH*9)%NH]*(1-f)+c.h[(TK-j-1+NH*9)%NH]*f}
+ if(c.cometa){const T=c.len/760+.55,e=(t-c.cometa)/1000,u=c.una?e:e%T,d=u*760-s;if(quieto)v=.8;else if(d>0&&d<190)v=Math.max(v,Math.pow(1-d/190,.7))}
+ return v}
+const luzc=$("#luzc"),lx=luzc.getContext("2d");
+let I0=-1e9; /* arranque de la presentación */
+const LUZEQ={}; /* brillo de cada equipo, sigue al foco */
+EQ.forEach(e=>LUZEQ[e.id]=1);let luzAire=1,hayFoco=false,focoIds=[],focoCs=[];
+function dibujaMapa(t){
+ const W=mapa.clientWidth,H=mapa.clientHeight,D=Math.min(1.75,devicePixelRatio||1),x=lx;
+ if(luzc.width!==Math.round(W*D)||luzc.height!==Math.round(H*D)){luzc.width=Math.round(W*D);luzc.height=Math.round(H*D)}
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,luzc.width,luzc.height);x.setTransform(D*cam.k,0,0,D*cam.k,D*cam.x,D*cam.y);
+ const g=lim(.6/cam.k,1,2.3);x.lineJoin="round";
+ const listo=[];
+ for(const c of CAB){
+  c.al+=(c.meta-c.al)*.13;const p=suave(lim((t-I0-c.ini*1000)/620));if(p<=0)continue;if(p>=1)listo.push(c);
+  x.globalAlpha=c.al;
+  if(c.wi){x.globalAlpha=c.al*p*.75;x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);x.lineWidth=3.2*g;x.strokeStyle=c.c[0];x.stroke(c.P);x.setLineDash([]);continue}
+  x.lineCap="butt";x.setLineDash(p<1?[c.len*p,c.len]:[]);
+  x.save();x.translate(0,6);x.globalAlpha=c.al*.34;x.strokeStyle="#05081a";x.lineWidth=8*g;x.stroke(c.P);x.restore();
+  x.strokeStyle=c.c===C.ne?"#8f9dc6":"#0a0e1c";x.lineWidth=(c.c===C.ne?7:7.6)*g;x.stroke(c.P);
+  x.strokeStyle=c.c[0];x.lineWidth=5.2*g;x.stroke(c.P);
+  x.globalAlpha=c.al*.26;x.save();x.translate(-1.1,-1.1);x.strokeStyle="#fff";x.lineWidth=1.2*g;x.stroke(c.P);x.restore();x.setLineDash([])}
+ /* la luz: un trazo ancho y tenue más uno fino y brillante, agrupados por intensidad */
+ x.lineCap="butt";
+ for(const c of listo){
+  const N=c.pts.length,V=[];let hay=false;for(let i=0;i<N;i++){V[i]=enCable(c,t,i*c.paso);if(V[i]>.04)hay=true}if(!hay)continue;
+  const B=[];let u=-1;for(let i=0;i<N-1;i++){const v=V[i]*.5+(V[i-1]??V[i])*.25+V[i+1]*.25,q=v<.04?-1:Math.min(11,Math.floor(v*11));if(q<0){u=-1;continue}const P=B[q]||(B[q]=new Path2D);if(u!==q)P.moveTo(c.pts[i][0],c.pts[i][1]);P.lineTo(c.pts[i+1][0],c.pts[i+1][1]);u=q}
+  x.strokeStyle=x.fillStyle=c.c[1];
+  B.forEach((P,q)=>{const v=(q+.6)/11.6;for(const [w,a] of [[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.al*a*v*1.25;x.lineWidth=w*g;x.stroke(P)}
+   if(!c.wi){x.globalAlpha=c.al*Math.min(1,.18+v);x.lineWidth=2.7*g;x.stroke(P)}});
+  if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.globalAlpha=c.al*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
+  else{x.strokeStyle="#fff";B.forEach((P,q)=>{if(q>4){x.globalAlpha=c.al*(q-4)/7;x.lineWidth=1.5*g;x.stroke(P)}})}}
+ for(const c of listo)if(c.ficha){const [a,b]=c.fin,v=enCable(c,t,c.len);x.globalAlpha=c.al;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10,0,7);x.fill();x.lineWidth=3;x.strokeStyle=c.c[0];x.stroke();x.fillStyle=v>.1?"#fff":"#9aa6c8";x.beginPath();x.arc(a,b,3.4,0,7);x.fill();if(v>.1){x.globalAlpha=c.al*.4*v;x.fillStyle=c.c[1];x.beginPath();x.arc(a,b,19,0,7);x.fill()}}
+ luces(x,t)}
+/* las luces propias de los equipos: medidor del mixer, aros de la Focusrite, wifi y el vivo */
+function luces(x,t){
+ const f=t-I0;
+ if(f>900){const n=CO.mix.h[TK%NH];x.globalAlpha=LUZEQ.mixer;for(const X of [838,893])[[378,.12,"#46f08c"],[363,.3,"#46f08c"],[347,.5,"#46f08c"],[331,.85,"#ffd95a"],[316,1.05,"#ff5b52"]].forEach(([Y,u,c])=>{if(n>u){const a=44+X*.3478,b=520+Y*.3478;x.fillStyle=c;x.fillRect(a-2.6,b-1.9,5.2,3.8);x.save();x.globalAlpha*=.35;x.beginPath();x.arc(a,b,6,0,7);x.fill();x.restore()}})}
+ if(f>1300){x.lineWidth=2.6;[[209,enCable(CO.mix,t,CO.mix.len),S.g1>.8],[454,enCable(CO.n2,t,CO.n2.len),false]].forEach(([X,v,r])=>{const a=540+X*.3002,b=546+135*.3002;x.globalAlpha=LUZEQ.placa;x.strokeStyle=v<.06?"#3a4052":r&&v>.2?"#ff5b52":"#46f08c";x.beginPath();x.arc(a,b,10.4,0,7);x.stroke();if(v>.06){x.globalAlpha=LUZEQ.placa*.28*Math.min(1,v);x.lineWidth=9;x.stroke();x.lineWidth=2.6}})}
+ if(f>1700){x.globalAlpha=Math.max(CO.w1.al,CO.w2.al);x.fillStyle="#131a33";x.beginPath();x.arc(1316,690,31,0,7);x.fill();x.lineWidth=2;x.strokeStyle="#ffffff40";x.stroke();
+  const v=Math.max(enCable(CO.w1,t,250),enCable(CO.w2,t,120));x.strokeStyle="#ffb45e";x.fillStyle="#ffb45e";x.lineCap="round";x.lineWidth=4.4;[[8,0],[15.5,.25],[23,.5]].forEach(([r,u])=>{x.save();x.globalAlpha*=v>u+.05?1:.38;x.beginPath();x.arc(1316,703,r,Math.PI*1.25,Math.PI*1.75);x.stroke();x.restore()});x.beginPath();x.arc(1316,703,3.2,0,7);x.fill()}
+ if(f>2300){const c=CO.aire,n=50,a=1254,w=198,m=178,e=c.len/VEL+c.t0;x.globalAlpha=luzAire;x.fillStyle=roto()?"#ff7385":"#a9c1ff";
+  const y=i=>{const r=Math.max(0,(e+i*.05)*1000-(t-tkT))/TIC,j=Math.min(NH-2,Math.floor(r));return 1.6+21*Math.min(1,c.h[(TK-j+NH*9)%NH])};
+  for(let i=0;i<n;i++){const h=y(i);x.beginPath();x.roundRect(a+w-(i+1)*(w/n),m-h,w/n-1.5,h*2,1.4);x.fill()}}
+ x.globalAlpha=1}
+function luz(ids,cs){hayFoco=!!ids;focoIds=ids||[];focoCs=cs||[];mundo.classList.toggle("foco",hayFoco);for(const k in EL)EL[k].classList.toggle("luz",hayFoco&&focoIds.includes(k));
+ for(const c of CAB){c.meta=!hayFoco||focoCs.includes(c.id)?1:.1;c.cometa=0;c.solo=c.una=false}
+ $("#aire").style.opacity=!hayFoco||focoCs.includes("aire")?1:.22;if(via.ya||quieto)CAB.forEach(c=>c.al=c.meta)}
+const marca=ids=>{for(const k in EL)EL[k].classList.toggle("sel",ids.includes(k))};
+/* un destello que recorre los cables: en bucle para mostrar el camino, o una sola vez */
+function destello(cs,una){const t=performance.now();cs.forEach(k=>{const c=CO[k];c.cometa=t;c.una=una;c.solo=!una});if(una)setTimeout(()=>cs.forEach(k=>{if(CO[k].una)CO[k].cometa=0}),1900)}
+/* la presentación: la sala se enciende en el orden en que viaja el sonido */
+function presenta(){I0=Infinity;requestAnimationFrame(()=>requestAnimationFrame(t=>{if(I0===Infinity){I0=t;setTimeout(fin,3400)}}));mundo.classList.add("intro");ult(0);const [a,b]=centro(),k=cam.k*.86;cam.x=a-(a-cam.x)/cam.k*k;cam.y=b-(b-cam.y)/cam.k*k;cam.k=k;pinta();ult(3000);
+ const fin=()=>{I0=-1e9;mundo.classList.remove("intro");removeEventListener("pointerdown",fin,true);removeEventListener("keydown",fin,true)};addEventListener("pointerdown",fin,true);addEventListener("keydown",fin,true)}
+/* la foto del equipo vuela del mapa al panel */
+let volando=[];
+function vuela(a,b){if(quieto||via.ya||!a||!b)return;const i=$("img",b),r=a.getBoundingClientRect(),q=i.getBoundingClientRect();if(!r.width||!q.width||!q.height)return;
+ const c=i.cloneNode();c.style.cssText=`position:fixed;z-index:20;left:0;top:0;width:${q.width}px;height:${q.height}px;max-width:none;max-height:none;margin:0;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 18px 18px #0009)`;document.body.append(c);b.style.opacity=0;
+ const fin=()=>{c.remove();b.style.transition="none";b.style.opacity=""};volando.push(fin);
+ c.animate([{transform:`translate(${r.left}px,${r.top}px) scale(${r.width/q.width},${r.height/q.height})`},{transform:`translate(${q.left}px,${q.top-12}px) scale(1)`}],{duration:640,easing:"cubic-bezier(.3,.75,.2,1)",fill:"both"}).onfinish=fin}
+
+/* ---------- controles: perillas y faders que se arrastran ---------- */
+let vivos=[];
+const HAY=new Map(); /* control → función que lo repinta */
+function cambia(){HAY.forEach(f=>f());ajusta();revisa()}
+function control(cls,img,x,y,w,nom,lee,pone,pint,alto){
+ const b=document.createElement("div");b.className="ctl "+cls;b.tabIndex=0;b.setAttribute("role","slider");b.setAttribute("aria-label",nom);b.setAttribute("aria-valuemin",0);b.setAttribute("aria-valuemax",100);
+ b.style.cssText=`left:${x}%;top:${y}%;width:${w}%`;b.innerHTML=`<img src="${IM(img)}" alt="" draggable="false">`;
+ const rep=()=>{const v=lee();b.style.setProperty("--v",v.toFixed(3));b.setAttribute("aria-valuenow",Math.round(v*100));pint(b,v)};rep();HAY.set(b,rep);
+ const da=v=>{pone(lim(v));cambia()};let q=null;
+ b.addEventListener("pointerdown",e=>{q=[e.clientX,e.clientY,lee()];b.setPointerCapture(e.pointerId);b.closest(".nuevo")?.classList.remove("nuevo");e.preventDefault();b.focus({preventScroll:true})});
+ b.addEventListener("pointermove",e=>{if(q)da(q[2]+((q[1]-e.clientY)+(alto?0:e.clientX-q[0]))/(alto?alto(b):130))});
+ b.addEventListener("pointerup",()=>q=null);b.addEventListener("pointercancel",()=>q=null);
+ b.addEventListener("keydown",e=>{const d={ArrowUp:.04,ArrowRight:.04,ArrowDown:-.04,ArrowLeft:-.04,Home:-1,End:1}[e.key];if(d){e.preventDefault();da(lee()+d)}});
+ return b}
+const perilla=(f,img,x,y,w,nom,lee,pone,base)=>f.append(control("per val",img,x,y,w,nom,lee,pone,(b,v)=>b.firstChild.style.transform=`rotate(${v*270-135-base}deg)`));
+const des=(f,img,x,nom,lee,pone)=>f.append(control("fad",img,x/10.35,50,3.5,nom,lee,pone,(b,v)=>b.style.top=(641-189*v)/7.31+"%",b=>b.parentNode.clientHeight*189/731));
+const led=(f,x,y,c,fn)=>{const i=document.createElement("i");i.className="led";i.style.cssText=`left:${x}%;top:${y}%;--c:${c}`;f.append(i);vivos.push(()=>i.style.opacity=fn()?1:0)};
+const barras=l=>`<div class="barras">${l.map(([n])=>`<span>${n}</span><div><i></i><b></b></div>`).join("")}</div>`;
+/* sube rápido, baja despacio y deja marcado el pico, como un medidor de verdad */
+const mueve=(r,l)=>$$(".barras div",r).forEach((d,k)=>{const i=d.firstChild,b=d.lastChild;let s=0,p=0;vivos.push(()=>{const v=lim(l[k][1]());s+=(v-s)*(v>s?.62:.2);p=Math.max(p-.011,v);i.style.clipPath=`inset(0 ${(100-s*100).toFixed(1)}% 0 0)`;b.style.left=`calc(${(p*100).toFixed(1)}% - 5px)`;b.style.opacity=p>.02?.85:0})});
+const suma=z=>{const n=nivel(z);return Math.max(n.voz*.75,n.mus*.9,n.efe*.9,n.cha*.8,n.win*.9)};
+const Lo=["Locutor 1","Locutor 2","Locutor 3","Locutor 4","Locutor 5"];
+const dice=(r,fn)=>{const d=$(".dice",r);HAY.set(d,()=>{const [t,c]=fn();if(d.dataset.t!==t){d.dataset.t=t;const e=document.createElement("span");e.textContent=t;d.replaceChildren(e)}d.className="dice "+(c||"")});HAY.get(d)()};
+const guia=(s,t)=>`<a href="./#guia/${s}">${t}</a>`;
+
+/* ---------- qué hace cada equipo ---------- */
+const G={
+mics:{t:"Micrófonos",pf:0,n:"Micrófonos de los locutores",f:"mic",c:"Uno por locutor",e:["m0","m1","m2","m3","m4","mixer"],s:["m0","m1","m2","m3","m4"],co:["v0","v1","v2","v3","v4"],o:"aire",
+ h:`<p>Son cinco y cada uno va por su cable verde a un canal del mixer. Acercá o alejá al locutor 1 y mirá cómo cambia su voz.</p>
+ <div class="mesa nuevo"><canvas id="cerca" style="height:190px;touch-action:none;cursor:grab" tabindex="0" role="slider" aria-label="Distancia del locutor 1 al micrófono" aria-valuemin="0" aria-valuemax="100"></canvas></div><div class="dice"></div>`+barras([["Voz del locutor 1"]]),
+ i(r){cercania($("#cerca",r));mueve(r,[["",()=>VIVO.v[0]*boca(S.dist[0])*.75]]);
+  dice(r,()=>S.dist[0]<.34?["Muy lejos: la voz llega bajita y se pierde.","mal"]:S.dist[0]>.78?["Muy pegado: suena mucho más fuerte que los demás.","mal"]:["Buena distancia: la voz llega clara y pareja.","bien"])}},
+mixer:{t:"Mixer",pf:0,n:"Mixer de los locutores",f:"mixer-m",c:"Junta los cinco micrófonos",e:["mixer","m0","m1","m2","m3","m4","placa"],s:["mixer"],co:["v0","v1","v2","v3","v4","mix"],o:"aire",
+ h:`<p>Junta las cinco voces en una sola señal. Cada palanca blanca es el volumen de un locutor y la roja, el de todos juntos. Movelas.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("mixer")}" alt="Mixer de siete canales"></div></div><div class="dice"></div>`+barras([...Lo.map(x=>[x]),["Todos juntos"]]),
+ i(r){const f=$(".foto",r);[69,191,312.4,434.5,558].forEach((x,i)=>{des(f,"fader",x,"Volumen del locutor "+(i+1),()=>S.fad[i],v=>S.fad[i]=v);led(f,[115,236,358,481,605][i]/10.35,654/7.31,"#ff4338",()=>VIVO.v[i]*voz(i)>1.05)});
+  des(f,"fader-r",805,"Volumen de todos",()=>S.main,v=>S.main=v);
+  const t=()=>Math.max(...VIVO.v.map((v,i)=>v*voz(i)));for(const x of [838,893])[[378,.12,"#35e07a"],[363,.3,"#35e07a"],[347,.5,"#35e07a"],[331,.85,"#ffd23d"],[316,1.05,"#ff4338"]].forEach(([y,u,c])=>led(f,x/10.35,y/7.31,c,()=>t()>u));
+  mueve(r,[...Lo.map((_,i)=>["",()=>VIVO.v[i]*boca(S.dist[i])*fader(S.fad[i])*.75]),["",()=>t()*.75]]);
+  dice(r,()=>{const b=S.fad.findIndex(v=>v<.12),a=S.fad.findIndex(v=>v>.9);return S.main<.12?["Con la palanca roja abajo no se escucha a nadie de la mesa.","mal"]:b>=0?[`Al locutor ${b+1} no se lo escucha: su palanca está abajo.`,"mal"]:S.main>.92?["Todo junto está muy fuerte y puede saturar.","mal"]:a>=0?[`El locutor ${a+1} tapa a los demás.`,"mal"]:["Todos se escuchan parejos.","bien"]})}},
+placa:{t:"Focusrite",pf:0,n:"Focusrite",f:"placa",c:"La interfaz de audio",e:["placa","mixer","mc4u","amp0","pc"],s:["placa"],co:["mix","n2","usb","ida"],o:0,
+ h:`<p>Convierte el sonido de los equipos en algo que la PC entiende, y hace el camino de vuelta hacia los auriculares. La entrada 1 es el mixer de los locutores y la 2, el del productor.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("placa")}" alt="Interfaz de audio Focusrite de dos entradas"></div></div><div class="dice"></div>`+barras([["Entrada 1"],["Entrada 2"],["A los auriculares"]])+`<h3>El botón directo</h3><p>Pasa el micrófono derecho a los auriculares, sin dar la vuelta por la PC. Sirve para saber si una falla está en los equipos o en los programas.</p><button class="bot" id="dm"></button><button class="bot g" id="eng"></button><p class="nota" id="dmt"></p>`,
+ i(r){const f=$(".foto",r),aro=(x,fn)=>{const a=document.createElement("i");a.className="aro";a.style.cssText=`left:${x/8.66}%;top:${135/2.79}%;width:8.2%;aspect-ratio:1;border-radius:50%;border:3px solid`;f.append(a);vivos.push(()=>a.style.color=a.style.borderColor=fn())};
+  const n1=()=>Math.max(...VIVO.v.map((v,i)=>v*voz(i))),n2=()=>VIVO.p*prod(),col=n=>n>1.1||0?"#ff4338":n>.05?"#35e07a":"#4a4f5e";aro(209,()=>roto()&&n1()>.2?"#ff4338":col(n1()));aro(454,()=>col(n2()));
+  perilla(f,"placa-g",209/8.66,135/2.79,6.7,"Ganancia de la entrada 1",()=>S.g1,v=>S.g1=v,0);perilla(f,"placa-g",454/8.66,135/2.79,6.7,"Ganancia de la entrada 2",()=>S.g2,v=>S.g2=v,0);perilla(f,"placa-m",690/8.66,198/2.79,14.5,"Volumen de los auriculares",()=>S.mon,v=>S.mon=v,0);
+  led(f,538/8.66,203/2.79,"#35e07a",()=>S.dm);
+  const b=document.createElement("button");b.className="ctl per";b.setAttribute("aria-label","Botón directo");b.style.cssText=`left:${561/8.66}%;top:${231/2.79}%;width:5%;aspect-ratio:1;cursor:pointer`;b.onclick=()=>{S.dm=+!S.dm;cambia()};f.append(b);
+  $("#dm",r).onclick=b.onclick;$("#eng",r).onclick=()=>{S.eng=+!S.eng;cambia()};$("#eng",r).hidden=modo==="fal";
+  HAY.set(b,()=>{$("#dm",r).textContent=S.dm?"Apagar el directo":"Prender el directo";$("#dm",r).classList.toggle("on",!!S.dm);$("#eng",r).textContent=S.eng?"Probar con Matrix caído":"Volver a prender Matrix";
+   $("#dmt",r).textContent=S.eng?(S.dm?"Directo prendido: la voz entra y sale de la Focusrite.":"Directo apagado: la voz va a la PC y vuelve."):S.dm?"Se escucha por el directo: los equipos andan bien y el problema está en Matrix.":"Nadie se escucha en los auriculares. Prendé el directo y fijate qué pasa."});HAY.get(b)();
+  mueve(r,[["",()=>n1()*.75],["",()=>n2()*.75],["",()=>{const z=mezcla(0),n=nivel(z);return Math.max(n.voz*.75,n.mus*.9)}]]);
+  dice(r,()=>roto()?["La entrada 1 está pasada: el aro rojo avisa que la voz se rompe.","mal"]:S.g1<.15?["La entrada 1 está cerrada: no entra ningún locutor.","mal"]:S.g2<.15?["La entrada 2 está cerrada: no entra el productor.","mal"]:S.mon<.1?["La perilla grande está en cero: los auriculares quedan mudos.","mal"]:["Aros en verde: el sonido entra bien.","bien"])}},
+amps:{t:"Auriculares y amplificadores",pf:0,n:"Amplificadores y auriculares",f:"amp",c:"Reparten el sonido a los cinco locutores",e:["amp0","amp1","a0","a1","a2","a3","a4","placa"],s:["amp0","amp1"],co:["ida","cad","o0","o1","o2","o3","o4"],o:0,
+ h:`<p>El sonido sale de la Focusrite por un solo cable. Los dos amplificadores lo reparten, y cada perilla es el volumen de un locutor.</p><div class="mesa nuevo"><div class="foto" data-a="0"><img src="${IM("amp")}" alt="Primer amplificador de auriculares"></div><div class="quien" style="padding:0 14% 0 15%"><span>Loc. 1</span><span>Loc. 2</span><span>Loc. 3</span><span>Al 2.º</span></div></div><div class="mesa"><div class="foto" data-a="1"><img src="${IM("amp")}" alt="Segundo amplificador de auriculares"></div><div class="quien" style="padding:0 14% 0 15%"><span>Loc. 4</span><span>Loc. 5</span><span>Libre</span><span>Libre</span></div></div><div class="dice"></div>`+barras(Lo.map(x=>[x])),
+ i(r){for(const a of [0,1])[137,242,346,451].forEach((x,i)=>perilla($(`[data-a="${a}"]`,r),"amp-p",x/5.88,231/3.34,11,a?(i<2?"Volumen del locutor "+(i+4):"Salida libre"):i<3?"Volumen del locutor "+(i+1):"Volumen que va al segundo amplificador",()=>S.amp[a][i],v=>S.amp[a][i]=v,8));
+  mueve(r,Lo.map((_,i)=>["",()=>suma(mezcla(i))]));
+  dice(r,()=>{const n=Lo.findIndex((_,i)=>(i<3?S.amp[0][i]:S.amp[1][i-3])<.08);return S.amp[0][3]<.08?["Sin esa salida, los locutores 4 y 5 se quedan sin sonido.","mal"]:n>=0?[`El locutor ${n+1} no escucha nada, y los demás siguen igual.`,"mal"]:["Cada uno se escucha a sí mismo y a los demás.","bien"]})}},
+prod:{t:"Mixer del productor",pf:0,n:"Micrófono y mixer del productor",f:"mc4u",c:"Para cuando el productor sale al aire",e:["mc4u","mprod","placa"],s:["mc4u","mprod"],co:["n1","n2"],o:"aire",
+ h:`<p>El productor tiene su mixer aparte. Así ajusta su volumen sin tocar el de los locutores, y entra por la segunda entrada de la Focusrite. Girá LEVEL 1.</p><div class="mesa nuevo"><div class="foto" style="max-width:310px"><img src="${IM("mc4u")}" alt="Mixer chico de cuatro canales"></div></div><div class="dice"></div>`+barras([["Productor"],["Locutores"]]),
+ i(r){perilla($(".foto",r),"mc4u-p",76.5/5.21,590/6.69,6.6,"LEVEL 1, volumen del productor",()=>S.mc,v=>S.mc=v,-142);mueve(r,[["",()=>VIVO.p*prod()*.75],["",()=>Math.max(...VIVO.v.map((v,i)=>v*voz(i)))*.75]]);
+  dice(r,()=>S.mc<.1?["El productor no sale al aire. Los locutores siguen igual.","mal"]:S.mc>.88?["El productor suena más fuerte que la mesa.","mal"]:["El productor se escucha parejo con la mesa.","bien"])}},
+pc:{t:"PC del stream",pf:1,n:"PC del stream",f:"pc",c:"Matrix, Sonar y OBS",e:["pc","placa","mcha","aprod","lap"],s:["pc"],co:["usb","az1","az2","w1","w2","aire"],o:"aire",
+ h:`<p>Recibe todo el sonido, lo reparte, limpia la voz y la manda al vivo.</p><div class="cad"><div><img src="${IM("placa")}" alt="">Focusrite</div><u></u><div><img src="img/matrix.png" alt="">Matrix</div><u style="--d:.35s"></u><div><img src="img/sonar.png" alt="" style="filter:invert(1)">Sonar</div><u style="--d:.7s"></u><div><img src="img/obs.png" alt="">OBS</div></div>
+ <h3>Sonar limpia la voz</h3><canvas class="onda" id="onda"></canvas><button class="bot" id="nc" style="margin-top:12px"></button><p class="nota" id="nct"></p>
+ <h3>Matrix decide quién escucha qué</h3><p>Tocá un cuadro para conectar o cortar.</p><table><thead><tr><td></td><th>Locu&shy;tores</th><th>Produc&shy;tor</th><th>Soni&shy;dista</th></tr></thead><tbody>${[["Matrix 1","Videos, música, efectos"],["Matrix 2","Solo OBS"],["Matrix 3","Solo Windows"]].map(([a,b],i)=>`<tr><th>${a}<small>${b}</small></th>${["los locutores","el productor","el sonidista"].map((q,j)=>`<td><button data-r="${i}" data-k="${j}" aria-label="${a} a ${q}"></button></td>`).join("")}</tr>`).join("")}</tbody></table><div class="dice"></div>
+ <button class="bot g" id="rea" style="margin-top:12px">Restart Audio Engine</button><p class="nota">Ese botón reinicia el motor de Matrix y resuelve casi todos sus problemas. La grilla de acá está simplificada: en el programa, cada cruce son cuatro cuadritos, y el detalle de la sala todavía hay que confirmarlo en la PC del stream.</p>`,
+ i(r){onda($("#onda",r));const nc=$("#nc",r);nc.onclick=()=>{S.nc=+!S.nc;cambia()};
+  HAY.set(nc,()=>{nc.textContent=S.nc?"Apagar la limpieza":"Prender la limpieza";nc.classList.toggle("on",!S.nc);$("#nct",r).textContent=S.nc?"Entre palabra y palabra queda silencio.":"Aparece el soplido de fondo, incluso cuando nadie habla."});HAY.get(nc)();
+  $$("td button",r).forEach(b=>{const i=+b.dataset.r,j=+b.dataset.k;b.onclick=()=>{S.gr[i][j]=+!S.gr[i][j];cambia()};HAY.set(b,()=>{b.classList.toggle("on",!!S.gr[i][j]);b.setAttribute("aria-pressed",!!S.gr[i][j])});HAY.get(b)()});
+  $("#rea",r).onclick=()=>{S.eng=1;cambia();const b=$("#rea",r);b.textContent="Reiniciado";setTimeout(()=>b.textContent="Restart Audio Engine",1300)};
+  dice(r,()=>!S.eng?["Matrix está trabado: no pasa ningún sonido.","mal"]:S.gr[2][0]||S.gr[2][2]?["Ahora otros escuchan los avisos de Windows de la PC.","mal"]:!S.gr[0][0]?["Los locutores no escuchan la música ni los videos.","mal"]:!S.gr[1][2]?["El sonidista no escucha OBS: no sabe qué sale al aire.","mal"]:!S.gr[1][1]?["El productor no escucha lo que sale de OBS.","mal"]:S.gr[1][0]?["Los locutores reciben OBS además de la Focusrite: se escuchan dos veces.","mal"]:["Así está pensado para la sala.","bien"])}},
+charla:{t:"Micrófono independiente",pf:1,n:"Micrófono independiente",f:"mano",c:"Para hablar sin salir al aire",e:["mcha","pc","placa","amp0","amp1","a0","a1","a2","a3","a4"],s:["mcha"],co:["az1","usb","ida","cad","o0","o1","o2","o3","o4"],o:0,
+ h:`<p>Es otro micrófono del productor. Entra derecho a la PC, y OBS no lo mezcla. Sirve para hablarles a los locutores sin que el público se entere.</p><button class="hablar" id="hab">Mantené apretado para hablar</button><div class="oye"><div data-q="0">Locutores<small></small></div><div data-q="son">Sonidista<small></small></div><div data-q="aire">Público<small></small></div></div><p class="nota">Con el sonido activado, la voz del productor se escucha como un zumbido más grave y continuo.</p>`,
+ i(r){const b=$("#hab",r),p=v=>{if(S.charla===v)return;S.charla=v;b.classList.toggle("on",!!v);b.textContent=v?"Hablando con los locutores":"Mantené apretado para hablar";cambia()};
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);p(1)};b.onpointerup=b.onpointercancel=b.onblur=()=>p(0);b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();p(1)}};b.onkeyup=()=>p(0);
+  $$(".oye div",r).forEach(d=>{const q=d.dataset.q;HAY.set(d,()=>{const o=mezcla(q==="0"?0:q).cha>0;d.classList.toggle("si",o);$("small",d).textContent=S.charla?(o?"Lo escuchan":"No se entera"):"En silencio"});HAY.get(d)()})}},
+aurip:{t:"Auriculares del productor",pf:1,n:"Auriculares del productor",f:"auris",c:"Tienen su propia salida de la PC",e:["aprod","pc"],s:["aprod"],co:["az2"],o:"prod",
+ h:`<p>Van conectados a la salida normal de la PC, separados de los de los locutores. Al productor le llega todo: por eso se entera primero si algo falla.</p>`+barras([["OBS"],["Música y videos"],["Avisos de Windows"]])+`<button class="bot" id="avi">Hacer sonar un aviso de Windows</button><div class="oye"><div data-q="0">Locutores<small></small></div><div data-q="prod">Productor<small></small></div><div data-q="aire">Público<small></small></div></div>`,
+ i(r){const z=()=>nivel(mezcla("prod"));mueve(r,[["",()=>z().voz*.75],["",()=>z().mus*.9],["",()=>z().win]]);$("#avi",r).onclick=()=>{VIVO.win=1;if(AU&&AU.on){const t=AU.c.currentTime+.02;nota(880,t,.35,"sine",.2,AU.bus.win);nota(1175,t+.12,.5,"sine",.2,AU.bus.win)}};
+  $$(".oye div",r).forEach(d=>{const q=d.dataset.q==="0"?0:d.dataset.q;vivos.push(()=>{const o=VIVO.win>.06&&mezcla(q).win>0,t=VIVO.win>.06?(o?"Lo escucha":"No le llega"):"Sin avisos";d.classList.toggle("si",o);const s=$("small",d);if(s.textContent!==t)s.textContent=t})})}},
+lap:{t:"Notebook del sonidista",pf:1,n:"Notebook del sonidista",f:"lap",c:"Efectos y control por Wi-Fi",e:["lap","ason","pc"],s:["lap","ason"],co:["w1","w2","as","aire"],o:"son",
+ h:`<p>Se conecta por Wi-Fi con la PC del stream a través de Matrix. Tocá un efecto y mirá cómo viaja hasta el vivo.</p><div class="pads">${Object.keys(EFE).map(n=>`<button data-e="${n}">${n}</button>`).join("")}</div>`+barras([["Locutores"],["Productor"],["Público"]])+`<p>Lo que sale de esta notebook lo escuchan todos, incluido el público: antes de poner algo, fijate que no quede otro sonido abierto.</p><h3>Qué escucha el sonidista</h3><p>Solo OBS, o sea, lo mismo que sale al aire. Con ConsolaOBS también maneja las fuentes de audio a distancia, sin usar la PC del productor.</p>`,
+ i(r){$$(".pads button",r).forEach(b=>b.onclick=()=>{dispara(b.dataset.e);b.classList.add("on");setTimeout(()=>b.classList.remove("on"),220)});mueve(r,[0,"prod","aire"].map(q=>["",()=>nivel(mezcla(q)).efe]))}}
+};
+const ORD=["mics","mixer","placa","amps","prod","pc","charla","aurip","lap"];
+const OYE={aire:"lo que sale al aire",0:"los auriculares de un locutor",prod:"los auriculares del productor",son:"los auriculares del sonidista"};
+
+/* ---------- dibujos en vivo: el locutor que se acerca y la onda de Sonar ---------- */
+const lienzo=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
+const FO={};for(const n of ["mic","auris"]){FO[n]=new Image;FO[n].src=IM(n)}
+function cercania(c){
+ const olas=[];let ant=0,q=null;const da=v=>{S.dist[0]=lim(v);c.setAttribute("aria-valuenow",Math.round(S.dist[0]*100));cambia()},px=w=>w-52-(w-190)*S.dist[0];
+ vivos.push(t=>{const [x,w,h]=lienzo(c),X=px(w),y=h*.4;if(VIVO.v[0]>.25&&t-ant>150){ant=t;olas.push([t,VIVO.v[0]])}
+  while(olas.length&&t-olas[0][0]>1100)olas.shift();x.lineCap="round";
+  for(const [t0,v] of olas){const r=16+(t-t0)*.26,m=X-42-r;if(m<74)continue;x.strokeStyle=`rgba(205,221,255,${lim(1-(t-t0)/1100)*v})`;x.lineWidth=2+3*v;x.beginPath();x.arc(X-30,y,r+12,Math.PI*.84,Math.PI*1.16);x.stroke()}
+  if(FO.mic.complete)x.drawImage(FO.mic,14,h*.06,h*.88*229/571,h*.88);if(FO.auris.complete)x.drawImage(FO.auris,X-44,y-46,88,103);
+  x.fillStyle="#dfe6fb";x.font="500 13.5px Segoe UI,sans-serif";x.textAlign="center";x.fillText("Arrastrá",X,h-12)});
+ c.onpointerdown=e=>{q=[e.clientX,S.dist[0]];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(q)da(q[1]+(q[0]-e.clientX)/(c.clientWidth-190))};c.onpointerup=c.onpointercancel=()=>q=null;
+ c.onkeydown=e=>{const d={ArrowLeft:.05,ArrowRight:-.05}[e.key];if(d){e.preventDefault();da(S.dist[0]+d)}}}
+function onda(c){const p=[];let u=0,R=S.nc?0:1;vivos.push(t=>{if(t-u>26){u=t;p.push([Math.max(...VIVO.v,VIVO.p)*(.7+Math.random()*.3),Math.random()]);if(p.length>260)p.shift()}
+ R+=((S.nc?0:1)-R)*.12;const [x,w,h]=lienzo(c),m=h/2,n=Math.min(p.length,Math.ceil(w/3.4)+1);
+ const forma=(f,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(w,m);for(const s of [-1,1]){for(let i=0;i<n;i++){const k=s<0?i:n-1-i;x.lineTo(w-k*3.4,m+s*f(p[p.length-1-k]))}}x.closePath();x.fill()};
+ x.fillStyle="#ffffff1f";x.fillRect(0,m-.5,w,1);if(n<2)return;
+ if(R>.02)forma(a=>(.1+.2*a[1])*h*R,"#ff7385b0");
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#6f90ff");g.addColorStop(.5,"#dbe6ff");g.addColorStop(1,"#6f90ff");forma(a=>a[0]*h*.42+.6,g)})}
+
+/* ---------- pantallas del panel ---------- */
+let modo="ver",actual=null,falla=null,lista=false,ganadas=0,ruta=null;
+const VOL=t=>`<button class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
+const limpia=()=>{volando.splice(0).forEach(f=>f());vivos=[];HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
+function pone(h){limpia();pan.innerHTML=h;pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
+const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
+const botones=()=>`<div class="est">${ORD.map(k=>`<button data-g="${k}"><span><img src="${IM(G[k].f)}" alt=""></span>${G[k].t}</button>`).join("")}</div>`;
+/* pasar por un equipo del estante lo levanta también en el mapa */
+const engancha=()=>$$("[data-g]",pan).forEach(b=>{const k=b.dataset.g,m=v=>G[k].s.forEach(i=>EL[i].classList.toggle("mira",v));b.onclick=()=>tocan(k,$("img",b));b.onpointerenter=e=>{if(e.pointerType==="mouse")m(true)};b.onpointerleave=()=>m(false)});
+function tocan(g,de){if(modo==="rec")pon("ver",g,de);else abre(g,de)}
+function inicio(){
+ pone(`<h1>Cómo viaja el sonido</h1><p>Tocá un equipo para usarlo. La luz que corre por los cables es la voz de cada persona cuando habla.</p>${botones()}<p class="pie">${guia("03-2-3","Leer la guía completa")}</p>`);
+ actual=null;OIDO="aire";S=nuevoEstado();ajusta();luz(null);marca([]);mira([]);hash("");engancha()}
+function abre(g,de){
+ const e=G[g];if(!e)return modo==="fal"?panelFalla():inicio();
+ const tit=`<h2>${e.n}</h2><p class="sub">${e.c}</p>`;
+ pone(`${modo==="fal"?'<div id="fal"></div>':""}${VOL(modo==="fal"?"Elegir otro equipo":"Todos los equipos")}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}<p class="nota" id="oy"></p>${modo==="ver"?`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar"):guia("03-2-3","Ver en la guía")}</p>`:""}`);
+ actual=g;if(modo==="ver"){S=nuevoEstado();hash(g)}OIDO=modo==="fal"&&falla?falla.o:e.o;
+ $(".vol",pan).onclick=()=>modo==="fal"?panelFalla():inicio();e.i(pan);
+ HAY.set("oy",()=>$("#oy",pan).textContent=AU&&AU.on?"Estás escuchando "+OYE[OIDO]+".":"");HAY.get("oy")();
+ vuela(de||$("img",EL[e.s[0]]),$(".pf,.foto",pan));
+ luz(e.e,e.co);marca(e.s);mira(e.e,56);ajusta();if(modo==="fal")cartel()}
+
+/* ---------- recorridos ---------- */
+const REC=[
+{n:"La voz de un locutor",c:"Del micrófono al vivo",f:"mic",o:"aire",p:[
+ [["m2"],["v2"],"Micrófono","El locutor 3 habla y su micrófono convierte la voz en electricidad."],
+ [["m2","mixer"],["v2"],"Mixer","Por el cable verde llega a su canal. Ahí se junta con las otras cuatro voces."],
+ [["mixer","placa"],["mix"],"Focusrite","El mixer manda todo junto, por el cable celeste, a la entrada 1."],
+ [["placa","pc"],["usb"],"PC del stream","La Focusrite pasa el sonido a la PC por el cable negro."],
+ [["pc"],["usb"],"Matrix, Sonar y OBS","Adentro de la PC, Matrix lo recibe, Sonar le saca el ruido y OBS lo toma."],
+ [["pc"],["aire"],"Al aire","OBS lo manda al vivo junto con la imagen."]]},
+{n:"Cómo se escuchan los locutores",c:"El camino de vuelta",f:"auris",o:0,p:[
+ [["pc","placa"],["usb"],"Vuelve a la Focusrite","El sonido regresa de la PC con las voces, la música y los efectos."],
+ [["placa","amp0"],["ida"],"Primer amplificador","Sale por el cable rojo y entra al primer amplificador."],
+ [["amp0","amp1"],["cad"],"Segundo amplificador","De ahí pasa al segundo, porque uno solo no alcanza para los cinco."],
+ [["amp0","amp1","a0","a1","a2","a3","a4"],["o0","o1","o2","o3","o4"],"Cinco auriculares","Cada cable celeste lleva el sonido a un locutor. Así se escuchan entre todos."]]},
+{n:"La voz del productor",c:"Cuando sale al aire",f:"mc4u",o:"aire",p:[
+ [["mprod","mc4u"],["n1"],"Su propio mixer","El micrófono del productor entra a un mixer aparte, con su propio volumen."],
+ [["mc4u","placa"],["n2"],"Entrada 2","Va por el cable naranja a la segunda entrada de la Focusrite."],
+ [["placa","pc"],["usb"],"PC del stream","Desde acá hace el mismo camino que los locutores."],
+ [["pc"],["aire"],"Al aire","OBS lo manda al vivo con el resto de las voces."]]},
+{n:"Hablar sin salir al aire",c:"El micrófono independiente",f:"mano",o:0,cha:1,p:[
+ [["mcha","pc"],["az1"],"Derecho a la PC","Este micrófono no pasa por el mixer ni por la Focusrite."],
+ [["pc"],["az1"],"OBS no lo mezcla","Como entra por otro lado, no se junta con las voces del programa."],
+ [["pc","placa","amp0","amp1","a0","a1","a2","a3","a4"],["usb","ida","cad","o0","o1","o2","o3","o4"],"Solo para los locutores","Los locutores lo escuchan en sus auriculares. El público no se entera."]]},
+{n:"Un efecto del sonidista",c:"De la notebook a todos",f:"lap",o:"aire",efe:1,p:[
+ [["lap"],["w2"],"Toca un botón","El sonidista dispara un aplauso en su notebook."],
+ [["lap","pc"],["w2"],"Viaja por Wi-Fi","Matrix lo lleva por la red hasta la PC del stream."],
+ [["pc","placa","amp0","amp1","a0","a1","a2","a3","a4"],["usb","ida","cad","o0","o1","o2","o3","o4","aire"],"Lo escuchan todos","Matrix lo reparte: llega a los locutores, al productor y al vivo."],
+ [["pc","lap","ason"],["w1","as"],"Y vuelve","El sonidista lo escucha en sus auriculares como parte de OBS."]]}];
+function menuRec(){
+ pone(`<h2>Seguí el sonido</h2><p>Elegí un camino y miralo pasar de un equipo a otro.</p><div class="cam">${REC.map((r,i)=>`<button data-r="${i}"><span class="f"><img src="${IM(r.f)}" alt=""></span><span><b>${r.n}</b><small>${r.c}</small></span></button>`).join("")}</div>`);
+ actual=null;S=nuevoEstado();OIDO="aire";ajusta();luz(null);marca([]);mira([]);hash("recorridos");$$("[data-r]",pan).forEach(b=>b.onclick=()=>recorre(+b.dataset.r,0))}
+/* el panel se arma una vez; después solo cambia el paso encendido */
+function recorre(i,k){const r=REC[i],p=r.p[k];
+ if(!ruta||ruta.i!==i){pone(`${VOL("Todos los recorridos")}<h2>${r.n}</h2><ol class="pasos">${r.p.map((q,n)=>`<li><button data-n="${n}">${q[2]}</button><div class="tx"><p>${q[3]}</p></div></li>`).join("")}</ol><div><button class="bot g" id="an">Anterior</button><button class="bot" id="si"></button></div><p class="nota">${matchMedia("(hover:hover)").matches?"También podés avanzar con un clic en el mapa o con la barra espaciadora.":"También podés avanzar tocando el mapa."}</p>`);
+  $(".vol",pan).onclick=menuRec;$("#an",pan).onclick=()=>avanza(-1);$("#si",pan).onclick=()=>ruta.k<r.p.length-1?avanza(1):menuRec();$$("[data-n]",pan).forEach(b=>b.onclick=()=>recorre(i,+b.dataset.n))}
+ ruta={i,k};$$(".pasos li",pan).forEach((l,n)=>{l.classList.toggle("ya",n<k);l.classList.toggle("es",n===k);$("button",l).setAttribute("aria-current",n===k?"step":"false")});
+ $("#an",pan).disabled=!k;$("#an",pan).style.opacity=k?1:.4;$("#si",pan).textContent=k<r.p.length-1?"Siguiente":"Elegir otro recorrido";
+ S=nuevoEstado();OIDO=r.o;if(r.cha)S.charla=1;ajusta();luz(p[0],p[1]);destello(p[1]);marca([]);mira(p[0],p[0].length>1?60:130);if(r.efe&&k!==1)dispara("Aplausos")}
+function avanza(d){if(!ruta)return;const k=ruta.k+d;if(k>=0&&k<REC[ruta.i].p.length)recorre(ruta.i,k)}
+addEventListener("keydown",e=>{if(modo!=="rec"||!ruta||e.ctrlKey||e.altKey||e.metaKey)return;const d={" ":1,ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();if(!e.repeat)avanza(d)}});
+addEventListener("keyup",e=>{if(modo==="rec"&&ruta&&e.key===" ")e.preventDefault()});
+
+/* ---------- encontrá la falla ---------- */
+const FA=[
+{t:"Al locutor 3 no se lo escucha. A los otros cuatro, sí.",g:"mixer",o:"aire",r:s=>s.fad[2]=0,ok:s=>s.fad[2]>.45,p:"Si es uno solo, buscá donde cada locutor tiene su propio volumen.",f:"La palanca del canal 3 estaba abajo."},
+{t:"No se escucha a ningún locutor, pero al productor sí.",g:"mixer",o:"aire",r:s=>s.main=0,ok:s=>s.main>.45,p:"El productor usa otro mixer. Buscá lo que comparten los cinco locutores.",f:"La palanca roja del mixer estaba abajo."},
+{t:"Las voces de los locutores suenan rotas.",g:"placa",o:"aire",r:s=>s.g1=1,ok:s=>!roto()&&s.g1>.25,p:"Hay algo demasiado fuerte. Buscá un aro rojo.",f:"La ganancia de la entrada 1 estaba al máximo."},
+{t:"Los cinco locutores tienen los auriculares mudos, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.mon=0,ok:s=>s.mon>.3,p:"Son los cinco a la vez: mirá el equipo que está antes de los amplificadores.",f:"La perilla grande de la Focusrite estaba en cero."},
+{t:"El locutor 5 no escucha nada en sus auriculares.",g:"amps",o:4,r:s=>s.amp[1][1]=0,ok:s=>s.amp[1][1]>.25,p:"Seguí el cable celeste de sus auriculares hasta donde termina.",f:"Su perilla del segundo amplificador estaba en cero."},
+{t:"Los locutores 4 y 5 se quedaron sin sonido. Los otros tres escuchan bien.",g:"amps",o:3,r:s=>s.amp[0][3]=0,ok:s=>s.amp[0][3]>.25,p:"¿Qué tienen en común el 4 y el 5? Mirá cómo le llega el sonido a su amplificador.",f:"La salida 4 del primer amplificador, que alimenta al segundo, estaba en cero."},
+{t:"El productor habla al aire y no sale.",g:"prod",o:"aire",r:s=>s.mc=0,ok:s=>s.mc>.3,p:"El productor tiene su propio mixer.",f:"El LEVEL 1 del mixer del productor estaba en cero."},
+{t:"En el vivo se escucha un soplido de fondo todo el tiempo.",g:"pc",o:"aire",r:s=>s.nc=0,ok:s=>s.nc,p:"Hay un programa que se ocupa de limpiar la voz.",f:"La cancelación de ruido de Sonar estaba apagada."},
+{t:"El sonidista no escucha nada en sus auriculares.",g:"pc",o:"son",r:s=>s.gr[1][2]=0,ok:s=>s.gr[1][2],p:"Él escucha OBS, que sale por Matrix 2.",f:"Faltaba el cruce de Matrix 2 con el sonidista."},
+{t:"Los locutores escuchan los avisos de Windows de la PC.",g:"pc",o:0,r:s=>s.gr[2][0]=1,ok:s=>!s.gr[2][0],p:"El audio de Windows va por Matrix 3. ¿A quién le tiene que llegar?",f:"Matrix 3 estaba conectada a los locutores."},
+{t:"De golpe no se escucha nada, ni en el vivo ni en los auriculares. Los equipos están prendidos.",g:"pc",o:0,r:s=>s.eng=0,ok:s=>s.eng,p:"Prendé el botón directo de la Focusrite. Si por ahí se escucha, el problema está en Matrix.",f:"Matrix se había trabado y Restart Audio Engine lo destrabó."}];
+let cola=[];
+function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
+function panelFalla(){
+ pone(lista?`<h2>La encontraste</h2><p class="logro">${falla.f}</p><p>Llevás ${ganadas} ${ganadas===1?"falla arreglada":"fallas arregladas"}.</p><button class="bot" id="otra">Otra falla</button>`
+ :`<h2>Algo anda mal en la sala</h2><p class="sint">${falla.t}</p><p>Mirá por qué cables no pasa el sonido, elegí el equipo que te parezca y arreglalo.</p><div><button class="bot g" id="pis">Dame una pista</button><button class="bot g" id="otra">Cambiar de falla</button></div><p id="pt" hidden></p>${botones()}`);
+ actual=null;OIDO=falla.o;ajusta();luz(null);marca([]);mira([]);hash("falla");
+ $("#otra",pan).onclick=nueva;const b=$("#pis",pan);if(b)b.onclick=()=>{$("#pt",pan).hidden=false;$("#pt",pan).textContent=falla.p;b.hidden=true};engancha()}
+function cartel(){const f=$("#fal",pan);if(!f||f.dataset.l===String(lista))return;f.dataset.l=lista;f.className=lista?"ok":"";
+ f.innerHTML=lista?`<b>Arreglado</b>${falla.f}<div><button class="bot">Otra falla</button></div>`:`<b>${falla.t}</b>`;if(lista){$("button",f).onclick=nueva;pan.scrollTo({top:0,behavior:quieto?"auto":"smooth"})}}
+function revisa(){if(modo!=="fal"||!falla||lista||!falla.ok(S))return;lista=true;ganadas++;cartel();destello(CAB.map(c=>c.id),true)}
+
+const ind=$("#ind");
+function indica(){const b=$(".tabs .on");if(b){ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`}}
+function pon(m,g,de){modo=m;$$(".tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-selected",b.dataset.m===m)});indica();if(m==="ver"){falla=null;g?abre(g,de):inicio()}else if(m==="rec")menuRec();else nueva()}
+$$(".tabs button").forEach(b=>b.onclick=()=>pon(b.dataset.m));
+$("#todo").onclick=()=>{ult=ms=>encuadra(TODO,1.5,ms);ult()};
+$("#son").onclick=()=>{if(AU&&AU.on){AU.on=0;ajusta()}else prende();const on=!!(AU&&AU.on),b=$("#son"),t=on?"Sonido activado":"Activar sonido";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",t);$("span",b).textContent=t;HAY.get("oy")?.()};
+document.addEventListener("visibilitychange",()=>{if(AU)document.hidden?AU.c.suspend():AU.c.resume()});
+
+/* ---------- el latido: niveles 30 veces por segundo, dibujo en cada cuadro ---------- */
+const FN={},HA={};
+const halo=(id,v)=>{v=Math.round(lim(v)*20)/20;if(HA[id]!==v){HA[id]=v;EL[id].style.setProperty("--h",v)}};
+function niveles(t){
+ late(t);TK++;tkT=t;
+ const V=VIVO.v,b=Math.max(...V.map((v,i)=>v*voz(i))),pr=VIVO.p*prod(),mu=S.eng?nivel({voz:[0],prod:0,mus:1,efe:0,cha:0,win:0,sop:0}).mus*.62:0,n=nivel(mezcla("aire"));
+ V.forEach((v,i)=>{FN["v"+i]=v*boca(S.dist[i]);FN["o"+i]=suma(mezcla(i))});
+ const ret=S.mon<.03?0:Math.max(S.eng||S.dm?Math.max(b,pr):0,mu,S.eng?Math.max(VIVO.efe,S.charla*.8,S.gr[2][0]*VIVO.win):0);
+ FN.mix=b;FN.n1=VIVO.p;FN.n2=VIVO.p*peri(S.mc,.6);FN.usb=Math.max(b,pr);FN.ida=ret;FN.cad=ret*peri(S.amp[0][3],.6);
+ FN.az1=S.charla*(.5+.5*Math.random());FN.az2=suma(mezcla("prod"));FN.w1=FN.as=suma(mezcla("son"));FN.w2=VIVO.efe;FN.aire=roto()&&b>.1?1:Math.max(n.voz*.85,n.mus*.55,n.efe*.95,n.sop*1.4);
+ for(const c of CAB)c.h[TK%NH]=lim(FN[c.id]||0,0,1.2);
+ for(let i=0;i<5;i++){halo("m"+i,V[i]*.95);halo("a"+i,enCable(CO["o"+i],t,CO["o"+i].len)*.55)}halo("mprod",VIVO.p*.95);halo("mcha",S.charla*.9);halo("aprod",enCable(CO.az2,t,CO.az2.len)*.5);halo("ason",enCable(CO.as,t,CO.as.len)*.5);
+ for(const e of EQ)LUZEQ[e.id]+=((!hayFoco||focoIds.includes(e.id)?1:.16)-LUZEQ[e.id])*.2;luzAire+=((!hayFoco||focoCs.includes("aire")?1:.22)-luzAire)*.2;
+ for(const f of vivos)f(t)}
+function cuadro(t){requestAnimationFrame(cuadro);if(t-tkT>=TIC-4)niveles(t);viaja(t);dibujaMapa(t)}
+via.ya=true;
+{const h=location.hash.slice(1);if(h==="recorridos")pon("rec");else if(h==="falla")pon("fal");else pon("ver",Object.hasOwn(G,h)?h:null);
+ via.ya=false;let vista=false;try{vista=!!sessionStorage.getItem("mapa");sessionStorage.setItem("mapa","1")}catch(e){}
+ if(!h&&!vista&&!quieto)presenta()}
+requestAnimationFrame(cuadro);

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Cómo viaja el sonido · Streaming Room T3</title>
+<link rel="icon" href="img/logo-chico.png">
+<link rel="stylesheet" href="conexiones.css">
+</head>
+<body>
+<section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><button id="todo" hidden>Ver todo</button></section>
+<section id="pan"></section>
+<div class="top"><a href="./" aria-label="Volver al portal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Portal</span></a>
+<div class="tabs" role="tablist"><i id="ind"></i><button data-m="ver" role="tab">Equipos</button><button data-m="rec" role="tab">Recorridos</button><button data-m="fal" role="tab">Fallas</button></div>
+<button id="son" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ola" d="M17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/><path class="no" d="M17 10l4 4M21 10l-4 4"/></svg><span>Activar sonido</span></button></div>
+<script src="conexiones-sim.js"></script>
+<script src="conexiones.js"></script>
+</body>
+</html>

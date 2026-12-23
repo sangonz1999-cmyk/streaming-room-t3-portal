@@ -523,7 +523,7 @@ function vFormPuesto(k){
   <div style="margin-top:26px;max-width:780px"><h2 class="t rv" style="font-size:clamp(26px,4vw,40px)">Cómo <span class="grad">empezar</span></h2>${r.empieza.map((p,i)=>p.startsWith("## ")?`<h3 class="rv" style="--i:${i};font-size:22px;margin:26px 0 8px;color:#fff">${p.slice(3)}</h3>`:`<p class="rv lead" style="--i:${i};font-size:19px;color:#fff;max-width:none">${p}</p>`).join("")}</div>
   <div style="margin-top:26px">
    ${acc("¿Qué hace el puesto?","Las tareas principales",li(r.hace),{c:r.col})}
-   ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(r.extra?(r.extra.u[0]==="#"?`<a class="guide" href="${r.extra.u}"><b>${r.extra.t}</b><span class="st2">Leer →</span></a>`:`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`):""),{c:r.col,open:1})}
+   ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(k==="sonidista"?`<a class="guide" href="conexiones.html"><b>Mapa interactivo del sonido</b><span class="st2">Abrir →</span></a>`:"")+(r.extra?(r.extra.u[0]==="#"?`<a class="guide" href="${r.extra.u}"><b>${r.extra.t}</b><span class="st2">Leer →</span></a>`:`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`):""),{c:r.col,open:1})}
   </div></div></div>`;
 }
 
@@ -548,7 +548,7 @@ function vPrograma(id,ctx){
   <div class="mut" style="margin-bottom:10px">${rel}${p.n}</div>
   <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
   <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
-  ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:""}
+  ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html${id==="consolaobs"?"#lap":"#pc"}">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
   <div>${p.guias.length?p.guias.map((i,n)=>`<div class="rv" style="--i:${n}">${gl(i)}</div>`).join(""):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
  </div></div>`;
@@ -583,7 +583,7 @@ async function vGuia(slug,ctx){
   <div class="mut" style="margin-bottom:8px">${from}${P?`<a href="#programa/${pid}${ctx?'/'+ctx:''}" style="color:#9fd0ff">${P.n}</a> / `:""}${g.t}</div>
   ${vid(slug)}
   <h1 class="t rv" style="font-size:clamp(32px,6vw,58px)">${g.t}</h1><p class="lead rv" style="--i:1">${g.s}</p>
-  ${miraOBS(slug)}
+  ${slug==="03-2-3"?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa interactivo →</a></p>`:""}${miraOBS(slug)}
   <div class="doc">${e.intro}${e.menu}
    ${e.secs?`<div class="tools"><button onclick="allSecs(true)">Abrir todo</button><button onclick="allSecs(false)">Cerrar todo</button></div>`:""}
    ${e.secs}
