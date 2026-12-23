@@ -257,6 +257,7 @@ function dibujaMapa(t){
   else{x.strokeStyle="#fff";B.forEach((P,k)=>{const q=k%12;if(q>5){x.globalAlpha=c.av*(q-5)/12;x.lineWidth=1.2*g;x.stroke(P)}})}}
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
  if(CEL){for(const e of EQ)if(e.id==="pc"||e.id==="lap")ponFoto(x,e,D,t)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
+ pantallaViva(x,EQ.find(q=>q.id==="lap"),t);
  plugs(x,t,D);
  /* al pie de cada micrófono, el color de esa voz */
  for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}

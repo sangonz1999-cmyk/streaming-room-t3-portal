@@ -184,3 +184,18 @@ function cuadritos(v){const z=$(".banco",pan);noExplica();if(!z){const id=cual;e
 function iniciaExplica(){document.body.append(EXPL,MARCO);$("#qes").onclick=()=>cuadritos(!$(".banco.viendo",pan));
 addEventListener("resize",noExplica);
 addEventListener("pointerdown",e=>{if(!EXPL.hidden&&!e.target.closest("#expl,.banco"))noExplica()},true)}
+
+/* ---------- la consola en la pantalla de la notebook del mapa ----------
+   La foto lap.webp ya trae el programa dibujado; acá se repintan encima los medidores y las palancas, que se mueven en vivo.
+   Medidas en px de la foto (760 x 571). */
+const VUM=[[132,0],[222,0],[312,0]].map(([x])=>({x,y:84,w:20,h:168})),vuS=[0,0,0];let vuT=0;
+function medidor(x,i,v,f){const m=VUM[i],N=12,g=4,h=(m.h-g*(N-1))/N;
+ x.fillStyle="#1f2735";x.fillRect(m.x-7,m.y-10,68,m.h+20);
+ for(let k=0;k<N;k++){const on=v*N>k+.35;x.fillStyle=k>9?(on?"#ff4d43":"#55211f"):k>7?(on?"#ffc531":"#574718"):on?"#37d158":"#1c4a2a";x.fillRect(m.x,m.y+m.h-(k+1)*h-k*g,m.w,h)}
+ x.fillStyle="#0a0f1c";x.fillRect(m.x+38,m.y,8,m.h);x.fillStyle="#4f78ff";x.fillRect(m.x+38,m.y+m.h*(1-f),8,m.h*f);
+ x.fillStyle="#fff";x.beginPath();x.roundRect(m.x+28,m.y+m.h*(1-f)-9,28,18,6);x.fill()}
+function pantallaViva(x,e,t){const h=e.w*ALTO.lap;if(!ve(e.x,e.y,e.w,h))return;const K=S.con,dt=lim(t-vuT,0,100);vuT=t;
+ const L=[Math.max(...OI.pc.v.map((v,j)=>v*voz(j)),OI.pc.p*prod()),VIVO.mus*1.15,VIVO.efe];
+ x.save();x.globalAlpha=LUZEQ[e.id];x.translate(e.x,e.y);x.scale(e.w/760,e.w/760);
+ for(let i=0;i<3;i++){const g=L[i]*gCon(i),v=g>.02?lim(1+(20*Math.log10(g)-[10,5,4][i])/60):0;vuS[i]+=(v-vuS[i])*(1-Math.exp(-dt/(v>vuS[i]?28:170)));medidor(x,i,vuS[i],K.f[i])}
+ x.restore()}
