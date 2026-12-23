@@ -82,6 +82,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #vban h5{font:700 20px Arial;color:var(--te);margin:16px 12px 4px;border-bottom:1px solid #6b8ea1;padding-bottom:5px}
 #vban .vr{display:grid;grid-template-columns:36px 140px 140px 110px 36px 140px 90px 90px 1fr;gap:9px;padding:4px 12px;font:13px/22px Arial}#vban .vr>*{height:22px;border-radius:3px;background:#000;color:#fff;text-align:center;overflow:hidden;white-space:nowrap}#vban .vr>:first-child{background:#222d36;color:#0a0f12}#vban .vr.on>:first-child{background:#66e0f0;color:#000}#vban .vr.t>*{background:none;color:#7d929c;text-align:left}
 #vban .vr .c{color:#66e0f0;border:1px solid #222d36}
+/* celular: conviene acostado, y mejor en la PC */
+#gira{display:none;position:fixed;inset:0;z-index:99;background:#0b1020;place-items:center;text-align:center;padding:24px;font-size:17px;line-height:1.4;overflow:auto}#gira h2{margin:16px 0 6px;font-size:28px}#gira p{margin:0 auto 14px;max-width:310px}#gira .pc{background:#ffffff12;border-radius:12px;padding:12px 16px;color:#dfe5ff}#gira small{display:block;color:#b9bdd9;margin:12px 0 18px;font-size:14px}#gira a{color:#a9c0ff}#gira button{display:block;margin:0 auto 12px;border-radius:12px;padding:13px 22px;font-weight:700;background:#ffffff1f}#gira #girar{background:#3b5bfd}#gira #girar[hidden]{display:none}
+#gira .ce{width:84px;height:84px;fill:none;stroke:#fff;stroke-width:1.4;animation:gir 2.6s ease-in-out infinite}@keyframes gir{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}}
+@media(orientation:portrait){html.cel:not(.igual) #gira{display:grid}}
+#enpc{display:none;flex:none;align-items:center;gap:12px;background:#24306b;padding:5px 14px;font-size:13.5px}#enpc span{flex:1}#enpc button{background:#ffffff24;border-radius:8px;padding:5px 12px;font-weight:700}
+html.cel:not(.pcok) #enpc{display:flex}
+@media(max-height:500px) and (orientation:landscape){.top{padding:5px 10px;gap:6px;flex-wrap:nowrap}.top a,.pre input{padding:5px 11px;font-size:14px}.chips{padding:0 10px 5px}.chips button{padding:4px 10px;font-size:12.5px}html.cel .chips{display:none}#que{min-height:0;padding:3px 12px;font-size:12px}#que span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* respuesta suelta */
 #ans{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(520px,calc(100vw - 24px));background:var(--bu);border:1px solid var(--bo);border-radius:14px;padding:18px 18px 14px;box-shadow:0 20px 60px #000d;font:500 16px/1.45 "Segoe UI",system-ui,sans-serif;display:none}
 #ans.on{display:block}#ans h3{margin:0 0 8px;font-size:18px;color:var(--ac)}#ans p{margin:0 0 10px}
@@ -111,6 +118,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 </style>
 </head>
 <body>
+<div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
+<div id="enpc"><span>Te recomendamos verlo en una PC: entra completo y se usa con el mouse.</span><button>Entendido</button></div>
+<script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
+(()=>{const q=s=>document.querySelector(s),d=document.documentElement;let v=0;try{v=sessionStorage.mxpc}catch(e){}if(v)d.classList.add("pcok");
+q("#enpc button").onclick=()=>{d.classList.add("pcok");try{sessionStorage.mxpc=1}catch(e){}};q("#igual").onclick=()=>d.classList.add("igual","pcok");
+if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un locutor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
 <div class="chips" id="chips"></div>
 <div id="que"><span>Matrix tiene <b>dos ventanas</b>: esta, donde se eligen los dispositivos, y la <b>Routing Grid</b>, donde se conecta cada entrada con cada salida. Pasá el mouse por cualquier parte y acá te digo qué es. Los nombres son un ejemplo de cómo puede estar armada la sala.</span></div>
@@ -233,7 +246,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#sel,#bBurger,#menu"
 /* tamaño: entra completa si puede; en el celular queda legible y se desliza */
 const POS={};
 function acomoda(){const E=$("#esc"),W=E.clientWidth,H=E.clientHeight;ESC=Math.max(W<700?.62:.5,Math.min(1.2,(W-24)/1006,(H-24)/785));const m=$("#mx");m.style.transform=`scale(${ESC})`;const mx=Math.max(8,(W-1006*ESC)/2),my=Math.max(8,(H-785*ESC)/2);m.style.left=mx+"px";m.style.top=my+"px";
- const g=$("#gridwin"),e=W<700?.8:Math.min(1,Math.max(.75,ESC*1.05)),gw=Math.min(1256,(W-(W<700?8:56))/e),gh=Math.min(871,(H-(W<700?8:36))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${POS.gridwin?.[0]??(W-gw*e)/2}px;top:${POS.gridwin?.[1]??(H-gh*e)/2}px`;$(".gz").style.gridTemplateColumns=gw<760?"minmax(0,1fr)":"";$("#pr").hidden=gw<760;
+ const g=$("#gridwin"),e=H<330?.62:W<700?.8:Math.min(1,Math.max(.75,ESC*1.05)),gw=Math.min(1256,(W-(W<700?8:56))/e),gh=Math.min(871,(H-(W<700?8:36))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${POS.gridwin?.[0]??(W-gw*e)/2}px;top:${POS.gridwin?.[1]??(H-gh*e)/2}px`;$(".gz").style.gridTemplateColumns=gw<760?"minmax(0,1fr)":"";$("#pr").hidden=gw<760;
  const v=$("#vban");v.style.transform=`scale(${ESC})`;v.style.left=(POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20))+"px";v.style.top=(POS.vban?.[1]??Math.max(8,(H-640*ESC)/2))+"px";
  $("#lon").style.cssText=`width:${Math.max(W-1,1006*ESC+16)}px;height:${Math.max(H-1,785*ESC+16)}px`}
 new ResizeObserver(acomoda).observe($("#esc"));

@@ -219,9 +219,9 @@ const SIN_CONFIRMAR=new Set(["modo","brv","bra","enc","preset","ruta","formato",
 const SEC_P=[[/^sr/,'s10'],[/^ai/,'s9'],[/^(fMask|m[A-Z])/,'s3'],[/^(fTra|fSom|fRes|x[A-Z])/,'s4'],[/^c[A-Z]/,'s5'],[/^g[A-Z]/,'s2'],[/^t[A-Z]/,'s7'],[/^s[A-Z]/,'s8'],[/^k[A-Z]/,'s6']];
 const SEC_K={conf:{conectar:'s2',clave:'s2',servicio:'s2',hz:'s4',canales:'s4',globales:'s4',ducking:'s4',base:'s5',salida:'s5',filtro:'s5',fps:'s5',filA:'s6',filT:'s6',prior:'s7',aviso:'s7',render:'s7',color:'s7',espcol:'s7',nits:'s7',nombre:'s7',sobre:'s7',remux:'s7',replay:'s7',retardo:'s7',brv:'s3',bra:'s3',preset:'s3',persenc:'s3',encA:'s3',ruta:'s3',espacio:'s3',formato:'s3',muxer:'s3',bufer:'s3'},
  multi:{encE:'s1',escE:'s1',cbrE:'s1',brE:'s1',kf:'s1',presE:'s1',enc:'s1',modo:'s2',tipoG:'s2',encG:'s2',brG:'s2',cpuG:'s2',calidad:'s2',sRed:'s4',sCpu:'s4'},
- aud:{dMez:'s1',volu:'s1',mute:'s1',auri:'s1',avE:'s3',avM:'s3',avB:'s3',avS:'s3',avO:'s3',avP:'s3',avF:'s3',decae:'s3',pico:'s3',monitor:'s3',pistaE:'s3',pistasG:'s3',brP:'s3',nomP:'s3',pista:'s3',dTra:'s4',tran:'s4',modoE:'s4'}};
+ aud:{dMez:'s1',volu:'s1',mute:'s1',auri:'s1',avE:'s3',avM:'s3',avB:'s3',avS:'s3',avO:'s3',avP:'s3',avF:'s3',decae:'s3',pico:'s3',monitor:'s3',pistaE:'s3',pistasG:'s3',brP:'s3',nomP:'s3',pista:'s3',tran:'s4'}};
 const GL=(g,k)=>{const u=G[g];if(!u||u.includes('/'))return u;let s=(SEC_K[g]||{})[k];if(!s&&g==='plug2'){const m=SEC_P.find(p=>p[0].test(k));s=m&&m[1]}return s?u+'/-/'+s:u};
-const G={conf:"03-1-1-2",esc:"03-1-1-3",aud:"03-1-1-4",plug:"03-1-1-5",multi:"03-1-1-8",plug2:"03-1-1-9",bak:"03-1-1-6",tit:"03-5-2",chat:"03-5-1",red:"03-1-7",ssn:"03-1-3",ssnM:"03-1-3/-/s6",sonar:"03-2-2",que:"03-1-1-1"};
+const G={conf:"03-1-1-2",esc:"03-1-1-3",aud:"03-1-1-4",est:"03-1-1-11",tra:"03-1-1-13",plug:"03-1-1-5",multi:"03-1-1-8",plug2:"03-1-1-9",bak:"03-1-1-6",tit:"03-5-2",chat:"03-5-1",red:"03-1-7",ssn:"03-1-3",ssnM:"03-1-3/-/s6",sonar:"03-2-2",que:"03-1-1-1"};
 const K={
  /* emisión */
  conectar:{t:"Conectar cuenta",q:"Vincula OBS con la cuenta del canal.",p:"Es lo más seguro: la clave no aparece en pantalla en ningún momento.",g:"conf"},
@@ -366,7 +366,7 @@ const K={
  dEsc:{t:"Escenas",q:"Cada escena es una pantalla ya armada. Con un clic sale al aire.",p:"Se dejan listas antes, así en vivo solo hay que elegir. Probá tocar una.",g:"esc"},
  dFue:{t:"Fuentes",q:"Todo lo que forma la escena: cámaras, logos, música, chat.",p:"Las de arriba tapan a las de abajo, como hojas apiladas.",g:"esc"},
  dMez:{t:"Mezclador de audio",q:"Un volumen para cada sonido.",p:"Verde está bien, amarillo es fuerte y rojo se escucha roto. Las voces van en el amarillo.",g:"aud"},
- dTra:{t:"Transiciones de escena",q:"El efecto que se ve al pasar de una escena a otra.",g:"aud",o:[["tabla","Ver Tabla de transiciones"]]},
+ dTra:{t:"Transiciones de escena",q:"El efecto que se ve al pasar de una escena a otra.",g:"tra",o:[["tabla","Ver Tabla de transiciones"]]},
  dCtl:{t:"Controles",q:"Los botones principales. Desde acá se arranca el programa."},
  dTit:{t:"Título en Vivo",q:"Panel propio del Streaming Room. Cambia el título que se ve en pantalla.",p:"Lo hicimos para no tener que editar la fuente en pleno programa.",g:"tit"},
  titIn:{t:"Texto del título",q:"Acá se escribe de qué se está hablando.",g:"tit"},titAp:{t:"Aplicar título",q:"Manda el texto a la pantalla.",g:"tit"},titLi:{t:"Limpiar",q:"Saca el título de la pantalla.",g:"tit"},
@@ -385,7 +385,7 @@ const K={
  inGr:{t:"Iniciar Grabación",q:"Guarda el programa en la PC.",p:"Es lo que después usa el editor para los resúmenes y los clips.",g:"que",o:[["grabacion","Ver cómo se graba"]]},
  camV:{t:"Cámara Virtual",q:"Hace que otros programas vean a OBS como si fuera una webcam.",p:"Sirve para una videollamada. En los programas no hace falta."},
  camC:{t:"Configurar cámara virtual",q:"Elige qué se muestra: el programa, una escena o una sola fuente."},ocul:{t:"Fuentes ocultas",q:"Cuántos sonidos están escondidos en el mezclador.",p:"Si falta uno, fijate acá."},opc:{t:"Opciones",q:"Cómo se ve el mezclador: acostado o parado, y qué sonidos muestra."},zoom:{t:"Zoom",q:"Acerca o aleja la vista previa.",p:"Es para trabajar cómodo. El público no lo nota."},
- modoE:{t:"Modo Estudio",q:"Parte la pantalla en dos: lo que está al aire y lo que estás preparando.",p:"Es más seguro si querés ver cómo queda antes de mostrarlo.",g:"aud"},
+ modoE:{t:"Modo Estudio",q:"Parte la pantalla en dos: a la izquierda preparás la que viene, a la derecha está lo que ve el público.",p:"Es más seguro si querés ver cómo queda antes de mostrarlo.",g:"est"},
  ajustes:{t:"Ajustes",q:"Toda la configuración de OBS."},
  volu:{t:"Volumen y medidor",q:"El control blanco sube o baja. La barra de color muestra cuánto suena.",p:"Las voces tienen que quedar entre -12 y -6 dB, sin tocar el rojo.",g:"aud"},
  mute:{t:"Silenciar",q:"Apaga ese sonido.",p:"Si no se escucha a alguien, lo primero es mirar que esto no esté tachado.",g:"aud"},
