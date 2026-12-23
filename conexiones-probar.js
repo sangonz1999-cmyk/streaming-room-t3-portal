@@ -34,7 +34,7 @@ function armaBanco(zona,a){
 let sabeLupa=false;try{sabeLupa=!!localStorage.mapaLupa}catch(e){}
 function lupa(e,f,foto){
  const z=document.createElement("div");z.className="zom";z.innerHTML=`<button data-z="1.6" aria-label="Acercar">${FLE("M12 5v14M5 12h14")}</button><button data-z=".625" aria-label="Alejar">${FLE("M5 12h14")}</button><button class="tod" hidden>Ver todo</button>`;e.append(z);
- const [mas,men,tod]=$$("button",z),pi=document.createElement("p");pi.className="pelliz";pi.innerHTML="<i></i><i></i>Separá dos dedos para acercar";pi.hidden=sabeLupa;e.append(pi);
+ const [mas,men,tod]=$$("button",z),pi=document.createElement("p");pi.className="pelliz";pi.innerHTML="<i></i><i></i>Separá dos dedos para acercar";pi.hidden=sabeLupa||!sabeExpl;e.append(pi);
  const P=new Map;let T=[0,0],mov=0,ini=null,pin=null,libre=false,v0=null,wh=[e.clientWidth,e.clientHeight];ZK=1;
  const eje=(t,lado,largo,off)=>{const G=largo*ZK,b=foto?60:12;return G<=lado?(lado-G)/2-off:lim(t,lado-G-b-off,b-off)};
  const pinta=s=>{if(ZK<=1.02){ZK=1;T=[0,0]}else T=[eje(T[0],e.clientWidth,f.offsetWidth,f.offsetLeft),eje(T[1],e.clientHeight,f.offsetHeight,f.offsetTop)];f.style.transition=s?"transform .3s":"none";f.style.transform=ZK>1?`translate(${T[0]}px,${T[1]}px) scale(${ZK})`:"";tod.hidden=men.disabled=ZK===1;tod.hidden=ZK===1;mas.disabled=ZK>=5};
@@ -118,8 +118,8 @@ function carriles(r,ult){
 
 /* ---------- en el celular: que se note que mantener apretado abre el equipo ---------- */
 const APR=document.createElement("div"),PIS=document.createElement("div");
-APR.id="apr";APR.hidden=true;APR.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="va" cx="60" cy="60" r="52" pathLength="1"/></svg><span>Seguí apretando para abrirlo</span>`;
-PIS.id="pis2";PIS.hidden=true;PIS.innerHTML=`<i></i>Mantenelo apretado para abrirlo`;
+APR.id="apr";APR.hidden=true;APR.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="va" cx="60" cy="60" r="52" pathLength="1"/></svg><span>Seguí apretando</span>`;
+PIS.id="pis2";PIS.hidden=true;PIS.innerHTML=`<i></i>Mantenelo apretado para probarlo`;
 let aAn=null,pId=null,pT=0,sabe=false;try{sabe=!!localStorage.mapaApreto}catch(e){}
 function aprieta(x,y){APR.hidden=false;PIS.hidden=true;APR.style.left=x+"px";APR.style.top=y+"px";APR.classList.toggle("ab",y<130);const s=APR.lastChild;s.style.marginLeft="0";const w=s.offsetWidth/2+8;s.style.marginLeft=lim(0,w-x,innerWidth-w-x)+"px";
  APR.animate([{opacity:0},{opacity:1}],{duration:90,delay:90,fill:"both"});aAn=$(".va",APR).animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:390,delay:90,fill:"both"})}
@@ -127,3 +127,60 @@ function noAprieta(){if(APR.hidden)return;aAn?.cancel();APR.hidden=true}
 function aprendio(){sabe=true;pista2(null);try{localStorage.mapaApreto=1}catch(e){}}
 function pista2(id){clearTimeout(pT);pId=sabe?null:id;PIS.hidden=!pId;if(pId){sigueP();pT=setTimeout(()=>pista2(null),4200)}}
 function sigueP(){if(!pId)return;if(menu!=="no")return pista2(null);const r=EL[pId].getBoundingClientRect(),w=PIS.offsetWidth/2+8;PIS.style.transform=`translate(${lim(r.left+r.width/2,w,innerWidth-w)-w+8}px,${lim(r.top-46,62,innerHeight-160)}px)`}
+
+/* ---------- qué es cada cosa: dejar apretada una parte la explica, y "Qué es cada cosa" marca todas con un cuadradito ---------- */
+const EXPL=document.createElement("div"),MARCO=document.createElement("div");
+EXPL.id="expl";EXPL.hidden=true;EXPL.setAttribute("role","dialog");MARCO.id="marco";MARCO.hidden=true;
+let sabeExpl=false;try{sabeExpl=!!localStorage.mapaExplica}catch(e){}
+const noExplica=()=>{EXPL.hidden=MARCO.hidden=true};
+const deAY=(g,n)=>AY[g].l.find(q=>q.n===n);
+/* lo que no está en la foto. Se fija en orden: gana la primera que coincide */
+const PTS=[
+ ["#dm",()=>deAY("placa","DIRECT MONITOR")],[".tec",e=>deAY("placa",{v48:"48V",inst:"INST",air:"AIR"}[e.dataset.k])],
+ ["#eng",()=>({n:"Matrix caído",q:"Hace de cuenta que Matrix se colgó: las voces ya no vuelven por la PC.",u:"Para practicar la falla. Prendé el directo y fijate si los locutores se vuelven a escuchar."})],
+ [".barras",()=>({n:"Los medidores",q:"Muestran cuánto suena cada cosa en este momento. Verde está bien y rojo es demasiado fuerte."})],
+ [".sale",()=>({n:"La onda en vivo",q:"En gris se ve cómo entra el sonido y en color, cómo sale. Si lo bajás, el color se achica. En rojo, la voz se rompe."})],
+ ["#cerca",()=>({n:"La distancia al micrófono",q:"Arrastrá los auriculares para acercar o alejar al locutor. De muy lejos la voz se pierde, y muy pegado suena más fuerte que los demás.",s:"Hay un micrófono por locutor. Cada uno va por un cable verde a su canal del mixer."})],
+ [".can .ce",e=>({n:"Volumen",d:FU[e.closest(".can").dataset.i],q:"Subí o bajá la palanca para cambiar cuánto se escucha en el stream. La barra de colores muestra lo que está saliendo.",...(e.closest(".can").dataset.i==="1"?{c:"La música no tiene que tapar las voces."}:{})})],
+ [".can [data-m]",e=>({n:"Silenciar",d:FU[e.closest(".can").dataset.i],q:"Corta esa fuente del stream sin mover la palanca. Con otro toque vuelve igual que antes."})],
+ [".can [data-a]",e=>e.disabled?{n:"Auricular",d:"Locutores",q:"Acá queda apagado: a los locutores ya los escuchan todos por Matrix."}:{n:"Auricular",d:FU[e.closest(".can").dataset.i],q:"En verde, se escucha en el stream y también en la sala. Apagado, sale solo en el stream."}],
+ ["[data-e]",e=>({n:e.dataset.e,d:"efecto",q:"Un toque y suena. Viaja por Wi-Fi a la PC del stream y lo escuchan todos, también el público."})],
+ [".tie",()=>({n:"Por dónde va el tema",q:"Arrastrá la bolita para adelantar o volver atrás la música."})],
+ ["[data-c]",e=>({n:e.title,d:"música",q:{z:"Cambia entre seguir los temas en orden o al azar.","-1":"Vuelve al tema de antes.","0":"Frena la música donde está y la sigue desde ahí.","1":"Pasa al tema que sigue.",s:"Corta la música y la deja al principio.",r:"Arranca el mismo tema desde cero."}[e.dataset.c]})],
+ [".bib",()=>({n:"Biblioteca",q:"Abre la lista de temas para elegir cuál suena."})],
+ [".ahora",()=>({n:"Qué está sonando",q:"El nombre del tema y si está sonando o detenido."})],
+ [".pi",e=>({n:$("b",e).textContent,d:"en vivo",q:e.matches(".tot")?"Todo junto, como le llega al público.":"En gris se ve lo que entra y en color, lo que sale al stream."})],
+ [".oyen",()=>({n:"A quiénes les llega",q:"Se prenden los que están escuchando la música o los efectos en este momento."})]];
+/* qué parte hay debajo del dedo: {q, d, r} */
+function cualParte(e,g){const t=e.target.closest?.(".foto,.zom,"+PTS.map(p=>p[0]).join());if(!t||t.matches(".zom"))return null;
+ if(t.matches(".foto")){const a=AY[g],m=a&&cualBoton(a,t,e);if(!m)return null;const q=a.l[m[0]],p=q.p[m[1]],r=t.getBoundingClientRect(),u=r.width/a.W;return {q,d:q.m?q.m[m[1]]:"",r:[r.left+(p[0]-p[2]/2)*u,r.top+(p[1]-p[3]/2)*r.height/a.H,p[2]*u,p[3]*r.height/a.H]}}
+ const q=PTS.find(p=>t.matches(p[0]))[1](t),r=t.getBoundingClientRect();return q&&{q,d:q.d||"",r:[r.left,r.top,r.width,r.height]}}
+function explica({q,d,r:[x,y,w,h]}){
+ sinTip();EXPL.innerHTML=`<h3>${q.n}${d?`<small>${d}</small>`:""}</h3><p>${q.q}</p>${extra(q)}<div><button class="bot">Listo</button></div>`;EXPL.hidden=MARCO.hidden=false;EXPL.scrollTop=0;$("button",EXPL).onclick=noExplica;
+ MARCO.style.cssText=`left:${x-4}px;top:${y-4}px;width:${w+8}px;height:${h+8}px`;
+ const W=EXPL.offsetWidth,H=EXPL.offsetHeight,m=14,cx=lim(x+w/2-W/2,8,innerWidth-W-8),cy=lim(y+h/2-H/2,8,innerHeight-H-8);
+ const [l,t]=y+h+m+H<innerHeight-8?[cx,y+h+m]:y-m-H>8?[cx,y-m-H]:x+w+m+W<innerWidth-8?[x+w+m,cy]:x-m-W>8?[x-m-W,cy]:[x+w/2<innerWidth/2?innerWidth-W-8:8,cy];
+ EXPL.style.left=l+"px";EXPL.style.top=t+"px";EXPL.animate([{opacity:0},{opacity:1}],{duration:120});
+ if(!sabeExpl){sabeExpl=true;try{localStorage.mapaExplica=1}catch(e){}}const a=$(".apre",pan);if(a)a.hidden=true}
+/* la explicación al dejar apretado, en todo el equipo */
+function explicable(g){
+ const z=$(".banco",pan);if(!z)return;let t=0,p=null,hecho=false,mov=false;const viendo=()=>z.classList.contains("viendo");
+ $(".esc",z).insertAdjacentHTML("beforeend",`<p class="apre"${sabeExpl?" hidden":""}><i></i>Dejá apretada una parte y te la explico</p>`);($(".ops",z)||$(".lado",z)).insertAdjacentHTML("afterbegin",`<div class="vpie"><span>Tocá un cuadradito<u class="lar"> y te lo explico</u></span><button class="bot">Explicámelo de a poco</button></div>`);
+ $(".vpie button",z).onclick=e=>{e.stopPropagation();const id=cual;enfoca(id);paso(0)};
+ setTimeout(()=>{const a=$(".apre",z);if(a)a.hidden=true},9000);
+ {const a=AY[g],f=a&&$(".foto",z);if(f)f.insertAdjacentHTML("beforeend",`<svg class="cuas" viewBox="0 0 ${a.W} ${a.H}" preserveAspectRatio="none" aria-hidden="true">${a.l.flatMap(q=>q.p).map(p=>`<path d="${marco(p)}"/>`).join("")}</svg>`)}
+ const no=()=>{clearTimeout(t);t=0;noAprieta()};
+ z.addEventListener("pointerdown",e=>{const ab=!EXPL.hidden;noExplica();no();mov=false;hecho=ab&&!viendo()?"cierra":false;p=[e.clientX,e.clientY,e.pointerId];if(!e.isPrimary||e.button>0||viendo())return;
+  const c=cualParte(e,g);if(!c)return;if(e.pointerType!=="mouse")aprieta(e.clientX,e.clientY);t=setTimeout(()=>{no();hecho="explica";navigator.vibrate?.(20);explica(cualParte(e,g)||c)},e.pointerType==="mouse"?600:500)},true);
+ z.addEventListener("pointermove",e=>{if(!p||e.pointerId!==p[2])return;if(hecho==="explica"&&e.buttons){e.stopPropagation();return}if(Math.hypot(e.clientX-p[0],e.clientY-p[1])>8){mov=true;no()}},true);
+ for(const n of ["pointerup","pointercancel"])z.addEventListener(n,no,true);
+ z.addEventListener("click",e=>{if(e.target.closest(".zom,.vpie"))return;
+  if(hecho==="explica"){hecho=false;e.stopPropagation();e.preventDefault();return}
+  if(viendo()&&!mov){const c=cualParte(e,g);if(c){e.stopPropagation();e.preventDefault();explica(c)}else if(e.target.closest(".esc")){e.stopPropagation()}}},true);
+ z.addEventListener("contextmenu",e=>e.preventDefault());
+ z.addEventListener("wheel",noExplica,{passive:true});z.addEventListener("scroll",noExplica,true)}
+function cuadritos(v){const z=$(".banco",pan);noExplica();if(!z){const id=cual;enfoca(id);return paso(0)}
+ z.classList.toggle("viendo",v);$("#qes").classList.toggle("on",v);$("#qes").setAttribute("aria-pressed",v);const a=$(".apre",z);if(a)a.hidden=true}
+function iniciaExplica(){document.body.append(EXPL,MARCO);$("#qes").onclick=()=>cuadritos(!$(".banco.viendo",pan));
+addEventListener("resize",noExplica);
+addEventListener("pointerdown",e=>{if(!EXPL.hidden&&!e.target.closest("#expl,.banco"))noExplica()},true)}
