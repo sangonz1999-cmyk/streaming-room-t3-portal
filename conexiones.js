@@ -566,7 +566,7 @@ function onda(c){const p=[];let R=S.nc?0:1;vivos.push(()=>{const w=OI.pc;p.push(
  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#6f90ff");g.addColorStop(.5,"#dbe6ff");g.addColorStop(1,"#6f90ff");forma(a=>a[0]*h*.42+.6,g)})}
 
 /* ---------- menú emergente: aparece al elegir algo y se puede ocultar ---------- */
-function ponMenu(m,quedate){menu=m;document.body.dataset.menu=m;caj.inert=m!=="abre"&&m!=="lleno";foco.inert=m!=="foco";$(".top").inert=mapa.inert=m==="foco"||m==="lleno";if(m==="matriz")mapa.inert=true;if(MX.v)MX.v.inert=m!=="matriz";$("span",$("#ocu")).textContent=m==="lleno"?"Volver al equipo":"Ocultar menú";mos.hidden=m!=="oculto";riel.inert=m!=="no";if(m!=="abre")sinTip();if(!quedate)ult(via.ya?0:520)}
+function ponMenu(m,quedate){menu=m;document.body.dataset.menu=m;caj.inert=m!=="abre"&&m!=="lleno";foco.inert=m!=="foco";$(".top").inert=mapa.inert=m==="foco"||m==="lleno";if(m==="matriz"||m==="caminos")mapa.inert=true;if(MX.v)MX.v.inert=m!=="matriz";if(CAM.MX.v)CAM.MX.v.inert=m!=="caminos";$("span",$("#ocu")).textContent=m==="lleno"?"Volver al equipo":"Ocultar menú";mos.hidden=m!=="oculto";riel.inert=m!=="no";if(m!=="abre")sinTip();if(!quedate)ult(via.ya?0:520)}
 const abreMenu=()=>ponMenu("abre"),nomMenu=t=>$("span",mos).textContent=t;
 function cierra(){const f=[caj,foco,tar].some(x=>x.contains(document.activeElement));pon("ver");if(f||document.activeElement===document.body)$("button",riel).focus({preventScroll:true})}
 $("#ocu").onclick=()=>{if(menu==="lleno")return enfoca(cual);ponMenu("oculto");mos.focus({preventScroll:true})};mos.onclick=()=>{abreMenu();$("#ocu").focus({preventScroll:true})};$("#cer").onclick=cierra;$("#rst").onclick=vuelveTodo;$("#son2").onclick=()=>$("#son").click();
@@ -585,7 +585,9 @@ function tarjeta(o){const f=tar.contains(document.activeElement);
  if(f)(($(".nv .bot:not(.g)",tar)||$(".x",tar))).focus({preventScroll:true})}
 /* deslizar la tarjeta también avanza */
 {let a=null;tar.addEventListener("pointerdown",e=>a=[e.clientX,e.clientY]);tar.addEventListener("pointerup",e=>{if(!a)return;const x=e.clientX-a[0],y=e.clientY-a[1];a=null;if(Math.abs(x)>55&&Math.abs(x)>2*Math.abs(y))mueve1(x<0?1:-1)})}
-const mueve1=d=>{if(ruta)avanza(d);else if(fo&&fo.i>=0)paso(fo.i+d);else if(MX.g>=0)pasoM(MX.g+d)};
+/* la guía de Matrix o la de Conectar, la que esté abierta */
+const guiaM=d=>{const q=menu==="matriz"?{MX,pasoM}:menu==="caminos"?CAM:null;if(!q||q.MX.g<0)return false;q.pasoM(q.MX.g+d);return true};
+const mueve1=d=>{if(ruta)avanza(d);else if(fo&&fo.i>=0)paso(fo.i+d);else guiaM(d)};
 
 /* ---------- un equipo a pantalla completa ---------- */
 const foco=$("#foco"),obj=$("#obj"),AYID={placa:"placa",mixer:"mixer",mc4u:"prod",amp0:"amps"};let fo=null;
@@ -673,7 +675,7 @@ $("#fv").onclick=()=>cierra();
  foco.addEventListener("click",e=>{if(!fo||e.target.closest("header,#fb"))return;if(mov&&e.detail){mov=0;return}const b=e.target.closest("[data-i]");if(b)return paso(+b.dataset.i);
   const m=fo.a&&cualBoton(fo.a,obj,e);if(m){const i=fo.todas?-1:fo.L.findIndex(q=>q.q===fo.a.l[m[0]]&&q.p.includes(q.q.p[m[1]]));return i>=0?paso(i):suelta(m)}
   if(!tar.hidden)entero();else if(!fo.a&&e.target.closest("#obj"))paso(0)})}
-addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&MX.g>=0&&menu==="matriz"){e.preventDefault();return pasoM(MX.g+d)}if(!fo||!d)return;e.preventDefault();if(fo.i>=0)paso(fo.i+d);else if(d>0)paso(0)});
+addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&guiaM(d))return e.preventDefault();if(!fo||!d)return;e.preventDefault();if(fo.i>=0)paso(fo.i+d);else if(d>0)paso(0)});
 
 /* ---------- pantallas del panel ---------- */
 let modo="ver",actual=null,falla=null,lista=false,ganadas=0,ruta=null;
@@ -820,7 +822,7 @@ function revisa(){if(modo!=="fal"||!falla||lista||!falla.ok(S))return;lista=true
 const ind=$("#ind");
 function indica(){const b=$(".tabs .on");if(b){ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`}}
 function pestana(m){modo=m;$$(".tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-selected",b.dataset.m===m)});indica();if(m==="ver")falla=null}
-function pon(m,g,de,id){pestana(m);if(m==="ver"){g?enfoca(id||INI[g]||g,de):inicio()}else if(m==="rec")menuRec();else if(m==="mat")entraM();else nueva()}
+function pon(m,g,de,id){pestana(m);if(m==="ver"){g?enfoca(id||INI[g]||g,de):inicio()}else if(m==="rec")menuRec();else if(m==="mat")entraM();else if(m==="cam")CAM.entra();else nueva()}
 $$(".tabs button").forEach(b=>b.onclick=()=>pon(b.dataset.m));
 $("#todo").onclick=()=>{ult=ms=>encuadra(TODO,1.5,ms);ult()};
 let bajando=false;
@@ -855,7 +857,7 @@ function cuadro(t){requestAnimationFrame(cuadro);
  const n=t-tkT>=TIC;while(t-tkT>=TIC)niveles(tkT+TIC);viaja(t);acompana(t);sigueP();
  /* quieto, en el celular alcanza con redibujar cuando cambian los niveles */
  mideRitmo(t-tAnt);tAnt=t;
- if(!CEL||n||sucio||FL&&nit<2){sucio=false;if(menu!=="foco"&&menu!=="lleno"&&menu!=="matriz")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}
+ if(!CEL||n||sucio||FL&&nit<2){sucio=false;if(menu!=="foco"&&menu!=="lleno"&&menu!=="matriz"&&menu!=="caminos")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}
 escucha();
 {let t=0;const no=()=>{clearTimeout(t);if(modo==="ver"&&!actual&&hayFoco)luz(null)};
  $$(".eq").forEach(b=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse"||modo!=="ver"||actual)return;clearTimeout(t);t=setTimeout(()=>{if(actual||modo!=="ver")return;verCamino(b.dataset.id)},160)});b.addEventListener("pointerleave",no)})}
@@ -878,5 +880,5 @@ addEventListener("pointerdown",e=>{if(!e.target.closest(".foto"))sinTip()},true)
 
 via.ya=true;
 /* siempre se entra al mapa completo: cada uno toca lo que quiere ver */
-{const h=location.hash.slice(1);pon(h==="recorridos"?"rec":h==="matrix"?"mat":h==="falla"?"fal":"ver");via.ya=false}
+{const h=location.hash.slice(1);pon(h==="recorridos"?"rec":h==="matrix"?"mat":h==="conectar"?"cam":h==="falla"?"fal":"ver");via.ya=false}
 requestAnimationFrame(cuadro);

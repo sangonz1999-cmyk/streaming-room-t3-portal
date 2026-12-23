@@ -29,11 +29,13 @@ const DIB={
 const icoM=e=>`<span class="ft ${e.k||""}">${e.x?DIB[e.x]:e.k==="tri"?`<img src="${e.im}" alt="">`.repeat(3):`<img src="${e.im}" alt="">`}</span>`;
 
 function armaM(){const v=MX.v=document.createElement("section");v.id="mtx";v.setAttribute("aria-label","Adentro de Matrix");
- v.innerHTML=`<div class="gr"><div class="zn za"></div><div class="zn zb"></div><div class="pl"><i></i><i></i><i></i><i></i></div><canvas></canvas><div class="esq"><b>Qué suena</b><b>Quién escucha</b></div>${MXO.map((o,c)=>`<button class="sa" data-c="${c}" style="--c:${c}">${icoM(o)}<span class="nm"><b>${o.n}</b><em>${o.p}</em></span></button>`).join("")}${MXI.map((e,r)=>`<button class="en" data-r="${r}" style="--r:${r};--k:${e.c}">${icoM(e)}<span class="nm"><b>${e.n}</b><small>${e.d}</small><em>${e.p}</em></span></button>${MXO.map((o,c)=>`<button class="cr" data-r="${r}" data-c="${c}" style="--r:${r};--c:${c};--k:${e.c}"><u><i></i></u><s><i></i><i></i><i></i><i></i></s></button>`).join("")}`).join("")}</div>
+ v.innerHTML=`<div class="gr"><div class="pl"></div><canvas></canvas><div class="esq"><b>Qué suena</b><b>Quién escucha</b></div>${MXO.map((o,c)=>`<button class="sa" data-c="${c}" style="--c:${c}">${icoM(o)}<span class="nm"><b>${o.n}</b><small></small><em>${o.p}</em></span></button>`).join("")}${MXI.map((e,r)=>`<button class="en" data-r="${r}" style="--r:${r};--k:${e.c}">${icoM(e)}<span class="nm"><b>${e.n}</b><small>${e.d}</small><em>${e.p}</em></span></button>${MXO.map((o,c)=>`<button class="cr" data-r="${r}" data-c="${c}" style="--r:${r};--c:${c};--k:${e.c}"><u><i></i></u><s><i></i><i></i><i></i><i></i></s></button>`).join("")}`).join("")}</div>
  <div class="pie2"><p class="di" aria-live="polite"></p><div class="bo"><button class="bot" data-a="guia">Mostrame cómo funciona</button><button class="bot g" data-a="des">Desafíos</button><button class="bot g" data-a="prog" aria-pressed="false">Verlo como el programa</button></div></div>`;
  document.body.append(v);v.addEventListener("click",e=>{const b=e.target.closest("button");if(!b){if(MX.sel&&MX.g<0){MX.sel=null;pintaM()}return}
   if(b.dataset.a)return ACM[b.dataset.a]();if(MX.g>=0)return;const {r,c}=b.dataset;
-  if(r!=null&&c!=null)cruzaM(+r,+c);else eligeM(r!=null?{r:+r}:{c:+c})})}
+  if(r!=null&&c!=null)cruzaM(+r,+c);
+  else if(c!=null&&MX.sel&&MX.sel.r!=null)cruzaM(MX.sel.r,+c); /* sonido elegido y después alguien de arriba: se conecta o se corta */
+  else eligeM(r!=null?{r:+r}:{c:+c})})}
 
 const baseM=()=>nuevoEstado().cx,otraM=()=>JSON.stringify(S.cx)!==JSON.stringify(baseM());
 /* qué escucha cada uno, contando lo que le llega adentro del sonido de OBS */
@@ -43,17 +45,19 @@ function cuentaM(c){const l=directo(c),n=r=>minM(MXI[r].f);if(!l.length)return `
  return `<b>${MXO[c].f}:</b> ${lisM(l.map(n))}.${o.length?` Adentro de OBS también ${o.length>1||MXI[o[0]].pl?"vienen":"viene"} ${lisM(o.map(n))}.`:""}`}
 /* lo primero que está mal, si algo está mal */
 function malM(){const x=S.cx;return x[4][1]?"OBS se está escuchando a sí mismo. En la sala eso hace un acople.":x[1][1]?"El público escucha lo que el productor dice en privado.":x[5][1]?"Los avisos de Windows salen al vivo.":!x[0][1]?"En el vivo no se escucha a nadie hablar.":!x[0][0]&&!x[4][0]?"Los locutores no se escuchan entre ellos.":x[0][0]&&x[4][0]?"A los locutores les llegan las voces dos veces: derecho y adentro de OBS.":!x[4][3]?"El sonidista no sabe qué sale al vivo.":!x[1][0]?"El productor ya no les puede hablar a los locutores.":x[5][0]||x[5][3]?"Los avisos de Windows le llegan a gente que no los necesita.":!x[4][2]?"El productor no escucha lo que sale al vivo.":""}
-function cruzaM(r,c){const v=S.cx[r][c]=+!S.cx[r][c],e=MXI[r],b=$(`.cr[data-r="${r}"][data-c="${c}"]`,MX.v);MX.sel=null;b.classList.remove("late");b.offsetWidth;b.classList.add("late");if(v)suenaM(r);
+function cruzaM(r,c){const v=S.cx[r][c]=+!S.cx[r][c],e=MXI[r],b=$(`.cr[data-r="${r}"][data-c="${c}"]`,MX.v);if(!MX.sel||MX.sel.r!==r)MX.sel=null;
+ if(v){suenaM(r);MX.via={r,c,t:performance.now()}}else MX.via=null;OIDO=MXO[c].o; /* se escucha lo que le llega a esa persona */
  cambia();const m=malM();if(MX.d>=0&&!MX.ok)return desM();
  diceM(`<b>${e.f} ${v?"ahora":"ya no"} le${c?"":"s"} llega${e.pl?"n":""} ${MXO[c].a}.</b> ${m}`,m)}
 function diceM(t,mal){const p=$(".di",MX.v);p.className="di"+(mal?" mal":"");p.innerHTML=`<span>${t}</span>`+(MX.d<0&&otraM()?' <button data-a="vuelve">Dejarlo como en la sala</button>':"");pintaM()}
 /* hace sonar una entrada para que se la vea viajar */
 function suenaM(r){VIVO.fijo=null;S.charla=0;if(r===1){S.charla=1;MX.ant=performance.now()}else if(r===3)dispara("Aplausos");else if(r===5)aviso()}
-function eligeM(s){const ig=MX.sel&&MX.sel.r===s.r&&MX.sel.c===s.c;MX.sel=ig?null:s;if(ig)return diceM(INIM);
+function eligeM(s){const ig=MX.sel&&MX.sel.r===s.r&&MX.sel.c===s.c;MX.sel=ig?null:s;if(MX.d>=0){if(!ig&&s.r!=null)suenaM(s.r);return pintaM()}if(ig)return diceM(INIM);
  if(s.c!=null){OIDO=MXO[s.c].o;ajusta();diceM(cuentaM(s.c)+(AU&&AU.on?" Lo estás oyendo.":""))}
- else{suenaM(s.r);ajusta();const e=MXI[s.r],l=MXO.filter((_,c)=>S.cx[s.r][c]).map(o=>o.a);diceM(`<b>${e.f}.</b> ${e.q} ${l.length?`Le${l.length>1||S.cx[s.r][0]?"s":""} llega${e.pl?"n":""} ${lisM(l)}.`:"No le llega a nadie."}`)}}
-const INIM="Cada botón prendido deja pasar un sonido. <b>Tocá uno para cortarlo</b>, o tocá un equipo para ver su recorrido.";
-function pintaM(){if(!MX.v)return;const {sel:s,v}=MX;v.classList.toggle("con",!!s);
+ else{suenaM(s.r);ajusta();const e=MXI[s.r];diceM(`<b>${e.f}.</b> ${e.q} <b>Tocá arriba</b> a quién se lo conectás o se lo cortás.`)}}
+const INIM="<b>Tocá un sonido</b> de la izquierda y después, arriba, quién lo tiene que escuchar. También podés tocar los cruces.";
+function pintaM(){if(!MX.v)return;const {sel:s,v}=MX,el=!!s&&s.r!=null&&s.c==null;v.classList.toggle("con",!!s);v.classList.toggle("eleg",el);if(el)v.style.setProperty("--e",s.r?MXI[s.r].c:TV[VIVO.quien]||MXI[0].c);
+ $$(".en",v).forEach((b,r)=>b.classList.toggle("eli",el&&s.r===r));$$(".sa",v).forEach((b,c)=>{b.classList.toggle("eli",!!s&&s.r==null&&s.c===c);const o=el&&S.cx[s.r][c];$("small",b).textContent=!el?"":o?c?"Lo escucha":"Lo escuchan":MX.g>=0?c?"No lo escucha":"No lo escuchan":"Conectar"});
  $$(".cr",v).forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c,o=!!S.cx[r][c],e=MXI[r];b.classList.toggle("on",o);b.classList.toggle("lu",!!s&&(s.r==null||s.r===r)&&(s.c==null||s.c===c));b.setAttribute("aria-pressed",o);b.setAttribute("aria-label",`${e.f} ${MXO[c].a}: ${o?"conectado":"cortado"}`)});
  /* lo que llega adentro de OBS queda a media luz */
  const me=r=>!!s&&s.r==null&&s.c!==1&&!!S.cx[4][s.c]&&r!==4&&!!S.cx[r][1];$$(".en",v).forEach((b,r)=>b.classList.toggle("me",me(r)));$$(".sa",v)[1].classList.toggle("me",!!s&&s.r==null&&s.c!==1&&!!S.cx[4][s.c]);$$('.cr[data-c="1"]',v).forEach((b,r)=>b.classList.toggle("me",me(r)));
@@ -63,10 +67,10 @@ function pintaM(){if(!MX.v)return;const {sel:s,v}=MX;v.classList.toggle("con",!!
 const PAM=[
  {n:"Matrix es un cruce de cables",t:"Está adentro de la PC. Todos los sonidos de la sala pasan por acá, y acá se decide quién escucha cada uno."},
  {n:"A la izquierda, lo que suena",t:"Cada fila es un sonido que entra. Esta es la de las voces: el cable cambia de color según quién habla.",s:{r:0}},
- {n:"Arriba, quién escucha",t:"Cada columna termina en alguien. Por esta suben los sonidos que oyen los locutores en sus auriculares.",s:{c:0}},
- {n:"Donde se cruzan, elegís",t:"Si el botón está prendido, el sonido dobla y sube. Este lleva la música a los locutores.",s:{r:2,c:0}},
- {n:"Si lo apagás, no pasa",t:"La música sigue de largo. Los locutores dejan de oírla y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
- {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los locutores. El botón del público está apagado, así que nadie más se entera.",s:{r:1}},
+ {n:"Arriba, quién escucha",t:"Cada persona tiene un solo cable. Por este suben juntos los sonidos que oyen los locutores en sus auriculares.",s:{c:0}},
+ {n:"Donde se cruzan, elegís",t:"Un cuadro lleno conecta los dos cables y el sonido sube. Este lleva la música a los locutores.",s:{r:2,c:0}},
+ {n:"Si lo cortás, no pasa",t:"Los cables se cruzan sin tocarse y la música sigue de largo. Los locutores dejan de oírla y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
+ {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los locutores. El cruce con el público está cortado, así que nadie más se entera.",s:{r:1}},
  {n:"OBS sale y vuelve a entrar",t:"Lo que recibe OBS va al vivo y además vuelve a Matrix por la línea de puntos. Por eso el sonidista escucha lo mismo que el público.",s:{r:4}},
  {n:"El programa es esto mismo",t:"Filas a la izquierda, columnas arriba. Cada cruce son cuatro cuadritos: lado izquierdo y derecho del que entra y del que sale. Los conectados están en gris y se ponen verdes cuando pasa sonido.",pr:1}];
 function pasoM(i){if(i<0)return;const p=PAM[i];if(!p)return finM();MX.g=i;S.cx=baseM();for(const [r,c,v] of p.x||[])S.cx[r][c]=v;MX.sel=p.s||null;progM(!!p.pr);MX.v.classList.add("gui");if(p.s&&p.s.r!=null)suenaM(p.s.r);cambia();pintaM();
@@ -100,27 +104,19 @@ function latidoM(t){
  const k=MX.k=(MX.k+1)%120,x=S.cx;MX.q[k]=VIVO.quien;MX.h[0][k]=Math.max(...VIVO.v,VIVO.p);MX.h[1][k]=VIVO.cha;MX.h[2][k]=VIVO.mus;MX.h[3][k]=VIVO.efe;MX.h[5][k]=VIVO.win;
  MX.h[4][k]=.9*Math.max(...[0,1,2,3,5].map(r=>x[r][1]?colaM(r,900):0));
  $$(".en i",MX.v).forEach((e,r)=>e.style.setProperty("--l",lim(MX.h[r][k]).toFixed(2)));
- const tono0=TV[VIVO.quien]||MXI[0].c;if(MX.t0!==tono0){MX.t0=tono0;$$('[data-r="0"]',MX.v).forEach(e=>e.style.setProperty("--k",tono0))}
+ const tono0=TV[VIVO.quien]||MXI[0].c;if(MX.sel&&MX.sel.r===0)MX.v.style.setProperty("--e",tono0);if(MX.t0!==tono0){MX.t0=tono0;$$('[data-r="0"]',MX.v).forEach(e=>e.style.setProperty("--k",tono0))}
  $$(".cr.on",MX.v).forEach(b=>b.style.setProperty("--l",lim(colaM(+b.dataset.r,((MX.X||[])[b.dataset.c]||0)/VELM*1000)*1.15).toFixed(2)));
  $$(".en",MX.v).forEach((e,r)=>e.style.setProperty("--l",lim(MX.h[r][k]).toFixed(2)));
  $$(".sa",MX.v).forEach((e,c)=>{let m=0,q=0;x.forEach((f,r)=>{if(!f[c])return;const v=lim(colaM(r,(MX.lar[r*4+c]||0)/VELM*1000));if(v>m){m=v;q=r}});e.style.setProperty("--l",m.toFixed(2));if(m>.08)e.style.setProperty("--k",q?MXI[q].c:tono0)})}
 const VELM=560;
 const mezM=(c,b,k)=>c.map((v,i)=>Math.round(v+(b-v)*k)).join();
-/* el sonido es luz adentro de las canaletas del panel */
+/* un cable por fila y un cable por columna; el sonido es luz que corre por adentro */
 function dibujaM(t){const cv=$("canvas",MX.v),[x,W,H]=lienzo(cv),o=cv.getBoundingClientRect(),caj=b=>{const r=b.getBoundingClientRect();return [r.left-o.left,r.top-o.top,r.width,r.height]};
- const PL=caj($(".pl",MX.v)),E=$$(".en",MX.v).map(caj),A=$$(".sa",MX.v).map(caj),Fe=$$(".en .ft",MX.v).map(caj),Fa=$$(".sa .ft",MX.v).map(caj),Na=$$(".sa .nm",MX.v).map(caj),s=MX.sel,g=H<420?4:W<520?5:7;
- const U=$$('.cr[data-r="0"] u',MX.v).map(caj),X=U.map(b=>b[0]+b[2]/2),Y=E.map(b=>b[1]+b[3]/2),con=[0,1,2,3].map(c=>[0,1,2,3,4,5].filter(r=>S.cx[r][c])),xi=PL[0],yi=PL[1],xe=E.map(b=>b[0]+b[2]),ye=Na.map(b=>b[1]+b[3]+5);
- const pa=A.map((b,c)=>{const l0=X[c]+U[c][2]/2+lim(b[2]*.06,5,13);return [l0,Math.min(lim(b[2]*.1,5,16),(b[0]+b[2]-4-l0)/Math.max(1,con[c].length-1))]}),
-  LX=[0,1,2,3].map(c=>{const o={};con[c].forEach((r,i)=>o[r]=pa[c][0]+pa[c][1]*i);return o}),gv=Math.min(g,pa[0][1]*.56),ra=lim(pa[0][1]*.8,5,12);
- if(PL[2]<60||pa.some(p=>p[1]<=0))return; /* a mitad de un cambio de tamaño */
- MX.X=X.map(v=>v-xe[0]);x.lineCap="round";
+ const PL=caj($(".pl",MX.v)),E=$$(".en",MX.v).map(caj),A=$$(".sa",MX.v).map(caj),s=MX.sel,g=H<420||W<520?3:4;
+ const U=$$('.cr[data-r="0"] u',MX.v).map(caj),X=U.map(b=>b[0]+b[2]/2),Y=E.map(b=>b[1]+b[3]/2),con=[0,1,2,3].map(c=>[0,1,2,3,4,5].filter(r=>S.cx[r][c])),xe=E.map(b=>b[0]+b[2]+3),ye=A.map(b=>b[1]+b[3]+3),fin=PL[0]+PL[2]-14,ba=PL[1]+PL[3]-10;
+ if(PL[2]<60)return; /* a mitad de un cambio de tamaño */
+ MX.X=X.map(v=>v-xe[0]);MX.lar=[];x.lineCap="round";
  const via=(a,b,c,d,w,col)=>{x.lineWidth=w;x.strokeStyle=col;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
- const fin=PL[0]+PL[2]-g*4;
- /* canaletas grabadas en el metal: sombra arriba, brillo abajo */
- for(let r=0;r<6;r++){via(xi+g*2,Y[r]+1.4,fin,Y[r]+1.4,g+3.4,"#ffffff1c");via(xi+g*2,Y[r],fin,Y[r],g+2.4,"#0b0f1db0")}
- /* cables que entran y salen del panel */
- const cable=(a,b,c,d,r)=>{const v=b===d;x.save();x.translate(0,5);via(a,b,c,d,g*1.5,"#05081a55");x.restore();via(a,b,c,d,g*1.5+2.4,"#0a0e1c");via(a,b,c,d,g*1.5,"#3b4566");via(a-(v?0:g*.3),b-(v?g*.3:0),c-(v?0:g*.3),d-(v?g*.3:0),1.4,"#ffffff40")};
- E.forEach((_,r)=>cable(xe[r]-4,Y[r],xi+g,Y[r]));
  const vis=(r,c)=>!s?1:s.r!=null&&s.c!=null?+(r===s.r&&(c==null||c===s.c)):s.r!=null?+(r===s.r):c==null?S.cx[r][s.c]?1:S.cx[4][s.c]&&s.c!==1&&S.cx[r][1]?.5:0:c===s.c?1:c===1&&s.c!==1&&S.cx[4][s.c]&&r!==4?.5:0;
  const fino=lim((t-tkT)/TIC,0,1)*TIC;
  /* un tramo recto de luz. de: cuánto recorrió antes · los colores se funden solos */
@@ -131,22 +127,17 @@ function dibujaM(t){const cv=$("canvas",MX.v),[x,W,H]=lienzo(cv),o=cv.getBoundin
    if(!su){for(const g of G)g.addColorStop(p,"rgba(0,0,0,0)");continue}
    const m=C.map(v=>v/su),co=m.map(Math.round).join();G[0].addColorStop(p,`rgba(${co},${(al*.05+.26*w).toFixed(3)})`);G[1].addColorStop(p,`rgba(${co},${Math.min(1,al*(.34+.08*on)+.62*w).toFixed(3)})`);G[2].addColorStop(p,`rgba(${mezM(m,255,.6)},${Math.max(0,w*1.1-.14).toFixed(3)})`)}
   [an*3.4,an,an*.4].forEach((w,i)=>{if(!i)x.globalCompositeOperation="lighter";if(cu){x.lineWidth=w;x.strokeStyle=G[i];x.lineCap="butt";x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(...cu,c,d);x.stroke();x.lineCap="round"}else via(a,b,c,d,w,G[i]);x.globalCompositeOperation="source-over"})};
-  MX.lar=[];
- for(let r=0;r<6;r++){const l=[0,1,2,3].filter(c=>S.cx[r][c]),y=Y[r],al=vis(r,null);
-  if(!l.length){luz([[r,0,al*.8,0]],xe[r],y,xi+g*3,y);continue}
-  const c=s&&s.c!=null&&S.cx[r][s.c]?s.c:l.at(-1);luz([[r,0,al,0]],xe[r],y,LX[c][r]-ra,y)}
- /* primero el cable, con su borde oscuro que lo separa de los que cruza; después la luz */
- for(let c=0;c<4;c++)for(const r of [...con[c]].reverse()){const lx=LX[c][r],y=Y[r],de=lx-ra-xe[r],v=vis(r,c),k=rgbDe(r?MXI[r].c:TV[VIVO.quien]||MXI[0].c);MX.lar[r*4+c]=de+ra+y-ye[c];
-  const trazo=(w,col)=>{x.lineWidth=w;x.strokeStyle=col;x.lineCap="butt";x.beginPath();x.moveTo(lx-ra,y);x.quadraticCurveTo(lx,y,lx,y-ra);x.lineTo(lx,ye[c]);x.stroke();x.lineCap="round"};
-  trazo(gv+3.4,"#0a0e1a");trazo(gv,"#262d45");trazo(gv,`rgba(${k.map?k.join():k},${v?.34:.16})`);
-  luz([[r,de,v,0]],lx-ra,y,lx,y-ra,gv,[lx,y]);luz([[r,de+ra*1.6,v,0]],lx,y-ra,lx,ye[c],gv)}
- /* bocas por donde los cables entran al panel */
- const boca=(a,b)=>{const q=g*1.75,z=x.createLinearGradient(a,b-q,a,b+q);z.addColorStop(0,"#dfe5f6");z.addColorStop(.5,"#7d87a6");z.addColorStop(1,"#353d58");x.lineWidth=g*.8;x.strokeStyle="#0a0e1c";x.lineWidth=g*1.3;x.beginPath();x.arc(a,b,q,0,7);x.stroke();x.lineWidth=g*.8;x.strokeStyle=z;x.beginPath();x.arc(a,b,q,0,7);x.stroke()};
- Y.forEach(y=>boca(xi,y));
- /* arriba, una regleta por persona: ahí entran todos sus cables */
- A.forEach((_,c)=>{const [l0,p]=pa[c],n=Math.max(1,con[c].length),a=l0-p*.75,w=p*(n+.5),h=gv*2.1,z=x.createLinearGradient(0,yi-h/2,0,yi+h/2);z.addColorStop(0,"#e3e8f7");z.addColorStop(.45,"#8a94b2");z.addColorStop(1,"#3a425e");
-  x.fillStyle="#0a0e1c";x.beginPath();x.roundRect(a-1.5,yi-h/2-1.5,w+3,h+3,h/2);x.fill();x.fillStyle=z;x.beginPath();x.roundRect(a,yi-h/2,w,h,h/2);x.fill();
-  con[c].forEach(r=>{x.fillStyle=`rgb(${rgbDe(r?MXI[r].c:TV[VIVO.quien]||MXI[0].c)})`;x.globalAlpha=vis(r,c)?1:.3;x.beginPath();x.arc(LX[c][r],yi,gv*.5,0,7);x.fill();x.globalAlpha=1})});
+ /* las filas: cable apagado de punta a punta y con luz hasta el último cruce conectado */
+ for(let r=0;r<6;r++){const l=[0,1,2,3].filter(c=>S.cx[r][c]),y=Y[r],al=vis(r,null);via(xe[r],y,fin,y,g-1,"#39425f");
+  const c=s&&s.c!=null&&S.cx[r][s.c]?s.c:l.at(-1);luz([[r,0,al,0]],xe[r],y,c==null?PL[0]+16:X[c],y)}
+ /* las columnas pasan por arriba de las filas. Los sonidos se van sumando a medida que suben */
+ for(let c=0;c<4;c++){via(X[c],ba,X[c],ye[c],g+6,"#0c0f18");via(X[c],ba,X[c],ye[c],g-1,"#39425f");if(!con[c].length)continue;
+  const y0=Y[con[c].at(-1)],L=y0-ye[c];con[c].forEach(r=>MX.lar[r*4+c]=X[c]-xe[r]+Y[r]-ye[c]);
+  luz(con[c].map(r=>{const p0=(y0-Y[r])/L;return [r,X[c]-xe[r],vis(r,c),p0]}),X[c],y0,X[c],ye[c])}
+ /* recién conectado: la luz hace todo el camino y el de arriba la recibe */
+ if(MX.via){const {r,c}=MX.via,a=X[c]-xe[r],T=a+Y[r]-ye[c],d=(t-MX.via.t)/1000*Math.max(900,T*1.7),P=u=>u<a?[xe[r]+u,Y[r]]:[X[c],Y[r]-(u-a)],k=rgbDe(r?MXI[r].c:TV[VIVO.quien]||MXI[0].c).join();
+  if(d>=T){MX.via=null;const b=$$(".sa",MX.v)[c];b.style.setProperty("--p",`rgb(${k})`);b.classList.remove("pam");b.offsetWidth;b.classList.add("pam")}
+  else for(let i=26;i>=0;i--){const u=d-i*4;if(u<0)continue;const [px,py]=P(u),f=1-i/26;x.fillStyle=i?`rgba(${k},${f*.5})`:"#fff";x.beginPath();x.arc(px,py,i?g*(.8+f*1.3):g*1.3,0,7);x.fill()}}
  /* OBS: lo que recibe vuelve a entrar. Se muestra solo cuando se habla de OBS */
  const re=s&&(s.r===4&&s.c==null||s.r==null&&s.c!==1&&S.cx[4][s.c]);MX.vu=lim((MX.vu||0)+(re?.08:-.08));
- if(MX.vu>0){const f=Fa[1],a=f[0]-2,b=f[1]+f[3]*.45,iz=Math.max(4,E[4][0]-6),ar=Math.max(5,A[0][1]-6),p=[[a,b],[a-14,b],[a-14,ar],[iz,ar],[iz,Y[4]],[Math.max(iz+4,Fe[4][0]-4),Y[4]]];x.globalAlpha=MX.vu;x.strokeStyle="#fff";x.lineWidth=3;x.setLineDash([.1,9]);x.lineDashOffset=-t*.04;x.beginPath();x.moveTo(...p[0]);for(let i=1;i<5;i++)x.arcTo(...p[i],...p[i+1],8);x.lineTo(...p[5]);x.stroke();x.setLineDash([]);x.globalAlpha=1}}
+ if(MX.vu>0){const a=X[1],ar=Math.max(4,A[1][1]-9),iz=Math.max(4,E[4][0]-10),p=[[a,A[1][1]-2],[a,ar],[iz,ar],[iz,Y[4]],[E[4][0]-3,Y[4]]];x.globalAlpha=MX.vu;x.strokeStyle="#fff";x.lineWidth=3;x.setLineDash([.1,9]);x.lineDashOffset=-t*.04;x.beginPath();x.moveTo(...p[0]);for(let i=1;i<4;i++)x.arcTo(...p[i],...p[i+1],7);x.lineTo(...p[4]);x.stroke();x.setLineDash([]);x.globalAlpha=1}}
