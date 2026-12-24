@@ -91,7 +91,7 @@ const ACM={guia:()=>{MX.d=-1;pasoM(0)},des:()=>{progM(false);arrancaM(0)},sig:()
 
 /* ---- entrar ---- */
 function entraM(){if(!MX.v)armaM();pestana("mat");pone("");actual=null;S=nuevoEstado();OIDO="aire";ajusta();Object.assign(MX,{sel:null,g:-1,d:-1,ok:0,ant:performance.now()});
- MX.v.classList.remove("gui");progM(false);ponMenu("matriz",true);hash("matrix");midaM();diceM(INIM);vivos.push(latidoM);cada.push(dibujaM)}
+ MX.v.classList.remove("gui");progM(false);ponMenu("matriz",true);hash("matrix");espera(MX.v,$$("img",MX.v));midaM();diceM(INIM);vivos.push(latidoM);cada.push(dibujaM)}
 
 /* ---- los cables ---- */
 const colaM=(r,ms)=>{const a=lim(ms/TIC,0,117),j=Math.floor(a),f=a-j,h=MX.h[r];return h[(MX.k-j+240)%120]*(1-f)+h[(MX.k-j-1+240)%120]*f};

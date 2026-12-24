@@ -43,6 +43,14 @@ const recto=d=>{ /* esquinas redondeadas */
  const p=[];let x=0,y=0;for(const [,c,a] of d.matchAll(/([MHV])([\d. ]+)/g)){const n=a.trim().split(" ").map(Number);if(c==="M")[x,y]=n;else if(c==="H")x=n[0];else y=n[0];p.push([x,y])}
  let o="M"+p[0];for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[i-1],p[i],p[i+1]],r=k=>{const l=Math.hypot(k[0]-b[0],k[1]-b[1]),q=Math.min(20,l/2)/l;return [b[0]+(k[0]-b[0])*q,b[1]+(k[1]-b[1])*q]};o+="L"+r(a)+"Q"+b+" "+r(c)}
  return [o+"L"+p.at(-1),p]};
+/* ---------- nada se muestra por partes: la caja queda con el circulito hasta que llegaron todas sus fotos ---------- */
+const nEsp=new WeakMap,fotoLista=i=>i.decode().catch(()=>i.complete?0:new Promise(r=>{i.addEventListener("load",r,{once:true});i.addEventListener("error",r,{once:true})}));
+const pide=n=>{const i=new Image;i.src=n;return i};
+function espera(caja,l){const n={};nEsp.set(caja,n);if(!l.length){caja.classList.remove("carga");return Promise.resolve()}
+ if(!$(":scope>.giro",caja))caja.insertAdjacentHTML("beforeend",'<i class="giro" role="status" aria-label="Cargando"></i>');caja.classList.add("carga");
+ /* si algo no baja nunca, a los 25 segundos se muestra lo que haya */
+ return new Promise(ok=>{const fin=()=>{clearTimeout(t);if(nEsp.get(caja)===n)caja.classList.remove("carga");ok()},t=setTimeout(fin,25000);
+  Promise.all(l.map(fotoLista)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(fin)))})}
 const mundo=$("#mundo"),mapa=$("#mapa"),pan=$("#pan"),raiz=document.documentElement;
 /* celular: zonas, fotos y cables se dibujan juntos en un solo lienzo, para que acercar y alejar no trabe */
 const CEL=raiz.classList.contains("cel")||innerWidth<=820;mundo.classList.toggle("lz",CEL);
@@ -131,7 +139,7 @@ function soloCable(p,w,h,cy,d,ini,pr){const N=w*h,al=new Float32Array(N),ok=new 
   const col=Math.max(p[o],p[o+1],p[o+2])-Math.min(p[o],p[o+1],p[o+2]);al[k]=lim((p[o+3]-120)/90)*(y>lejos?1:lim((col-16)/30));if(y>lejos&&al[k]>.05){ok[k]=1;pila.push(k)}}
  while(pila.length){const k=pila.pop(),u=k%w;for(const j of [u?k-1:-1,u<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<N&&!ok[j]&&al[j]>.05){ok[j]=1;pila.push(j)}}
  return {al,ok}}
-const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const o=PUNTA[f]={l:null},i=new Image;i.onload=()=>{
+const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const i=new Image,o=PUNTA[f]={l:null,i};i.onload=()=>{
   const [,ay,n]=ENI[f],W=i.naturalWidth,H=i.naturalHeight,pr=W/n,[d,ini]=PUN(f),b=f[0]==="m"?9:ini+1.8,cy=H*ay,y0=Math.max(0,Math.round(d>0?0:cy-b*pr)),y1=Math.min(H,Math.round(d>0?cy+b*pr:H)),l=[],z=CEL?.5:1;
   const lista=f[0]==="m";let c=document.createElement("canvas");const w=c.width=Math.round(W*z),h=c.height=Math.round((y1-y0)*z);let x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,y0,W,y1-y0,0,0,w,h);
   /* se le saca su pedacito de cable: en ese lugar se ve el cable del mapa, que entra por debajo de la goma */
@@ -664,8 +672,13 @@ function enfoca(id,de){
  limpia();const [W,H]=a?[a.W,a.H]:TAM[e.f];
  fo={id,g:e.g,a,W,H,i:-1,todas:false,zona:null,L:g.map(q=>{if(!q.b)return q;const b=a.l.find(z=>z.n===q.b);return {...q,q:b,p:q.k?q.k.map(k=>b.p[k]):b.p}})};
  cual=id;actual=e.g;S=nuevoEstado();{const r=camino(id);OIDO=r.o;VIVO.fijo=r.q??null}LUGAR=DONDE[e.g]??null;ajusta();hash(id);luz(null);marca([]);
- img.src=IM(e.f);{const x=GRANDE[e.f];if(x){const n=new Image;n.onload=()=>{if(fo&&fo.id===id)img.src=n.src};n.src=IM(x)}}obj.style.width=W+"px";obj.style.height=H+"px";$(".mk",obj).setAttribute("viewBox",`0 0 ${W} ${H}`);$("h2",foco).textContent=e.n;$$(".tira,.ench,.aro",obj).forEach(x=>x.remove());if(ENCH[id]){img.insertAdjacentHTML("afterend",enchufes(id,W,H));pasaPor($(".ench",obj),id)}
+ img.src=IM(e.f);
+ obj.style.width=W+"px";obj.style.height=H+"px";$(".mk",obj).setAttribute("viewBox",`0 0 ${W} ${H}`);$("h2",foco).textContent=e.n;$$(".tira,.ench,.aro",obj).forEach(x=>x.remove());if(ENCH[id]){img.insertAdjacentHTML("afterend",enchufes(id,W,H));pasaPor($(".ench",obj),id)}
  if(id==="mixer")COL.forEach((c,i)=>tira(obj,c,COLY,W,H,()=>OI.mixer.q===i?i:-1,()=>OI.mixer.v[i]));if(id==="placa"){aros(obj);lucesF(obj);ENT.forEach((c,i)=>tira(obj,c,ENTY,W,H,()=>entra(i),()=>nEntra(i)))}
+ /* el equipo aparece entero: su foto, los cables, las luces y las fotos chicas de sus partes */
+ {const yo=fo;espera(foco,[img,...$$(".ench img",obj),...fo.L.filter(q=>q.im).map(q=>pide(q.im)),...(id==="placa"?AROI:[])]).then(()=>{
+   /* la grande se baja después, para que no demore a la primera */
+   const x=GRANDE[e.f];if(x&&fo===yo){const n=pide(IM(x));n.decode().then(()=>{if(fo===yo)img.src=n.src},()=>{})}})}
  $("#fb").innerHTML=`<button class="bot" data-f="guia">Explicámelo de a poco</button><button class="bot g" data-f="camino">Por dónde pasa</button><button class="bot g" data-f="uso">${id==="pc"?"Entrar a Matrix":"Probarlo"}</button>${id==="pc"?'<button class="bot g" data-f="comp">Qué tiene adentro</button>':""}${a?'<button class="bot g" data-f="todas" aria-pressed="false">Todas las partes</button>':""}`;
  const F={guia:()=>paso(0),camino:()=>recorre(camino(id),0),uso:()=>id==="pc"?entraM():abre(e.g,null,id),comp:()=>{abre(e.g,null,id);$("#comp",pan).scrollIntoView()},todas:()=>{fo.todas=!fo.todas;$("[data-f=todas]",foco).setAttribute("aria-pressed",fo.todas);entero()}};$$("[data-f]",foco).forEach(b=>b.onclick=F[b.dataset.f]);
  /* sale del lugar que ocupa en el mapa y crece hasta llenar la pantalla */
@@ -714,7 +727,9 @@ addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&
 let modo="ver",actual=null,falla=null,lista=false,ganadas=0,ruta=null;
 const VOL=t=>`<button class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
 const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;volando.splice(0).forEach(f=>f());vivos=[];cada=[];VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
-function pone(h){limpia();pan.innerHTML=h;pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
+function pone(h){limpia();pan.innerHTML=h;espera(caj,[]);
+ /* cuando el menú terminó de armarse, se esperan todas sus fotos */
+ if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=2")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
 const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
 const LUG=[["Lo que une todo",["placa","pc"]],["Mesa de los locutores",["mics","mixer","amps"]],["Puesto del sonidista",["prod","lap"]],["Puesto del productor",["charla","aurip"]]];
 const botones=()=>LUG.map(([t,l])=>`<h3 class="lug">${t}</h3><div class="est">${l.map(k=>`<button data-g="${k}"><span><img src="${IM(G[k].f)}" alt=""></span>${G[k].t}</button>`).join("")}</div>`).join("");
@@ -908,6 +923,8 @@ function ayudita(f,a){let t=0,ult="",p0=null;const muestra=(m,e)=>{if(!EXPL.hidd
  f.addEventListener("contextmenu",e=>e.preventDefault())}
 addEventListener("pointerdown",e=>{if(!e.target.closest(".foto"))sinTip()},true);pan.addEventListener("scroll",sinTip);
 
+/* el mapa entero de una vez: equipos, cables y fichas */
+espera(mapa,[...(CEL?[...new Set(EQ.map(e=>e.f))].map(f=>{trae(f+"-s");return FOTOS[f+"-s"].i}):$$("img",mundo)),...Object.values(PUNTA).map(o=>o.i),...AROI,...Object.values(FO)]);
 via.ya=true;
 /* se entra al mapa completo, salvo que la dirección pida algo puntual (así llegan los resultados del buscador):
    #mixer = un equipo · #mixer/gain-perilla-roja = una de sus partes · #recorrido-2 = un recorrido */

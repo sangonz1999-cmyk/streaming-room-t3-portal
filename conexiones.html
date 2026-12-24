@@ -19,11 +19,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Cómo viaja el sonido · Streaming Room T3</title>
 <link rel="icon" href="img/logo-chico.png?v=2">
-<link rel="stylesheet" href="conexiones.css?v=20261224d">
+<link rel="stylesheet" href="conexiones.css?v=20261224f">
 <link rel="stylesheet" href="conexiones-caminos.css?v=20261224a">
 </head>
 <body>
-<section id="mapa" aria-label="Mapa de conexiones"><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
+<section id="mapa" class="carga" aria-label="Mapa de conexiones"><i class="giro" role="status" aria-label="Cargando"></i><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
 <nav id="riel" aria-label="Por dónde empezar"><p>Tocá un equipo para probarlo</p><div><button id="emp">Empezar por la Focusrite</button><button id="seg">Seguir el sonido</button></div></nav>
 <section id="foco" aria-label="Equipo de cerca" inert><div id="obj"><img alt="" draggable="false"><svg class="mk" aria-hidden="true"></svg><div id="pun"></div></div><header><button id="fv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mapa</button><h2 tabindex="-1"></h2></header><div id="fb"></div></section>
 <section id="tar" aria-live="polite" hidden></section>
@@ -40,10 +40,10 @@ q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen
 <script src="conexiones-sim.js?v=20261224a"></script>
 <script src="conexiones-botones.js?v=20261224a"></script>
 <script src="conexiones-guia.js?v=20261224a"></script>
-<script src="conexiones-matrix.js?v=20261224a"></script>
-<script src="conexiones-caminos.js?v=20261224a"></script>
+<script src="conexiones-matrix.js?v=20261224b"></script>
+<script src="conexiones-caminos.js?v=20261224b"></script>
 <script src="conexiones-probar.js?v=20261224d"></script>
-<script src="conexiones.js?v=20261224e"></script>
+<script src="conexiones.js?v=20261224g"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
 </body>

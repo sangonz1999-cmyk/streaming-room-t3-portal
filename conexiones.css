@@ -364,3 +364,7 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 .vpie{display:none;align-items:center;justify-content:center;gap:14px;font-size:15px;font-weight:500;line-height:1.25}.viendo .ops>:not(.vpie),.b-lap.viendo .dice{display:none!important}.vpie .bot{white-space:nowrap;margin:0!important;min-height:38px;padding:0 13px;font-size:14px}.viendo .vpie{display:flex}
 @media(max-width:599px){[data-menu=lleno] #prb{display:none!important}#asa #ocu{margin-right:auto}[data-menu=lleno] #ocu span{display:inline!important}.lar{display:none}.cor{display:inline}.vpie{font-size:13.5px;gap:9px}.vpie .bot{font-size:13px;padding:0 10px}#pan .apre{font-size:13.5px}}
 @media(max-height:500px) and (orientation:landscape){#expl{font-size:14px;padding:11px 14px;width:min(330px,46vw)}#expl h3{font-size:15.5px}.vpie .bot{min-height:34px}.lar{display:none}.cor{display:inline}.b-lap .vpie>span{display:none}}
+/* mientras algo carga no se muestra nada a medias: solo el circulito */
+.giro{display:none}.carga>.giro{display:block;position:absolute;z-index:9;left:50%;top:50%;width:46px;height:46px;margin:-23px;box-sizing:border-box;border-radius:50%;border:4px solid #ffffff2e;border-top-color:#a9bcff;pointer-events:none;opacity:0;animation:giracarga .8s linear infinite,salecarga .15s .12s forwards}
+@keyframes giracarga{to{transform:rotate(1turn)}}@keyframes salecarga{to{opacity:1}}
+#mapa.carga>:not(.giro),#foco.carga>:is(#obj,#fb),#caj.carga>#pan,#mtx.carga>:not(.giro),#cami.carga>:not(.giro),body:has(#mapa.carga) #riel{opacity:0!important;pointer-events:none!important}
