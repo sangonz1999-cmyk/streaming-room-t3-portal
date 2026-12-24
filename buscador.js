@@ -91,6 +91,9 @@ const FRASES={
  "03-4-2-1/s3/":"descargar davinci;instalar davinci;editar videos;programa para editar video",
  "03-5-1/s1":"que es chat limpio;chat en la tele;mostrar el chat a los locutores",
  "03-5-2/s4":"cambiar el titulo;cambiar el texto de la pantalla;zocalo;graph",
+ "03-5-3/s1":"instalar consolaobs;descargar consolaobs;descargar la consola",
+ "03-5-3/s3":"conectar la consola con obs;websocket;dice desconectado",
+ "03-5-3/s8":"sincronizar los sonidos;pasar los efectos a la otra pc",
  "03-6/s1":"videos para aprender;tutoriales;videos recomendados"
 };
 

@@ -96,9 +96,9 @@ const REC=[
   ve(uno("#chip"),"Si dice DESCONECTADO, la consola no está hablando con OBS. Primero fijate que OBS esté abierto."),
   toca(uno("#bAj"),"Entrá en Ajustes."),ve(()=>$$("#vens label.f").slice(0,3),"Si OBS está en esta misma PC, va localhost y 4455. La contraseña está en OBS, en Herramientas › Configuración de servidor WebSocket."),
   cl(enV("[data-con]"),"Y CONECTAR.",()=>{if(!S.con)$("#vens [data-con]").click()}),ve(uno("#chip"),"Cuando queda azul, ya aparecen las fuentes.")],a:()=>{S.con=false;S.aj.tab=0;pinta()}},
- {id:"sincronizar",gr:"Ajustes",t:"Pasar los efectos y la música a otra PC",k:"sincronizar;otra pc;copiar;pasar;efectos;musica;vincular;notebook",r:"Con la consola abierta en las dos PCs: buscar, vincular y sincronizar.",p:()=>[
-  ve(()=>[$("#vens nav .on")],"Con la consola abierta en las dos PCs, entrá en Ajustes › Sincronización."),toca(enV("[data-bus]"),"BUSCAR PCS encuentra la otra. Las dos tienen que estar en la misma red."),
-  toca(enV("[data-vin]"),"VINCULAR se hace una sola vez y la otra PC tiene que aceptar."),toca(enV("[data-sin]"),"Y SINCRONIZAR copia lo que falta de un lado y del otro.")],a:()=>vAj(3)},
+ {id:"sincronizar",gr:"Ajustes",t:"Pasar los efectos y la música a otra PC",k:"sincronizar;otra pc;copiar;pasar;efectos;musica;vincular;notebook",r:"Con OBS abierto en la PC del stream: buscar, vincular y sincronizar.",p:()=>[
+  ve(()=>[$("#vens nav .on")],"Con OBS abierto en la PC del stream, entrá en Ajustes › Sincronización."),toca(enV("[data-bus]"),"BUSCAR PCS encuentra la otra. Las dos tienen que estar en la misma red."),
+  toca(enV("[data-vin]"),"VINCULAR se hace una sola vez. Antes, en la otra PC, tocá VINCULAR en OBS › Herramientas › Scripts."),toca(enV("[data-sin]"),"Y SINCRONIZAR copia lo que falta de un lado y del otro.")],a:()=>vAj(3)},
  {id:"tamano",gr:"Ajustes",t:"Agrandar las tarjetas o cambiar el diseño",k:"tamaño;agrandar;chico;grande;diseño;apariencia;interfaz;moderna;profesional;verde",r:"En Ajustes › Apariencia. Se aplica en el acto.",p:()=>[
   toca(uno("#bAj"),"Entrá en Ajustes."),toca(()=>[$$("#vens nav button")[1]],"Tocá Apariencia."),
   ve(enV("[data-k=ico]"),"Íconos agranda o achica las tarjetas y los pads.",()=>cam("ico","Grande")),ve(enV("[data-k=dis]"),"Diseño cambia de lado las fuentes y los efectos.",()=>cam("dis","Fuentes derecha")),
