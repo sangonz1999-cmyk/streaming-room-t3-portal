@@ -134,8 +134,8 @@ function armaBuscador(e){ /* e: {BUS,GI,DOCS,ROLES,PROGS,REC} */
  for(const id in e.ROLES){const r=e.ROLES[id],m=a=>a.map(x=>x.replace(/\*\*/g,"")).join(" ¶ ");
   F.push({h:"#puesto/"+id,c:"puesto",t:r.n,d:"Puestos",x:r.bio.replace(/\*\*/g,"")+" ¶ "+m(r.hace),k:`que hace el ${r.n};${r.n};tareas del ${r.n};ser ${r.n};puesto de ${r.n}`,im:r.ico,g:"r"+id,z:1.08});
   F.push({h:"#formacion/"+id,c:"puesto",t:"Cómo se aprende el puesto de "+r.n.toLowerCase(),d:"Formación › "+r.n,x:r.empieza.filter(p=>!p.startsWith("##")).map(p=>p.replace(/<[^>]+>/g,"")).join(" ¶ "),k:`aprender ${r.n};como ser ${r.n};que tengo que aprender para ${r.n};por donde empiezo ${r.n}`,im:r.ico,g:"f"+id,z:1})}
- F.push({h:"#proyecto",c:"pag",t:"Conocé el proyecto",d:"Inicio",x:"El Streaming Room es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.",k:"que es el streaming room;quien creo el streaming room;de que se trata el proyecto;quienes lo hacen;proyecto",im:"logo-chico",g:"py",z:1},
-  {h:"#puestos",c:"pag",t:"Los puestos",d:"Puestos",x:"Productor, sonidista, community manager y editor. Cada uno cumple una función y todos van por un mismo objetivo.",k:"puestos;que puestos hay;en que me puedo anotar;roles;que puedo hacer en el streaming room;sumarme;unirme;participar",im:"logo-chico",g:"pu",z:1.05},
+ F.push({h:"#proyecto",c:"pag",t:"Conocé el proyecto",d:"Inicio",x:"El Streaming Room es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.",k:"que es el streaming room;quien puede entrar;quienes pueden participar;de que ano hay que ser;quien creo el streaming room;de que se trata el proyecto;quienes lo hacen;proyecto",im:"logo-chico",g:"py",z:1},
+  {h:"#puestos",c:"pag",t:"Los puestos",d:"Puestos",x:"Productor, sonidista, community manager y editor. Cada uno cumple una función y todos van por un mismo objetivo.",k:"puestos;que puestos hay;como me sumo;como me anoto;quiero participar;como entro al streaming;en que me puedo anotar;roles;que puedo hacer en el streaming room;sumarme;unirme;participar",im:"logo-chico",g:"pu",z:1.05},
   {h:"#biblioteca",c:"pag",t:"Todas las guías",d:"Formación › Biblioteca",x:"Una guía por tema, sin repetir. Al lado de cada una figuran los puestos que la usan.",k:"guias;biblioteca;todo el material;material;manual;documentos;lista de guias",im:"logo-chico",g:"bi",z:1});
  /* pesos de cada palabra */
  const df={},voc={};
@@ -172,7 +172,7 @@ function busca(q){
   /* cuánto se parece a una frase entera */
   let fr=0;for(const o of f.K){const ks=Object.keys(o);let c=0,cq=0;for(const w of W){const m=cuanto(o,w);cq+=w.i*m}let tot=0;for(const r of ks)tot+=bIdf(r);for(const r of ks)if(W.some(w=>w.r===r||w.pre&&w.pre.has(r)))c+=bIdf(r);else if(W.some(w=>w.sin.has(r)))c+=.55*bIdf(r);const a=cq/Q,b=tot?c/tot:0;if(a+b)fr=Math.max(fr,2*a*b/(a+b))}
   let p=((.58*s+.42*fr)*f.z+(f.P.has(n)?.14:0))*(hay===W.length?1:.82);
-  if(pb)p*=f.c==="prob"?1.1:f.c==="puesto"||f.c==="prog"?.85:1;
+  if(pb)p*=f.c==="prob"?1.1:f.c==="eq"&&/\banda|\bprende/.test(n)?.94:f.c==="puesto"||f.c==="prog"?.85:1;
   if(que)p*=f.c==="eq"||f.c==="parte"?1.08:f.c==="prob"?.9:1;
   R.push({f,s:p})}
  R.sort((a,b)=>b.s-a.s);
