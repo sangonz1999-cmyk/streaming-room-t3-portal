@@ -274,7 +274,16 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 .vid:hover .pl i{transform:scale(1.12)}
 .vid .pl i::before{content:"";border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:8px}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vcap{font-size:14px;color:var(--mut);margin-bottom:18px}
+.vcap{font-size:14px;color:var(--mut);margin-bottom:18px}.vcap b{color:#fff}
+.sub1{font-size:23px;margin:26px 0 6px;color:#fff}
+@media(max-width:760px){.vid .pl i{width:60px;height:60px}.vid .pl i::before{border-left-width:19px;border-top-width:12px;border-bottom-width:12px;margin-left:6px}}
+.arr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:34px;align-items:center}.arr .vid{margin-top:12px}@media(max-width:760px){.arr{display:block}}
+.pasos{list-style:none;margin:20px 0 0;padding:0;max-width:860px}
+.pasos li{position:relative;display:flex;gap:18px;padding:0 0 26px}
+.pasos li>i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;line-height:1;color:#fff;background:color-mix(in srgb,var(--c) 38%,#0d0d2a);border:2px solid var(--c)}
+.pasos li:not(:last-child)::before{content:"";position:absolute;left:21px;top:50px;bottom:6px;width:2px;background:color-mix(in srgb,var(--c) 45%,transparent)}
+.pasos li>div{min-width:0}.pasos h3{margin:8px 0 4px;font-size:21px}.pasos p{margin:0 0 12px;font-size:17px}
+.pl2{display:flex;flex-wrap:wrap;gap:8px}.pl2 a{padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:#14143ccc;color:#fff;font-weight:700;font-size:15px;text-decoration:none}.pl2 a:hover{border-color:var(--c)}.pl2 a.rev{color:var(--mut)}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 26px}
 .menu button{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;font-weight:700;display:flex;gap:12px;align-items:center;transition:.3s}
 .menu button:hover{border-color:var(--blue);transform:translateY(-4px);box-shadow:0 10px 26px #2f8cff44}
@@ -403,8 +412,8 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 <main id="app"></main>
 <footer><a href="#creditos">Créditos de las fotos</a> · <button id="mov" onclick="mov(1)"></button></footer>
 
-<script src="guias-index.js?v=20261224b"></script>
-<script src="buscador-datos.js?v=20261224b"></script>
+<script src="guias-index.js?v=20261224c"></script>
+<script src="buscador-datos.js?v=20261224c"></script>
 <script src="obs-recorridos.js?v=20261224a"></script>
 <script src="buscador.js?v=20261224b"></script>
 <script>
@@ -455,7 +464,7 @@ const ROLES = {
    `## ¿Qué necesitás para ser Community Manager?`,
    `Creatividad, constancia y mucha curiosidad. Tenés que aprender a mirar el contenido desde el lado de quien lo recibe: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando. También es importante estar al tanto de las tendencias y saber distinguir cuáles pueden servir para cada programa.`,
    `## ¿Por dónde empezar?`,
-   `Podés empezar mirando nuestras redes en ${L("03-3-1","Instagram y TikTok")}, para conocer qué publicamos y cómo manejamos las cuentas. Después conocé el ${L("03-1-6","Drive del proyecto")}, donde están los logos, fondos y otros recursos que vas a necesitar. Para crear los flyers, podés empezar con Canva (guía en preparación).`]},
+   `Podés empezar mirando nuestras redes en ${L("03-3-1","Instagram y TikTok")}, para conocer qué publicamos y cómo manejamos las cuentas. Después conocé el ${L("03-1-6","Drive del proyecto")}, donde están los logos, fondos y otros recursos que vas a necesitar. Para crear los flyers, podés empezar con el video de <a href="#programa/canva/cm">Canva</a>.`]},
  editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",foto:"ph-edit",
   bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
   hace:["Edita **videos publicitarios** en formatos horizontales y verticales.","Crea **resúmenes y clips** a partir de las transmisiones, junto al CM.","Diseña **miniaturas, portadas, logos, overlays** y otros elementos visuales.","Prepara y adapta **imágenes y videos** para las transmisiones o las redes.","Trabaja sobre los **pedidos** del productor y del CM."],
@@ -491,9 +500,9 @@ const PROGS = {
  proyector:{n:"Proyector TV",ico:"proyector",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"tv proyectar"},
  reloj:{n:"Reloj",ico:"reloj",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"reloj tiempo"},
  davinci:{n:"DaVinci Resolve",ico:"davinci",cat:"Edición y diseño",roles:["editor"],que:"Edición de videos, resúmenes, reels y publicidades.",guias:["davinci-inst"],kw:"editar video descargar instalar"},
- capcut:{n:"CapCut",ico:"capcut",cat:"Edición y diseño",roles:["editor"],que:"Edición rápida de videos, clips y reels. Guía en preparación.",guias:[],kw:"editar video clips"},
+ capcut:{n:"CapCut",ico:"capcut",cat:"Edición y diseño",roles:["editor"],que:"Edición rápida de videos, clips y reels.",guias:[],kw:"editar video clips"},
  gimp:{n:"GIMP",ico:"gimp",cat:"Edición y diseño",roles:["editor"],que:"Edición de imágenes: es el programa con el que se hacen las miniaturas de los programas.",guias:["gimp-que","gimp-inst","gimp-ui","gimp-basico","gimp-herr","gimp-min1","gimp-min2","gimp-prob"],kw:"miniatura imagen foto editar"},
- canva:{n:"Canva",ico:"canva",cat:"Edición y diseño",roles:["cm","editor"],que:"Diseño de flyers y publicaciones. Guía en preparación.",guias:[],kw:"flyers diseño"},
+ canva:{n:"Canva",ico:"canva",cat:"Edición y diseño",roles:["cm","editor"],que:"Diseño de flyers y publicaciones.",guias:[],kw:"flyers diseño"},
  instagram:{n:"Instagram",ico:"instagram",cat:"Redes",roles:["cm"],que:"Red con la que se promociona cada stream: videos verticales tipo reel, publicados antes de cada transmisión.",guias:["redes"],kw:"publicar reels videos verticales redes sociales"},
  tiktok:{n:"TikTok",ico:"tiktok",cat:"Redes",roles:["cm"],que:"Red para videos verticales cortos. Comparte la guía con Instagram.",guias:["redes"],kw:"publicar videos verticales redes sociales tiktok"}
 };
@@ -525,7 +534,11 @@ const VIRT={
 };
 
 /* videos recomendados (de otro canal) por guía */
-const VIDEOS={"03-1-1-1":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-2":["BIgbfxbrDNY","Tu primera transmisión EN VIVO con OBS Studio"],"03-1-1-5":["PYPNOBj_17c","12 herramientas de OBS Studio"],"03-1-4":["H7CM37Mx9c4","Configurá tu webcam paso a paso"],"03-1-7":["iMMYzhM3LGM","Stream Deck: menos clics y más control en vivo (es de Elgato; el de la sala es Redragon)"],"03-1-3":["mdITAeT7tXA","Chat en pantalla con OBS y Social Stream Ninja"]};
+/* id de YouTube, qué se ve, canal, minutos */
+const LCA="Luces, Cámara, Aprendo",VOBS=["BIgbfxbrDNY","Tu primera transmisión en vivo con OBS Studio",LCA,38],VCAPCUT=["NKUdla7Km8c","CapCut para principiantes","Metics Media | Español",16],VCANVA=["vw1gxrvZhA0","Logos, flyers y publicaciones con Canva","Setzevic",12];
+const VIDEOS={"03-1-1-1":VOBS,"03-1-1-2":VOBS,"03-1-1-5":["PYPNOBj_17c","12 herramientas de OBS Studio",LCA,22],"03-1-4":["H7CM37Mx9c4","Configurá tu webcam paso a paso",LCA,16],"03-1-7":["iMMYzhM3LGM","Stream Deck: menos clics y más control en vivo",LCA,12,"Es de Elgato; el de la sala es Redragon."],"03-1-3":["mdITAeT7tXA","Chat en pantalla con OBS y Social Stream Ninja",LCA,17],"03-4-1-1":["5G3Yq-w3hOI","Cómo usar GIMP en 21 minutos","Audiovisualmente",21,"Puede haber botones que cambien de lugar según tu versión."],"03-4-1-6":["wBtFYZ6-WAA","Cómo hacer miniaturas con GIMP","Streamers Principiantes",38,"Puede haber botones que cambien de lugar según tu versión."],"03-4-2-1":["c_0T8-XBZnc","DaVinci Resolve para principiantes","HR Creativos",37],"03-2-2":["z1MtQrhKytE","Mejorá tu micrófono con Sonar","Mundo Teki",7]};
+/* el video que abre la página de cada programa */
+const PVID={obs:VOBS,logitune:VIDEOS["03-1-4"],redragon:VIDEOS["03-1-7"],ssn:VIDEOS["03-1-3"],sonar:VIDEOS["03-2-2"],gimp:VIDEOS["03-4-1-1"],davinci:VIDEOS["03-4-2-1"],capcut:VCAPCUT,canva:VCANVA};
 
 /* ================= UTILIDADES ================= */
 const $=s=>document.querySelector(s);
@@ -536,7 +549,7 @@ const go=h=>{location.hash=h};
 const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
 function acc(title,sub,body,o={}){return `<div class="acc ${o.bg?"foto":""} ${o.open?'open':''} ${o.cls||''} rv ${o.e||''}" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}">${o.bg?`<img class="bg" src="img/web/${o.bg}-d.webp" alt="">`:""}<button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
 function tg(b){const a=b.parentElement;a.classList.toggle("open");b.setAttribute("aria-expanded",a.classList.contains("open"));if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
-function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">Ver más →</a>`:`<span class="pill warn">Guía en preparación</span>`;
+function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length||PVID[p]?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">${P.guias.length?"Ver más":"Ver el video"} →</a>`:`<span class="pill warn">Guía en preparación</span>`;
  return `<div class="acc sm rv" style="--i:${i%4}"><button class="acc-h" onclick="tg(this)">${ico(P.ico,{s:1})}<span class="tx">${P.n}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div><p class="a">${P.que}</p><p class="a">${ver}</p></div></div></div></div>`}).join("")}
 
 /* ================= BARRA, BUSCADOR, VOLVER ================= */
@@ -696,19 +709,56 @@ function vFormacion(){
  </div></div>`;
 }
 
+/* primeros pasos de cada puesto: título, para qué, dónde */
+const PASOS={
+ productor:{v:VOBS,p:"Explica paso a paso cómo armar una primera transmisión con OBS. No hace falta que te acuerdes de todo: la idea es que veas cómo es el programa antes de abrirlo.",s:[
+  ["Entendé qué es OBS","Es el programa con el que armás y emitís todo lo que se ve. Leé la primera parte y después tocá los botones del OBS interactivo, que explica cada uno sin riesgo de romper nada.",[["Qué es y cómo funciona","#guia/03-1-1-1"],["OBS interactivo","obs.html"]]],
+  ["Instalalo y configuralo","Ponelo en tu computadora para practicar. La guía te dice qué opciones cambiar y cuáles dejar como están.",[["Instalación","#guia/03-1-1-0"],["Configuración inicial","#guia/03-1-1-2"]]],
+  ["Armá tu primera escena","Una escena es lo que se ve en pantalla, y las fuentes son las cosas que ponés adentro: cámara, imágenes, texto. Es lo que más vas a usar.",[["Escenas y fuentes","#guia/03-1-1-3"]]],
+  ["Sumá el audio y las cámaras","Cuando ya te manejes con las escenas, aprendé a controlar los niveles y a que las cámaras se vean bien.",[["Audio y transiciones","#guia/03-1-1-4"],["Las cámaras","#guia/03-1-4"]]],
+  ["Conocé las herramientas del directo","El panel de botones, el chat y los títulos que aparecen en pantalla durante el programa.",[["Panel de botones","#guia/03-1-7"],["Chat","#guia/03-1-3"],["Títulos en vivo","#guia/03-5-2"]]],
+  ["Preparate para cuando algo falle","Leé esto antes de tu primer programa, así ya sabés qué revisar si pasa algo en vivo.",[["Problemas comunes","#guia/03-1-1-7"]]]]},
+ sonidista:{v:VIDEOS["03-2-2"],p:"Explica Sonar, el programa que mejora el micrófono y separa cada sonido de la PC. Es corto y sirve para entender qué se puede tocar.",s:[
+  ["Mirá por dónde viaja el sonido","Antes de tocar nada, abrí el mapa y tocá cualquier equipo: te muestra el recorrido completo, desde el micrófono hasta donde se escucha.",[["Mapa interactivo","conexiones.html"],["Diagrama explicado","#guia/03-2-3"]]],
+  ["Aprendé a usar Sonar","Acá empieza la cadena de audio de la PC: cómo se limpia el micrófono y cómo se separa cada fuente.",[["Sonar y la cadena de audio","#guia/03-2-2"]]],
+  ["Seguí con VB-Audio Matrix","Es el programa que reparte el sonido entre micrófonos, auriculares, OBS y la tele. Practicá en la versión interactiva, que no cambia nada de la sala.",[["VB-Audio Matrix","#guia/03-2-1"],["Matrix interactivo","matrix.html"]]],
+  ["Controlá el audio en OBS","Es lo último antes de salir al aire: los niveles y las transiciones.",[["Audio y transiciones","#guia/03-1-1-4"]]],
+  ["Preparate para cuando algo no se escuche","Leé las fallas más comunes antes de tu primer programa, así sabés por dónde empezar a buscar.",[["Preguntas frecuentes","#guia/03-2-4"],["Problemas de OBS","#guia/03-1-1-7"]]]]},
+ cm:{v:VCANVA,p:"Muestra cómo hacer flyers y publicaciones con Canva, que es con lo que vas a anunciar los programas.",s:[
+  ["Conocé nuestras redes","Mirá qué publicamos y cómo se manejan las cuentas. Te va a dar una idea de qué funciona y qué se puede mejorar.",[["Instagram y TikTok","#guia/03-3-1"]]],
+  ["Ubicá los materiales","Los logos, los fondos y los íconos de cada programa ya están en el Drive. Usalos para que todo se vea del mismo proyecto.",[["Drive del proyecto","#guia/03-1-6"]]],
+  ["Hacé un flyer de prueba","Elegí un programa, buscá su logo en el Drive y armá un anuncio en Canva. No hace falta publicarlo: es para practicar.",[["Canva","#programa/canva/cm"]]],
+  ["Buscá un momento para un clip","Mirá una transmisión y anotá en qué minuto pasa algo que valga la pena compartir. Después lo trabajás con el editor.",[["Qué hace el editor","#puesto/editor"]]]]},
+ editor:{v:VIDEOS["03-4-1-1"],p:"Es un recorrido por GIMP, el programa con el que se hacen las miniaturas. Miralo primero y después seguí los pasos con el programa abierto.",s:[
+  ["Instalá GIMP y conocelo","Es gratis. Instalalo y ubicá dónde está cada cosa antes de empezar a diseñar.",[["Qué es","#guia/03-4-1-1"],["Instalación","#guia/03-4-1-2"],["La interfaz","#guia/03-4-1-3"]]],
+  ["Hacé tu primera miniatura","La guía te lleva paso a paso, desde la imagen vacía hasta la miniatura terminada.",[["Primera parte","#guia/03-4-1-6"],["Segunda parte","#guia/03-4-1-7"]]],
+  ["Ubicá los materiales","Los logos, los fondos y los íconos de cada programa están en el Drive. Fijate ahí antes de hacer algo desde cero.",[["Drive del proyecto","#guia/03-1-6"]]],
+  ["Pasá a la edición de video","CapCut es más rápido para clips y reels. DaVinci Resolve es más completo y sirve para resúmenes y publicidades.",[["CapCut","#programa/capcut/editor"],["DaVinci Resolve","#guia/03-4-2-1"]]]]}
+};
+const pasos=k=>`<ol class="pasos">${PASOS[k].s.map(([t,d,l],i)=>`<li class="rv" style="--i:${i%4}"><i>${i+1}</i><div><h3>${t}</h3><p>${d}</p><div class="pl2">${l.map(([n,u])=>{const m=/^#guia\/(.+)/.exec(u),v=m&&VISTA[m[1]];return `<a class="${v?"rev":""}" href="${m?u+"/"+k:u}">${v?"✓ ":""}${n}${v?"":" →"}</a>`}).join("")}</div></div></li>`).join("")}</ol>`;
+
 function vFormPuesto(k){
  const r=ROLES[k];if(!r)return vFormacion();
  const li=a=>`<ul class="ck">${a.map((x,i)=>`<li style="--i:${i}">${md(x)}</li>`).join("")}</ul>`;
  return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
   <div class="mut" style="margin-bottom:10px"><a href="#formacion" style="color:#9fd0ff">Formación</a> / ${r.n}</div>
   ${BN(r.foto,"Formación",r.n,r.corto,r.col)}
-  <div style="margin-top:26px;max-width:780px"><h2 class="t rv" style="font-size:clamp(26px,4vw,40px)">Cómo <span class="grad">empezar</span></h2>${r.empieza.map((p,i)=>p.startsWith("## ")?`<h3 class="rv" style="--i:${i};font-size:22px;margin:26px 0 8px;color:#fff">${p.slice(3)}</h3>`:`<p class="rv lead" style="--i:${i};font-size:19px;color:#fff;max-width:none">${p}</p>`).join("")}</div>
-  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:34px">Tus <span class="grad">guías</span></h2><div class="dcs">${DOCS.filter(d=>d.id!=="intro"&&d.roles.includes(k)).map(d=>tarDoc(d,k)).join("")}</div>
-  <div style="margin-top:26px">
+  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:26px">Cómo <span class="grad">empezar</span></h2>
+  <p class="lead rv" style="color:#fff">${r.empieza[0]}</p>
+  <div class="arr"><div><h3 class="rv sub1">Primero, mirá este video</h3><p class="rv">${PASOS[k].p}</p></div><div>${vid(PASOS[k].v)}</div></div>
+  <h3 class="rv sub1">Después, seguí estos pasos</h3><p class="rv" style="max-width:780px">Van en orden. No hace falta hacerlos todos el mismo día: cuando termines una guía, marcala como revisada y acá te va a aparecer con un ✓.</p>
+  ${pasos(k)}
+  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:44px">Conocé <span class="grad">tu puesto</span></h2><p class="lead rv">Para saber qué se espera de vos y con qué vas a trabajar. Tocá cada uno para abrirlo.</p>
+  <div>
+   ${acc("Cómo es el trabajo","Contado con más detalle",partes(r).dia,{c:r.col})}
    ${acc("¿Qué hace el puesto?","Las tareas principales",li(r.hace),{c:r.col})}
-   ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(k==="sonidista"?`<a class="guide" href="conexiones.html"><b>Mapa interactivo del sonido</b><span class="st2">Abrir →</span></a>`:"")+(r.extra?(r.extra.u[0]==="#"?`<a class="guide" href="${r.extra.u}"><b>${r.extra.t}</b><span class="st2">Leer →</span></a>`:`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`):""),{c:r.col,open:1})}
-  </div></div></div>`;
+   ${acc("¿Qué necesitás?","Lo que más ayuda en este puesto",partes(r).nec,{c:r.col})}
+   ${acc("Herramientas y programas","Tocá un programa para saber qué vas a encontrar",progRows(r.progs,k)+(k==="sonidista"?`<a class="guide" href="conexiones.html"><b>Mapa interactivo del sonido</b><span class="st2">Abrir →</span></a>`:"")+(r.extra?(r.extra.u[0]==="#"?`<a class="guide" href="${r.extra.u}"><b>${r.extra.t}</b><span class="st2">Leer →</span></a>`:`<a class="guide" href="${r.extra.u}" target="_blank" rel="noopener"><b>${r.extra.t}</b><span class="st2">Se abre en Google Docs ↗</span></a>`):""),{c:r.col})}
+  </div>
+  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:44px">Todas <span class="grad">tus guías</span></h2><p class="lead rv">Son para consultar cuando las necesites. Cada una junta todo sobre un tema y tiene un buscador para ir directo a lo que te hace falta.</p><div class="dcs">${DOCS.filter(d=>d.id!=="intro"&&d.roles.includes(k)).map(d=>tarDoc(d,k)).join("")}</div>
+ </div></div>`;
 }
+const partes=r=>{const n=r.empieza.findIndex(p=>p.startsWith("## ")),p=x=>x.map(t=>`<p class="a">${t}</p>`).join("");return{dia:p(r.empieza.slice(1,n)),nec:p([r.empieza[n+1]])}};
 
 function vBiblioteca(){
  const f=window.__f||"",sec=`<div class="dcs">${DOCS.filter(d=>!f||d.roles.includes(f)).map(d=>tarDoc(d,f)).join("")}</div>`;
@@ -728,10 +778,11 @@ function vPrograma(id,ctx){
   <div class="mut" style="margin-bottom:10px">${rel}${p.n}</div>
   <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
   <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
+  ${PVID[id]?`<div style="max-width:780px">${vid(PVID[id])}</div>`:""}
   ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}
   ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
-  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">Todavía no hay guía de este programa. Está en preparación.</p>`}</div>
+  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa. Está en preparación."}</p>`}</div>
  </div></div>`;
 }
 
@@ -739,10 +790,10 @@ const tarDoc=(d,ctx)=>`<a class="card rv" href="#guia/${d.id}${ctx?'/'+ctx:''}">
 /* un documento de Google Docs por tema, con todas sus partes */
 const LIB={intro:"1ZFP_YoR2vDtM2TLHiNWE_JQ6_7dljaA39tai9hmWPBg",obs:"1u26kj5Yany3x5WJ1p3QE8QUXvq3SElspqJOqBaEIQCg",audio:"1t919Uyy2LvG6rXsic0aK0sSaVi9O3zxLFHArrW8HMUA",equipos:"1YBtos-uwa-s6b5C7lMmXI4DrDzIWJq1L_ivk09A-7Cc",chat:"11JQvvSwqPLyYCuWu6Ubh27cS6TGMB3eFNroIWJB2_9Y",gimp:"1hypWXAcLI5HFCli0gNQWJ3jMiSRAuikMmuZBJV3GE2E",video:"1KrFnoPjBlQLHN0drs5nyws4FSqkWMi0mR5VL04FvmnM",redes:"1PRa7uKwr0A3rWB9y2vsr7e2byLVTyaUljr0xJdXFBDg"};
 const libA=d=>`<a class="libd" href="https://docs.google.com/document/d/${LIB[d.id]}/edit" target="_blank" rel="noopener" title="Hace falta tener acceso al documento">Abrir en Drive ↗</a>`;
-const enPrep=d=>d.p.filter(p=>!PROGS[p].guias.length).map(p=>PROGS[p].n);
+const enPrep=d=>d.p.filter(p=>!PROGS[p].guias.length&&!PVID[p]).map(p=>PROGS[p].n);
 
 /* ---- guia ---- */
-function vid(slug){const v=VIDEOS[slug];if(!v)return"";return `<div class="vid rv" onclick="playV(this,'${v[0]}')"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><div class="pl"><i></i></div></div><div class="vcap">▶ Video recomendado: ${v[1]}. Es de otro canal (Luces, Cámara, Aprendo), no del Streaming Room.</div>`}
+function vid(v){return v?`<div class="vid rv" onclick="playV(this,'${v[0]}')" aria-label="Ver video: ${v[1]}"><img src="https://i.ytimg.com/vi/${v[0]}/hq720.jpg" alt=""><div class="pl"><i></i></div></div><div class="vcap"><b>${v[1]}</b> · ${v[3]} min. Video de ${v[2]}, un canal de YouTube que no es del proyecto.${v[4]?" "+v[4]:""}</div>`:""}
 function playV(e,id){e.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;e.onclick=null}
 function capitulo(html,slug){
  const d=document.createElement("div");d.innerHTML=html;
@@ -759,14 +810,14 @@ async function vGuia(slug,ctx){
  const caps=await Promise.all(D.c.map(async([s,t])=>{let b;if(VIRT[s])b=VIRT[s]();else try{const r=await fetch("guias/"+s+".html");if(!r.ok)throw 0;b=await r.text()}catch(e){b='<div class="box pend"><p><b>No se pudo cargar</b> Revisá la conexión y volvé a abrir la guía.</p></div>'}return{s,t,...capitulo(b,s)}}));
  const cx=ctx&&ROLES[ctx]?"/"+ctx:"",vs=new Set,i=DOCS.indexOf(D),sig=DOCS[i+1],pre=DOCS[i-1],falta=enPrep(D);
  const from=cx?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
- const vi=s=>{const v=VIDEOS[s];if(!v||vs.has(v[0]))return"";vs.add(v[0]);return vid(s)};
+ const vi=s=>{const v=VIDEOS[s];if(!v||vs.has(v[0]))return"";vs.add(v[0]);return vid(v)};
  return `<div class="view"><div class="wrap" data-h="225" style="padding-top:26px;max-width:1240px">
   <div class="mut" style="margin-bottom:8px">${from}${D.t}</div>
   <h1 class="t" style="font-size:clamp(34px,6vw,60px)">${D.t}</h1><p class="lead">${D.s}</p><p style="margin:-6px 0 18px">${libA(D)}</p>
   <button id="indb" onclick="abreInd()" aria-expanded="false"><span>Índice</span>▾</button>
   <div class="libro" data-doc="${D.id}" data-ctx="${cx}"><nav class="ind" aria-label="Índice de la guía"><input placeholder="Buscar en esta guía" aria-label="Buscar en esta guía" oninput="buscaInd(this.value)">
    ${caps.map((c,n)=>`<a class="ic${VISTA[c.s]?" rev":""}" data-s="${c.s}" href="#guia/${c.s}${cx}">${numDe(c.s)?`<small>${numDe(c.s)}</small>`:""}<span>${c.t}</span></a><div class="is">${c.secs.map(x=>`<a data-i="${c.s}--${x.id}" href="#guia/${c.s}/${cx.slice(1)||"-"}/${x.id}">${x.t}</a>`).join("")}</div>`).join("")}<p class="nada" hidden>No encontré eso en esta guía.</p></nav>
-  <div class="doc">${caps.map((c,n)=>`<section class="cap" id="cap-${c.s}"><div class="cph"><span><b>${numDe(c.s)}</b> Parte ${n+1} de ${caps.length}</span>${caps.length>1?`<button class="bsolo" onclick="soloParte('${c.s}')">Ver solo esta parte</button>`:""}<button onclick="revisada(this,'${c.s}')" aria-pressed="${!!VISTA[c.s]}">${VISTA[c.s]?"✓ Revisada":"Marcar como revisada"}</button></div><h2>${c.t}</h2>${EXTRA[c.s]||""}${c.h}${miraOBS(c.s)}${vi(c.s)}</section>`).join("")}
+  <div class="doc">${caps.map((c,n)=>`<section class="cap" id="cap-${c.s}"><div class="cph"><span><b>${numDe(c.s)}</b> Parte ${n+1} de ${caps.length}</span>${caps.length>1?`<button class="bsolo" onclick="soloParte('${c.s}')">Ver solo esta parte</button>`:""}<button onclick="revisada(this,'${c.s}')" aria-pressed="${!!VISTA[c.s]}">${VISTA[c.s]?"✓ Revisada":"Marcar como revisada"}</button></div><h2>${c.t}</h2>${vi(c.s)}${EXTRA[c.s]||""}${c.h}${miraOBS(c.s)}</section>`).join("")}
    ${falta.length?`<div class="box pend"><p><b>En preparación</b> ${falta.join(", ")}.</p></div>`:""}
    <div class="pn">${pre?`<a href="#guia/${pre.id}${cx}">← ${pre.t}</a>`:"<span></span>"}${sig?`<a href="#guia/${sig.id}${cx}">${sig.t} →</a>`:"<span></span>"}</div>
   </div></div></div></div>`;
