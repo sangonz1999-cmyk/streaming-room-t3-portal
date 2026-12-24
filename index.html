@@ -441,7 +441,6 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 /* en el celular, al llegar a las fotos, la página entera se demora un tramo corto (con lo de arriba y lo de abajo a la vista)
    mientras una foto le deja el lugar a la otra. --fijo lo calcula dosMeta */
 @media(max-width:820px) and (orientation:portrait){html:not(.quieto) .view:has(>.pausa)::after{content:"";display:block;height:36svh}.pausa{position:sticky;top:calc(-1*var(--fijo,99999px))}}
-@media(max-width:380px){.cam h2.t{font-size:7.9vw}}
 @media(max-height:600px) and (orientation:landscape){header .bar{padding-top:9px;padding-bottom:9px}.dos{height:210px}}
 /* compu: los dos carteles van de borde a borde de la pantalla, con el corte del medio inclinado. Con el mouse encima, el corte se corre */
 @media(min-width:821px) and (hover:hover){.cam{width:auto}.cam>div:first-child{width:min(1280px,100% - 2*clamp(20px,6.2vw,120px));margin:0 auto}
@@ -848,7 +847,7 @@ const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");let dosR=0
 const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* cuánto lugar ocupa el texto que se esconde */
 function dosMide(){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});dosV=dosMeta();dosPinta();dosPide()}
-/* según cuánto se bajó. Arriba de todo quedan iguales y enseguida crece la primera; al acercarse al punto donde la página se demora,
+/* según cuánto se bajó. Arriba de todo quedan iguales; cuando ya se ven, crece la primera; al acercarse al punto donde la página se demora,
    empieza a cruzar el corte, y termina antes de que la página siga, para poder leer la segunda.
    l: cuánto hay que bajar para llegar a ese punto (el título queda abajo del menú y se ve el comienzo de lo que sigue) · e: cuánto dura */
 function dosMeta(){const D=$(".dos");if(!D)return .5;const F=D.closest(".pausa"),e=F.parentNode.clientHeight-F.offsetHeight,H=document.documentElement.clientHeight;
@@ -857,7 +856,7 @@ function dosMeta(){const D=$(".dos");if(!D)return .5;const F=D.closest(".pausa")
  if(s.getPropertyValue("--fijo")!==l+"px")s.setProperty("--fijo",l+"px");
  /* lo que se ve abajo durante la demora ya tiene que estar puesto */
  if(scrollY>l-90)F.querySelectorAll(".eqc:not(.vis),.eqc+.eqg:not(.vis)").forEach(x=>x.classList.add("vis"));
- return .5-.5*suave(0,.5,scrollY/l)+suave(.02,.86,(scrollY-l)/e)}
+ return .5-.5*suave(Math.max(0,l-330),Math.max(130,l-165),scrollY)+suave(-.12,.82,(scrollY-l)/e)}
 function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
  b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
  /* la segunda empuja la foto de la primera (y su tinte) a la par del corte */
