@@ -165,13 +165,6 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .rot{position:relative;height:64px;width:100%;max-width:640px}
 .rot span{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:.7s;font-size:clamp(19px,3.4vw,28px);font-weight:700;color:#fff}
 .rot span.on{opacity:1;transform:none}
-.team{border:1px solid var(--line);border-radius:26px;padding:14px;background:#0b0b24aa;margin-top:18px}
-.teamgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.rn{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:16px 4px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:clamp(12px,2.6vw,17px);text-align:center;transition:.3s}
-.rn img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(3px);transform:scale(1.15)}
-.rn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#070718dd,color-mix(in srgb,var(--c) 35%,#070718bb))}
-.rn:hover{transform:translateY(-6px);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 55%,transparent)}
-@media(max-width:480px){.teamgrid{grid-template-columns:repeat(2,1fr)}}
 .chip.fx:hover{background:#ffffff1a;transform:none}
 /* marquee */
 .mq{overflow:hidden;margin:20px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
@@ -205,7 +198,15 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 ul.ck{padding-left:0;list-style:none;margin:0}
 ul.ck li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid #ffffff14}
 ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
-.accgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 18px;align-items:start}
+.accgrid{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}.accgrid>.acc{flex:1 1 min(100%,340px)}
+.acc.foto{position:relative;isolation:isolate;border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.acc.foto>img.bg,.sigue>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(3px);transform:scale(1.08)}
+.acc.foto::after,.sigue::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718d9,color-mix(in srgb,var(--c) 35%,#070718a6))}
+.acc.foto .acc-h{padding:26px 22px}.acc.foto .acc-h,.acc.foto .acc-b p{text-shadow:0 1px 8px #070718}
+.sigue{position:relative;isolation:isolate;overflow:hidden;border:2px solid var(--c);border-radius:26px;padding:36px 32px;margin-top:34px;box-shadow:0 0 34px color-mix(in srgb,var(--c) 30%,transparent)}
+.sigue h2{font-size:clamp(28px,4.6vw,44px);font-weight:900;line-height:1.1;margin:0 0 8px}.sigue p{font-size:19px;margin:0 0 20px}.sigue .btn{font-size:19px;padding:15px 28px}
+.mas-puestos{margin-top:34px}.mas-puestos h3{font-size:20px;margin:0 0 12px}.mas-puestos>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.mas-puestos button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:800;font-size:17px;padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:#0b0b24aa;transition:.3s}.mas-puestos button:hover{transform:translateY(-3px);border-color:var(--c)}
 
 /* puesto: portada */
 .rhero{padding:40px 0 20px;position:relative}
@@ -292,7 +293,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 @media(max-height:500px){#so{padding-top:12px}}
 @media(max-width:600px){#so{padding:14px 12px 20px}.sb input{font-size:18px;min-width:0}.sug button{padding:12px 16px;font-size:17px}.hz h3{font-size:19px}.hz .fo{width:74px;height:60px}}
 
-@media(max-width:700px){.tabs button{padding:6px 11px;font-size:14px}.ib{width:38px;height:38px}.ib svg{width:19px;height:19px}.bar{padding:6px 10px;gap:6px}.brand img{width:30px;height:30px}.accgrid{grid-template-columns:1fr}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
+@media(max-width:700px){.tabs button{padding:6px 11px;font-size:14px}.ib{width:38px;height:38px}.ib svg{width:19px;height:19px}.bar{padding:6px 10px;gap:6px}.brand img{width:30px;height:30px}.tabs button{padding:8px 14px;font-size:15px}.bar{gap:8px}}
 .doc a,.doc code,.doc strong{overflow-wrap:anywhere}.doc td strong{overflow-wrap:break-word}
 /* guía completa: índice al costado y capítulos seguidos */
 .libro{display:grid;grid-template-columns:290px minmax(0,1fr);gap:44px;align-items:start}
@@ -475,7 +476,7 @@ const md=t=>t.replace(/\*\*([^*]+)\*\*/g,"<mark>$1</mark>");
 const ico=(n,o={})=>`<span class="ico ${o.s?'s ':''}${o.role?'role ':''}${o.xl?'xl':''}"><img src="${ICON(n)}" alt=""></span>`;
 const go=h=>{location.hash=h};
 const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
-function acc(title,sub,body,o={}){return `<div class="acc ${o.open?'open':''} ${o.cls||''} rv" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}"><button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
+function acc(title,sub,body,o={}){return `<div class="acc ${o.bg?"foto":""} ${o.open?'open':''} ${o.cls||''} rv" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}">${o.bg?`<img class="bg" src="img/web/${o.bg}.webp" alt="">`:""}<button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
 function tg(b){const a=b.parentElement;a.classList.toggle("open");b.setAttribute("aria-expanded",a.classList.contains("open"));if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
 function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">Ver más →</a>`:`<span class="pill warn">Guía en preparación</span>`;
  return `<div class="acc sm rv" style="--i:${i%4}"><button class="acc-h" onclick="tg(this)">${ico(P.ico,{s:1})}<span class="tx">${P.n}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div><p class="a">${P.que}</p><p class="a">${ver}</p></div></div></div></div>`}).join("")}
@@ -583,7 +584,6 @@ let rotT;
 function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
 
 function vProyecto(){
- const team=Object.entries(ROLES).map(([k,r],i)=>`<button class="rn rv" style="--i:${i};--c:${r.col}" onclick="go('puesto/${k}')"><img class="bg" src="img/web/${r.foto}.webp" alt="">${ico(r.ico,{role:1,s:1})}<span>${r.n}</span></button>`).join("");
  const aprende=["Manejar transmisiones","Trabajar con sonido","Editar videos","Diseñar contenido","Manejar redes sociales","Trabajar en equipo"].map((t,i)=>`<span class="chip fx rv" style="--i:${i}">${t}</span>`).join("");
  return `<div class="view">
  <div class="wrap" style="padding-top:36px">
@@ -591,9 +591,7 @@ function vProyecto(){
    <div class="card rv" style="margin-top:26px;--c:#8a3cff;background:#0b0b24cc"><h3 style="font-size:26px;margin-bottom:8px">El proyecto</h3><p>Los propios estudiantes llevan adelante sus canales. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.</p><h3 style="margin:18px 0 12px">¿Qué podés aprender?</h3><div class="chips">${aprende}</div><p style="margin:18px 0 0">Y también ganás <mark>experiencia</mark>, desarrollás tus propias ideas y llevás adelante un <mark>proyecto real</mark>.</p></div>
  </div>
  <div class="wrap" style="margin-top:60px">
-   <div class="rv"><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead" style="color:#fff">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo. Tocá un puesto para conocerlo.</p></div>
-   <div class="team rv"><div class="teamgrid">${team}</div></div>
-   <div style="text-align:center;margin-top:30px" class="rv"><button class="btn" onclick="go('puestos')" style="font-size:19px;padding:15px 28px">Conocé nuestros puestos →</button></div>
+   <div class="rv"><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead" style="color:#fff">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p><button class="btn" onclick="go('puestos')" style="font-size:19px;padding:15px 28px;margin-top:10px">Conocé nuestros puestos →</button></div>
  </div></div>`;
 }
 function vCreditos(){return `<div class="view"><div class="wrap" style="padding-top:36px;max-width:800px"><h1 class="t" style="font-size:clamp(32px,6vw,56px)">Créditos</h1><p class="lead" style="color:#fff">Fotos e íconos usados en la página, con licencia libre.</p>
@@ -606,7 +604,7 @@ function vCreditos(){return `<div class="view"><div class="wrap" style="padding-
 <li>Otras fotos de <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>, con licencia Pexels (uso libre).</li></ul></div></div>`}
 
 function vPuestos(){
- const rows=Object.entries(ROLES).map(([k,r],i)=>acc(r.n,r.corto,`<p class="a">${r.bio}</p><p class="a"><button class="btn" onclick="go('puesto/${k}')">Conocer este puesto →</button></p>`,{ico:ico(r.ico,{role:1}),c:r.col,i})).join("");
+ const rows=Object.entries(ROLES).map(([k,r],i)=>acc(r.n,r.corto,`<p class="a">${r.bio}</p><p class="a"><button class="btn" onclick="go('puesto/${k}')">Conocer este puesto →</button></p>`,{ico:ico(r.ico,{role:1}),c:r.col,i,bg:r.foto})).join("");
  return `<div class="view"><div class="wrap" data-h="300" style="padding-top:36px">
   ${BN("ph-mesa","Cuatro puestos","Conocé nuestros puestos","Elegí el que más te interese. Tocá un puesto para ver de qué se trata.","#ff2d6f")}
   <div style="margin-top:30px">${rows}</div></div></div>`;
@@ -624,8 +622,10 @@ function vPuesto(k){
    ${acc("¿Qué mentalidad necesita?","Cómo tiene que pensar",`<p class="a">${md(r.mente)}</p>`,{c:r.col,i:2})}
    ${acc("Programas que utiliza","Tocá uno para conocerlo",progRows(r.progs,k),{c:r.col,i:3})}
    ${acc("Preguntas frecuentes","Dudas antes de sumarte",`<p class="a mut">Todavía no hay preguntas cargadas. Las vamos a sumar con las dudas del equipo.</p>`,{c:r.col,i:4})}
-   ${acc("¿Te interesa este puesto?","Cómo seguir",`<p class="a">Si te interesa, mirá cómo se aprende este puesto paso a paso.</p><p class="a"><button class="btn" onclick="go('formacion/${k}')">Ver cómo se aprende →</button></p>`,{c:r.col,i:5})}
-  </div></div></div>`;
+  </div>
+  <section class="sigue rv"><img class="bg" src="img/web/${r.foto}.webp" alt=""><h2>¿Te interesa este puesto?</h2><p>Mirá cómo se empieza, paso a paso, y las guías que vas a usar.</p><button class="btn" onclick="go('formacion/${k}')">Ver cómo empezar →</button></section>
+  <div class="mas-puestos rv"><h3>Mirá los otros puestos</h3><div>${Object.entries(ROLES).filter(([x])=>x!==k).map(([x,o])=>`<button style="--c:${o.col}" onclick="go('puesto/${x}')">${ico(o.ico,{role:1,s:1})}<span>${o.n}</span></button>`).join("")}</div></div>
+  </div></div>`;
 }
 
 function vFormacion(){
