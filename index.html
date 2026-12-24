@@ -153,17 +153,18 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pic:hover img.bg{transform:scale(1.08)}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070718f0 10%,#07071866 60%,transparent);z-index:-1}
 .pic .in{padding:28px;width:100%}
-/* inicio: las dos fotos a todo el ancho, teñidas de neón; al pasar el mouse (o al quedar en el centro, en el celular) se agrandan y vuelven a su color */
-.neon{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:26px}
-.neon .pic{border:0;border-radius:0;min-height:clamp(380px,42vw,600px)}
+/* inicio: las dos fotos a todo el ancho, teñidas de neón; al pasar el mouse (o al quedar en el centro, en el celular) la ventana elegida se ensancha, la otra le hace lugar, y la foto vuelve a su color */
+.neon{display:flex;gap:12px;margin-top:26px;height:clamp(380px,42vw,600px)}
+.neon .pic{flex:1 1 0;min-width:0;min-height:0;border:0;border-radius:0;transition:flex-grow .8s cubic-bezier(.2,.8,.2,1)}
+.neon h2{line-height:1.15}.neon p{max-width:19em}
 .neon .pic img.bg{filter:grayscale(1) contrast(1.15);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .9s ease}
 .neon .pic::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,var(--n1),var(--n2));mix-blend-mode:color;transition:opacity .9s ease}
 .neon .pic::after{background:linear-gradient(0deg,#070718f2 6%,#07071899 38%,#07071800 72%)}
-.neon .pic .in{padding:clamp(24px,5vw,64px)}
-.neon .pic:is(:focus-visible,.viva) img.bg{transform:scale(1.08);filter:none}.neon .pic:is(:focus-visible,.viva)::before{opacity:0}
+.neon .pic .in{padding:clamp(24px,5vw,64px);padding-right:16px}
+.neon .pic:is(:focus-visible,.viva){flex-grow:1.55}.neon .pic:is(:focus-visible,.viva) img.bg{transform:scale(1.08);filter:none}.neon .pic:is(:focus-visible,.viva)::before{opacity:0}
 .neon .pic:focus-visible{outline-offset:-4px}
-@media(hover:hover){.neon .pic:hover img.bg{transform:scale(1.08);filter:none}.neon .pic:hover::before{opacity:0}}
-@media(max-width:700px){.neon{grid-template-columns:1fr}.neon .pic{min-height:340px}}
+@media(hover:hover){.neon .pic:hover{flex-grow:1.55}.neon .pic:hover img.bg{transform:scale(1.08);filter:none}.neon .pic:hover::before{opacity:0}}
+@media(max-width:700px){.neon{flex-direction:column;height:760px}.neon .pic:is(.viva,:focus-visible){flex-grow:1.35}}
 .pic .tag{display:inline-block;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;background:var(--grad);padding:4px 12px;border-radius:99px;margin-bottom:10px}
 .go{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-weight:800;color:#fff;background:var(--grad);padding:9px 18px;border-radius:99px;transition:.3s}
 .pic:hover .go,.card:hover .go{gap:16px}
@@ -960,7 +961,7 @@ function setupFx(){
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(performance.now()-llego<500)e.target.style.setProperty("--d","170ms");e.target.classList.add("vis");io.unobserve(e.target)}}),{threshold:.1,rootMargin:"0px 0px -30px 0px"});
  document.querySelectorAll(".rv").forEach(e=>io.observe(e));
  if(neonIO)neonIO.disconnect();const N=document.querySelectorAll(".neon .pic");
- if(N.length&&matchMedia("(hover:none)").matches){neonIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("viva",e.isIntersecting)),{rootMargin:"-45% 0px -45% 0px"});N.forEach(e=>neonIO.observe(e))}
+ if(N.length&&matchMedia("(hover:none)").matches){neonIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("viva",e.isIntersecting)),{rootMargin:"-50% 0px -49.9% 0px"});N.forEach(e=>neonIO.observe(e))}
 }
 function onScroll(){
  const y=scrollY,H=document.documentElement.scrollHeight-innerHeight;
