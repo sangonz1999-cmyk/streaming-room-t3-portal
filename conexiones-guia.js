@@ -29,10 +29,10 @@ mc4u:[
  {b:"MAIN OUT, L y R",n:"Por acá sale",t:"Es el cable naranja que va a la entrada 2 de la Focusrite."}],
 amp0:[
  {b:"INPUT",n:"Lo que entra",t:"Es el cable rojo que viene de la Focusrite."},
- {b:"LEVEL 1 a 5",z:2,n:"Un volumen por persona",t:"Si un locutor pide más volumen, se lo subís solo a esa persona."},
- {b:"Salidas de auriculares",n:"Los cinco auriculares",t:"Todas las salidas tienen el mismo sonido, una para cada locutor."},
+ {b:"LEVEL 1 a 8",k:[0,1,2,3,4],z:2,n:"Un volumen por persona",t:"Si un locutor pide más volumen, se lo subís solo a esa persona."},
+ {b:"Salidas de auriculares",k:[0,1,2,3,4],n:"Los cinco auriculares",t:"Todas las salidas tienen el mismo sonido, una para cada locutor."},
  {b:"ON",n:"La luz de encendido",t:"Si está apagada, revisá el cable de corriente."},
- {n:"El de la sala puede verse distinto",t:"Esta imagen es de referencia. El de verdad puede tener más salidas."}],
+ {b:"Salidas de auriculares",k:[5,6,7],n:"Las que quedan libres",t:"Si una de las otras falla, enchufá esos auriculares acá y usá la perilla con el mismo número."}],
 pc:[
  {p:[[260,190,130,130]],im:"img/matrix.png",n:"Matrix reparte",t:"Recibe todos los sonidos y decide quién escucha cada uno."},
  {p:[[260,350,130,130]],im:"img/sonar.png",n:"Sonar limpia la voz",t:"Le saca el ruido de fondo antes de que salga al aire."},

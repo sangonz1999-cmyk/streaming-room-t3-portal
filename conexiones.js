@@ -10,7 +10,7 @@ const XL=[100,215,330,445,560];
 const EQ=[
  ...XL.map((x,i)=>({id:"a"+i,g:"amps",f:"auris",x:x-41,y:66,w:82,d:2.1+i*.06,n:"Auriculares del locutor "+(i+1)})),
  ...XL.map((x,i)=>({id:"m"+i,g:"mics",f:"mic",x:x-29,y:250,w:58,d:.1+i*.07,n:"Micrófono del locutor "+(i+1)})),
- {id:"amp0",g:"amps",f:"amp5",x:690,y:258,w:240,d:1.7,n:"Amplificador de auriculares"},
+ {id:"amp0",g:"amps",f:"amp8",x:664,y:258,w:276,d:1.7,n:"Amplificador de auriculares"},
  {id:"mixer",g:"mixer",f:"mixer-m",x:44,y:520,w:360,d:.6,n:"Mixer de los locutores"},
  {id:"placa",g:"placa",f:"placa",x:540,y:546,w:260,d:1.05,n:"Focusrite"},
  {id:"mc4u",g:"prod",f:"hugel-m",x:546,y:778,w:160,d:.75,n:"Mixer del sonidista"},
@@ -32,8 +32,8 @@ const CA=[
  ["mix",C.ce,"M325 545V507H470V690H568V601",1,0,.9],
  ["n1",C.na,"M479 928V958H526V760H573V805",1,0,.6],["n2",C.na,"M656 805V696H641V600",1,0,.95],
  ["usb",C.ne,"M798 582H1010",0,0,1.3],
- ["ida",C.ro,"M752 549V392H954V212H899V261",1,0,1.4],
- ...[[745,212],[774,202],[803,192],[831,182],[860,172]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 261V${y}H${XL[i]}V160`,0,0,1.75+i*.05]),
+ ["ida",C.ro,"M752 549V392H958V206H915.1V261.6",1,0,1.4],
+ ...[[703.8,212],[730.2,202],[756.2,192],[782.4,182],[809.1,172]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 261.6V${y}H${XL[i]}V160`,0,0,1.75+i*.05]),
  ["az1",C.az,"M1233 928V962H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1375V903",0,0,1.6],
  ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
  ["as",C.na,"M900 944H1071V903",0,0,2],
@@ -59,7 +59,7 @@ const EL=Object.fromEntries($$(".eq").map(e=>[e.dataset.id,e]));
 {const t=$("#eti"),ver=b=>{if(!capa.classList.contains("lejos"))return; /* el nombre fijo ya está a la vista */const e=EQ.find(q=>q.id===b.dataset.id),ab=e.y>700;t.textContent=e.n;t.style.cssText=`opacity:1;left:${lim(e.x+e.w/2,120,1380)}px;top:${ab?e.y-12:b.offsetTop+b.offsetHeight+9}px;transform:translate(-50%,${ab?"-100%":"0"})`},no=()=>t.style.opacity=0;
  $$(".eq").forEach(b=>{b.onpointerenter=e=>{if(e.pointerType==="mouse")ver(b)};b.onpointerleave=no;b.onfocus=()=>{if(b.matches(":focus-visible"))ver(b)};b.onblur=no;b.addEventListener("click",no)})}
 /* algunas fotos tardan: el alto sale de la proporción real */
-const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp5:242/693,placa:279/866,"hugel-m":1347/1300,lap:571/760};
+const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp8:300/940,placa:279/866,"hugel-m":1347/1300,lap:571/760};
 
 /* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
 capa.innerHTML=EQ.map(e=>`<span class="nom" data-n="${e.id}" style="left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+5}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Loc. "+(+e.id[1]+1)}</span>`).join("");
@@ -130,13 +130,13 @@ new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");
 const VEL=1500,NH=160,TIC=1000/30; /* unidades por segundo; memoria de cada cable */
 const mide=d=>{const [o,p]=recto(d),s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/(CEL?6:5)),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}return {o,p,len,n,pts}};
 /* los cables enchufados en la foto, hechos en 3D: [x, y, radio, imagen]. En ENI: alto sobre ancho, altura donde entra al equipo, ancho en radios y dónde está el centro */
-const ENI={"c_ac1":[21.9189,0.9977,2.0182,0.5],"c_ac2":[21.9189,0.9977,2.0182,0.5],"c_ac3":[19.5422,0.9977,2.2636,0.4458],"c_arj":[7.0043,0.9417,5.875,0.2702],"f_aur":[5.253,0.075,5.5867,0.2852],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"m_ab1":[1.4615,.2895,5.2,.5],"m_ab2":[1.4615,.2895,5.2,.5],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"r_ac1":[21.9189,0.9977,2.0182,0.5],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705]};
-const ENCH={placa:[[92,185,37,"f_ab1"],[336,185,37,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[98+i*123.2,110,29,f]),[808,73,17,"c_arj"]],mc4u:[[220,222,52,"n_ar1"],[890,222,52,"n_ar2"]],amp0:[...["c_ac1","c_ac2","c_ac3","c_ac1","c_ac2"].map((f,i)=>[[158,242,325,408,492][i],14,17,f]),[604,14,17,"r_ac1"]]};
+const ENI={"c_arj":[7.0043,0.9417,5.875,0.2702],"f_aur":[5.253,0.075,5.5867,0.2852],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"m_ab1":[1.4615,0.2895,5.2,0.5],"m_ab2":[1.4615,0.2895,5.2,0.5],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705],"c_pa1":[8.8696,0.9699,5.6222,0.3182],"c_pa2":[8.8698,0.97,5.6333,0.3176],"c_pa3":[8.8735,0.9699,5.6222,0.3182],"c_pa4":[8.4642,0.9699,5.8889,0.3491],"c_pa5":[8.8834,0.97,5.6222,0.3182],"r_pa1":[8.854,0.9699,5.6333,0.3176]};
+const ENCH={placa:[[92,185,37,"f_ab1"],[336,185,37,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[98+i*123.2,110,29,f]),[808,73,17,"c_arj"]],mc4u:[[220,222,52,"n_ar1"],[890,222,52,"n_ar2"]],amp0:[...[135.5,225.3,314,403.3,494.3].map((x,i)=>[x,12.4,21.5,"c_pa"+(i+1)]),[855.3,11.4,21.5,"r_pa1"]]};
 /* las mismas fichas 3D, en el mapa: [cable, equipo, cuál de ENCH]. Se recorta la punta, sin su cable: entra el del mapa.
    Las de la Focusrite (m_ab) ya vienen sin cable: en ese lugar traen solo el relieve, que se pierde hacia abajo.
    PUN: hacia dónde sale (1 abajo, -1 arriba), dónde nace el cable y su grosor, en radios */
 const PLUG=[...[0,1,2,3,4].map(i=>["v"+i,"mixer",i]),["mix","mixer",5],["mix","placa",0],["n2","placa",1],["n1","mc4u",0],["n2","mc4u",1],...[0,1,2,3,4].map(i=>["o"+i,"amp0",i]),["ida","amp0",5]];
-const PUN=f=>f[0]==="f"?[1,1.95,.84]:f[0]==="m"?[1,1.95,.66]:/^[vn]/.test(f)?[-1,1.72,.83]:f==="c_arj"?[-1,1.45,.86]:[-1,4.7,.74];
+const PUN=f=>f[0]==="f"?[1,1.95,.84]:f[0]==="m"?[1,1.95,.66]:/^[vn]/.test(f)?[-1,1.72,.83]:f==="c_arj"?[-1,1.45,.86]:[-1,4.42,.78];
 /* qué puntos de la imagen son cable: lo de color que está pegado al cable. La goma negra, el aro y la sombra quedan afuera */
 function soloCable(p,w,h,cy,d,ini,pr){const N=w*h,al=new Float32Array(N),ok=new Uint8Array(N),pila=[],lejos=(ini+1)*pr;
  for(let k=0;k<N;k++){const o=k*4,y=(Math.floor(k/w)-cy)*d;if(y<(ini-.9)*pr||p[o+3]<120)continue;
@@ -158,7 +158,7 @@ const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const o=PUNTA[f]=
   o.arr=(cy-y0)/pr;o.alto=(y1-y0)/pr;o.l=l;sucio=true};i.src="img/conector/"+f+".webp";return null}
 /* se cargan al arrancar, sin esperar al primer dibujo */
 Object.keys(ENI).filter(f=>f[0]!=="f").forEach(punta);
-function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:693};
+function plugs(x,t,D){const FOT={placa:866,mixer:1035,mc4u:1300,amp0:940};
  for(const [cb,eq,n] of PLUG){const c=CO[cb];const [ex,ey,r0,f0]=ENCH[eq][n],f=f0.replace(/^f/,"m"),l=punta(f);if(!l)continue;
   const e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k,X=e.x+ex*k,Y=e.y+ey*k,[,,nr,ax]=ENI[f],o=PUNTA[f],w=nr*r,[d,ini,gr]=PUN(f),px=w*D*cam.k;
   let m=0;while(m<l.length-1&&l[m+1].width>=px)m++;
@@ -534,12 +534,12 @@ placa:{t:"Focusrite",pf:0,n:"Focusrite",f:"placa",c:"La interfaz de audio",e:["p
    if(k==="eng")return S.eng?["Matrix anda de nuevo: las voces van a la PC y vuelven.","bien"]:["Matrix está caído y se escucha igual, por el directo. Entonces los equipos andan bien.","bien"];
    return [["Directo apagado: las voces van a la PC y vuelven por Matrix.",""],["Directo en mono: lo que entra va derecho a los auriculares, a los dos oídos."+(S.eng?" Como Matrix también lo manda, se escucha doble.":""),S.eng?"":"bien"],["Directo en estéreo: los locutores van al oído izquierdo y el sonidista, al derecho."+(S.eng?" Con Matrix caído se nota más.":""),""]][S.dm]};
   dice(r,()=>ult&&g0===po()?cuentaT(ult):S.inst[0]||S.inst[1]?cuentaT(["inst",S.inst[0]?0:1]):roto()?["La entrada 1 está pasada: el aro rojo avisa que la voz se rompe.","mal"]:S.g1<.15?["La entrada 1 está cerrada: no entra ningún locutor.","mal"]:S.g2<.15?["La entrada 2 está cerrada: no entra el sonidista.","mal"]:S.mon<.1?["La perilla grande está en cero: los locutores quedan mudos.","mal"]:["Aros en verde: el sonido entra bien.","bien"])}},
-amps:{t:"Auriculares y amplificador",pf:0,n:"Amplificador y auriculares",f:"amp5",c:"Reparte el sonido a los cinco locutores",e:["amp0","a0","a1","a2","a3","a4","placa"],s:["amp0"],co:["ida","o0","o1","o2","o3","o4"],o:0,
- h:`<p>El sonido sale de la Focusrite por un solo cable. El amplificador lo reparte, y cada perilla es el volumen de un locutor.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("amp5-xl")}" alt="Amplificador de auriculares"></div><div class="quien" style="padding:0 12.2%">${Lo.map((_,i)=>`<span>Loc. ${i+1}</span>`).join("")}</div></div><p class="nota">Imagen de referencia: el de la sala puede verse distinto y tener más salidas.</p><div class="dice"></div>`+barras(Lo.map(x=>[x])),
- i(r){[137,242,347,451,556].forEach((x,i)=>perilla($(".foto",r),"amp-p",x/6.93,139/2.42,9.33,"Volumen del locutor "+(i+1),()=>S.amp[i],v=>S.amp[i]=v,8));
-  mueve(r,Lo.map((_,i)=>["",()=>suma(mezcla(i),OI.amp0)]));let cu=0;ALEL=n=>{cu=(/(\d)$/.exec(n)?.[1]||1)-1;if(modo!=="fal"){OIDO=cu;ajusta();HAY.get("oy")?.()}};
-  salida(r,()=>{const a=S.amp[cu],s=suma(mezcla(cu),OI.amp0);S.amp[cu]=.6;const e=suma(mezcla(cu),OI.amp0);S.amp[cu]=a;return {e,s,q:deQuien(mezcla(cu),OI.amp0)}});
-  dice(r,()=>{const n=S.amp.findIndex(v=>v<.08),b=S.amp.findIndex(v=>v<.25);return n<0&&b>=0?[`El locutor ${b+1} se escucha muy bajito en los auriculares.`,"mal"]:n>=0?[`El locutor ${n+1} no escucha nada, y los demás siguen igual.`,"mal"]:["Cada uno se escucha a sí mismo y a los demás.","bien"]})}},
+amps:{t:"Auriculares y amplificador",pf:0,n:"Amplificador y auriculares",f:"amp8",c:"Reparte el sonido a los cinco locutores",e:["amp0","a0","a1","a2","a3","a4","placa"],s:["amp0"],co:["ida","o0","o1","o2","o3","o4"],o:0,
+ h:`<p>El sonido sale de la Focusrite por un solo cable. El amplificador lo reparte, y cada perilla es el volumen de un locutor.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("amp8-b")}" alt="Amplificador de auriculares"></div><div class="quien" style="padding:0 5% 0 9.8%">${Lo.map((_,i)=>`<span>Loc. ${i+1}</span>`).join("")}<span>Libre</span><span>Libre</span><span>Libre</span></div></div><p class="nota">Tiene ocho salidas. Acá se usan cinco, una por locutor.</p><div class="dice"></div>`+barras(Lo.map(x=>[x])),
+ i(r){let libre=0;for(let i=0;i<8;i++)perilla($(".foto",r),"amp8-p",(283.1+i*200.4)/18.8,472/6,96/18.8,i<5?"Volumen del locutor "+(i+1):"Volumen de la salida libre "+(i+1),()=>S.amp[i],v=>{S.amp[i]=v;libre=i<5?0:i+1},0);
+  mueve(r,Lo.map((_,i)=>["",()=>suma(mezcla(i),OI.amp0)]));let cu=0;ALEL=n=>{const k=(/(\d)$/.exec(n)?.[1]||1)-1;libre=k<5?0:k+1;HAY.get($(".dice",r))?.();if(k>4)return;cu=k;if(modo!=="fal"){OIDO=cu;ajusta();HAY.get("oy")?.()}};
+  salida(r,()=>{/* una salida libre suena igual que la del locutor 1, con su propia perilla */if(libre){const con=v=>{const b=S.amp[0];S.amp[0]=v;const n=suma(mezcla(0),OI.amp0);S.amp[0]=b;return n};return {e:con(.6),s:con(S.amp[libre-1]),q:deQuien(mezcla(0),OI.amp0)}}const a=S.amp[cu],s=suma(mezcla(cu),OI.amp0);S.amp[cu]=.6;const e=suma(mezcla(cu),OI.amp0);S.amp[cu]=a;return {e,s,q:deQuien(mezcla(cu),OI.amp0)}});
+  dice(r,()=>{if(libre)return[`La salida ${libre} está libre: no tiene auriculares enchufados. Moverla no le cambia nada a nadie.`,""];const L=S.amp.slice(0,5),n=L.findIndex(v=>v<.08),b=L.findIndex(v=>v<.25);return n<0&&b>=0?[`El locutor ${b+1} se escucha muy bajito en los auriculares.`,"mal"]:n>=0?[`El locutor ${n+1} no escucha nada, y los demás siguen igual.`,"mal"]:["Cada uno se escucha a sí mismo y a los demás.","bien"]})}},
 prod:{t:"Mixer del sonidista",pf:0,n:"Micrófono y mixer del sonidista",f:"hugel-m",c:"Para cuando el sonidista habla al aire",e:["mc4u","mprod","placa"],s:["mc4u","mprod"],co:["n1","n2"],o:"aire",
  h:`<p>El sonidista tiene su mixer aparte. Así ajusta su volumen sin tocar el de los locutores, y entra por la segunda entrada de la Focusrite. Su micrófono va en el canal 1 y la palanca roja es la general. Las perillas también andan: girá una y escuchá qué cambia.</p><div class="mesa nuevo ancha hu"><div class="foto"><img src="${IM("hugel")}" alt="Mixer Hügel MQ04 de cuatro canales"></div></div><p class="nota desl">Deslizá la foto hacia el costado para ver todo el mixer.</p><div class="dice"></div><div class="salidas" role="group" aria-label="Qué escuchar"><span>Salida</span>${[["umain","MAIN"],["ufon","PHONES"],["uaux","AUX"],["aire","El vivo, con la mesa"]].map(([k,t])=>`<button class="bot g" data-o="${k}">${t}</button>`).join("")}</div><div class="salidas">${[1,2].map(i=>`<button class="bot g" data-m="${i}"></button>`).join("")}</div>`+barras([["Sonidista"],["Canal 2"],["Canal 3/4"],['<em class="sal"></em>'],["Locutores, al vivo"]])+`<p class="nota">La música en el 2 y en el 3/4 es solo para probar. De los 16 efectos que trae, acá suena un eco.</p>`,
  i(r){const f=$(".foto",r),A=OI.placa,mu=()=>VIVO.mus,en=i=>(i?S.us[i]*mu():A.p)*gan(S.u.gain[i]);
@@ -671,7 +671,7 @@ function fluye(caja,im,c,r,f,entra){
    x.putImageData(I,0,0)})}
 const extra=q=>(q.u?`<h4>Cuándo usarlo</h4><p>${q.u}</p>`:"")+(q.s?`<h4>En la sala</h4><p>${q.s}</p>`:"")+(q.c?`<h4 class="oj">Cuidado</h4><p>${q.c}</p>`:"");
 /* la foto en grande se pide recién al abrir el equipo: el mapa carga las livianas */
-const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp5:"amp5-xl","hugel-m":"hugel-m-xl"};
+const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp8:"amp8-xl","hugel-m":"hugel-m-xl"};
 function enfoca(id,de){
  const e=EQ.find(q=>q.id===id),a=AY[AYID[id]],n=+id[1]+1,g=/^m\d/.test(id)?GUI.mic(n):/^a\d/.test(id)?GUI.auri(n):GUI[id],img=$("img",obj);
  limpia();const [W,H]=a?[a.W,a.H]:TAM[e.f];
@@ -689,7 +689,7 @@ const ubica=(k,x,y)=>{fo.v=[k,x,y];obj.style.transform=`translate(${x}px,${y}px)
 function encaja(ms=560){const la=acostado(),ta=!tar.hidden,t=$("header",foco).offsetHeight,w=innerWidth-(ta&&la?tar.offsetWidth+10:0),h=innerHeight-t-(ta?la?8:tar.offsetHeight+18:$("#fb").offsetHeight+16),{W,H,zona:z}=fo;
  const k0=Math.min(w*.94/W,h*.9/H,1.5);let k=k0,cx=W/2,cy=H/2;
  /* con el celular acostado se achica un poco para que entren los cables, que es por donde se ve pasar el sonido */
- const cb=!z&&la&&{mixer:-95,mc4u:-110,amp0:-165,placa:85}[fo.id];if(cb){const u=Math.abs(cb);k=Math.min(k0,h/(H*1.02+u));cy=H/2+Math.sign(cb)*Math.max(0,u-(h/k-H)/2)}
+ const cb=!z&&(la||fo.id==="amp0")&&{mixer:-95,mc4u:-110,amp0:-170,placa:85}[fo.id];if(cb){const u=Math.abs(cb);k=Math.min(k0,h/(H*1.02+u));cy=H/2+Math.sign(cb)*Math.max(0,u-(h/k-H)/2)}
  if(z){const x=Math.min(...z.map(p=>p[0]-p[2]/2)),X=Math.max(...z.map(p=>p[0]+p[2]/2)),y=Math.min(...z.map(p=>p[1]-p[3]/2)),Y=Math.max(...z.map(p=>p[1]+p[3]/2)),m=Math.max(W,H)*.1;k=Math.max(k0,Math.min(w/(X-x+2*m),h/(Y-y+2*m),Math.max(2.1,k0*1.3)));
   /* sin dejar bordes vacíos de más */
   const eje=(c,T,v)=>T*k<=v?T/2:lim(c,v/2/k-T*.04,T*1.04-v/2/k);cx=eje((x+X)/2,W,w);cy=eje((y+Y)/2,H,h)}

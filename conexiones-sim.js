@@ -5,7 +5,7 @@ const nuevoEstado=()=>({
  fad:[CERO,CERO,CERO,CERO,CERO],main:CERO,dist:[.5,.5,.5,.5,.5],
  g1:.5,g2:.5,mon:.6,fono:.6,jack:0, /* mon: la perilla grande, lo que sale por atrás · fono: la chica, solo los auriculares enchufados adelante (jack) */
  dm:0,inst:[0,0],air:[0,0],v48:0, /* botones de la Focusrite. dm: 0 apagado, 1 mono, 2 estéreo · inst y air, uno por entrada · 48V solo prende la luz: los mixers no lo usan */
- amp:[.6,.6,.6,.6,.6],
+ amp:[.6,.6,.6,.6,.6,0,0,0], /* las tres últimas salidas están libres */
  mc:CERO,mm:CERO,nc:1,charla:0,
  /* las perillas del mixer de los locutores: una por canal (el último es el 6/7) y las generales */
  k:{gain:Array(6).fill(.5),pan:Array(6).fill(.5),hi:Array(6).fill(.5),mid:Array(6).fill(.5),lo:Array(6).fill(.5),aux:Array(6).fill(0),eff:Array(6).fill(0)},

@@ -67,10 +67,10 @@ prod:{W:1300,H:1347,f:"hugel-m",t:"Mixer del sonidista (Hügel MQ04)",l:[
  {g:"Efectos y extras",n:"FX: PARAMETER y LEVEL",p:[[838,1062,126,106],[838,1175,126,112]],m:["cuánto dura","volumen"],q:"PARAMETER cambia cómo es el efecto y LEVEL, cuánto se escucha.",u:"Con LEVEL en cero, no hay efecto en ningún canal."},
  {g:"Efectos y extras",n:"Reproductor: USB, pantalla y botones",p:[[905,738,240,280]],q:"Reproduce música desde un pendrive o por Bluetooth. También puede conectarse a una PC.",u:"Si hay que pasar música sin la computadora."}]},
 /* la foto es de referencia: el de la sala puede verse distinto */
-amps:{W:693,H:242,f:"amp5",t:"Amplificador de auriculares",l:[
- {g:"Atrás",n:"INPUT",p:[[604,24,84,48]],q:"La entrada. Lo que llega acá se reparte a todas las salidas.",u:"Si todos los auriculares están mudos, empezá por este cable.",s:"Acá entra el cable rojo que viene de la Focusrite."},
- {g:"Atrás",n:"Salidas de auriculares",p:[158,242,325,408,492].map(x=>[x,34,66,66]),m:["1","2","3","4","5"],q:"Todas tienen el mismo sonido, una para cada auricular.",u:"Si uno solo no escucha, probá sus auriculares en otra salida: así sabés si falla el auricular o el amplificador."},
- {g:"Atrás",n:"12 V",p:[[90,24,64,48]],q:"El cable de corriente.",u:"Si la luz ON está apagada, revisá este cable."},
- {g:"Adelante",n:"LEVEL 1 a 5",p:[137,242,347,451,556].map(x=>[x,150,98,128]),m:["locutor 1","locutor 2","locutor 3","locutor 4","locutor 5"],q:"El volumen de cada auricular por separado.",u:"Cuando un locutor pide más o menos volumen: se le cambia solo a esa persona.",c:"Empezá siempre desde abajo, porque puede salir muy fuerte."},
- {g:"Adelante",n:"ON",p:[[75,165,44,94]],q:"La luz de encendido.",u:"Si está apagada, no le llega corriente."}]}
+amps:{W:940,H:300,f:"amp8",t:"Amplificador de auriculares",l:[
+ {g:"Arriba",n:"INPUT",p:[[855.3,13,66,42]],q:"La entrada. Lo que llega acá se reparte a todas las salidas.",u:"Si todos los auriculares están mudos, empezá por este cable.",s:"Acá entra el cable rojo que viene de la Focusrite."},
+ {g:"Arriba",n:"Salidas de auriculares",p:[135.5,225.3,314,403.3,494.3,584,674,763.8].map(x=>[x,14,62,42]),m:["1","2","3","4","5","6, libre","7, libre","8, libre"],q:"Todas tienen el mismo sonido, una para cada auricular. Son ocho y acá se usan cinco.",u:"Si uno solo no escucha, probá sus auriculares en otra salida: así sabés si falla el auricular o el amplificador."},
+ {g:"Arriba",n:"12 V",p:[[78,17,56,30]],q:"El cable de corriente.",u:"Si la luz ON está apagada, revisá este cable."},
+ {g:"Adelante",n:"LEVEL 1 a 8",p:[141.5,241.7,341.9,442.1,542.3,642.5,742.7,842.9].map(x=>[x,234,92,108]),m:["locutor 1","locutor 2","locutor 3","locutor 4","locutor 5","libre","libre","libre"],q:"El volumen de cada auricular por separado. El número es el de su salida.",u:"Cuando un locutor pide más o menos volumen: se le cambia solo a esa persona.",c:"Empezá siempre desde abajo, porque puede salir muy fuerte."},
+ {g:"Adelante",n:"ON",p:[[62,252,40,66]],q:"La luz de encendido.",u:"Si está apagada, no le llega corriente."}]}
 };
