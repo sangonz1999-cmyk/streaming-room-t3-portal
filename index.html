@@ -470,9 +470,9 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 <footer><a href="#creditos">Créditos de las fotos</a> · <button id="mov" onclick="mov(1)"></button></footer>
 
 <script src="guias-index.js?v=20261224f"></script>
-<script src="buscador-datos.js?v=20261224f"></script>
+<script src="buscador-datos.js?v=20261224g"></script>
 <script src="obs-recorridos.js?v=20261224a"></script>
-<script src="buscador.js?v=20261224f"></script>
+<script src="buscador.js?v=20261224g"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : `img/${n}.png`;
@@ -549,7 +549,7 @@ const PROGS = {
  drive:{n:"Google Drive",ico:"drive",cat:"Producción",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están los fondos, logos, íconos, sonidos y videos de todos los programas.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
  matrix:{n:"VB-Audio Matrix",ico:"matrix",cat:"Audio",roles:["productor","sonidista"],que:"Reparte el audio entre micrófonos, auriculares, OBS y la tele.",guias:["matrix","audio-faq","audio-conex"],kw:"audio conexiones no se escucha vban"},
  sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",cat:"Audio",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: mejora el micrófono y separa cada fuente de sonido.",guias:["sonar","audio-faq","audio-conex"],kw:"audio volumen micrófono mezcla no se escucha"},
- consolaobs:{n:"ConsolaOBS v1",ico:"consolaobs",cat:"Audio",roles:["sonidista"],que:"Herramienta propia del equipo. Guía en preparación.",guias:[],kw:"consola"},
+ consolaobs:{n:"ConsolaOBS v1",ico:"consolaobs",cat:"Audio",roles:["sonidista"],que:"Herramienta propia del equipo. Maneja el sonido de OBS: volúmenes, efectos y música.",guias:[],kw:"consola"},
  ssn:{n:"Social Stream Ninja",ico:"ssn",cat:"Chat y herramientas propias",roles:["productor"],que:"Junta el chat de todas las plataformas en un solo lugar para mostrarlo en pantalla.",guias:["ssn"],kw:"chat en pantalla mensajes no aparece el chat"},
  chatlimpio:{n:"Chat Limpio",ico:"chatlimpio",cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia del equipo que muestra el chat del directo de forma prolija, en la tele de la sala y en OBS.",guias:["chat"],kw:"chat herramienta propia"},
  titulos:{n:"Títulos en Vivo",ico:19,cat:"Chat y herramientas propias",roles:["productor"],que:"Herramienta propia para cambiar el título que se ve en pantalla durante el directo.",guias:["titulos"],kw:"titulo actualizar texto en pantalla"},
@@ -666,7 +666,7 @@ function buscar(v){
  /* en compu, si lo que mejor contesta es algo que se hace en OBS, se muestra ahí mismo */
  const p=r[0];if(p&&p.f.c==="obs"&&p.s>=.85&&ANCHO()){HZ.shift();clearTimeout(obsT);hallados=[{id:p.f.id,t:p.f.t,r:p.f.x}];tarjeta(p.f.id);if(p.f.id!==obsAhora)obsT=setTimeout(()=>verOBS(p.f.id),900)}else paraOBS();
  const cam=arr.length?`<p class="av">Resultados para <b>${esc(arr.reduce((t,[a,b])=>t.split(" ").map(w=>bNorm(w)===a?b:w).join(" "),q))}</b></p>`:"";
- if(!r.length){out.innerHTML=`<p class="av">No encontré nada sobre <b>${esc(q)}</b>. Probá con otras palabras, o entrá por acá:</p>`+(HZ=BIX.F.filter(f=>["#biblioteca","conexiones.html","obs.html","matrix.html"].includes(f.h)).map(f=>({f}))).map((x,i)=>fila(x,i,[])).join("");return}
+ if(!r.length){out.innerHTML=`<p class="av">No encontré nada sobre <b>${esc(q)}</b>. Probá con otras palabras, o entrá por acá:</p>`+(HZ=BIX.F.filter(f=>["#biblioteca","conexiones.html","obs.html","matrix.html","consola.html"].includes(f.h)).map(f=>({f}))).map((x,i)=>fila(x,i,[])).join("");return}
  out.innerHTML=cam+(top<.5?'<p class="av">No hay nada exacto sobre eso. Esto es lo más parecido:</p>':"")+HZ.slice(0,verMas?40:8).map((x,i)=>fila(x,i,W)).join("")+(HZ.length>8&&!verMas?'<button class="mas-r" onclick="verMas=true;buscar($(\'#q\').value)">Ver más resultados</button>':"")}
 /* abrir un resultado: se guarda la búsqueda para encontrarla igual al volver */
 let destino=null;
@@ -745,7 +745,7 @@ function vInteractivos(){
  mat=`<div class="gri">${["Locutores","Música","OBS","Efectos","Avisos"].map(n=>`<b>${n}</b>`+[1,2,3,4,5,6].map(i=>`<i class="x${i}"></i>`).join("")).join("")}</div>`,
  lap=`<div class="nb"><img src="img/equipos/lap.webp" alt=""><svg viewBox="0 0 760 571">${[["132",-.0202,9.6044],["222",-.012,8.2241],["312",-.0038,6.8438]].map(([x,k,e])=>`<g class="vu" transform="matrix(.9838 0 ${k} .997 ${e} -1.0403)"><rect x="${x-2}" y="82" width="24" height="172" fill="#1f2735"/>${[...Array(12)].map((_,i)=>`<rect x="${x}" y="${(241.67-i*14.333).toFixed(1)}" width="20" height="10.3" fill="${i>9?"#ff4d43":i>7?"#ffc531":"#37d158"}" opacity=".2"/>`).join("")}</g>`).join("")}${EFS.map((_,i)=>`<rect class="pad" x="${393+i%4*64.3}" y="${i<4?70:177}" width="56" height="60" rx="13"/>`).join("")}</svg></div>`;
  return `<div class="view"><div class="wrap" style="padding-top:36px"><div class="rv"><h1 class="t">Tocá y <span class="grad">probá</span></h1><p class="lead" style="color:#fff">Los programas de la sala, para practicar sin miedo a romper nada.</p></div>
- <div class="jgs">${E("conexiones.html","#3f6bff","Guía de conexiones","Seguí el sonido desde el micrófono hasta el vivo.",mapa,1)}${E("obs.html","#2f8cff","OBS Studio","Tocá cada botón y mirá qué hace.",obs)}${E("matrix.html","#e0982a","Matrix","Elegí qué escucha cada uno.",mat)}${E("conexiones.html#lap/probar","#7a4dff","Consola del sonidista","Tirá efectos y manejá la música.",lap,1)}</div></div></div>`}
+ <div class="jgs">${E("conexiones.html","#3f6bff","Guía de conexiones","Seguí el sonido desde el micrófono hasta el vivo.",mapa,1)}${E("obs.html","#2f8cff","OBS Studio","Tocá cada botón y mirá qué hace.",obs)}${E("matrix.html","#e0982a","Matrix","Elegí qué escucha cada uno.",mat)}${E("consola.html","#7a4dff","ConsolaOBS","Tirá efectos y manejá la música y los volúmenes.",lap)}</div></div></div>`}
 /* lo que cambia de a saltos (medidores, cruces de Matrix, efectos) va con un solo reloj, y solo mientras se ve */
 let jueT,jueIO;
 function juega(){clearInterval(jueT);if(jueIO)jueIO.disconnect();const J=[...document.querySelectorAll("#app .jue")];if(!J.length)return;
@@ -842,10 +842,10 @@ function vPrograma(id,ctx){
   <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
   <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
   ${PVID[id]?`<div style="max-width:780px">${vid(PVID[id])}</div>`:""}
-  ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}
+  ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}${id==="consolaobs"?`<p class="rv"><a class="btn" href="consola.html">Abrir ConsolaOBS interactiva →</a></p>`:""}
   ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
-  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa. Está en preparación."}</p>`}</div>
+  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa."}</p>`}</div>
  </div></div>`;
 }
 

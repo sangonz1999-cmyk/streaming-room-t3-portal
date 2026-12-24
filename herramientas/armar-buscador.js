@@ -27,11 +27,14 @@ for(const k in EQ)for(const q of AY[k].l){const y=(GUI[EQ[k]]||[]).filter(z=>z.b
 /* ---- Matrix: los recorridos de matrix.html ---- */
 const m=[...lee("matrix.html").matchAll(/\{id:"([\w-]+)",[^\n]*?t:"([^"]+)"[^\n]*\n\s*k:"([^"]*)",\s*r:"([^"]*)"/g)].map(x=>x.slice(1,5));
 
+/* ---- ConsolaOBS: los tutoriales y las preguntas de consola-recorridos.js ---- */
+const q=[...lee("consola-recorridos.js").matchAll(/^ \{id:"([\w-]+)",gr:"[^"]*",t:"([^"]+)",k:"([^"]*)",r:"([^"]*)"/gm)].map(x=>x.slice(1,5));
+
 /* ---- OBS: cada opción suelta ---- */
 const o=JSON.parse(lee("herramientas/obs-opciones.json")).map(x=>[x.id.slice(2),x.t,x.r,x.p,x.l]);
 
-const sal="/* Lo arma herramientas/armar-buscador.js: no se edita a mano */\nwindow.BUS="+JSON.stringify({g,p,m,o})+";\n";
+const sal="/* Lo arma herramientas/armar-buscador.js: no se edita a mano */\nwindow.BUS="+JSON.stringify({g,p,m,q,o})+";\n";
 fs.writeFileSync(path.join(P,"buscador-datos.js"),sal);
 /* el índice de guías queda con títulos y secciones: el texto ya está en buscador-datos.js */
 global.window={};eval(lee("guias-index.js"));for(const k in window.GI)delete window.GI[k].x;fs.writeFileSync(path.join(P,"guias-index.js"),"window.GI="+JSON.stringify(window.GI)+";\n");
-console.log(`guías ${g.length} · partes ${p.length} · Matrix ${m.length} · OBS ${o.length} · ${(sal.length/1024|0)} KB`);
+console.log(`guías ${g.length} · partes ${p.length} · Matrix ${m.length} · ConsolaOBS ${q.length} · OBS ${o.length} · ${(sal.length/1024|0)} KB`);
