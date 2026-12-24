@@ -438,12 +438,13 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 @media(max-width:1000px){header .tabs{gap:22px}}
 @media(min-width:821px),(orientation:landscape){.cam{width:min(1280px,100% - 2*clamp(20px,6.2vw,120px));margin:0 auto}.cam h2.t{padding:0 0 18px;font-size:clamp(28px,3.4vw,52px)}.dos{--m:26px;height:clamp(230px,20vw,320px);gap:12px}.dos a{border-radius:20px}.dos div,.dos a+a div{padding:0 26px 22px}.dos h3{font-size:clamp(21px,1.9vw,29px)}}
 @media(max-width:820px) and (orientation:portrait){header .bar{padding:12px 16px;gap:14px}header .tabsw{margin:0;flex:1}header .tabs{gap:20px}.dos{--alto:min(100vw,620px);--s:calc(var(--alto)*.57735);display:block;position:relative;overflow:hidden;height:var(--alto)}.dos a,.dos a:hover,.dos a:focus-visible{position:absolute;top:0;bottom:0;left:0;width:calc(66.667vw + var(--s)/2);transition:none;align-items:flex-start}.dos a+a,.dos a+a:hover,.dos a+a:focus-visible{left:33.333vw;justify-content:flex-end;align-items:flex-end;box-shadow:-6px 0 0 #08071c;transform:translateX(16.667vw) skewX(-30deg);will-change:transform}.dos picture,.dos a>i{position:absolute;inset:0}.dos a+a picture,.dos a+a>i{left:calc(var(--s)/-2);right:calc(var(--s)/-2);transform:skewX(30deg)}.dos img,.dos a:hover img,.dos a:focus-visible img{filter:none;transform:none;transition:none}.dos a::before,.dos a::after{display:none}.dos a>i{display:block;background:url(img/web/ini-proyecto-tinte.webp?v=2) 50%/cover;will-change:opacity}.dos a+a>i{background-image:url(img/web/ini-equipo-tinte.webp)}.dos div,.dos a+a div{position:relative;padding:18px 16px 20px;width:auto;will-change:transform}.dos a+a div{padding-right:calc(var(--s)/2 + 16px);text-align:right;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;transform:skewX(30deg) translateX(-16.667vw)}.dos h3{width:6em;font-size:clamp(16px,5vw,32px);line-height:1.1}.dos p{width:calc(65vw - 30px);margin:.45em 0 0;opacity:0;font-size:clamp(14px,3.9vw,19px);line-height:1.4}.dos span{display:inline-block;margin-top:9px}}
-/* en el celular las fotos quedan quietas un rato mientras se sigue bajando: da tiempo a leer una, ver el cambio y leer la otra */
+/* en el celular, al llegar a las fotos, la página entera se demora un tramo corto (con lo de arriba y lo de abajo a la vista)
+   mientras una foto le deja el lugar a la otra. --fijo lo calcula dosMeta */
+@media(max-width:820px) and (orientation:portrait){html:not(.quieto) .view:has(>.pausa)::after{content:"";display:block;height:36svh}.pausa{position:sticky;top:calc(-1*var(--fijo,99999px))}}
 @media(max-width:380px){.cam h2.t{font-size:7.9vw}}
-@media(max-width:820px) and (orientation:portrait){html:not(.quieto) .cam::after{content:"";display:block;height:75svh}.fija{position:sticky;top:max(62px,50svh - 21px - min(50vw,310px))}}
 @media(max-height:600px) and (orientation:landscape){header .bar{padding-top:9px;padding-bottom:9px}.dos{height:210px}}
 /* compu: los dos carteles van de borde a borde de la pantalla, con el corte del medio inclinado. Con el mouse encima, el corte se corre */
-@media(min-width:821px) and (hover:hover){.cam{width:auto}.fija>div:first-child{width:min(1280px,100% - 2*clamp(20px,6.2vw,120px));margin:0 auto}
+@media(min-width:821px) and (hover:hover){.cam{width:auto}.cam>div:first-child{width:min(1280px,100% - 2*clamp(20px,6.2vw,120px));margin:0 auto}
 .dos{--alto:clamp(250px,min(26vw,52vh),490px);--s:calc(var(--alto)*.577);--v:6cqw;--x:var(--v);container-type:inline-size;display:block;position:relative;overflow:hidden;height:var(--alto)}
 .dos a,.dos a:hover{position:absolute;top:0;bottom:0;left:0;width:calc(50cqw + var(--s)/2 + var(--v));border-radius:0}
 .dos a+a,.dos a+a:hover{left:auto;right:0}.dos a:first-child{transition:none}.dos a+a{background:#08071c;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%);transform:translateX(var(--x));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -847,13 +848,16 @@ const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");let dosR=0
 const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* cuánto lugar ocupa el texto que se esconde */
 function dosMide(){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});dosV=dosMeta();dosPinta();dosPide()}
-/* según cuánto se bajó. Arriba de todo quedan iguales; mientras llegan a su lugar crece la primera. Ahí las fotos se quedan quietas
-   y el resto del recorrido se reparte: un tramo para leer la primera, otro para que cruce el corte y otro para leer la segunda.
-   l: cuánto hay que bajar para que lleguen · e: cuánto se baja con las fotos quietas (sin animaciones no se quedan quietas) */
-function dosMeta(){const D=$(".dos");if(!D)return .5;const F=D.parentNode,S=F.parentNode,e=S.clientHeight-F.offsetHeight-10;
+/* según cuánto se bajó. Arriba de todo quedan iguales y enseguida crece la primera; al acercarse al punto donde la página se demora,
+   empieza a cruzar el corte, y termina antes de que la página siga, para poder leer la segunda.
+   l: cuánto hay que bajar para llegar a ese punto (el título queda abajo del menú y se ve el comienzo de lo que sigue) · e: cuánto dura */
+function dosMeta(){const D=$(".dos");if(!D)return .5;const F=D.closest(".pausa"),e=F.parentNode.clientHeight-F.offsetHeight,H=document.documentElement.clientHeight;
  if(e<60){const c=D.getBoundingClientRect(),y=scrollY/Math.max(180,c.top+scrollY+c.height/2-innerHeight/2);return .5-.5*suave(.04,.38,y)+suave(.64,1.04,y)}
- const l=S.getBoundingClientRect().top+scrollY+10-parseFloat(getComputedStyle(F).top);
- return .5-.5*suave(.05,1,scrollY/Math.max(140,l))+suave(.3,.8,(scrollY-l)/e)}
+ const f=F.getBoundingClientRect().top,d=D.getBoundingClientRect().top-f,T=D.parentNode.firstElementChild.offsetHeight,l=Math.round(d-Math.max(66+T,H*.7-D.offsetHeight)),s=F.style;
+ if(s.getPropertyValue("--fijo")!==l+"px")s.setProperty("--fijo",l+"px");
+ /* lo que se ve abajo durante la demora ya tiene que estar puesto */
+ if(scrollY>l-90)F.querySelectorAll(".eqc:not(.vis),.eqc+.eqg:not(.vis)").forEach(x=>x.classList.add("vis"));
+ return .5-.5*suave(0,.5,scrollY/l)+suave(.02,.86,(scrollY-l)/e)}
 function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
  b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
  /* la segunda empuja la foto de la primera (y su tinte) a la par del corte */
@@ -866,17 +870,17 @@ function dosMueve(t){dosR=0;if(!$(".dos"))return;const m=dosMeta(),d=m-dosV,dt=M
  if(!d)return;dosV=Math.abs(d)<.002||document.documentElement.classList.contains("quieto")?m:dosV+d*(1-Math.exp(-dt/200));dosPinta();dosPide()}
 const dosPide=()=>{dosR=dosR||requestAnimationFrame(dosMueve)};addEventListener("scroll",dosPide,{passive:true});addEventListener("resize",dosMide);
 function vInicio(){
- return `<div class="view">
+ return `<div class="view"><div class="pausa">
  <section class="hero2"><div class="glow"></div>
    <i class="hpiso"></i><img class="hlogo" src="img/logo2.webp" alt="Streaming Room T3">
    <h1 class="t hmain"><span class="grad">Streaming</span><br><span class="grad">Room</span> T3</h1>
    <p class="hdes">Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p>
    <div class="rot" id="rot"><span class="on">Somos parte de algo más grande.</span><span>Un equipo de estudiantes.</span><span>Creamos, producimos y transmitimos.</span></div>
  </section>
- <section class="cam"><div class="fija"><div class="rv"><h2 class="t">¿Qué estás <span class="grad">buscando</span>?</h2></div>
-  <div class="dos rv"><a href="#proyecto"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/web/ini-proyecto.webp?v=2"><img src="img/web/ph-podcast.webp" alt=""></picture><i></i><div><h3>Quiero conocer el proyecto</h3><p>Descubrí cómo funciona y conocé los puestos disponibles.</p><span>Empezar</span></div></a><a href="#formacion"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/web/ini-equipo.webp"><img src="img/web/ph-manos.webp" alt=""></picture><i></i><div><h3>Ya soy parte del equipo</h3><p>Aprendé a desempeñar tu puesto y consultá las guías.</p><span>Entrar</span></div></a></div></div></section>
+ <section class="cam"><div class="rv"><h2 class="t">¿Qué estás <span class="grad">buscando</span>?</h2></div>
+  <div class="dos rv"><a href="#proyecto"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/web/ini-proyecto.webp?v=2"><img src="img/web/ph-podcast.webp" alt=""></picture><i></i><div><h3>Quiero conocer el proyecto</h3><p>Descubrí cómo funciona y conocé los puestos disponibles.</p><span>Empezar</span></div></a><a href="#formacion"><picture><source media="(max-width:820px) and (orientation:portrait)" srcset="img/web/ini-equipo.webp"><img src="img/web/ph-manos.webp" alt=""></picture><i></i><div><h3>Ya soy parte del equipo</h3><p>Aprendé a desempeñar tu puesto y consultá las guías.</p><span>Entrar</span></div></a></div></section>
  ${vEqui()}
- ${vFan()}</div>`;
+ ${vFan()}</div></div>`;
 }
 let rotT;
 function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
