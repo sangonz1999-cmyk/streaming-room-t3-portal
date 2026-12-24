@@ -430,7 +430,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 .vob .pv{position:relative;aspect-ratio:16/8.6;border-radius:7px;overflow:hidden;background:#000}.vob .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:toma 9s linear infinite;animation-delay:var(--t)}
 @keyframes toma{0%{opacity:0}4%,33%{opacity:1}37%,100%{opacity:0}}
 .vob .me{grid-column:1/-1;display:grid;gap:5px;padding:2px 2px 4px}.vob .me i,.vol{display:block;height:7px;border-radius:4px;background:linear-gradient(90deg,#34c759 62%,#ffc531 80%,#ff4d43);clip-path:inset(0 calc(100% - var(--v,30%)) 0 0);transition:clip-path .13s linear}
-.gira{position:absolute;right:7%;bottom:8%;width:92px;height:92px;filter:drop-shadow(0 8px 18px #000a);animation:vuelta 14s linear infinite}
+.logir{position:absolute;right:7%;bottom:8%;width:92px;height:92px;filter:drop-shadow(0 8px 18px #000a);animation:vuelta 14s linear infinite}
 @keyframes vuelta{to{transform:rotate(360deg)}}
 /* matrix */
 .gri{display:grid;grid-template-columns:86px repeat(6,40px);gap:6px;transform:rotateX(38deg) rotateZ(-16deg);animation:flota 8s ease-in-out infinite alternate;font-size:13px;font-weight:700}
@@ -448,7 +448,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 @media(max-width:760px){.jgs{grid-template-columns:1fr;gap:16px;margin-top:20px}.esc{height:250px}.gr .esc{height:270px}
  .map3{width:640px;animation:sigue 5.200s ease-in-out infinite}@keyframes sigue{0%,20%,100%{transform:translate(135px,-20px) rotateX(22deg) rotateZ(-3deg)}52%,78%{transform:translate(-135px,34px) rotateX(18deg) rotateZ(3deg)}}
 .nb{margin-top:10px}.sale{font-size:34px!important}
- .pie{padding:14px 18px 18px}.pie h2{font-size:22px}.gira{width:72px;height:72px}}
+ .pie{padding:14px 18px 18px}.pie h2{font-size:22px}.logir{width:72px;height:72px}}
 @media(max-width:1000px){.gri{grid-template-columns:72px repeat(5,33px);font-size:12px;gap:5px}.gri i{height:31px}.gri .x6{display:none}}@media(max-width:370px){.gri{grid-template-columns:68px repeat(4,31px)}.gri .x5{display:none}}
 </style>
 </head>
@@ -741,7 +741,7 @@ function mapaVivo(){const T=5.2,R="#ff86cf",XS=[100,215,330,445,560],TV=["#ffd23
 function vInteractivos(){
  const E=(h,c,t,p,esc,gr)=>`<a class="jue rv ${gr?"gr abre":""}" style="--c:${c}" href="${h}"><div class="esc" aria-hidden="true">${esc}</div><div class="pie"><div><h2>${t}</h2><p>${p}</p></div><span class="go">Probar →</span></div></a>`,
  mapa=mapaVivo(),
- obs=`<div class="vob"><div class="bar">OBS Studio<span><i class="late"></i>En vivo</span></div><div class="cu"><div class="es"><i></i><b>Cámara</b><b>Dos cámaras</b><b>Pantalla</b></div><div class="pv">${["set-azul","ph-podcast","ph-edit"].map((f,i)=>`<img src="img/web/${f}.webp" alt="" style="--t:${i*3-9}s">`).join("")}</div><div class="me"><i></i><i></i></div></div></div><img class="gira" src="img/obs.png" alt="">`,
+ obs=`<div class="vob"><div class="bar">OBS Studio<span><i class="late"></i>En vivo</span></div><div class="cu"><div class="es"><i></i><b>Cámara</b><b>Dos cámaras</b><b>Pantalla</b></div><div class="pv">${["set-azul","ph-podcast","ph-edit"].map((f,i)=>`<img src="img/web/${f}.webp" alt="" style="--t:${i*3-9}s">`).join("")}</div><div class="me"><i></i><i></i></div></div></div><img class="logir" src="img/obs.png" alt="">`,
  mat=`<div class="gri">${["Locutores","Música","OBS","Efectos","Avisos"].map(n=>`<b>${n}</b>`+[1,2,3,4,5,6].map(i=>`<i class="x${i}"></i>`).join("")).join("")}</div>`,
  lap=`<div class="nb"><img src="img/equipos/lap.webp" alt=""><svg viewBox="0 0 760 571">${[["132",-.0202,9.6044],["222",-.012,8.2241],["312",-.0038,6.8438]].map(([x,k,e])=>`<g class="vu" transform="matrix(.9838 0 ${k} .997 ${e} -1.0403)"><rect x="${x-2}" y="82" width="24" height="172" fill="#1f2735"/>${[...Array(12)].map((_,i)=>`<rect x="${x}" y="${(241.67-i*14.333).toFixed(1)}" width="20" height="10.3" fill="${i>9?"#ff4d43":i>7?"#ffc531":"#37d158"}" opacity=".2"/>`).join("")}</g>`).join("")}${EFS.map((_,i)=>`<rect class="pad" x="${393+i%4*64.3}" y="${i<4?70:177}" width="56" height="60" rx="13"/>`).join("")}</svg></div>`;
  return `<div class="view"><div class="wrap" style="padding-top:36px"><div class="rv"><h1 class="t">Tocá y <span class="grad">probá</span></h1><p class="lead" style="color:#fff">Los programas de la sala, para practicar sin miedo a romper nada.</p></div>
