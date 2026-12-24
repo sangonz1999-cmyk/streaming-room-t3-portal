@@ -42,6 +42,9 @@ const FRASES={
  "03-1-1-14/s1":"que hago antes de empezar el programa;que revisar antes de salir al aire;lista antes de empezar;preparar el programa;checklist",
  "03-1-1-14/s2":"que hace el productor durante el programa;durante el vivo",
  "03-1-1-14/s3":"como terminar el programa;cortar la transmision;que hago al terminar",
+ "03-1-1-15/s1":"que es un script;que es un lua;archivos lua",
+ "03-1-1-15/s5":"agregar un script;agregar un lua;instalar un script",
+ "03-1-1-15/s7":"no aparece el panel;no veo consolaobs sync;panel en blanco;desaparecieron los scripts",
  "03-1-1-2/s2":"conectar youtube;clave de transmision;stream key;configurar la transmision",
  "03-1-1-2/s3":"donde quedan los videos grabados;donde se guarda la grabacion;bitrate;calidad del video",
  "03-1-1-3/s2":"que escenas hay;ya comenzamos;nos vemos",
@@ -93,6 +96,7 @@ const FRASES={
  "03-5-2/s4":"cambiar el titulo;cambiar el texto de la pantalla;zocalo;graph",
  "03-5-3/s1":"instalar consolaobs;descargar consolaobs;descargar la consola",
  "03-5-3/s3":"conectar la consola con obs;websocket;dice desconectado",
+ "03-5-3/s10/No se escuchan":"no se escuchan los efectos;no se escucha la musica;no suenan los efectos;los efectos no salen en el stream;ruta equivocada;carpeta obs",
  "03-5-3/s8":"sincronizar los sonidos;pasar los efectos a la otra pc",
  "03-6/s1":"videos para aprender;tutoriales;videos recomendados"
 };
