@@ -301,10 +301,9 @@ html.cel .eq::before,.lz .eq::before{display:block;pointer-events:auto;backgroun
 
 /* ---------- mantener apretado, en el celular ---------- */
 #apr{position:fixed;z-index:30;width:0;height:0;pointer-events:none}#apr svg{position:absolute;left:-62px;top:-62px;width:124px;height:124px;transform:rotate(-90deg);overflow:visible}#apr circle{fill:none;stroke:#0b1020b0;stroke-width:11}#apr .va{stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-#apr span,#pis2{background:#fff;color:#141a33;font-weight:600;font-size:15px;line-height:1.2;padding:9px 14px;border-radius:11px;white-space:nowrap;box-shadow:0 6px 20px #0009}#apr span{position:absolute;bottom:78px;transform:translateX(-50%)}#apr.ab span{bottom:auto;top:78px}
-#pis2{position:fixed;left:0;top:0;z-index:4;pointer-events:none;display:flex;align-items:center;gap:9px}#pis2 i,.gestos i{position:relative;flex:none;width:18px;height:18px;border-radius:50%;background:#4668e6}#pis2 i::after,.gestos .ma::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid #4668e6;animation:apri 1.5s ease-out infinite}@keyframes apri{from{clip-path:inset(0 0 100% 0)}65%,to{clip-path:inset(0)}}
+#apr span{background:#fff;color:#141a33;font-weight:600;font-size:15px;line-height:1.2;padding:9px 14px;border-radius:11px;white-space:nowrap;box-shadow:0 6px 20px #0009}#apr span{position:absolute;bottom:78px;transform:translateX(-50%)}#apr.ab span{bottom:auto;top:78px}
+.gestos i{position:relative;flex:none;width:18px;height:18px;border-radius:50%;background:#4668e6}.gestos .ma::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid #4668e6;animation:apri 1.5s ease-out infinite}@keyframes apri{from{clip-path:inset(0 0 100% 0)}65%,to{clip-path:inset(0)}}
 #riel .gestos{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 22px}.gestos span{display:flex;align-items:center;gap:9px}.gestos i{width:12px;height:12px;background:#fff}.gestos .ma{margin:0 3px}.gestos .ma::after{border-color:#fff}#riel .gestos[hidden]{display:none!important}
-#riel #emp.late{animation:sigue 1.3s ease-in-out infinite}
 
 @media(max-width:1020px){#son2 span{display:none}#asa #son2{min-width:46px;justify-content:center}}
 @media(max-height:500px) and (orientation:landscape){

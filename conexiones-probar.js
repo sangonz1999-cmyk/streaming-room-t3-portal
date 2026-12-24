@@ -117,16 +117,12 @@ function carriles(r,ult){
    else for(const j of [0,1,2].sort((a,b)=>o.s[b]-o.s[a]))ba(X,o.s[j]*o.z,col(o,j))}})})}
 
 /* ---------- en el celular: que se note que mantener apretado abre el equipo ---------- */
-const APR=document.createElement("div"),PIS=document.createElement("div");
+const APR=document.createElement("div");
 APR.id="apr";APR.hidden=true;APR.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="va" cx="60" cy="60" r="52" pathLength="1"/></svg><span>Seguí apretando</span>`;
-PIS.id="pis2";PIS.hidden=true;PIS.innerHTML=`<i></i>Mantenelo apretado para probarlo`;
-let aAn=null,pId=null,pT=0,sabe=false;try{sabe=!!localStorage.mapaApreto}catch(e){}
-function aprieta(x,y){APR.hidden=false;PIS.hidden=true;APR.style.left=x+"px";APR.style.top=y+"px";APR.classList.toggle("ab",y<130);const s=APR.lastChild;s.style.marginLeft="0";const w=s.offsetWidth/2+8;s.style.marginLeft=lim(0,w-x,innerWidth-w-x)+"px";
+let aAn=null;
+function aprieta(x,y){APR.hidden=false;APR.style.left=x+"px";APR.style.top=y+"px";APR.classList.toggle("ab",y<130);const s=APR.lastChild;s.style.marginLeft="0";const w=s.offsetWidth/2+8;s.style.marginLeft=lim(0,w-x,innerWidth-w-x)+"px";
  APR.animate([{opacity:0},{opacity:1}],{duration:90,delay:90,fill:"both"});aAn=$(".va",APR).animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:390,delay:90,fill:"both"})}
 function noAprieta(){if(APR.hidden)return;aAn?.cancel();APR.hidden=true}
-function aprendio(){sabe=true;pista2(null);try{localStorage.mapaApreto=1}catch(e){}}
-function pista2(id){clearTimeout(pT);pId=sabe?null:id;PIS.hidden=!pId;if(pId){sigueP();pT=setTimeout(()=>pista2(null),4200)}}
-function sigueP(){if(!pId)return;if(menu!=="no")return pista2(null);const r=EL[pId].getBoundingClientRect(),w=PIS.offsetWidth/2+8;PIS.style.transform=`translate(${lim(r.left+r.width/2,w,innerWidth-w)-w+8}px,${lim(r.top-46,62,innerHeight-160)}px)`}
 
 /* ---------- qué es cada cosa: dejar apretada una parte la explica, y "Qué es cada cosa" marca todas con un cuadradito ---------- */
 const EXPL=document.createElement("div"),MARCO=document.createElement("div");
