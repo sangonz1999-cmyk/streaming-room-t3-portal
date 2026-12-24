@@ -458,12 +458,12 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 @media(max-width:1000px){.eqg{grid-template-columns:repeat(2,1fr)}.eqg div{height:clamp(190px,34vw,300px)}.eqg+.eqg{grid-template-columns:repeat(6,1fr)}.eqg+.eqg a{grid-column:span 2}.eqg+.eqg a:nth-child(n+4){grid-column:span 3}.eqg+.eqg div{height:150px}}
 @media(max-width:560px){.eqc{flex-direction:column}.eqg{gap:12px}.eqg a{padding:0 15px 17px;border-radius:17px}.eqg div{height:44vw;padding:22px 0 26px}.eqg h3{font-size:17px}.eqg p{font-size:14.5px}.eqg+.eqg{margin-top:12px}.eqg+.eqg a{padding:0 6px 14px}.eqg+.eqg div{height:28vw;padding:14px 0 16px}.eqg+.eqg h3{font-size:clamp(11.4px,3.5vw,14.5px)}.eqg+.eqg p{display:none}}
 /* abanico de programas del inicio */
-/* mientras algo carga: bloque gris con un brillo que lo cruza de izquierda a derecha cada 1,4 s */
-.sk{display:block;position:relative;overflow:hidden;border-radius:12px;background:#1b2040}
-.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000,#ffffff24 50%,#0000);transform:translateX(-100%);animation:sk 1.4s linear infinite}
+/* mientras algo carga: solo un brillo que cruza de izquierda a derecha cada 1,4 s, sin fondo propio. El tono se nota sobre claro y sobre oscuro */
+.sk{display:block;position:relative;overflow:hidden;border-radius:12px}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#8fa8ff00 15%,#8fa8ff5c 50%,#8fa8ff00 85%);transform:translateX(-100%);animation:sk 1.4s linear infinite}
 @keyframes sk{to{transform:translateX(100%)}}
 .sk.im{position:absolute;pointer-events:none;opacity:0;animation:skve .2s .12s forwards}@keyframes skve{to{opacity:1}}
-.sk.tarj{z-index:-1;background:#1b2040b3}.sk.tarj::after{background:linear-gradient(100deg,#0000 15%,#8fa8ff38 50%,#0000 85%)}
+.sk.tarj{z-index:-1}
 .sk-p{width:min(1100px,100% - 40px);margin:0 auto;padding-top:46px}.sk-p .sk{margin-bottom:16px;height:18px}
 html.quieto .sk::after{animation:none}
 .fan{position:relative;isolation:isolate;overflow:hidden;text-align:center;margin-top:24px;padding:56px 0 30px}
@@ -553,8 +553,8 @@ html.quieto .sk::after{animation:none}
  <div class="ft2"><a href="#creditos">Créditos de las fotos</a><button id="mov" onclick="mov(1)"></button></div>
 </footer>
 
-<script src="guias-index.js?v=20261224m"></script>
-<script src="buscador-datos.js?v=20261224m"></script>
+<script src="guias-index.js?v=20261224n"></script>
+<script src="buscador-datos.js?v=20261224n"></script>
 <script src="obs-recorridos.js?v=20261224a"></script>
 <script src="buscador.js?v=20261224m"></script>
 <script>
@@ -630,6 +630,7 @@ const PROGS = {
  logitune:{n:"Logi Tune",ico:"logitune",cat:"Producción",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa (brillo, exposición, color).",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
  redragon:{n:"Redragon Stream Station",ico:"redragon",cat:"Producción",roles:["productor"],que:"El panel de botones físico para controlar OBS sin usar el teclado: cambia escenas, mutea y más (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
  rustdesk:{n:"RustDesk",ico:"rustdesk",cat:"Producción",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora, por ejemplo desde casa.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
+ github:{n:"GitHub",ico:"github",cat:"Producción",roles:[],que:"Donde está guardada esta página. Desde ahí se cambian las guías y se publican las novedades del portal.",guias:[],kw:"repositorio pagina web portal codigo publicar cambios"},
  drive:{n:"Google Drive",ico:"drive",cat:"Producción",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están los fondos, logos, íconos, sonidos y videos de todos los programas.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
  matrix:{n:"VB-Audio Matrix",ico:"matrix",cat:"Audio",roles:["productor","sonidista"],que:"Reparte el audio entre micrófonos, auriculares, OBS y la tele.",guias:["matrix","audio-faq","audio-conex"],kw:"audio conexiones no se escucha vban"},
  sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",cat:"Audio",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: mejora el micrófono y separa cada fuente de sonido.",guias:["sonar","audio-faq","audio-conex"],kw:"audio volumen micrófono mezcla no se escucha"},
@@ -775,8 +776,8 @@ $("#so").addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];
 /* ================= VISTAS ================= */
 const BN=(img,kick,title,txt,c)=>`<div class="banner rv abre" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 /* abanico de programas del inicio */
-const FAN=[["obs","#0a3fae","El programa con el que se arma y se emite la transmisión."],["sonar","#c43a08","Mejora el micrófono y separa cada fuente de sonido."],["matrix","#9a5c00","Reparte el audio entre micrófonos, auriculares, OBS y la tele."],["davinci","#8d0a6a","Edición de videos, resúmenes, reels y publicidades."],["capcut","#007c88","Edición rápida de videos, clips y reels."],["canva","#2a2ad0","Diseño de flyers y publicaciones."],["gimp","#c25a06","El programa con el que se hacen las miniaturas."],["ssn","#04713f","Junta el chat de todas las plataformas en un solo lugar."]];
-const FANO=["redragon","rustdesk","drive","logitune","instagram","tiktok"];
+const FAN=[["obs","#0a3fae","El programa con el que se arma y se emite la transmisión."],["sonar","#c43a08","Mejora el micrófono y separa cada fuente de sonido."],["matrix","#9a5c00","Reparte el audio entre micrófonos, auriculares, OBS y la tele."],["davinci","#8d0a6a","Edición de videos, resúmenes, reels y publicidades."],["capcut","#007c88","Edición rápida de videos, clips y reels."],["canva","#2a2ad0","Diseño de flyers y publicaciones."],["gimp","#c25a06","El programa con el que se hacen las miniaturas."],["drive","#046a3a","Guarda los fondos, logos, sonidos y videos de todos los programas."],["github","#3a3560","Guarda esta página y publica cada cambio que le hacemos."]];
+const FANO=["redragon","rustdesk","logitune","instagram","tiktok"];
 function vFan(){const n=k=>k==="sonar"?"Sonar":PROGS[k].n;
  return `<section class="fan" id="fan" aria-label="Los programas que más usamos"><div class="fan-luz" aria-hidden="true">${FAN.map(([,c])=>`<i style="--c:${c}"></i>`).join("")}</div>
  <div class="wrap rv"><h2 class="t" style="font-size:clamp(25px,3vw,38px)">Los programas que <span class="grad">más usamos</span></h2></div>
@@ -1092,9 +1093,11 @@ function esqueletos(){
   const h=(m.closest("picture")||m).parentElement,W=m.offsetWidth,H=m.offsetHeight,lleno=W<30||H<30;if(W&&H&&lleno||lleno&&(h.offsetWidth<60||h.offsetHeight<60))return;
   let q=lleno?null:h;if(lleno)for(let n=0,e=h;n<3&&e;n++,e=e.parentElement){const c=getComputedStyle(e);if(c.position!=="static"&&c.overflow==="hidden"&&parseFloat(c.borderRadius)){q=e;break}}
   if(!q)return;
+  /* el brillo se ubica respecto de la caja de la foto: si no tiene posición propia, la toma mientras carga */
+  const fija=!lleno&&getComputedStyle(h).position==="static"&&getComputedStyle(m).position!=="absolute";if(fija)h.style.position="relative";
   const s=document.createElement("b"),c=getComputedStyle(lleno?q:m);s.className="sk im"+(lleno?" tarj":"");s.setAttribute("aria-hidden","true");
   s.style.cssText=lleno?`inset:1px;border-radius:${c.borderRadius}`:`left:${m.offsetLeft}px;top:${m.offsetTop}px;width:${W}px;height:${H}px;border-radius:${c.borderRadius};z-index:${c.zIndex}`;
-  q.append(s);const fin=()=>s.remove();m.addEventListener("load",fin,{once:true});m.addEventListener("error",fin,{once:true});if(m.complete)fin()}),{rootMargin:"250px"});
+  q.append(s);const fin=()=>{s.remove();if(fija&&!h.querySelector(":scope>.sk.im"))h.style.position=""};m.addEventListener("load",fin,{once:true});m.addEventListener("error",fin,{once:true});if(m.complete)fin()}),{rootMargin:"250px"});
  document.querySelectorAll("#app img").forEach(m=>{if(!m.complete)skIO.observe(m)})}
 /* la forma de una guía, mientras se baja */
 const SKGUIA=`<div class="sk-p" role="status" aria-label="Cargando">${[["22%",16],["62%",52],["88%",18],["74%",18],["100%",230],["94%",18],["100%",18],["81%",18],["97%",18],["58%",18]].map(([w,h])=>`<div class="sk" style="width:${w};height:${h}px"></div>`).join("")}</div>`;

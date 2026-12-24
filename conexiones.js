@@ -475,7 +475,7 @@ function componentes(d){
 /* ---------- qué hace cada equipo ---------- */
 const G={
 mics:{t:"Micrófonos",pf:0,n:"Micrófonos de los locutores",f:"mic",c:"Uno por locutor",e:["m0","m1","m2","m3","m4","mixer"],s:["m0","m1","m2","m3","m4"],co:["v0","v1","v2","v3","v4"],o:"aire",
- h:`<p>Son cinco y cada uno va por su cable verde a un canal del mixer. Acercá o alejá al locutor 1 y mirá cómo cambia su voz.</p>
+ h:`<p>Son cinco y cada uno va con su cable de micrófono (XLR) a un canal del mixer. Acercá o alejá al locutor 1 y mirá cómo cambia su voz.</p>
  <div class="mesa nuevo"><canvas id="cerca" style="height:190px;touch-action:none;cursor:grab" tabindex="0" role="slider" aria-label="Distancia del locutor 1 al micrófono" aria-valuemin="0" aria-valuemax="100"></canvas></div><div class="dice"></div>`+barras([["Voz del locutor 1"]]),
  i(r){if(modo==="ver")VIVO.fijo=0;cercania($("#cerca",r));MANDOS.push({nom:"Distancia del locutor 1",lee:()=>S.dist[0],da:v=>{S.dist[0]=lim(v);cambia()},nor:.5});mueve(r,[["",()=>VIVO.v[0]*boca(S.dist[0])*.75]]);salida(r,()=>({e:VIVO.v[0]*.75,s:VIVO.v[0]*boca(S.dist[0])*.75,q:0,r:VIVO.v[0]*boca(S.dist[0])>1.3}));
   dice(r,()=>S.dist[0]<.34?["Muy lejos: la voz llega bajita y se pierde.","mal"]:S.dist[0]>.78?["Muy pegado: suena mucho más fuerte que los demás.","mal"]:["Buena distancia: la voz llega clara y pareja.","bien"])}},
@@ -569,7 +569,7 @@ pc:{t:"PC del stream",pf:1,n:"PC del stream",f:"pc",c:"Matrix, Sonar y OBS",e:["
   $("#rea",r).onclick=()=>{S.eng=1;cambia();const b=$("#rea",r);b.textContent="Reiniciado";setTimeout(()=>b.textContent="Restart Audio Engine",1300)};
   dice(r,()=>!S.eng?["Matrix está trabado: no pasa ningún sonido.","mal"]:S.cx[5][0]||S.cx[5][3]?["Ahora otros escuchan los avisos de Windows de la PC.","mal"]:!S.cx[2][0]?["Los locutores no escuchan la música ni los videos.","mal"]:!S.cx[4][3]?["El sonidista no escucha OBS: no sabe qué sale al aire.","mal"]:!S.cx[4][2]?["El productor no escucha lo que sale de OBS.","mal"]:S.cx[4][0]?["Los locutores reciben OBS además de la Focusrite: se escuchan dos veces.","mal"]:["Así está pensado para la sala.","bien"])}},
 charla:{t:"Micrófono del productor",pf:1,n:"Micrófono del productor",f:"mano",c:"Para hablar sin salir al aire",e:["mcha","pc","placa","amp0","a0","a1","a2","a3","a4"],s:["mcha"],co:["az1","usb","ida","o0","o1","o2","o3","o4"],o:0,
- h:`<p>Va por el cable azul. Entra derecho a la PC, y OBS no lo mezcla. Sirve para hablarles a los locutores sin que el público se entere.</p><button class="hablar" id="hab">Mantené apretado para hablar</button><div class="oye"><div data-q="0">Locutores<small></small></div><div data-q="son">Sonidista<small></small></div><div data-q="aire">Público<small></small></div></div><p class="nota">Con el sonido activado, escuchás lo que dice el productor.</p>`,
+ h:`<p>Se enchufa directo atrás de la PC, y OBS no lo mezcla. Sirve para hablarles a los locutores sin que el público se entere.</p><button class="hablar" id="hab">Mantené apretado para hablar</button><div class="oye"><div data-q="0">Locutores<small></small></div><div data-q="son">Sonidista<small></small></div><div data-q="aire">Público<small></small></div></div><p class="nota">Con el sonido activado, escuchás lo que dice el productor.</p>`,
  i(r){const b=$("#hab",r),p=v=>{if(S.charla===v)return;S.charla=v;b.classList.toggle("on",!!v);b.textContent=v?"Hablando con los locutores":"Mantené apretado para hablar";cambia()};
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);p(1)};b.onpointerup=b.onpointercancel=b.onblur=()=>p(0);b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();p(1)}};b.onkeyup=()=>p(0);
   $$(".oye div",r).forEach(d=>{const q=d.dataset.q;HAY.set(d,()=>{const o=mezcla(q==="0"?0:q).cha>0;d.classList.toggle("si",o);$("small",d).textContent=S.charla?(o?"Lo escuchan":"No se entera"):"En silencio"});HAY.get(d)()})}},
@@ -673,7 +673,7 @@ function enfoca(id,de){
  fo={id,g:e.g,a,W,H,i:-1,todas:false,zona:null,L:g.map(q=>{if(!q.b)return q;const b=a.l.find(z=>z.n===q.b);return {...q,q:b,p:q.k?q.k.map(k=>b.p[k]):b.p}})};
  cual=id;actual=e.g;S=nuevoEstado();{const r=camino(id);OIDO=r.o;VIVO.fijo=r.q??null}LUGAR=DONDE[e.g]??null;ajusta();hash(id);luz(null);marca([]);
  img.src=IM(e.f);
- obj.style.width=W+"px";obj.style.height=H+"px";$(".mk",obj).setAttribute("viewBox",`0 0 ${W} ${H}`);$("h2",foco).textContent=e.n;$$(".tira,.ench,.aro",obj).forEach(x=>x.remove());if(ENCH[id]){img.insertAdjacentHTML("afterend",enchufes(id,W,H));pasaPor($(".ench",obj),id)}
+ obj.style.width=W+"px";obj.style.height=H+"px";$(".mk",obj).setAttribute("viewBox",`0 0 ${W} ${H}`);$("h2",foco).textContent=e.n;$$(".tira,.ench,.aro,.pal",obj).forEach(x=>x.remove());if(ENCH[id]){img.insertAdjacentHTML("afterend",enchufes(id,W,H));pasaPor($(".ench",obj),id)}
  if(id==="mixer")COL.forEach((c,i)=>tira(obj,c,COLY,W,H,()=>OI.mixer.q===i?i:-1,()=>OI.mixer.v[i]));if(id==="placa"){aros(obj);lucesF(obj);ENT.forEach((c,i)=>tira(obj,c,ENTY,W,H,()=>entra(i),()=>nEntra(i)))}
  /* el equipo aparece entero: su foto, los cables, las luces y las fotos chicas de sus partes */
  {const yo=fo;espera(foco,[img,...$$(".ench img",obj),...fo.L.filter(q=>q.im).map(q=>pide(q.im)),...(id==="placa"?AROI:[])]).then(()=>{
@@ -764,35 +764,35 @@ function abre(g,de,id,zona){
 /* ---------- el camino completo de cada equipo ---------- */
 const V5=["v0","v1","v2","v3","v4"],M5=["m0","m1","m2","m3","m4"],A5=["a0","a1","a2","a3","a4"],O5=["o0","o1","o2","o3","o4"];
 const PA={
- placa:[["mixer","placa"],["mix"],"Focusrite, entrada 1","El mixer manda las cinco voces juntas por el cable celeste."],
- usb:[["placa","pc"],["usb"],"PC del stream","La Focusrite las pasa a la PC por el cable negro, el USB."],
+ placa:[["mixer","placa"],["mix"],"Focusrite, entrada 1","El mixer manda las cinco voces juntas, desde su salida MAIN OUT."],
+ usb:[["placa","pc"],["usb"],"PC del stream","La Focusrite las pasa a la PC por el cable USB."],
  mat:[["pc"],["usb"],"Matrix","Adentro de la PC las recibe Matrix, el programa que decide a dónde va cada sonido."],
  son:[["pc"],["usb"],"Sonar","Sonar le saca el ruido de fondo a la voz."],
  obs:[["pc"],["aire"],"OBS y el vivo","OBS toma la voz ya limpia y la manda al vivo junto con la imagen."],
  vue:[["pc","placa"],["-usb"],"Vuelve a la Focusrite","Matrix también la devuelve a la Focusrite, sumada a la música y los efectos."],
- ida:[["placa","amp0"],["ida"],"Amplificador","Sale de atrás de la Focusrite por el cable rojo. La perilla grande es el volumen de todos."],
- mics:[[...M5,"mixer"],V5,"Los micrófonos de los locutores","Las cinco voces entran al mixer por los cables verdes."],
- mson:[["mprod","mc4u","placa"],["n1","n2"],"El micrófono del sonidista","Pasa por su propio mixer y entra a la Focusrite por el cable naranja."],
+ ida:[["placa","amp0"],["ida"],"Amplificador","El cable de audio sale de atrás de la Focusrite. La perilla grande es el volumen de todos."],
+ mics:[[...M5,"mixer"],V5,"Los micrófonos de los locutores","Las cinco voces entran al mixer, cada una con su cable de micrófono (XLR)."],
+ mson:[["mprod","mc4u","placa"],["n1","n2"],"El micrófono del sonidista","Pasa por su propio mixer y de ahí entra a la Focusrite."],
  junta:[["pc","placa"],["-usb"],"Vuelve a la Focusrite","Matrix junta las voces, la música y los efectos, y los devuelve por el mismo cable USB."],
- oyen:[["pc","placa","amp0",...A5,"aprod","lap","ason"],["-usb","ida",...O5,"az2","w1","as"],"Y a todos los auriculares","Matrix también la reparte: a los cinco locutores por la Focusrite, al productor por el cable azul y al sonidista por Wi-Fi."]};
+ oyen:[["pc","placa","amp0",...A5,"aprod","lap","ason"],["-usb","ida",...O5,"az2","w1","as"],"Y a todos los auriculares","Matrix también la reparte: a los cinco locutores por la Focusrite, al productor por la salida de audio de la PC y al sonidista por Wi-Fi."]};
 /* todo lo que escucha un locutor, hasta que llega al amplificador */
 const LLEGA=[PA.mics,PA.placa,PA.mson,PA.usb,[["mcha","lap","pc"],["az1","w2"],"El productor y los efectos","El micrófono del productor entra directo a la PC. Los efectos del sonidista llegan por Wi-Fi."],PA.junta,PA.ida];
 function camino(id){
  const n=+id[1],L="locutor "+(n+1);
  if(id[0]==="m"&&M5.includes(id))return {c:"Al vivo y a todos los auriculares",o:"aire",q:n,p:[
-  [[id,"mixer"],["v"+n],"Mixer, canal "+(n+1),`El ${L} habla y su voz va por el cable verde a su canal. Ahí se junta con las otras.`],PA.placa,PA.usb,PA.mat,PA.son,PA.obs,PA.oyen]};
+  [[id,"mixer"],["v"+n],"Mixer, canal "+(n+1),`El ${L} habla y su voz va por el cable del micrófono a su canal. Ahí se junta con las otras.`],PA.placa,PA.usb,PA.mat,PA.son,PA.obs,PA.oyen]};
  if(A5.includes(id))return {c:"Escucha a los locutores, al sonidista y al productor",o:n,p:[...LLEGA,
-  [["amp0",id],["o"+n],"Auriculares del "+L,`Llega por el cable celeste. Su volumen es la perilla LEVEL ${n+1} del amplificador.`]]};
+  [["amp0",id],["o"+n],"Auriculares del "+L,`Llega por el cable de sus auriculares. Su volumen es la perilla LEVEL ${n+1} del amplificador.`]]};
  const T={
- mixer:{c:"Junta las cinco voces y las manda",o:"aire",p:[[[...M5,"mixer"],V5,"Entran los cinco micrófonos","Cada locutor llega a su propio canal por un cable verde."],PA.placa,PA.usb,PA.mat,PA.son,PA.obs,PA.oyen]},
+ mixer:{c:"Junta las cinco voces y las manda",o:"aire",p:[[[...M5,"mixer"],V5,"Entran los cinco micrófonos","Cada locutor llega a su propio canal con un cable de micrófono (XLR)."],PA.placa,PA.usb,PA.mat,PA.son,PA.obs,PA.oyen]},
  placa:{c:"La puerta de entrada y de salida de la PC",o:0,p:[
-  [["mixer","placa"],["mix"],"Entrada 1: los locutores","El mixer manda las cinco voces juntas."],[["mc4u","placa"],["n2"],"Entrada 2: el sonidista","Su mixer llega por el cable naranja."],
+  [["mixer","placa"],["mix"],"Entrada 1: los locutores","El mixer manda las cinco voces juntas."],[["mc4u","placa"],["n2"],"Entrada 2: el sonidista","Llega la salida de su mixer."],
   PA.usb,PA.vue,PA.ida,[["amp0",...A5],O5,"Auriculares de los locutores","El amplificador lo reparte entre los cinco."]]},
  amp:{c:"Reparte el sonido a los cinco locutores",o:0,p:[...LLEGA,[["amp0",...A5],O5,"Cinco auriculares","Cada perilla es el volumen de una persona."]]},
- prod:{c:"Al vivo y a todos los auriculares",o:"aire",q:5,p:[[["mprod","mc4u"],["n1"],"Su propio mixer","El micrófono entra al canal 1 de un mixer aparte, con su propio volumen."],[["mc4u","placa"],["n2"],"Focusrite, entrada 2","Va por el cable naranja, sin mezclarse con el mixer de los locutores."],[["placa","pc"],["usb"],"PC del stream","Desde acá hace el mismo camino que los locutores."],PA.mat,PA.son,PA.obs,PA.oyen]},
+ prod:{c:"Al vivo y a todos los auriculares",o:"aire",q:5,p:[[["mprod","mc4u"],["n1"],"Su propio mixer","El micrófono entra al canal 1 de un mixer aparte, con su propio volumen."],[["mc4u","placa"],["n2"],"Focusrite, entrada 2","Llega desde la salida MAIN OUT de su mixer, sin mezclarse con el de los locutores."],[["placa","pc"],["usb"],"PC del stream","Desde acá hace el mismo camino que los locutores."],PA.mat,PA.son,PA.obs,PA.oyen]},
  mcha:{c:"Para hablar sin salir al aire",o:0,cha:1,p:[[["mcha","pc"],["az1"],"Derecho a la PC","Se enchufa atrás de la PC. No pasa por el mixer ni por la Focusrite."],[["pc"],["az1"],"Matrix lo recibe aparte","Es una entrada independiente en Matrix. OBS no la toma, así que el público no la escucha."],[["pc","placa"],["-usb"],"Vuelve por la Focusrite","Matrix la manda solo hacia los locutores."],[["placa","amp0"],["ida"],"Amplificador","Sigue el mismo camino que el resto de lo que escuchan."],[["amp0",...A5],O5,"Solo los locutores","La escuchan en sus auriculares y nadie más se entera."]]},
- aprod:{c:"Escucha todo, por su propia salida",o:"prod",p:[PA.mics,PA.placa,PA.mson,PA.usb,[["lap","pc"],["w2"],"La notebook del sonidista","Todo lo que suena en la notebook llega a la PC por Wi-Fi."],[["pc"],[],"Matrix junta todo","A las voces y los efectos les suma lo que suena en la PC: la música, los videos y los avisos de Windows."],[["pc","aprod"],["az2"],"Auriculares del productor","Sale por la salida normal de la PC, por el cable azul. No pasa por el amplificador."]]},
- lap:{c:"Cómo llegan sus efectos a todos",o:"aire",efe:1,p:[[["lap","pc"],["w2"],"Sale por Wi-Fi","El Matrix de la notebook manda el sonido por la red al Matrix de la PC del stream. Eso se llama VBAN."],[["pc"],["w2"],"Entra como audio virtual","En la PC del stream aparece como una entrada más de Matrix, como si hubiera un cable enchufado."],[["pc","placa","amp0",...A5,"aprod"],["-usb","ida",...O5,"az2","aire"],"A todos a la vez","Matrix lo reparte desde la PC: a los locutores por la Focusrite, al productor por el cable azul y al vivo por OBS."],[["pc","lap"],["w1"],"La vuelta","El sonido de OBS sale por una salida virtual de Matrix y vuelve a la notebook por Wi-Fi."],[["lap","ason"],["as"],"Auriculares del sonidista","Así escucha lo mismo que el público y sabe si algo anda mal."]]},
+ aprod:{c:"Escucha todo, por su propia salida",o:"prod",p:[PA.mics,PA.placa,PA.mson,PA.usb,[["lap","pc"],["w2"],"La notebook del sonidista","Todo lo que suena en la notebook llega a la PC por Wi-Fi."],[["pc"],[],"Matrix junta todo","A las voces y los efectos les suma lo que suena en la PC: la música, los videos y los avisos de Windows."],[["pc","aprod"],["az2"],"Auriculares del productor","Van enchufados a la salida normal de la PC. No pasa por el amplificador."]]},
+ lap:{c:"Cómo llegan sus efectos a todos",o:"aire",efe:1,p:[[["lap","pc"],["w2"],"Sale por Wi-Fi","El Matrix de la notebook manda el sonido por la red al Matrix de la PC del stream. Eso se llama VBAN."],[["pc"],["w2"],"Entra como audio virtual","En la PC del stream aparece como una entrada más de Matrix, como si hubiera un cable enchufado."],[["pc","placa","amp0",...A5,"aprod"],["-usb","ida",...O5,"az2","aire"],"A todos a la vez","Matrix lo reparte desde la PC: a los locutores por la Focusrite, al productor por la salida de audio de la PC y al vivo por OBS."],[["pc","lap"],["w1"],"La vuelta","El sonido de OBS sale por una salida virtual de Matrix y vuelve a la notebook por Wi-Fi."],[["lap","ason"],["as"],"Auriculares del sonidista","Así escucha lo mismo que el público y sabe si algo anda mal."]]},
  ason:{c:"Solo escuchan lo que sale de la PC",o:"son",p:[[["pc"],[],"Todo sale de la PC","OBS ya tiene juntas las voces, la música y los efectos: es lo mismo que sale al vivo. Estos auriculares no se conectan a la Focusrite."],[["pc","lap"],["w1"],"Viaja por Wi-Fi","Matrix manda el sonido de OBS por la red hasta la notebook."],[["lap","ason"],["as"],"Auriculares del sonidista","Lo escucha enchufado a la notebook. Si acá suena mal, al aire también."]]},
  pc:{c:"Todo entra, se reparte y sale",o:"aire",p:[[["placa","pc"],["usb"],"Entran las voces","Locutores y sonidista llegan por la Focusrite."],[["mcha","lap","pc"],["az1","w2"],"Entran los otros sonidos","El micrófono del productor llega por atrás de la PC y los efectos del sonidista, por Wi-Fi."],[["pc"],["usb"],"Matrix reparte","Cada entrada se conecta con las salidas que hagan falta."],[["pc"],["aire"],"Sonar, OBS y el vivo","Sonar limpia la voz y OBS manda todo al aire."],[["pc","placa","amp0",...A5,"aprod","lap","ason"],["-usb","ida",...O5,"az2","w1","as"],"Lo que escuchan los demás","El productor, por la salida de la PC. El sonidista, por Wi-Fi. Los locutores, por la Focusrite."]]}};
  return T[id]||T[{amp0:"amp",mprod:"prod",mc4u:"prod"}[id]]}
@@ -800,18 +800,18 @@ function camino(id){
 const REC=[
 {n:"La voz de un locutor",c:"Al vivo y a todos los auriculares",f:"mic",o:"aire",q:2,p:[
  [["m2"],["v2"],"Micrófono","El locutor 3 habla y su micrófono convierte la voz en electricidad."],
- [["m2","mixer"],["v2"],"Mixer","Por el cable verde llega a su canal. Ahí se junta con las otras cuatro voces."],
- [["mixer","placa"],["mix"],"Focusrite","El mixer manda todo junto, por el cable celeste, a la entrada 1."],
- [["placa","pc"],["usb"],"PC del stream","La Focusrite pasa el sonido a la PC por el cable negro."],
+ [["m2","mixer"],["v2"],"Mixer","Por el cable del micrófono llega a su canal. Ahí se junta con las otras cuatro voces."],
+ [["mixer","placa"],["mix"],"Focusrite","El mixer manda todo junto, desde su salida MAIN OUT, a la entrada 1."],
+ [["placa","pc"],["usb"],"PC del stream","La Focusrite pasa el sonido a la PC por el cable USB."],
  [["pc"],["usb"],"Matrix, Sonar y OBS","Adentro de la PC, Matrix lo recibe, Sonar le saca el ruido y OBS lo toma."],
  [["pc"],["aire"],"Al aire","OBS lo manda al vivo junto con la imagen."],PA.oyen]},
 {n:"Cómo se escuchan los locutores",c:"El camino de vuelta",f:"auris",o:0,p:[
  [["pc","placa"],["-usb"],"Vuelve a la Focusrite","El sonido regresa de la PC con las voces, la música y los efectos."],
- [["placa","amp0"],["ida"],"Amplificador","Sale por el cable rojo y entra al amplificador, que lo reparte."],
- [["amp0","a0","a1","a2","a3","a4"],["o0","o1","o2","o3","o4"],"Cinco auriculares","Cada cable celeste lleva el sonido a un locutor. Así se escuchan entre todos."]]},
+ [["placa","amp0"],["ida"],"Amplificador","Sale de atrás de la Focusrite y entra al amplificador, que lo reparte."],
+ [["amp0","a0","a1","a2","a3","a4"],["o0","o1","o2","o3","o4"],"Cinco auriculares","Cada salida del amplificador lleva el sonido a un locutor. Así se escuchan entre todos."]]},
 {n:"La voz del sonidista",c:"Al vivo y a todos los auriculares",f:"hugel-m",o:"aire",q:5,p:[
  [["mprod","mc4u"],["n1"],"Su propio mixer","El micrófono del sonidista entra a un mixer aparte, con su propio volumen."],
- [["mc4u","placa"],["n2"],"Entrada 2","Va por el cable naranja a la segunda entrada de la Focusrite."],
+ [["mc4u","placa"],["n2"],"Entrada 2","La salida de su mixer va a la segunda entrada de la Focusrite."],
  [["placa","pc"],["usb"],"PC del stream","Desde acá hace el mismo camino que los locutores."],
  [["pc"],["aire"],"Al aire","OBS lo manda al vivo con el resto de las voces."],PA.oyen]},
 {n:"Hablar sin salir al aire",c:"El micrófono del productor",f:"mano",o:0,cha:1,p:[
@@ -847,7 +847,7 @@ const FA=[
 {t:"No se escucha a ningún locutor, pero al sonidista sí.",g:"mixer",o:"aire",r:s=>s.main=0,ok:s=>s.main>.45,p:"El sonidista usa otro mixer. Buscá lo que comparten los cinco locutores.",f:"La palanca roja del mixer estaba abajo."},
 {t:"Las voces de los locutores suenan rotas.",g:"placa",o:"aire",r:s=>s.g1=1,ok:s=>!roto()&&s.g1>.25,p:"Hay algo demasiado fuerte. Buscá un aro rojo.",f:"La ganancia de la entrada 1 estaba al máximo."},
 {t:"Los cinco locutores tienen los auriculares mudos, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.mon=0,ok:s=>s.mon>.3,p:"Son los cinco a la vez: mirá el equipo que está antes del amplificador.",f:"La perilla grande de la Focusrite estaba en cero."},
-{t:"El locutor 5 no escucha nada en sus auriculares.",g:"amps",o:4,r:s=>s.amp[4]=0,ok:s=>s.amp[4]>.25,p:"Seguí el cable celeste de sus auriculares hasta donde termina.",f:"Su perilla del amplificador estaba en cero."},
+{t:"El locutor 5 no escucha nada en sus auriculares.",g:"amps",o:4,r:s=>s.amp[4]=0,ok:s=>s.amp[4]>.25,p:"Seguí el cable de sus auriculares hasta donde termina.",f:"Su perilla del amplificador estaba en cero."},
 {t:"El sonidista habla al aire y no sale.",g:"prod",q:5,o:"aire",r:s=>s.mc=0,ok:s=>s.mc>.45,p:"El sonidista tiene su propio mixer.",f:"La palanca del canal 1 de su mixer estaba abajo."},
 {t:"En el vivo se escucha un soplido de fondo todo el tiempo.",g:"pc",o:"aire",r:s=>s.nc=0,ok:s=>s.nc,p:"Hay un programa que se ocupa de limpiar la voz.",f:"La cancelación de ruido de Sonar estaba apagada."},
 {t:"El sonidista no escucha nada en sus auriculares.",g:"pc",o:"son",r:s=>s.cx[4][3]=0,ok:s=>s.cx[4][3],p:"Él escucha OBS, que sale por Matrix 2.",f:"Faltaba el cruce de Matrix 2 con el sonidista."},
