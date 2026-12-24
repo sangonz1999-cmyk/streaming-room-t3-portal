@@ -68,16 +68,17 @@ body:has(.libro) header{--baja:0px;box-shadow:0 1px 0 #ffffff14}body:has(.libro)
 .brand{background:none;border:0;padding:0;display:flex;align-items:center;flex:none}
 .brand img{width:44px;height:44px;margin:-3px 0;object-fit:contain;transition:.3s}
 .brand:hover img{transform:rotate(-8deg) scale(1.1)}
-.tabsw{flex:0 1 auto;min-width:0;margin-right:auto;border-radius:99px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff1c;overflow:hidden}
+.tabsw{flex:0 1 auto;min-width:0;margin-left:auto;overflow:hidden}
 .tabs{position:relative;display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;padding:4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent);transition:--fi .3s,--fd .3s}
 .tabs.mi{--fi:26px}.tabs.md{--fd:26px}
 /* la pastilla de color se desliza de una pestaña a la otra */
-.pas{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:99px;background:var(--grad);box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -8px 14px #0000002e;opacity:0;transition:transform .5s cubic-bezier(.3,1.25,.45,1),width .5s cubic-bezier(.3,1.25,.45,1),opacity .25s}
+/* la rayita blanca que corre hasta la sección elegida */
+.pas{position:absolute;left:0;bottom:5px;height:2px;width:0;border-radius:2px;background:#fff;opacity:0;transition:transform .5s cubic-bezier(.3,1.25,.45,1),width .5s cubic-bezier(.3,1.25,.45,1),opacity .25s}
 .pas.si{opacity:1}.pas.ya{transition:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs.drag{cursor:grabbing}
 .tabs button{position:relative;z-index:1;flex:none;background:none;border:0;padding:9px 18px;border-radius:99px;font-weight:700;white-space:nowrap;color:#d3d6f5;transition:color .3s,background .25s,transform .2s}
-.tabs button:hover{color:#fff}.tabs button:not(.on):hover{background:#ffffff14}.tabs button:active{transform:scale(.95)}
+.tabs button:hover{color:#fff}.tabs button:active{transform:scale(.95)}
 .tabs button.on{color:#fff}
 .ib{flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff30;display:grid;place-items:center;transition:.25s}
 .ib.on{background:var(--grad);border-color:transparent}.ib:hover{background:var(--blue);transform:scale(1.08)}
@@ -152,6 +153,17 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .pic:hover img.bg{transform:scale(1.08)}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070718f0 10%,#07071866 60%,transparent);z-index:-1}
 .pic .in{padding:28px;width:100%}
+/* inicio: las dos fotos a todo el ancho, teñidas de neón; al pasar el mouse (o al quedar en el centro, en el celular) se agrandan y vuelven a su color */
+.neon{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:26px}
+.neon .pic{border:0;border-radius:0;min-height:clamp(380px,42vw,600px)}
+.neon .pic img.bg{filter:grayscale(1) contrast(1.15);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .9s ease}
+.neon .pic::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,var(--n1),var(--n2));mix-blend-mode:color;transition:opacity .9s ease}
+.neon .pic::after{background:linear-gradient(0deg,#070718f2 6%,#07071899 38%,#07071800 72%)}
+.neon .pic .in{padding:clamp(24px,5vw,64px)}
+.neon .pic:is(:focus-visible,.viva) img.bg{transform:scale(1.08);filter:none}.neon .pic:is(:focus-visible,.viva)::before{opacity:0}
+.neon .pic:focus-visible{outline-offset:-4px}
+@media(hover:hover){.neon .pic:hover img.bg{transform:scale(1.08);filter:none}.neon .pic:hover::before{opacity:0}}
+@media(max-width:700px){.neon{grid-template-columns:1fr}.neon .pic{min-height:340px}}
 .pic .tag{display:inline-block;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;background:var(--grad);padding:4px 12px;border-radius:99px;margin-bottom:10px}
 .go{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-weight:800;color:#fff;background:var(--grad);padding:9px 18px;border-radius:99px;transition:.3s}
 .pic:hover .go,.card:hover .go{gap:16px}
@@ -458,7 +470,6 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
   <button class="brand" onclick="go('')" aria-label="Inicio"><img src="img/logo-chico.png?v=2" alt="Streaming Room T3"></button>
   <div class="tabsw"><nav class="tabs" id="tabs" aria-label="Secciones"></nav></div>
   <button class="ib" onclick="openS()" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-  <button class="ib" id="ibd" onclick="go('docentes')" aria-label="Docentes" title="Docentes"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></button>
   <div id="prog"></div>
 </div></header>
 <div id="so" onclick="if(event.target===this)closeS()"><div class="sb">
@@ -609,14 +620,14 @@ function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.g
  return `<div class="acc sm rv" style="--i:${i%4}"><button class="acc-h" onclick="tg(this)">${ico(P.ico,{s:1})}<span class="tx">${P.n}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div><p class="a">${P.que}</p><p class="a">${ver}</p></div></div></div></div>`}).join("")}
 
 /* ================= BARRA, BUSCADOR, VOLVER ================= */
-const TABS=[["","Inicio"],["proyecto","Conocé el proyecto"],["puestos","Puestos"],["formacion","Formación"],["interactivos","Interactivos"]];
+const TABS=[["","Inicio"],["proyecto","Conocé el proyecto"],["puestos","Puestos"],["formacion","Formación"],["interactivos","Interactivos"],["docentes","Docentes"]];
 function nav(a){const T=$("#tabs");
  if(!T.firstChild)T.innerHTML='<i class="pas ya"></i>'+TABS.map(([h,t])=>`<button data-h="${h}" onclick="go('${h}')">${t}</button>`).join("");
  T.querySelectorAll("button").forEach(b=>{const s=b.dataset.h===a;b.classList.toggle("on",s);s?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
- $("#ibd").classList.toggle("on",a==="docentes");pastilla();const on=$("#tabs .on");if(on)T.scrollTo({left:on.offsetLeft-(T.clientWidth-on.offsetWidth)/2,behavior:"smooth"});bordes()}
-/* corre la pastilla hasta la pestaña elegida; si no hay ninguna (Docentes, Créditos), se apaga donde está */
+ pastilla();const on=$("#tabs .on");if(on)T.scrollTo({left:on.offsetLeft-(T.clientWidth-on.offsetWidth)/2,behavior:"smooth"});bordes()}
+/* corre la pastilla hasta la pestaña elegida; si no hay ninguna (Créditos), se apaga donde está */
 function pastilla(ya){const p=$("#tabs .pas"),on=$("#tabs .on");if(!p)return;ya=ya||!p.classList.contains("si");p.classList.toggle("ya",ya);
- if(on){p.style.width=on.offsetWidth+"px";p.style.transform=`translateX(${on.offsetLeft}px)`}if(ya){p.offsetWidth;p.classList.remove("ya")}p.classList.toggle("si",!!on)}
+ if(on){const c=getComputedStyle(on),i=parseFloat(c.paddingLeft);p.style.width=on.offsetWidth-2*i+"px";p.style.transform=`translateX(${on.offsetLeft+i}px)`}if(ya){p.offsetWidth;p.classList.remove("ya")}p.classList.toggle("si",!!on)}
 /* el difuminado aparece solo del lado donde hay más pestañas */
 function bordes(){const T=$("#tabs");T.classList.toggle("mi",T.scrollLeft>4);T.classList.toggle("md",T.scrollLeft+T.clientWidth<T.scrollWidth-4)}
 $("#tabs").addEventListener("scroll",bordes,{passive:true});new ResizeObserver(()=>{pastilla(true);bordes()}).observe($("#tabs"));
@@ -700,11 +711,11 @@ function vInicio(){
  </section>
  <div class="wrap" style="margin-top:10px">
    <div class="rv"><h2 class="t" style="font-size:clamp(28px,5vw,48px)">¿Qué estás <span class="grad">buscando</span>?</h2></div>
-   <div class="grid g2">
-     <button class="pic rv de-izq" style="--c:#2f8cff" onclick="go('proyecto')"><img class="bg" src="img/fondo.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
-     <button class="pic rv de-der"  style="--c:#ff2d6f" onclick="go('formacion')"><img class="bg" src="img/web/podcast.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
-   </div>
  </div>
+ <div class="neon">
+     <button class="pic rv de-izq" style="--c:#2f8cff;--n1:#2f6bff;--n2:#5a1cff" onclick="go('proyecto')"><img class="bg" src="img/web/ph-podcast.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Quiero conocer el proyecto</h2><p class="mut">Descubrí cómo funciona y conocé los puestos disponibles.</p><span class="go">Empezar →</span></div></button>
+     <button class="pic rv de-der"  style="--c:#ff2d6f;--n1:#a01cff;--n2:#ff1f6b" onclick="go('formacion')"><img class="bg" src="img/web/ph-manos.webp" alt=""><div class="in"><h2 style="margin:0 0 6px;font-size:30px;font-weight:900">Ya soy parte del equipo</h2><p class="mut">Aprendé a desempeñar tu puesto y consultá las guías.</p><span class="go">Entrar →</span></div></button>
+   </div>
  <div class="band soft"><img src="img/web/ph-mixer.webp" alt=""><div class="wrap"><div class="rv"><h2 class="t" style="font-size:clamp(28px,5vw,48px)">Programas y <span class="grad">herramientas</span></h2></div></div><div class="mq"><div class="tr">${marq}${marq}</div></div></div></div>`;
 }
 let rotT;
@@ -942,11 +953,14 @@ function enPalabras(t){let w=0;[...t.childNodes].forEach(n=>{const g=n.nodeType=
 function mov(c){const R=document.documentElement;let q=0;try{q=localStorage.quieto==="1";if(c)localStorage.quieto=(q=!q)?"1":"0"}catch(e){if(c)q=!R.classList.contains("quieto")}
  R.classList.toggle("quieto",!!q);$("#mov").textContent=q?"Activar animaciones":"Quitar animaciones"}
 mov();
+let neonIO;
 function setupFx(){
  if(io)io.disconnect();llego=performance.now();
  document.querySelectorAll("#app :is(h1,h2).t").forEach(t=>{if(t.closest(".libro"))return;enPalabras(t);t.classList.add("rv");t.style.setProperty("--en","none")});
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(performance.now()-llego<500)e.target.style.setProperty("--d","170ms");e.target.classList.add("vis");io.unobserve(e.target)}}),{threshold:.1,rootMargin:"0px 0px -30px 0px"});
  document.querySelectorAll(".rv").forEach(e=>io.observe(e));
+ if(neonIO)neonIO.disconnect();const N=document.querySelectorAll(".neon .pic");
+ if(N.length&&matchMedia("(hover:none)").matches){neonIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("viva",e.isIntersecting)),{rootMargin:"-45% 0px -45% 0px"});N.forEach(e=>neonIO.observe(e))}
 }
 function onScroll(){
  const y=scrollY,H=document.documentElement.scrollHeight-innerHeight;
