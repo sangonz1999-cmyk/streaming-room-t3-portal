@@ -826,9 +826,10 @@ const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");let dosR=0
 const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* cuánto lugar ocupa el texto que se esconde */
 function dosMide(){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});dosV=dosMeta();dosPinta();dosPide()}
-/* dónde está la línea del medio de la pantalla respecto de las fotos: 0 arriba, 1 abajo */
-function dosMeta(){const D=$(".dos");if(!D)return .5;const c=D.getBoundingClientRect(),y=(innerHeight/2-c.top)/c.height;
- return .5-.5*suave(-.42,.04,y)+suave(.24,.78,y)-.5*suave(1,1.45,y)}
+/* según cuánto se bajó: arriba de todo quedan iguales, después crece la primera y, antes de que las fotos lleguen al medio
+   de la pantalla, el corte cruza y crece la segunda, que achica a la primera. m: cuánto hay que bajar para tenerlas en el medio */
+function dosMeta(){const D=$(".dos");if(!D)return .5;const c=D.getBoundingClientRect(),m=Math.max(180,c.top+scrollY+c.height/2-innerHeight/2),y=scrollY/m;
+ return .5-.5*suave(.04,.38,y)+suave(.64,1.04,y)}
 function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
  b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
  [a,b].forEach((e,i)=>{const w=Math.max(0,Math.min(1,(i?dosV-.5:.5-dosV)*2)),t=suave(.4,1,w),c=dosB[i]*(1-suave(0,.8,w));
