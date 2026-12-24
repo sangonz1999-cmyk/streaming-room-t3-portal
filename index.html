@@ -444,6 +444,10 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 .dos a,.dos a:hover{position:absolute;top:0;bottom:0;left:0;width:calc(50cqw + var(--s)/2 + var(--v));border-radius:0}
 .dos a+a,.dos a+a:hover{left:auto;right:0}.dos a:first-child{transition:none}.dos a+a{background:#08071c;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%);transform:translateX(var(--x));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .dos:has(a:first-child:is(:hover,:focus-visible)) a+a{--x:calc(var(--v)*2)}.dos a+a:is(:hover,:focus-visible){--x:0cqw}
+/* la foto que crece se acerca un poco, con la misma suavidad en los dos */
+.dos img{transition:transform .9s cubic-bezier(.25,.6,.25,1)}.dos a:is(:hover,:focus-visible) img{transform:scale(1.09)}
+/* al crecer el segundo, empuja la foto y el texto del primero hacia la izquierda, a la par del corte */
+.dos a:first-child :is(picture,div){transition:transform .6s cubic-bezier(.2,.8,.2,1)}.dos:has(a+a:is(:hover,:focus-visible)) a:first-child picture{transform:translateX(calc(-1*var(--v)))}.dos:has(a+a:is(:hover,:focus-visible)) a:first-child div{transform:translateX(calc(-1*min(var(--v),max(clamp(20px,6.2cqw,120px),50cqw - 640px) - 24px)))}
 .dos picture{position:absolute;inset:0;z-index:-2;overflow:hidden}.dos a+a picture,.dos a+a::before,.dos a+a::after{clip-path:polygon(calc(var(--s) + 9px) 0,100% 0,100% 100%,9px 100%)}
 .dos div,.dos a+a div{width:auto;padding:0 0 clamp(20px,1.8vw,32px) max(clamp(20px,6.2cqw,120px),50cqw - 640px)}.dos a+a div{padding-left:calc(var(--s)*.5 + 44px)}
 .dos h3{font-size:clamp(23px,2.1vw,34px)}.dos a:focus-visible{outline:0}.dos a:focus-visible span{outline:3px solid #fff;outline-offset:6px}}
@@ -832,7 +836,11 @@ function dosMeta(){const D=$(".dos");if(!D)return .5;const c=D.getBoundingClient
  return .5-.5*suave(.04,.38,y)+suave(.64,1.04,y)}
 function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
  b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
+ /* la segunda empuja la foto de la primera (y su tinte) a la par del corte */
+ const em=on?`translateX(-${(33.333*Math.max(0,dosV-.5)).toFixed(3)}vw)`:"";q(a,"picture").transform=em;
  [a,b].forEach((e,i)=>{const w=Math.max(0,Math.min(1,(i?dosV-.5:.5-dosV)*2)),t=suave(.4,1,w),c=dosB[i]*(1-suave(0,.8,w));
+  /* la que crece también se acerca un poco; el tinte, igual que su foto */
+  const z=`scale(${(1+.09*w).toFixed(4)})`;q(e,"img").transform=on?z:"";q(e,"i").transform=on?(i?"skewX(30deg) ":em+" ")+z:"";
   q(e,"i").opacity=on?(1-w).toFixed(3):"";q(e,"p").opacity=on?t.toFixed(3):"";q(e,i?"h3":"span").transform=on?`translateY(${(i?c:-c).toFixed(1)}px)`:""})}
 function dosMueve(t){dosR=0;if(!$(".dos"))return;const m=dosMeta(),d=m-dosV,dt=Math.min(50,t-dosT||16);dosT=t;
  if(!d)return;dosV=Math.abs(d)<.002||document.documentElement.classList.contains("quieto")?m:dosV+d*(1-Math.exp(-dt/130));dosPinta();dosPide()}
