@@ -26,7 +26,7 @@
   --bg:#070718; --bg2:#0f0f2e; --card:#16164a; --card2:#1f1f66; --line:#3a3a8a;
   --txt:#ffffff; --mut:#e4e6ff; --blue:#2f8cff; --mag:#ff2d6f; --gold:#ffc83d; --c:#2f8cff;
   --grad:linear-gradient(120deg,#2f8cff,#8a3cff 55%,#ff2d6f);
-  --h:225; --h2:285; transition:--h 1.2s ease,--h2 1.2s ease;
+  --h:225; --h2:285;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:#070718}
@@ -53,7 +53,7 @@ mark{background:none;color:var(--gold);font-weight:800}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* puntos de luz que suben */
-#bgc .p{bottom:-12px;width:var(--z);height:var(--z);border-radius:50%;background:hsl(var(--h) 95% 78%);box-shadow:0 0 12px 2px hsl(var(--h) 95% 65% / .8);opacity:0;animation:sube var(--t) linear var(--e) infinite}
+#bgc .p{bottom:-12px;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(closest-side,hsl(var(--h) 95% 82%) 28%,hsl(var(--h) 95% 65% / .45) 34%,transparent);opacity:0;animation:sube var(--t) linear var(--e) infinite}
 @keyframes sube{12%{opacity:.75}70%{opacity:.5}to{opacity:0;transform:translate(var(--x),-92vh)}}
 
 /* ---------- barra ---------- */
@@ -111,7 +111,8 @@ footer a{color:#9fd0ff}
 /* ---------- paso de una página a otra ---------- */
 #app{view-transition-name:pagina}header{view-transition-name:barra}#back{view-transition-name:volver}
 html.vt .view{animation:none}
-::view-transition-old(root){display:none}::view-transition-new(root){animation:none}
+/* el color del fondo cambia con un fundido entre las dos páginas, sin redibujar nada */
+::view-transition-old(root){z-index:1;animation:fuera .5s ease both;mix-blend-mode:normal}::view-transition-new(root){animation:none;mix-blend-mode:normal}@keyframes fuera{to{opacity:0}}
 ::view-transition-group(barra),::view-transition-group(volver){z-index:9;animation:none}
 ::view-transition-old(barra),::view-transition-old(volver){display:none}::view-transition-new(barra),::view-transition-new(volver){animation:none}
 ::view-transition-group(pagina){animation:none}
@@ -182,7 +183,8 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
 .band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.55}
 .band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#070718,#07071866 30%,#07071866 70%,#070718)}
-.band.soft{padding:50px 0}.band.soft{padding:60px 0}.band.soft>img{opacity:.85;filter:blur(1px)}.band.soft::after{background:linear-gradient(180deg,#070718,#07071822 28%,#07071822 72%,#070718)}
+.band.soft{padding:50px 0}.band.soft{padding:60px 0}/* se funde con el fondo arriba y abajo, sin borde */
+.band.soft{padding:110px 0;margin:30px 0 0}.band.soft .grad{background-image:linear-gradient(120deg,#7ab8ff,#bd9bff 55%,#ff7fa8)}.band.soft>img{opacity:.8}.band.soft::after{background:#070718a8}.band.soft>img,.band.soft::after{-webkit-mask-image:linear-gradient(transparent,#0008 18%,#000 34%,#000 62%,#0008 80%,transparent);mask-image:linear-gradient(transparent,#0008 18%,#000 34%,#000 62%,#0008 80%,transparent)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:20px}
 .thumbs .pic{min-height:200px}
 .thumbs .pic .in{padding:16px}
@@ -209,7 +211,7 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .node{text-align:center;font-weight:800;font-size:14px}.node .ico{margin:0 auto 6px}
 
 /* ---------- acordeones ---------- */
-.acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--card),var(--bg2));margin-bottom:14px;overflow:hidden;transition:.3s}
+.acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--card),var(--bg2));margin-bottom:14px;overflow:hidden;transition:border-color .3s}
 .acc:hover{border-color:var(--c)}
 .acc.open{border-color:var(--c);box-shadow:0 0 34px color-mix(in srgb,var(--c) 38%,transparent)}
 .acc-h{width:100%;background:none;border:0;display:flex;align-items:center;gap:16px;padding:18px 22px;text-align:left;font-weight:800;font-size:20px}
@@ -219,15 +221,14 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .chev::before{content:"";width:9px;height:9px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(-45deg);transition:.35s;margin-left:-2px}
 .acc.open>.acc-h .chev{background:var(--c)}
 .acc.open>.acc-h .chev::before{transform:rotate(45deg);margin:-4px 0 0 0}
-.acc.foto>img.bg{transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .6s}.acc.foto.open>img.bg{transform:scale(1.18);filter:blur(5px)}
-.acc-h .ico{transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.acc-h:hover .ico{transform:scale(1.08)}.acc.open>.acc-h .ico{transform:scale(1.14) rotate(-6deg)}
-.acc-h{position:relative;overflow:hidden}.acc-h::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,#ffffff38 50%,transparent 65%);transform:translateX(-100%)}
-.acc.open>.acc-h::after{animation:brillo .8s ease-out}@keyframes brillo{to{transform:translateX(100%)}}
-.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+.acc-h .ico{transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.acc-h:hover .ico{transform:scale(1.08)}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1)}
 .acc.open>.acc-b{grid-template-rows:1fr}
 .acc-b>.acc-i{overflow:hidden;min-height:0}
 .acc-b>.acc-i>div{padding:2px 22px 22px}
-.acc.open .acc-i li,.acc.open .acc-i p.a{animation:up .55s both;animation-delay:calc(var(--i,0)*90ms + 120ms)}
+/* lo cerrado no se calcula hasta que se abre */
+.acc-b>.acc-i>div{content-visibility:hidden;transition:content-visibility .38s allow-discrete}.acc.open>.acc-b>.acc-i>div{content-visibility:visible}
+.acc.open .acc-i li,.acc.open .acc-i p.a{animation:up .45s both;animation-delay:calc(var(--i,0)*70ms + 60ms)}
 @keyframes up{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 .acc.sm{background:#ffffff0d;margin:10px 0}.acc.sm .acc-h{font-size:17px;padding:12px 16px}
 ul.ck{padding-left:0;list-style:none;margin:0}
@@ -235,7 +236,9 @@ ul.ck li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid #fffff
 ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
 .accgrid{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}.accgrid>.acc{flex:1 1 min(100%,340px)}
 .acc.foto{position:relative;isolation:isolate;border-color:color-mix(in srgb,var(--c) 60%,transparent)}
-.acc.foto>img.bg,.sigue>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:blur(3px);transform:scale(1.08)}
+.acc.foto>img.bg,.sigue>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+/* la foto tiene alto fijo: al abrir se destapa, no se vuelve a dibujar */
+.acc.foto{contain:layout paint}.acc.foto>img.bg{height:760px;top:-180px}
 .acc.foto::after,.sigue::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070718e6,color-mix(in srgb,var(--c) 32%,#070718c0))}
 .acc.foto .acc-h{padding:26px 22px;font-size:25px;font-weight:900}.acc.foto .sub{font-size:18px;font-weight:650;line-height:1.4;color:#fff;margin-top:2px}.acc.foto .acc-b p{font-size:20px;font-weight:650;line-height:1.55;color:#fff;max-width:900px}
 @media(max-width:600px){.acc.foto .acc-h{font-size:22px;padding:22px 16px;gap:13px}.acc.foto .sub{font-size:17px}.acc.foto .acc-b p{font-size:18.5px}.acc.foto .acc-b>.acc-i>div{padding:2px 16px 20px}}
@@ -299,6 +302,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 
 /* volver y busqueda */
 #back{position:fixed;left:16px;bottom:18px;z-index:25;background:var(--grad);border:0;border-radius:99px;padding:12px 20px;font-weight:800;box-shadow:0 8px 28px #8a3cff88;display:none;transition:.3s}
+#back{align-items:center;justify-content:center;gap:8px}#back svg{flex:none;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 #back:hover{transform:translateX(-4px) scale(1.05)}
 #so{position:fixed;inset:0;z-index:50;background:#050514ee;backdrop-filter:blur(10px);display:none;padding:80px 16px 20px;overflow:auto}
 #so.on{display:block;animation:fin .25s}@keyframes fin{from{opacity:0}to{opacity:1}}
@@ -368,13 +372,22 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 @media(max-width:480px){.guide b{min-width:0;overflow-wrap:break-word}.guide .st2{white-space:normal;text-align:right}.ico.xl{width:84px;height:84px;border-radius:24px}.ico.xl img{width:56px;height:56px}.ico.xl+div h1.t{font-size:clamp(26px,8.6vw,40px);overflow-wrap:anywhere}}
 /* celular: solo la flecha, para que no tape lo que se lee */
 @media(max-width:1000px),(max-height:500px){#back{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;line-height:1}#back span{display:none}}
+/* celular: mismas entradas, sin lo que obliga a redibujar la pantalla entera a cada rato */
+@media(max-width:760px),(pointer:coarse){
+ header::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+ #bgc .l3,#bgc .o2,#bgc .p:nth-of-type(2n){display:none}
+ .banner>img{animation:none}.rv.abre{--en:e-sube}
+ .apr svg{animation:none;filter:none}.hlogo{filter:none}
+ .rv.vis{animation-duration:.55s;animation-delay:calc(min(var(--i,0),5)*70ms + var(--d,0ms))}
+ .acc.open{box-shadow:none}
+}
 /* las animaciones van siempre; quien no las quiera las apaga con el botón del pie */
 .quieto *,.quieto *::before,.quieto *::after{animation:none!important;transition:none!important}.quieto .rv,.quieto .pal{opacity:1}.quieto #bgc .p{display:none}
 #mov{background:none;border:0;padding:8px;color:#9fd0ff;text-decoration:underline}
 </style>
 </head>
 <body>
-<div id="bgc" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="o1"></i><i class="o2"></i><i class="p" style="left:6%;--t:11s;--e:-0s;--z:3px;--x:-20px"></i><i class="p" style="left:43%;--t:16s;--e:-7s;--z:5px;--x:25px"></i><i class="p" style="left:80%;--t:12s;--e:-14s;--z:7px;--x:-30px"></i><i class="p" style="left:20%;--t:17s;--e:-4s;--z:3px;--x:35px"></i><i class="p" style="left:57%;--t:13s;--e:-11s;--z:5px;--x:-40px"></i><i class="p" style="left:94%;--t:18s;--e:-1s;--z:7px;--x:45px"></i><i class="p" style="left:34%;--t:14s;--e:-8s;--z:3px;--x:-50px"></i><i class="p" style="left:71%;--t:19s;--e:-15s;--z:5px;--x:55px"></i><i class="p" style="left:11%;--t:15s;--e:-5s;--z:7px;--x:-60px"></i><i class="p" style="left:48%;--t:11s;--e:-12s;--z:3px;--x:65px"></i><i class="p" style="left:85%;--t:16s;--e:-2s;--z:5px;--x:-70px"></i><i class="p" style="left:25%;--t:12s;--e:-9s;--z:7px;--x:75px"></i></div>
+<div id="bgc" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="o1"></i><i class="o2"></i><i class="p" style="left:6%;--t:11s;--e:-0s;--z:9px;--x:-20px"></i><i class="p" style="left:43%;--t:16s;--e:-7s;--z:15px;--x:25px"></i><i class="p" style="left:80%;--t:12s;--e:-14s;--z:21px;--x:-30px"></i><i class="p" style="left:20%;--t:17s;--e:-4s;--z:9px;--x:35px"></i><i class="p" style="left:57%;--t:13s;--e:-11s;--z:15px;--x:-40px"></i><i class="p" style="left:94%;--t:18s;--e:-1s;--z:21px;--x:45px"></i><i class="p" style="left:34%;--t:14s;--e:-8s;--z:9px;--x:-50px"></i><i class="p" style="left:71%;--t:19s;--e:-15s;--z:15px;--x:55px"></i><i class="p" style="left:11%;--t:15s;--e:-5s;--z:21px;--x:-60px"></i><i class="p" style="left:48%;--t:11s;--e:-12s;--z:9px;--x:65px"></i><i class="p" style="left:85%;--t:16s;--e:-2s;--z:15px;--x:-70px"></i><i class="p" style="left:25%;--t:12s;--e:-9s;--z:21px;--x:75px"></i></div>
 <header><div class="bar">
   <button class="brand" onclick="go('')" aria-label="Inicio"><img src="img/logo-chico.png?v=2" alt="Streaming Room T3"></button>
   <div class="tabsw"><nav class="tabs" id="tabs" aria-label="Secciones"></nav></div>
@@ -386,7 +399,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
   <div class="search"><svg width="24" height="24" viewBox="0 0 24 24" style="stroke:#9fd0ff;fill:none;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Preguntá algo" aria-label="Buscar en el portal" enterkeyhint="search" oninput="buscar(this.value)" autocomplete="off"><button class="x" onclick="closeS()" aria-label="Cerrar">✕</button></div>
   <div class="sug" id="sug"></div><div id="obst"></div><div id="obsv"></div><div id="obso"></div><div id="res"></div>
 </div></div>
-<button id="back" onclick="back()" aria-label="Volver">←<span> Volver</span></button>
+<button id="back" onclick="back()" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Volver</span></button>
 <main id="app"></main>
 <footer><a href="#creditos">Créditos de las fotos</a> · <button id="mov" onclick="mov(1)"></button></footer>
 
@@ -521,7 +534,7 @@ const md=t=>t.replace(/\*\*([^*]+)\*\*/g,"<mark>$1</mark>");
 const ico=(n,o={})=>`<span class="ico ${o.s?'s ':''}${o.role?'role ':''}${o.xl?'xl':''}"><img src="${ICON(n)}" alt=""></span>`;
 const go=h=>{location.hash=h};
 const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
-function acc(title,sub,body,o={}){return `<div class="acc ${o.bg?"foto":""} ${o.open?'open':''} ${o.cls||''} rv ${o.e||''}" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}">${o.bg?`<img class="bg" src="img/web/${o.bg}.webp" alt="">`:""}<button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
+function acc(title,sub,body,o={}){return `<div class="acc ${o.bg?"foto":""} ${o.open?'open':''} ${o.cls||''} rv ${o.e||''}" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}">${o.bg?`<img class="bg" src="img/web/${o.bg}-d.webp" alt="">`:""}<button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
 function tg(b){const a=b.parentElement;a.classList.toggle("open");b.setAttribute("aria-expanded",a.classList.contains("open"));if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
 function progRows(ids,ctx){return ids.map((p,i)=>{const P=PROGS[p];const ver=P.guias.length?`<a class="btn" href="#programa/${p}${ctx?'/'+ctx:''}">Ver más →</a>`:`<span class="pill warn">Guía en preparación</span>`;
  return `<div class="acc sm rv" style="--i:${i%4}"><button class="acc-h" onclick="tg(this)">${ico(P.ico,{s:1})}<span class="tx">${P.n}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div><p class="a">${P.que}</p><p class="a">${ver}</p></div></div></div></div>`}).join("")}
@@ -668,7 +681,7 @@ function vPuesto(k){
    ${acc("Programas que utiliza","Tocá uno para conocerlo",progRows(r.progs,k),{c:r.col,i:3,e:"gira"})}
    ${acc("Preguntas frecuentes","Dudas antes de sumarte",`<p class="a mut">Todavía no hay preguntas cargadas. Las vamos a sumar con las dudas del equipo.</p>`,{c:r.col,i:4,e:"gira"})}
   </div>
-  <section class="sigue rv salta"><img class="bg" src="img/web/${r.foto}.webp" alt=""><h2>¿Te interesa este puesto?</h2><p>Mirá cómo se empieza, paso a paso, y las guías que vas a usar.</p><button class="btn" onclick="go('formacion/${k}')">Ver cómo empezar →</button></section>
+  <section class="sigue rv salta"><img class="bg" src="img/web/${r.foto}-d.webp" alt=""><h2>¿Te interesa este puesto?</h2><p>Mirá cómo se empieza, paso a paso, y las guías que vas a usar.</p><button class="btn" onclick="go('formacion/${k}')">Ver cómo empezar →</button></section>
   <div class="mas-puestos"><h3 class="rv">Mirá los otros puestos</h3><div>${Object.entries(ROLES).filter(([x])=>x!==k).map(([x,o],i)=>`<button class="rv ${["de-izq","salta","de-der"][i]}" style="--i:${i};--c:${o.col}" onclick="go('puesto/${x}')">${ico(o.ico,{role:1,s:1})}<span>${o.n}</span></button>`).join("")}</div></div>
   </div></div>`;
 }
@@ -810,7 +823,7 @@ function onScroll(){
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
 
 /* ================= RUTAS ================= */
-let hondo=0,rutaV="",listo=false,tocado=null;
+const FOTOS={};let hondo=0,rutaV="",listo=false,tocado=null;
 document.addEventListener("click",e=>{const t=e.target.closest("#app .acc.foto,#app .card,#app .mas-puestos button,#app .sigue");tocado=t&&!e.target.closest(".acc-h")?t:null},true);
 let estaba=null; /* de qué sección se viene: la página nueva entra desde ese lado */
 async function route(keep){
@@ -840,7 +853,7 @@ async function route(keep){
  const h1=$("#app h1");document.title=(a&&h1?h1.textContent.trim()+" · ":"")+"Streaming Room T3";
  document.querySelectorAll("#app .acc-h").forEach(b=>b.setAttribute("aria-expanded",b.parentElement.classList.contains("open")));
  document.querySelectorAll("#app [onclick^=zoom],#app .vid").forEach(e=>{e.tabIndex=0;e.setAttribute("role","button")});
- $("#back").style.display=a?"block":"none";
+ $("#back").style.display=a?"flex":"none";
  if(!keep)window.scrollTo({top:0,behavior:"instant"});
  setupFx();onScroll();startRot();};
  const anima=!keep&&listo&&document.startViewTransition&&!document.documentElement.classList.contains("quieto")&&!document.hidden;
@@ -850,6 +863,7 @@ async function route(keep){
   const v=document.startViewTransition(()=>{if(viejo&&viejo.style)viejo.style.viewTransitionName="";pinta();nv=par&&nuevo();if(nv){nv.classList.add("vis","ya");nv.style.viewTransitionName="tarjeta"}});
   v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>{if(nv)nv.style.viewTransitionName=""});await v.updateCallbackDone.catch(e=>console.error(e))}
  hondo=prof;rutaV=location.hash.slice(1);listo=true;
+ if(a==="puestos"||a==="puesto"||a==="formacion")setTimeout(()=>Object.values(ROLES).forEach(r=>{if(!FOTOS[r.foto]){const i=FOTOS[r.foto]=new Image();i.src=`img/web/${r.foto}.webp`;i.decode&&i.decode().catch(()=>{})}}),900);
  if(a==="guia"&&docDe(b)){irA(docDe(b).id===b?docDe(b).c[0][0]:b,d);apunta()}else destino=null;
 }
 /* al volver desde un resultado, la búsqueda sigue ahí */
