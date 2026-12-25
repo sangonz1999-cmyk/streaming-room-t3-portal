@@ -628,10 +628,10 @@ body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3,.nj
  <div class="ft2"><a href="#creditos">Créditos de las fotos</a><button id="mov" onclick="mov(1)"></button></div>
 </footer>
 
-<script src="guias-index.js?v=20261224n"></script>
-<script src="buscador-datos.js?v=20261224n"></script>
+<script src="guias-index.js?v=20261225a"></script>
+<script src="buscador-datos.js?v=20261225a"></script>
 <script src="obs-recorridos.js?v=20261224a"></script>
-<script src="buscador.js?v=20261224m"></script>
+<script src="buscador.js?v=20261225a"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : `img/${n}.png`;
@@ -696,7 +696,7 @@ const ROLES = {
    `Podés empezar aprendiendo a hacer una miniatura con GIMP: primero conocé ${L("03-4-1-1","qué es GIMP")} y después seguí la guía para ${L("03-4-1-6","crear una miniatura paso a paso")}. Para la edición de videos, mirá la ${L("03-4-2-1","descarga e instalación de DaVinci Resolve")}. También tenés disponibles los logos, fondos y otros recursos en el ${L("03-1-6","Drive del proyecto")}.`]}
 };
 
-const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","obs-multi":"03-1-1-8","obs-plug2":"03-1-1-9","obs-filtros":"03-1-1-10","obs-estudio":"03-1-1-11","obs-transauto":"03-1-1-12","obs-trans":"03-1-1-13","obs-programa":"03-1-1-14","obs-scripts":"03-1-1-15","audio-conex":"03-2-3","audio-faq":"03-2-4","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","consola":"03-5-3","videos":"03-6"};
+const GSLUG={"obs-inst":"03-1-1-0","obs-que":"03-1-1-1","obs-config":"03-1-1-2","obs-esc":"03-1-1-3","obs-audio":"03-1-1-4","obs-plug":"03-1-1-5","obs-bak":"03-1-1-6","obs-prob":"03-1-1-7","obs-multi":"03-1-1-8","obs-plug2":"03-1-1-9","obs-filtros":"03-1-1-10","obs-estudio":"03-1-1-11","obs-transauto":"03-1-1-12","obs-trans":"03-1-1-13","obs-programa":"03-1-1-14","obs-scripts":"03-1-1-15","audio-conex":"03-2-3","audio-faq":"03-2-4","gimp-que":"03-4-1-1","gimp-inst":"03-4-1-2","gimp-ui":"03-4-1-3","gimp-basico":"03-4-1-4","gimp-herr":"03-4-1-5","gimp-min1":"03-4-1-6","gimp-min2":"03-4-1-7","gimp-prob":"03-4-1-8","davinci-inst":"03-4-2-1","matrix":"03-2-1","sonar":"03-2-2","ssn":"03-1-3","logitune":"03-1-4","rustdesk":"03-1-5","drive":"03-1-6","redragon":"03-1-7","redes":"03-3-1","chat":"03-5-1","titulos":"03-5-2","consola":"03-5-3","github":"03-1-8","videos":"03-6"};
 const BETA=new Set(["03-1-4","03-1-5","03-1-6","03-1-7","03-3-1","03-4-2-1","03-6"]);
 const GUIAS=Object.fromEntries(Object.entries(GSLUG).map(([id,s])=>[id,{t:GI[s].t,s,b:BETA.has(s)?"primera versión":""}]));
 
@@ -705,7 +705,7 @@ const PROGS = {
  logitune:{n:"Logi Tune",ico:"logitune",cat:"Producción",roles:["productor"],que:"Programa de Logitech para ajustar la imagen de las cámaras antes de cada programa (brillo, exposición, color).",guias:["logitune"],kw:"camara imagen luz exposición brillo sin vista previa webcam"},
  redragon:{n:"Redragon Stream Station",ico:"redragon",cat:"Producción",roles:["productor"],que:"El panel de botones físico para controlar OBS sin usar el teclado: cambia escenas, mutea y más (teclas F13 a F24).",guias:["redragon"],kw:"stream deck botones teclas atajos"},
  rustdesk:{n:"RustDesk",ico:"rustdesk",cat:"Producción",roles:["productor"],que:"Control remoto: permite manejar la PC del streaming desde otra computadora, por ejemplo desde casa.",guias:["rustdesk"],kw:"remoto casa conectarse no se conecta"},
- github:{n:"GitHub",ico:"github",cat:"Producción",roles:[],que:"Donde está guardada esta página. Desde ahí se cambian las guías y se publican las novedades del portal.",guias:[],kw:"repositorio pagina web portal codigo publicar cambios"},
+ github:{n:"GitHub",ico:"github",cat:"Producción",roles:[],que:"Donde está guardada esta página. Desde ahí se cambian las guías y se publican las novedades del portal.",guias:["github"],kw:"repositorio pagina web portal codigo publicar cambios"},
  drive:{n:"Google Drive",ico:"drive",cat:"Producción",roles:["productor","cm","editor"],que:"El Drive del proyecto, donde están los fondos, logos, íconos, sonidos y videos de todos los programas.",guias:["drive"],kw:"archivos carpetas unidad I logos fondos sonidos"},
  matrix:{n:"VB-Audio Matrix",ico:"matrix",cat:"Audio",roles:["productor","sonidista"],que:"Reparte el audio entre micrófonos, auriculares, OBS y la tele.",guias:["matrix","audio-faq","audio-conex"],kw:"audio conexiones no se escucha vban"},
  sonar:{n:"SteelSeries GG / Sonar",ico:"sonar",cat:"Audio",roles:["productor","sonidista"],que:"Mezclador de audio de la PC: mejora el micrófono y separa cada fuente de sonido.",guias:["sonar","audio-faq","audio-conex"],kw:"audio volumen micrófono mezcla no se escucha"},
@@ -733,6 +733,7 @@ const DOCS=[
  {id:"chat",t:"Chat y títulos en vivo",s:"Lo que aparece en pantalla durante el programa: el chat del público y los títulos.",roles:["productor"],p:["ssn","chatlimpio","titulos","proyector","reloj"],c:[["03-1-3","Social Stream Ninja"],["03-5-1","Chat Limpio"],["03-5-2","Títulos en Vivo"]]},
  {id:"gimp",t:"GIMP",s:"El programa de imágenes, desde instalarlo hasta terminar una miniatura.",roles:["editor"],p:["gimp"],c:[["03-4-1-1","Qué es y por qué lo usamos"],["03-4-1-2","Instalación"],["03-4-1-3","La interfaz"],["03-4-1-4","Manejo básico"],["03-4-1-5","Herramientas"],["03-4-1-6","Hacer una miniatura, primera parte"],["03-4-1-7","Hacer una miniatura, segunda parte"],["03-4-1-8","Problemas comunes"]]},
  {id:"video",t:"Edición de video",s:"DaVinci Resolve: cómo descargarlo e instalarlo.",roles:["editor"],p:["davinci","capcut"],c:[["03-4-2-1","DaVinci Resolve: descarga e instalación"]]},
+ {id:"github",t:"GitHub",s:"Dónde se guardan esta página y nuestros programas, y cómo subir cambios sin pisar los de otro.",roles:[],p:["github"],c:[["03-1-8","GitHub"]]},
  {id:"redes",t:"Redes y diseño",s:"Qué publicamos en Instagram y TikTok y cómo se manejan las cuentas.",roles:["cm","editor"],p:["instagram","tiktok","canva"],c:[["03-3-1","Instagram y TikTok"]]}
 ];
 /* cada parte conserva su número y su nombre de siempre, y van en ese orden */
@@ -1089,13 +1090,13 @@ function vPrograma(id,ctx){
   ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}${id==="consolaobs"?`<p class="rv"><a class="btn" href="consola.html">Abrir ConsolaOBS interactiva →</a></p>`:""}
   ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa del sonido →</a></p>`:""}
   <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
-  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));return (cs.length===D.c.length?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa."}</p>`}</div>
+  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));if(D.c.length===1)cs.pop();return (cs.length===D.c.length||D.c.length===1?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa."}</p>`}</div>
  </div></div>`;
 }
 
 const tarDoc=(d,ctx)=>`<a class="card rv" href="#guia/${d.id}${ctx?'/'+ctx:''}">${d.p.length?`<div class="icos">${d.p.map(p=>ico(PROGS[p].ico,{s:1})).join("")}</div>`:""}<h3>${d.t}</h3><p class="mut">${d.s}</p><div class="pills">${d.roles.length===4?'<span class="pill">Todos los puestos</span>':pills(d.roles)}</div></a>`;
 /* un documento de Google Docs por tema, con todas sus partes */
-const LIB={intro:"1ZFP_YoR2vDtM2TLHiNWE_JQ6_7dljaA39tai9hmWPBg",obs:"1u26kj5Yany3x5WJ1p3QE8QUXvq3SElspqJOqBaEIQCg",audio:"1t919Uyy2LvG6rXsic0aK0sSaVi9O3zxLFHArrW8HMUA",equipos:"1YBtos-uwa-s6b5C7lMmXI4DrDzIWJq1L_ivk09A-7Cc",chat:"11JQvvSwqPLyYCuWu6Ubh27cS6TGMB3eFNroIWJB2_9Y",gimp:"1hypWXAcLI5HFCli0gNQWJ3jMiSRAuikMmuZBJV3GE2E",video:"1KrFnoPjBlQLHN0drs5nyws4FSqkWMi0mR5VL04FvmnM",redes:"1PRa7uKwr0A3rWB9y2vsr7e2byLVTyaUljr0xJdXFBDg"};
+const LIB={intro:"1ZFP_YoR2vDtM2TLHiNWE_JQ6_7dljaA39tai9hmWPBg",obs:"1u26kj5Yany3x5WJ1p3QE8QUXvq3SElspqJOqBaEIQCg",audio:"1t919Uyy2LvG6rXsic0aK0sSaVi9O3zxLFHArrW8HMUA",equipos:"1YBtos-uwa-s6b5C7lMmXI4DrDzIWJq1L_ivk09A-7Cc",chat:"11JQvvSwqPLyYCuWu6Ubh27cS6TGMB3eFNroIWJB2_9Y",gimp:"1hypWXAcLI5HFCli0gNQWJ3jMiSRAuikMmuZBJV3GE2E",video:"1KrFnoPjBlQLHN0drs5nyws4FSqkWMi0mR5VL04FvmnM",redes:"1PRa7uKwr0A3rWB9y2vsr7e2byLVTyaUljr0xJdXFBDg",github:"14HRI7eLksKToQfoS4t9NcV1DwfN-LyUa5Y0XJieSnaY"};
 const libA=d=>`<a class="libd" href="https://docs.google.com/document/d/${LIB[d.id]}/edit" target="_blank" rel="noopener" title="Hace falta tener acceso al documento">Abrir en Drive ↗</a>`;
 const enPrep=d=>d.p.filter(p=>!PROGS[p].guias.length&&!PVID[p]).map(p=>PROGS[p].n);
 
@@ -1117,6 +1118,7 @@ const PARTE={"intro-proyecto":"Qué es el Streaming Room, qué podés aprender y
 "03-1-1-1":"Para qué lo usamos y qué es cada cosa de la pantalla.","03-1-1-0":"De dónde bajarlo y qué tocar en cada pantalla del instalador.","03-1-1-2":"Qué significa cada opción de Ajustes y qué valor conviene.","03-1-1-3":"Cómo se arma lo que se ve en pantalla. Es lo que más vas a usar.","03-1-1-10":"Cómo ajustar cada fuente y sumarle efectos, sobre todo al audio.","03-1-1-4":"Cómo controlar los niveles y pasar de una escena a otra.","03-1-1-13":"Los tipos que hay y cómo usar un video propio.","03-1-1-12":"Para que OBS elija solo la transición que corresponde.","03-1-1-11":"Cómo preparar la próxima escena sin que se vea al aire.","03-1-1-14":"Los pasos del productor antes, durante y al terminar.","03-1-1-5":"Cómo tener todo a mano sin salir de OBS.","03-1-1-15":"Qué abre cada script y qué hacer si un panel no aparece.","03-1-1-9":"Qué hace cada uno de los que usamos.","03-1-1-8":"Transmitir a varias plataformas sin que se trabe la computadora.","03-1-1-6":"Qué datos no hay que mostrar nunca y cómo guardar las escenas.","03-1-1-7":"Qué revisar cuando algo falla. Leelo antes de tu primer programa.",
 "03-2-3":"Por dónde viaja el sonido en la sala. Empezá por acá.","03-2-1":"El programa que reparte el sonido entre los equipos.","03-2-2":"Cómo se mejora el micrófono y se separa cada sonido de la PC.","03-5-3":"Cómo manejar los volúmenes, los efectos y la música.","03-2-4":"Qué revisar cuando algo no se escucha.",
 "03-1-4":"Cómo hacer que la imagen se vea bien antes de cada programa.","03-1-7":"El panel de botones que controla OBS.","03-1-5":"Cómo manejar la PC del streaming desde otra computadora.","03-1-6":"Dónde están los fondos, los logos, los sonidos y los videos.",
+"03-1-8":"Cómo corregir la página y subir cambios sin pisar los de otro.",
 "03-1-3":"Cómo juntar el chat de todas las plataformas.","03-5-1":"El chat del directo en la tele de la sala y en OBS.","03-5-2":"Cómo cambiar el título que se ve en pantalla.",
 "03-4-1-1":"Qué es GIMP y para qué lo usamos.","03-4-1-2":"De dónde bajarlo y qué opciones dejar.","03-4-1-3":"Dónde está cada cosa en la pantalla.","03-4-1-4":"Abrir, guardar, exportar, usar capas y deshacer.","03-4-1-5":"Las pocas que hacen falta para una miniatura.","03-4-1-6":"El fondo, los locutores y el borde de neón.","03-4-1-7":"Los logos, las luces, el título y cómo exportarla.","03-4-1-8":"Qué revisar cuando algo no sale."};
 /* guías de un solo programa: el video abre la guía */
