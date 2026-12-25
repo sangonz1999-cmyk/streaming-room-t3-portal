@@ -37,13 +37,13 @@
 (()=>{const q=s=>document.querySelector(s),d=document.documentElement,ya=()=>{d.classList.add("igual");try{sessionStorage.mapaIgual=1}catch(e){}};try{if(sessionStorage.mapaIgual)d.classList.add("igual")}catch(e){}
 q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <script src="audio/niveles.js"></script>
-<script src="conexiones-sim.js?v=20261225n"></script>
-<script src="conexiones-botones.js?v=20261225n"></script>
-<script src="conexiones-guia.js?v=20261225n"></script>
-<script src="conexiones-matrix.js?v=20261225n"></script>
-<script src="conexiones-caminos.js?v=20261225n"></script>
-<script src="conexiones-probar.js?v=20261225n"></script>
-<script src="conexiones.js?v=20261225n"></script>
+<script src="conexiones-sim.js?v=20261225o"></script>
+<script src="conexiones-botones.js?v=20261225o"></script>
+<script src="conexiones-guia.js?v=20261225o"></script>
+<script src="conexiones-matrix.js?v=20261225o"></script>
+<script src="conexiones-caminos.js?v=20261225o"></script>
+<script src="conexiones-probar.js?v=20261225o"></script>
+<script src="conexiones.js?v=20261225o"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
 </body>
