@@ -55,7 +55,7 @@ const mundo=$("#mundo"),mapa=$("#mapa"),pan=$("#pan"),raiz=document.documentElem
 /* celular: zonas, fotos y cables se dibujan juntos en un solo lienzo, para que acercar y alejar no trabe */
 const CEL=raiz.classList.contains("cel")||innerWidth<=820;mundo.classList.toggle("lz",CEL);
 mundo.innerHTML=ZO.map(([n,x,y,w,h,d],i)=>`<div class="zona" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--d:${d}s"><b class="${i?"ab":"ar"}">${n}</b></div>`).join("")
- +EQ.map(e=>`<button class="eq" data-id="${e.id}" data-g="${e.g}" style="left:${e.x}px;top:${e.y}px;width:${e.w}px;--d:${e.d}s" aria-label="${e.n}"><img src="${IM(e.f+(CEL?"-s":""))}" alt="" draggable="false"></button>`).join("")
+ +EQ.map(e=>`<button class="eq" data-id="${e.id}" data-g="${e.g}" style="left:${e.x}px;top:${e.y}px;width:${e.w}px;--d:${e.d}s" aria-label="${e.n}"><img src="${IM(e.f+"-s")}" alt="" draggable="false"></button>`).join("")
  +`<div id="aire" style="--d:2.2s"><b><i></i>En vivo</b><small>Lo que escucha el público</small></div><div id="eti"></div>`;
 /* el color de cada voz va también al lado del nombre de su micrófono */
 const VOZ={m0:0,m1:1,m2:2,m3:3,m4:4,mprod:5,mcha:6};
@@ -63,6 +63,8 @@ const NOM={amp0:"Amplificador",mixer:"Mixer de los conductores",placa:"Focusrite
 mapa.insertAdjacentHTML("beforeend",'<div id="capa"></div>');
 const capa=$("#capa");
 const EL=Object.fromEntries($$(".eq").map(e=>[e.dataset.id,e]));
+/* PC: al pasar el mouse ya se va bajando la foto normal, así el equipo abre sin esperar */
+if(!CEL)for(const e of EQ)EL[e.id].addEventListener("pointerenter",()=>pide(IM(e.f)),{once:true});
 /* el nombre va en una capa propia para que los cables no lo tapen */
 {const t=$("#eti"),ver=b=>{if(!capa.classList.contains("lejos"))return; /* el nombre fijo ya está a la vista */const e=EQ.find(q=>q.id===b.dataset.id),ab=e.y>700;t.textContent=e.n;t.style.cssText=`opacity:1;left:${lim(e.x+e.w/2,120,1380)}px;top:${ab?e.y-12:b.offsetTop+b.offsetHeight+9}px;transform:translate(-50%,${ab?"-100%":"0"})`},no=()=>t.style.opacity=0;
  $$(".eq").forEach(b=>{b.onpointerenter=e=>{if(e.pointerType==="mouse")ver(b)};b.onpointerleave=no;b.onfocus=()=>{if(b.matches(":focus-visible"))ver(b)};b.onblur=no;b.addEventListener("click",no)})}
@@ -81,7 +83,7 @@ let sucio=true,letraK=0,tQuieta=0,moviendo=false;const bTodo=$("#todo");
 /* cambiar el tamaño de los carteles obliga a acomodar todo de nuevo: en el celular se hace de a saltos y al frenar */
 function letras(){const k=lim(cam.k,.42,1.4);if(k===letraK)return;letraK=k;mundo.style.setProperty("--k",k);capa.style.setProperty("--k",k)}
 function pinta(){if(bTodo.hidden!==cam.todo)bTodo.hidden=cam.todo;mundo.style.transform=capa.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
- if(!CEL)letras();else{if(Math.abs(Math.log(lim(cam.k,.42,1.4)/(letraK||1e-9)))>.16)letras();moviendo=true;clearTimeout(tQuieta);tQuieta=setTimeout(()=>{moviendo=false;letras();sucio=true},180)}
+ if(!CEL){letras();afina()}else{if(Math.abs(Math.log(lim(cam.k,.42,1.4)/(letraK||1e-9)))>.16)letras();moviendo=true;clearTimeout(tQuieta);tQuieta=setTimeout(()=>{moviendo=false;letras();sucio=true},180)}
  capa.classList.toggle("lejos",cam.k<.47);sucio=true}
 function centro(){const l=libre();return [l.W/2,l.t+l.H/2]}
 function encuadra([x,y,X,Y],max=1.5,ms=1050){
@@ -197,12 +199,16 @@ const deCable=(c,t,s)=>c.cometa&&DUE[c.id]!=null?DUE[c.id]:c.solo?c.tin:c.q[(TK-
 const luzc=$("#luzc"),lx=luzc.getContext("2d");
 const LUZEQ={}; /* brillo de cada equipo, sigue al foco */
 EQ.forEach(e=>LUZEQ[e.id]=1);let tDib=0,luzAire=1,hayFoco=false,focoIds=[],focoCs=[];
-/* ---------- celular: las fotos tienen tres tamaños y se usa el que hace falta para el zoom ----------
+/* ---------- las fotos tienen tres tamaños y se usa el que hace falta para el zoom, en celular y en PC ----------
    -s (de lejos) · la normal · -xl (solo cuando se frena muy cerca). Si se cambia una foto hay que rehacer también su -s */
 const FOTOS={},TIT={};let nFoto=0;
 function trae(n){let o=FOTOS[n];if(!o){o=FOTOS[n]={i:new Image,ok:false};o.i.src=IM(n);o.i.decode().then(()=>{o.ok=true;nFoto++;sucio=true},()=>{delete FOTOS[n]})}return o.ok?o.i:null}
 function fotoDe(e,D){const px=e.w*cam.k*D,s=trae(e.f+"-s");if(px<=e.w*1.55)return s;const m=trae(e.f)||s,g=GRANDE[e.f];
- if(g&&px>e.w*4.6){if(FOTOS[g]||!moviendo)return trae(g)||m}return m}
+ if(g&&px>e.w*(CERCA[e.f]||4.6)){if(FOTOS[g]||!moviendo)return trae(g)||m}return m}
+/* PC: cada foto del mapa es un <img>; al frenar el zoom se cambia por la que corresponde, ya lista para que no parpadee */
+let tFoto=0;const nomFoto=(e,px)=>px<=e.w*1.55?e.f+"-s":GRANDE[e.f]&&px>e.w*(CERCA[e.f]||4.6)?GRANDE[e.f]:e.f;
+function afina(){clearTimeout(tFoto);tFoto=setTimeout(()=>{for(const e of EQ){const n=nomFoto(e,e.w*cam.k*(devicePixelRatio||1)),im=$("img",EL[e.id]);
+ if((im.dataset.n||e.f+"-s")===n||n!==e.f+"-s"&&!ve(e.x,e.y,e.w,e.w*ALTO[e.f]))continue;im.dataset.n=n;const p=pide(IM(n));p.decode().then(()=>{if(im.dataset.n===n)im.src=p.src},()=>{if(im.dataset.n===n)delete im.dataset.n})}},140)}
 const ve=(x,y,w,h)=>{const m=30;return (x+w+m)*cam.k+cam.x>0&&(x-m)*cam.k+cam.x<mapaW&&(y+h+m)*cam.k+cam.y>0&&(y-m)*cam.k+cam.y<mapaH};let mapaW=0,mapaH=0,zonaL=1;
 function ponFoto(x,e,D,t){const h=e.w*ALTO[e.f];if(!ve(e.x,e.y,e.w,h))return;const i=fotoDe(e,D);if(!i)return;x.globalAlpha=LUZEQ[e.id];x.imageSmoothingQuality="high";x.drawImage(i,e.x,e.y,e.w,h);
  if(TIT[e.id]){const p=(t-TIT[e.id])/1040;if(p>=1)delete TIT[e.id];else{x.globalCompositeOperation="lighter";x.globalAlpha=.6*Math.abs(Math.sin(p*Math.PI*2));x.drawImage(i,e.x,e.y,e.w,h);x.globalCompositeOperation="source-over"}}}
@@ -587,8 +593,8 @@ const OYE={fono:"los auriculares enchufados en la Focusrite",aire:"lo que sale a
 
 /* ---------- dibujos en vivo: el conductor que se acerca y la onda de Sonar ---------- */
 const lienzo=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
-const FO={};for(const n of ["mic","auris"]){FO[n]=new Image;FO[n].src=IM(n)}
-function cercania(c){
+const FO={};
+function cercania(c){for(const n of ["mic","auris"])FO[n]||=pide(IM(n));
  const olas=[];let ant=0,q=null;const da=v=>{S.dist[0]=lim(v);c.setAttribute("aria-valuenow",Math.round(S.dist[0]*100));cambia()},px=w=>w-52-(w-190)*S.dist[0];
  vivos.push(t=>{if(VIVO.v[0]>.25&&t-ant>130){ant=t;olas.push([t,VIVO.v[0]])}});
  cada.push(t=>{const [x,w,h]=lienzo(c),X=px(w),y=h*.4;
@@ -666,7 +672,7 @@ function fluye(caja,im,c,r,f,entra){
    x.putImageData(I,0,0)})}
 const extra=q=>(q.u?`<h4>Cuándo usarlo</h4><p>${q.u}</p>`:"")+(q.s?`<h4>En la sala</h4><p>${q.s}</p>`:"")+(q.c?`<h4 class="oj">Cuidado</h4><p>${q.c}</p>`:"");
 /* la foto en grande se pide recién al abrir el equipo: el mapa carga las livianas */
-const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp8:"amp8-xl","hugel-m":"hugel-m-xl"};
+const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp8:"amp8-xl","hugel-m":"hugel-m-xl",mic:"mic-xl",auris:"auris-xl"},CERCA={mic:8.4,auris:9};
 function enfoca(id,de){
  const e=EQ.find(q=>q.id===id),a=AY[AYID[id]],n=+id[1]+1,g=/^m\d/.test(id)?GUI.mic(n):/^a\d/.test(id)?GUI.auri(n):GUI[id],img=$("img",obj);
  limpia();const [W,H]=a?[a.W,a.H]:TAM[e.f];
@@ -924,7 +930,7 @@ function ayudita(f,a){let t=0,ult="",p0=null;const muestra=(m,e)=>{if(!EXPL.hidd
 addEventListener("pointerdown",e=>{if(!e.target.closest(".foto"))sinTip()},true);pan.addEventListener("scroll",sinTip);
 
 /* el mapa entero de una vez: equipos, cables y fichas */
-espera(mapa,[...(CEL?[...new Set(EQ.map(e=>e.f))].map(f=>{trae(f+"-s");return FOTOS[f+"-s"].i}):$$("img",mundo)),...Object.values(PUNTA).map(o=>o.i),...AROI,...Object.values(FO)]);
+espera(mapa,[...(CEL?[...new Set(EQ.map(e=>e.f))].map(f=>{trae(f+"-s");return FOTOS[f+"-s"].i}):$$("img",mundo)),...Object.values(PUNTA).map(o=>o.i),...AROI]);
 via.ya=true;
 /* se entra al mapa completo, salvo que la dirección pida algo puntual (así llegan los resultados del buscador):
    #mixer = un equipo · #mixer/gain-perilla-roja = una de sus partes · #recorrido-2 = un recorrido */
