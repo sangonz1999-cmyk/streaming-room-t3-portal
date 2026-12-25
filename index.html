@@ -929,18 +929,15 @@ const eqGrupos=()=>{const G=EQUI.map(g=>[...g]);if(!DOSC.matches)[G[0][2],G[1][2
 const vEqui=()=>`<section class="eqs"><div class="eqc rv"><h2 class="t">El equipo del <span class="grad">estudio</span></h2><a href="conexiones.html">Ver todo conectado</a></div><button class="eqj rv" id="eqj" aria-expanded="false" aria-controls="eqd" onclick="verEqui(this)"><img src="img/equipos/ini-todo.webp?v=6" width="1200" height="1000" alt="Micrófono, PC, mixer, auriculares y placa Focusrite del estudio" loading="lazy"><span>Ver detalles</span></button><div class="eqd" id="eqd"><div>${eqGrupos()}</div></div></section>`;
 /* en el celular los equipos van juntos en una sola tarjeta; al tocarla salen por separado */
 function verEqui(b){const o=$("#eqd").classList.toggle("ab");b.setAttribute("aria-expanded",o);b.querySelector("span").textContent=o?"Ocultar detalles":"Ver detalles"}
-/* en el celular no hay mouse: las fotos van lado a lado y la de la izquierda arranca grande;
-   al bajar, el corte se va corriendo hasta que manda la otra.
-   dosV: 0 = manda la primera · .5 = iguales · 1 = manda la segunda. Llega con un poco de inercia, para que nunca salte */
-const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");DOSC.addEventListener("change",()=>{const d=$("#eqd>div");if(d){d.innerHTML=eqGrupos();d.querySelectorAll(".rv").forEach(e=>e.classList.add("vis"))}});let dosR=0,dosV=0,dosT=0,dosB=[44,44];
+/* en el celular no hay mouse: las fotos van lado a lado y manda una sola, según dos líneas: el medio de las fotos y el medio de la pantalla.
+   Apenas se cruzan, el corte se corre entero hasta que manda la otra; si se vuelve a cruzar, vuelve, aunque esté a mitad de camino.
+   dosV: 0 = manda la primera · 1 = manda la segunda · dosW: a qué velocidad viene */
+const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");DOSC.addEventListener("change",()=>{const d=$("#eqd>div");if(d){d.innerHTML=eqGrupos();d.querySelectorAll(".rv").forEach(e=>e.classList.add("vis"))}});let dosR=0,dosV=0,dosW=0,dosT=0,dosB=[44,44];
 const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* cuánto lugar ocupa el texto que se esconde */
-function dosMide(){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});dosV=dosMeta();dosPinta();dosPide()}
-/* según a qué altura de la pantalla van las fotos (c), sin frenar la página. De entrada manda la primera y, mientras suben, el corte
-   se corre solo hasta que manda la segunda, que termina todavía entera debajo del menú, para poder leerla */
-function dosMeta(){const D=$(".dos");if(!D)return 0;const H=document.documentElement.clientHeight,h=D.offsetHeight/2,b=D.getBoundingClientRect(),c=b.top+h,
-  fin=Math.max(H*.36,76+h),ini=Math.min(fin+Math.max(H*.27,180),c+scrollY-30);
- return suave(0,1,(ini-c)/Math.max(60,ini-fin))}
+function dosMide(e){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});if(!e){dosV=dosMeta();dosW=0}dosPinta();dosPide()}
+/* con la página arriba de todo siempre manda la primera, también en pantallas muy altas */
+function dosMeta(){const D=$(".dos");if(!D)return 0;const b=D.getBoundingClientRect(),c=b.top+b.height/2;return c<Math.min(document.documentElement.clientHeight/2,c+scrollY-30)?1:0}
 function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
  b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
  /* la segunda empuja la foto de la primera (y su tinte) a la par del corte */
@@ -949,8 +946,11 @@ function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s
   /* la que crece también se acerca un poco; el tinte, igual que su foto */
   const z=`scale(${(1+.09*w).toFixed(4)})`;q(e,"img").transform=on?z:"";q(e,"i").transform=on?(i?"skewX(30deg) ":em+" ")+z:"";
   q(e,"i").opacity=on?(1-w).toFixed(3):"";q(e,"p").opacity=on?t.toFixed(3):"";q(e,i?"h3":"span").transform=on?`translateY(${(i?c:-c).toFixed(1)}px)`:""})}
-function dosMueve(t){dosR=0;if(!$(".dos"))return;const m=dosMeta(),d=m-dosV,dt=Math.min(50,t-dosT||16);dosT=t;
- if(!d)return;dosV=Math.abs(d)<.002||document.documentElement.classList.contains("quieto")?m:dosV+d*(1-Math.exp(-dt/200));dosPinta();dosPide()}
+function dosMueve(t){dosR=0;if(!$(".dos"))return;const m=dosMeta(),d=dosV-m;let dt=(t-dosT)/1000;dosT=t;if(!(dt>0&&dt<.05))dt=.016;
+ if(!d&&!dosW)return;
+ if(document.documentElement.classList.contains("quieto")||Math.abs(d)<.001&&Math.abs(dosW)<.01){dosV=m;dosW=0}
+ else{const k=9,z=(dosW+k*d)*dt,e=Math.exp(-k*dt);dosV=m+(d+z)*e;dosW=(dosW-k*z)*e}/* resorte sin rebote: arranca y frena suave */
+ dosPinta();dosPide()}
 const dosPide=()=>{dosR=dosR||requestAnimationFrame(dosMueve)};addEventListener("scroll",dosPide,{passive:true});addEventListener("resize",dosMide);
 function vInicio(){
  return `<div class="view">
