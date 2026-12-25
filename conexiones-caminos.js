@@ -36,11 +36,11 @@ function pintaM(){if(!MX.v)return;const {sel:s,v}=MX,pr=v.classList.contains("pr
 /* ---- la explicación, paso por paso ---- */
 const PAM=[
  {n:"Matrix reparte los sonidos",t:"Es un programa que está adentro de la PC. Todos los sonidos de la sala pasan por acá, y acá se decide quién escucha cada uno."},
- {n:"A la izquierda, lo que suena",t:"Seguí la luz: las voces entran a Matrix y les llegan a los locutores y al público. El cable cambia de color según quién habla.",s:{r:0}},
- {n:"A la derecha, quién escucha",t:"A los locutores les llegan todos estos sonidos juntos en sus auriculares.",s:{c:0}},
- {n:"Conectado, pasa",t:"Si la luz llega hasta la otra punta, esa persona lo escucha. Esta lleva la música a los locutores.",s:{r:2,c:0}},
- {n:"Cortado, no pasa",t:"El camino a los locutores quedó en puntitos: dejan de oír la música, y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
- {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los locutores. El camino al público está cortado, así que nadie más se entera.",s:{r:1}},
+ {n:"A la izquierda, lo que suena",t:"Seguí la luz: las voces entran a Matrix y les llegan a los conductores y al público. El cable cambia de color según quién habla.",s:{r:0}},
+ {n:"A la derecha, quién escucha",t:"A los conductores les llegan todos estos sonidos juntos en sus auriculares.",s:{c:0}},
+ {n:"Conectado, pasa",t:"Si la luz llega hasta la otra punta, esa persona lo escucha. Esta lleva la música a los conductores.",s:{r:2,c:0}},
+ {n:"Cortado, no pasa",t:"El camino a los conductores quedó en puntitos: dejan de oír la música, y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
+ {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los conductores. El camino al público está cortado, así que nadie más se entera.",s:{r:1}},
  {n:"OBS sale y vuelve a entrar",t:"Lo que recibe OBS va al vivo y además vuelve a Matrix por la línea blanca de puntos. Por eso el sonidista escucha lo mismo que el público.",s:{r:4}},
  {n:"En el programa es una grilla",t:"Los sonidos a la izquierda y los que escuchan, arriba. Cada cruce son cuatro cuadritos: lado izquierdo y derecho del que entra y del que sale. Los conectados están en gris y se ponen verdes cuando pasa sonido.",pr:1}];
 function pasoM(i){if(i<0)return;const p=PAM[i];if(!p)return finM();MX.g=i;S.cx=baseM();for(const [r,c,v] of p.x||[])S.cx[r][c]=v;MX.sel=p.s||null;progM(!!p.pr);MX.v.classList.add("gui");if(p.s&&p.s.r!=null)suenaM(p.s.r);cambia();pintaM();

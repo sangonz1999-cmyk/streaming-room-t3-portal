@@ -19,7 +19,7 @@ const DEQ={prod:[6],loc:[0,1,2,3],cam:[4]},SEG=()=>performance.now()/1000;
 let OYE="w2out",HAB=null,VZ=null,usada=-1,ultK="",EV={efe:{t:-99,d:1.6},win:{t:-99,d:.6}},prox={efe:SEG()+4,win:SEG()+9},m0=SEG(),nEfe=0;
 const ent=i=>ENT[i],hay=e=>!!(e&&e.a),viva=e=>hay(e)&&!badD.has(e.id)&&!estado&&(e.id!=="vban1"||vbanOn&&vb1&&vbS.i[0]),sale=s=>hay(s)&&!badD.has(s.id)&&!estado&&(s.id!=="vbanO"||vbanOn&&vb1&&vbS.o[0]);
 const mult=(i,o)=>Math.pow(10,gain[i][o]/20);
-/* canales con sonido de cada entrada: por la Focusrite los locutores entran por el 1 */
+/* canales con sonido de cada entrada: por la Focusrite los conductores entran por el 1 */
 const canales=e=>e.s==="loc"?[0]:[0,1];
 /* cuánto llega de la fuente k al oído b de la salida o. Lo que sale por VAIO1 le llega a OBS, y OBS vuelve a entrar por VAIO2 */
 function llega(o,k,b,sinObs){if(!sale(SAL[o]))return 0;let g=0;
@@ -78,7 +78,7 @@ function late(){if(document.hidden)return;const t=SEG();
  const L=O[SI[OYE]]||[0,0];document.querySelectorAll(".lr i").forEach(e=>e.style.clipPath=`inset(0 ${100-L[+e.dataset.b]*100}% 0 0)`);
  document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
  if(t-ultT>.3){ultT=t;const q=quienes(1),s=q.length?"Ahora te llega: <b>"+q.join(", ")+"</b>":"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
-const NK={prod:"el productor",loc:"los locutores",cam:"la cámara",mus:"la música",win:"un aviso de Windows",efe:"los efectos del sonidista"};
+const NK={prod:"el productor",loc:"los conductores",cam:"la cámara",mus:"la música",win:"un aviso de Windows",efe:"los efectos del sonidista"};
 const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,0),llega(SI[OYE],k,1))>.02).map(k=>NK[k]);
 const cruza=(i,o)=>{for(let a=0;a<ENT[i].c;a++)for(let b=0;b<SAL[o].c;b++)if(on[ENT[i].p+a][SAL[o].p+b])return 1;return 0};
 const conectadas=o=>ENT.map((e,i)=>i).filter(i=>hay(ENT[i])&&cruza(i,o)),destinos=i=>SAL.map((s,o)=>o).filter(o=>hay(SAL[o])&&cruza(i,o));
@@ -96,7 +96,7 @@ function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[
 const LR='<div class="lr"><span>Oído izq.</span><u><i data-b="0"></i></u><span>Oído der.</span><u><i data-b="1"></i></u></div>';
 function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&e.s&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
 function escucha(id){OYE=id;pintaOir();ajusta()}
-const MIS=[["Abrí la grilla tocando el logo",()=>$("#gridwin").classList.contains("on")],["Agregá el micrófono del productor y conectalo con los locutores",()=>{const o=SI.a128;return o>=0&&ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,o))}],["Sacale la música a los locutores",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares de los locutores");return o>=0&&!cruza(EI.vaio1,o)}],["Agregá el micrófono de la cámara y conectalo con el productor",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}]],HECHO=new Set;
+const MIS=[["Abrí la grilla tocando el logo",()=>$("#gridwin").classList.contains("on")],["Agregá el micrófono del productor y conectalo con los conductores",()=>{const o=SI.a128;return o>=0&&ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,o))}],["Sacale la música a los conductores",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares de los conductores");return o>=0&&!cruza(EI.vaio1,o)}],["Agregá el micrófono de la cámara y conectalo con el productor",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}]],HECHO=new Set;
 function pintaMis(){if(TV.on)return;let c=!$("#mis").innerHTML;MIS.forEach((m,n)=>{if(!HECHO.has(n)&&m[1]()){HECHO.add(n);c=1}});if(c)$("#mis").innerHTML=`<h4>Probá vos</h4><ul>${MIS.map((m,n)=>`<li class="${HECHO.has(n)?"si":""}">${m[0]}</li>`).join("")}</ul>${HECHO.size===MIS.length?"<p><b>¡Listo!</b> Ya sabés lo básico de Matrix.</p>":""}`}
 function armaPanel(){
  $("#pan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;if(b.dataset.b)BT[b.dataset.b][1](e);else if(b.id==="bSon")AU&&AU.on?calla():prende();else if(b.dataset.k){const k=b.dataset.k;SUE[k]=SUE[k]?0:1;if(SUE[k])resalta(k);else if(HAB===k)HAB=null;pintaSue();ajusta()}});
@@ -108,7 +108,7 @@ function oidos(i,o){const e=ENT[i],s=SAL[o];return[0,1].map(b=>canales(e).some(a
 function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c);if(!t)return;const i=+t.dataset.i,o=+t.dataset.o,e=ENT[i],s=SAL[o],a=r-e.p,b=c-s.p,v=on[r][c],[L,R]=oidos(i,o);
  let p="";
  if(a>1||b>1)p="En la sala solo se usan los canales 1 y 2. Por los demás no viaja sonido, así que este cuadrito no cambia nada.";
- else if(e.s==="loc"&&a===1&&!L&&!R)p+="Este es el canal 2 de la Focusrite, por donde entra el sonidista. Los locutores entran por el canal 1, que es la fila de arriba.";
+ else if(e.s==="loc"&&a===1&&!L&&!R)p+="Este es el canal 2 de la Focusrite, por donde entra el sonidista. Los conductores entran por el canal 1, que es la fila de arriba.";
  else p+=L&&R?"Se escucha por los dos oídos.":L?"Se escucha solo por el oído izquierdo. Falta la columna 2, que es el derecho.":R?"Se escucha solo por el oído derecho. Falta la columna 1, que es el izquierdo.":"No están conectados: por esta salida no se lo escucha.";
  if(e.s==="obs"&&s.id==="vaio1"&&(L||R))p="<b>Cuidado:</b> le estás mandando a OBS su propio sonido. En la realidad eso hace un acople. Conviene cortarlo.";
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
@@ -150,7 +150,7 @@ const PZ={
  ".ch":["Canales","Cuántos canales tiene. Dos canales son izquierdo y derecho. Los virtuales tienen 8, pero acá alcanza con los dos primeros."],
  ".me":["Medidor","Se mueve cuando hay sonido. Verde está bien, amarillo es fuerte y rojo es demasiado. Si no se mueve, no está llegando nada."],
  ".st":["Stream1","Un envío de sonido por la red. Arriba, lo que llega de la notebook del sonidista. Abajo, lo que se le manda."]};
-const SECX={"ASIO Devices":"Lugar para placas de sonido que usan ASIO, la conexión con menos retraso. Acá está la <b>Focusrite</b>, en ASIO128: por ahí entran las voces y sale lo que escuchan los locutores.","Windows Devices":"Los dispositivos que reconoce Windows. Se divide en dos: arriba las <b>entradas</b> (IN), donde van los micrófonos, y abajo las <b>salidas</b> (OUT), donde van la tele y los auriculares.","VAIO":"Cables virtuales: existen solo adentro de la PC. Sirven para llevar sonido de un programa a otro, por ejemplo de Matrix a OBS.","VBAN Streams":"Sonido que viaja por la red entre dos computadoras. En la sala une la PC con la notebook del sonidista.","Virtual ASIO":"Conexiones virtuales para programas de música. En la sala no se usan."};
+const SECX={"ASIO Devices":"Lugar para placas de sonido que usan ASIO, la conexión con menos retraso. Acá está la <b>Focusrite</b>, en ASIO128: por ahí entran las voces y sale lo que escuchan los conductores.","Windows Devices":"Los dispositivos que reconoce Windows. Se divide en dos: arriba las <b>entradas</b> (IN), donde van los micrófonos, y abajo las <b>salidas</b> (OUT), donde van la tele y los auriculares.","VAIO":"Cables virtuales: existen solo adentro de la PC. Sirven para llevar sonido de un programa a otro, por ejemplo de Matrix a OBS.","VBAN Streams":"Sonido que viaja por la red entre dos computadoras. En la sala une la PC con la notebook del sonidista.","Virtual ASIO":"Conexiones virtuales para programas de música. En la sala no se usan."};
 function fichaCas(id,pz){const i=EI[id],o=SI[id==="vban1"?"vbanO":id],e=i!=null&&hay(ENT[i])?ENT[i]:null,s=o!=null&&hay(SAL[o])?SAL[o]:null,sl=SLO.find(x=>x[0]===id),W=dW(id),en=/in$/.test(id);marca(id);let t,p,b=[];
  if(e||s){t=`${sl[1]}: ${e&&s?minu(e.nom)+" y "+minu(s.nom):(e||s).nom}`;p="";
   if(e){const d=destinos(i);p+=`<b>Entrada.</b> Por acá llega ${e.q}. ${d.length?"Va a: "+lis(d.map(x=>minu(SAL[x].nom)))+".":"Todavía no está conectada con ninguna salida."} `}

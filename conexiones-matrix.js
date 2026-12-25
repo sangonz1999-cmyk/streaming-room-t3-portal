@@ -2,23 +2,23 @@
    La grilla del programa dibujada con cables: cada fila es un sonido que entra y cada columna, alguien que escucha.
    Donde se cruzan se conecta o se corta. Usa el estado S.cx y los niveles de conexiones-sim.js. */
 const MXI=[ /* lo que entra: nombre, de dónde, dibujo, color, cómo se llama en el programa */
- {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco locutores y el sonidista. Llegan juntos por el cable USB de la Focusrite."},
- {n:"Productor",d:"Su micrófono",k:"mi",im:"img/equipos/mano.webp",c:"#2ee6bd",p:"WIN1.IN",f:"La voz del productor",q:"El micrófono que va enchufado atrás de la PC. Sirve para hablarles a los locutores en privado."},
+ {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco conductores y el sonidista. Llegan juntos por el cable USB de la Focusrite."},
+ {n:"Productor",d:"Su micrófono",k:"mi",im:"img/equipos/mano.webp",c:"#2ee6bd",p:"WIN1.IN",f:"La voz del productor",q:"El micrófono que va enchufado atrás de la PC. Sirve para hablarles a los conductores en privado."},
  {n:"Música",d:"Y videos",x:"disco",c:"#6d95ff",p:"VAIO1",f:"La música",q:"La música y los videos que se ponen en la PC."},
  {n:"Efectos",d:"Del sonidista",k:"an",im:"img/equipos/lap.webp",c:"#ff5f4a",p:"VBAN1",f:"Los efectos",pl:1,q:"Lo que dispara el sonidista desde su notebook. Viaja por Wi-Fi."},
  {n:"OBS",d:"Sale al vivo",im:"img/obs.png",c:"#e8edff",p:"VAIO2",f:"El sonido de OBS",q:"Todo lo que recibe OBS vuelve a entrar acá. Así se puede escuchar lo mismo que el público."},
  {n:"Windows",d:"Avisos de la PC",x:"aviso",c:"#a4afd2",p:"VAIO3",f:"Los avisos de Windows",pl:1,q:"Los ruiditos de la computadora, como el de un mensaje nuevo."}];
 const MXO=[
- {n:"Locutores",k:"tri",im:"img/equipos/auris.webp",p:"ASIO128",a:"a los locutores",f:"Los locutores escuchan",o:0},
+ {n:"Conductores",k:"tri",im:"img/equipos/auris.webp",p:"ASIO128",a:"a los conductores",f:"Los conductores escuchan",o:0},
  {n:"Público",x:"celu",p:"VAIO1",a:"al público",f:"El público escucha",o:"aire"},
  {n:"Productor",im:"img/equipos/auris.webp",p:"WIN2.OUT",a:"al productor",f:"El productor escucha",o:"prod"},
  {n:"Sonidista",im:"img/equipos/auris.webp",p:"VBAN1",a:"al sonidista",f:"El sonidista escucha",o:"son"}];
 const MXD=[ /* desafíos: qué está roto, cómo tiene que quedar */
- {t:"Los locutores se distraen con la música. Sacásela a ellos, pero que el público la siga escuchando.",v:[[2,0,0]],f:"La música sigue llegando al público, y los locutores ya no la oyen."},
+ {t:"Los conductores se distraen con la música. Sacásela a ellos, pero que el público la siga escuchando.",v:[[2,0,0]],f:"La música sigue llegando al público, y los conductores ya no la oyen."},
  {t:"El sonidista tiene los auriculares mudos y no sabe qué sale al vivo.",r:[[4,3,0]],f:"Volvió a escuchar OBS, que es lo mismo que oye el público."},
- {t:"El público está escuchando lo que el productor les dice en privado a los locutores.",r:[[1,1,1]],f:"Ahora lo oyen solo los locutores."},
+ {t:"El público está escuchando lo que el productor les dice en privado a los conductores.",r:[[1,1,1]],f:"Ahora lo oyen solo los conductores."},
  {t:"Cada vez que llega un mensaje a la PC, el ruidito sale en el vivo.",r:[[5,1,1]],f:"Los avisos de Windows quedaron solo para el productor."},
- {t:"Los locutores se escuchan dos veces, con un eco.",r:[[4,0,1]],f:"Las voces ya les llegaban derecho. OBS se las mandaba otra vez."}];
+ {t:"Los conductores se escuchan dos veces, con un eco.",r:[[4,0,1]],f:"Las voces ya les llegaban derecho. OBS se las mandaba otra vez."}];
 const MX={v:null,sel:null,g:-1,d:-1,ok:0,ant:0,h:MXI.map(()=>new Float32Array(120)),q:new Int8Array(120).fill(-1),k:0,X:[],lar:[]};
 const lisM=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a.at(-1),minM=s=>s[0].toLowerCase()+s.slice(1);
 /* lo que no tiene foto se dibuja con volumen: un disco, un aviso de la PC y un celular con el vivo */
@@ -44,7 +44,7 @@ function cuentaM(c){const l=directo(c),n=r=>minM(MXI[r].f);if(!l.length)return `
  const o=c!==1&&l.includes(4)?directo(1).filter(r=>r!==4&&!l.includes(r)):[];
  return `<b>${MXO[c].f}:</b> ${lisM(l.map(n))}.${o.length?` Adentro de OBS también ${o.length>1||MXI[o[0]].pl?"vienen":"viene"} ${lisM(o.map(n))}.`:""}`}
 /* lo primero que está mal, si algo está mal */
-function malM(){const x=S.cx;return x[4][1]?"OBS se está escuchando a sí mismo. En la sala eso hace un acople.":x[1][1]?"El público escucha lo que el productor dice en privado.":x[5][1]?"Los avisos de Windows salen al vivo.":!x[0][1]?"En el vivo no se escucha a nadie hablar.":!x[0][0]&&!x[4][0]?"Los locutores no se escuchan entre ellos.":x[0][0]&&x[4][0]?"A los locutores les llegan las voces dos veces: derecho y adentro de OBS.":!x[4][3]?"El sonidista no sabe qué sale al vivo.":!x[1][0]?"El productor ya no les puede hablar a los locutores.":x[5][0]||x[5][3]?"Los avisos de Windows le llegan a gente que no los necesita.":!x[4][2]?"El productor no escucha lo que sale al vivo.":""}
+function malM(){const x=S.cx;return x[4][1]?"OBS se está escuchando a sí mismo. En la sala eso hace un acople.":x[1][1]?"El público escucha lo que el productor dice en privado.":x[5][1]?"Los avisos de Windows salen al vivo.":!x[0][1]?"En el vivo no se escucha a nadie hablar.":!x[0][0]&&!x[4][0]?"Los conductores no se escuchan entre ellos.":x[0][0]&&x[4][0]?"A los conductores les llegan las voces dos veces: derecho y adentro de OBS.":!x[4][3]?"El sonidista no sabe qué sale al vivo.":!x[1][0]?"El productor ya no les puede hablar a los conductores.":x[5][0]||x[5][3]?"Los avisos de Windows le llegan a gente que no los necesita.":!x[4][2]?"El productor no escucha lo que sale al vivo.":""}
 function cruzaM(r,c){const v=S.cx[r][c]=+!S.cx[r][c],e=MXI[r],b=$(`.cr[data-r="${r}"][data-c="${c}"]`,MX.v);if(!MX.sel||MX.sel.r!==r)MX.sel=null;
  if(v){suenaM(r);MX.via={r,c,t:performance.now()}}else MX.via=null;OIDO=MXO[c].o; /* se escucha lo que le llega a esa persona */
  cambia();const m=malM();if(MX.d>=0&&!MX.ok)return desM();
@@ -67,10 +67,10 @@ function pintaM(){if(!MX.v)return;const {sel:s,v}=MX,el=!!s&&s.r!=null&&s.c==nul
 const PAM=[
  {n:"Matrix es un cruce de cables",t:"Está adentro de la PC. Todos los sonidos de la sala pasan por acá, y acá se decide quién escucha cada uno."},
  {n:"A la izquierda, lo que suena",t:"Cada fila es un sonido que entra. Esta es la de las voces: el cable cambia de color según quién habla.",s:{r:0}},
- {n:"Arriba, quién escucha",t:"Cada persona tiene un solo cable. Por este suben juntos los sonidos que oyen los locutores en sus auriculares.",s:{c:0}},
- {n:"Donde se cruzan, elegís",t:"Un cuadro lleno conecta los dos cables y el sonido sube. Este lleva la música a los locutores.",s:{r:2,c:0}},
- {n:"Si lo cortás, no pasa",t:"Los cables se cruzan sin tocarse y la música sigue de largo. Los locutores dejan de oírla y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
- {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los locutores. El cruce con el público está cortado, así que nadie más se entera.",s:{r:1}},
+ {n:"Arriba, quién escucha",t:"Cada persona tiene un solo cable. Por este suben juntos los sonidos que oyen los conductores en sus auriculares.",s:{c:0}},
+ {n:"Donde se cruzan, elegís",t:"Un cuadro lleno conecta los dos cables y el sonido sube. Este lleva la música a los conductores.",s:{r:2,c:0}},
+ {n:"Si lo cortás, no pasa",t:"Los cables se cruzan sin tocarse y la música sigue de largo. Los conductores dejan de oírla y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
+ {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los conductores. El cruce con el público está cortado, así que nadie más se entera.",s:{r:1}},
  {n:"OBS sale y vuelve a entrar",t:"Lo que recibe OBS va al vivo y además vuelve a Matrix por la línea de puntos. Por eso el sonidista escucha lo mismo que el público.",s:{r:4}},
  {n:"El programa es esto mismo",t:"Filas a la izquierda, columnas arriba. Cada cruce son cuatro cuadritos: lado izquierdo y derecho del que entra y del que sale. Los conectados están en gris y se ponen verdes cuando pasa sonido.",pr:1}];
 function pasoM(i){if(i<0)return;const p=PAM[i];if(!p)return finM();MX.g=i;S.cx=baseM();for(const [r,c,v] of p.x||[])S.cx[r][c]=v;MX.sel=p.s||null;progM(!!p.pr);MX.v.classList.add("gui");if(p.s&&p.s.r!=null)suenaM(p.s.r);cambia();pintaM();

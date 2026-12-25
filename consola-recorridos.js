@@ -63,7 +63,7 @@ const REC=[
   ve(uno("#chip"),"La conexión con OBS. En azul está todo bien."),
   ve(uno("#bAj"),"Y los ajustes.")]},
  {id:"tarjeta",gr:"Fuentes",t:"Qué es cada parte de una fuente",k:"fuente;fuentes;tarjeta;partes;que es;medidor;parlantito;auricular",r:"Nombre, número, medidor, control de volumen, parlantito y auricular.",p:()=>[
-  ve(car("loc"),"Una fuente es algo que suena en OBS. Esta es la de los locutores."),
+  ve(car("loc"),"Una fuente es algo que suena en OBS. Esta es la de los conductores."),
   ve(en("loc",".hd"),"El nombre. Con un clic la seleccionás para abrir sus filtros o propiedades."),
   ve(en("loc",".db"),"El volumen en decibeles. 0 es el máximo y los números negativos son más bajos."),
   ve(en("loc",".vu"),"El medidor: cuánto suena ahora. Verde está bien, amarillo es fuerte y rojo es demasiado."),
@@ -86,7 +86,7 @@ const REC=[
   ve(en("mus",".fa"),"Después bajá la música hasta que la voz se entienda bien por encima.",y=>mueve("mus",-28,y)),
   ve(en("efe",".fa"),"Con los efectos es igual: que se noten, pero que no sean más fuertes que las voces.",y=>mueve("efe",-9,y))]},
  {id:"volumen",gr:"Fuentes",t:"Subir o bajar el volumen de una fuente",k:"volumen;fader;fuerte;bajo;bajar;subir;microfono;voz;medidor;db;decibeles",r:"Se arrastra el control blanco de la tarjeta y se mira el medidor para no pasarse.",p:()=>[
-  ve(car("loc"),"Cada tarjeta es una fuente de sonido de OBS. Esta es la de los locutores."),
+  ve(car("loc"),"Cada tarjeta es una fuente de sonido de OBS. Esta es la de los conductores."),
   ve(en("loc",".vu"),"El medidor muestra cuánto suena ahora. Lo normal es que la voz llegue al amarillo."),
   ve(en("loc",".fa"),"Arrastrá el control hacia abajo para bajar el volumen.",y=>mueve("loc",-15,y)),
   ve(en("loc",".fa"),"Y hacia arriba para subirlo. El cambio se hace al instante en OBS.",y=>mueve("loc",-3,y)),
@@ -204,7 +204,7 @@ const FAQ=[
  {id:"grises",gr:"Dudas",t:"¿Por qué hay tarjetas en gris?",k:"gris;grises;apagada;apagadas;no se puede",r:"Porque están silenciadas o porque son de una escena que ahora no está al aire. Las podés mover igual. Si te molestan, en ☰ sacás las de otras escenas.",tour:"ordenar"},
  {id:"nomusica",gr:"Dudas",t:"Puse música y yo no la escucho",k:"no escucho;musica;parlantes;pc;auriculares",r:"La música sale por el stream, no por tus parlantes. Para escucharla vos también, prendé Ajustes › Audio › Música en PC.",f:()=>vAj(2),fb:"Abrir Ajustes › Audio"},
  {id:"rojo",gr:"Dudas",t:"El medidor llega al rojo",k:"rojo;satura;fuerte;distorsion;explota;pico",r:"Está demasiado fuerte y puede sonar roto. Bajá el control de esa fuente. Si tiene un filtro de Ganancia, bajalo primero.",tour:"volumen"},
- {id:"locutor",gr:"Dudas",t:"El micrófono se mueve pero no se escucha",k:"no se escucha;microfono;locutor;silenciado;mudo",r:"Mirá el parlantito: si está rojo, está silenciado. Después el auricular: en azul lo escuchás solo vos.",tour:"silenciar"}];
+ {id:"conductor",gr:"Dudas",t:"El micrófono se mueve pero no se escucha",k:"no se escucha;microfono;conductor;silenciado;mudo",r:"Mirá el parlantito: si está rojo, está silenciado. Después el auricular: en azul lo escuchás solo vos.",tour:"silenciar"}];
 const TODO=[...REC,...FAQ];
 /* ---------- buscador ---------- */
 function busca(q){const ws=nor(q).split(/\s+/).filter(w=>w.length>2);if(!ws.length)return[];return TODO.map(h=>{const t=nor(h.t),k=nor(h.k),r=nor(h.r);let s=0;for(const w of ws)s+=t.includes(w)?3:k.includes(w)?2:r.includes(w)?1:0;return[h,s]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}

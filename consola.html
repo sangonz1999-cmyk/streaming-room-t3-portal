@@ -43,7 +43,7 @@
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
 (()=>{const q=s=>document.querySelector(s),d=document.documentElement,ya=()=>{d.classList.add("igual");try{sessionStorage.consolaIgual=1}catch(e){}};try{if(sessionStorage.consolaIgual)d.classList.add("igual")}catch(e){}
 q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
-<script src="consola-sim.js?v=20261224n"></script>
-<script src="consola-recorridos.js?v=20261224n"></script>
+<script src="consola-sim.js?v=20261225k"></script>
+<script src="consola-recorridos.js?v=20261225k"></script>
 </body>
 </html>

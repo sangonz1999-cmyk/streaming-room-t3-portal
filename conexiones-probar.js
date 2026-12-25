@@ -9,7 +9,7 @@ function banco(g){
  z.innerHTML=`<div class="esc"></div><div class="ops"></div><aside class="lado"><div class="mando"><div class="mn"><button data-p="-1" aria-label="Control anterior">${FLE("M15 5l-7 7 7 7")}</button><b></b><output></output><button data-p="1" aria-label="Control siguiente">${FLE("M9 5l7 7-7 7")}</button></div><input type="range" min="0" max="1" step="0.01"></div><h3 class="env"><i></i>En vivo</h3><div class="sale"><p><span><i></i>Como entra</span><span class="co"><i></i>Como sale</span></p><canvas aria-hidden="true"></canvas></div></aside>`;
  $(".esc",z).prepend(m);$(".ops",z).append(...ops,oy);$(".mando",z).append(d);$(".env",z).after(ba);
  const a=AY[g]||AY[AYID[{prod:"mc4u",amps:"amp0"}[g]]],f=$(".foto",m);if(f&&a)f.style.setProperty("--r",a.W/a.H);
- $$("span",ba).forEach(e=>e.innerHTML=e.innerHTML.replace("Locutor ",'Loc<u class="larga">utor</u><u class="corta">.</u> '));
+ $$("span",ba).forEach(e=>e.innerHTML=e.innerHTML.replace("Conductor ",'Cond. '));
  pan.replaceChildren(z)}
 /* el control elegido se maneja también con la barra grande, que con el dedo es mucho más fácil */
 function elige(m){
@@ -69,7 +69,7 @@ function salida(r,fn){
 
 /* ---------- la Consola OBS del sonidista, simplificada: tres fuentes, ocho sonidos y la música ---------- */
 const PADS=[["Aplausos","👏","v"],["Risa","😂","v"],["Correcto","👍","v"],["Error","❌","r"],["Redoble","🥁","l"],["Trompeta","🎺","c"],["Grillo","🦗","a"],["Suspenso","😱","n"]];
-const FU=["Locutores","Música","Efectos de sonido"];
+const FU=["Conductores","Música","Efectos de sonido"];
 function consola(){
  const I=n=>`<img src="img/consola/${n}.svg" alt="" draggable="false">`,bot=(c,t,i,k="")=>`<button data-c="${c}" class="${k}" aria-label="${t}" title="${t}">${I(i)}</button>`;
  pan.innerHTML=`<div class="banco b-lap"><div class="esc"><div class="compu"><div class="pant"><div class="cobs"><header><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20.700v6.600M17 16.800v14.400M24 13.200v21.600M31 18.600v10.800M38 15.300v17.400"/></svg></i><div><b>CONSOLA OBS</b><small>Panel de control de audio para OBS Studio</small></div><em>CONECTADO</em></header>
@@ -78,10 +78,10 @@ function consola(){
  <footer><div class="tie"><span></span><input type="range" min="0" max="1" step=".001" aria-label="Por dónde va el tema"><span></span></div><div class="ahora"><b></b><small></small></div><div class="play">${bot("z","Repetir o mezclar","repetir","sec")+bot(-1,"Tema anterior","anterior")+bot(0,"Reproducir o pausar","pause","pl")+bot(1,"Tema siguiente","siguiente")+bot("s","Detener","stop")+bot("r","Volver a empezar el tema","reiniciar","sec")}</div><button class="bib" aria-expanded="false">${I("nota")}<span>Biblioteca</span></button><div class="lis" hidden>${TEMAS.map(([n],i)=>`<button data-t="${i}">${n}</button>`).join("")}</div></footer></div>
  </div></div></div><aside class="lado"><div class="dice"></div><h3 class="env"><i></i>En vivo</h3><p class="ley"><span><i></i>Lo que entra</span><span><i class="co"></i>Lo que sale</span></p>
  <div class="pis">${[...FU,"Sale al stream"].map((n,i)=>`<div class="pi${i>2?" tot":""}"><p><b>${n}</b><span></span></p><canvas aria-hidden="true"></canvas></div>`).join("")}</div>
- <div class="oyen"><span>Música y efectos les llegan a</span>${[["0","Locutores"],["prod","Productor"],["aire","Público"]].map(([q,n])=>`<b data-q="${q}">${n}</b>`).join("")}</div><p id="oy"></p></aside></div>`;
+ <div class="oyen"><span>Música y efectos les llegan a</span>${[["0","Conductores"],["prod","Productor"],["aire","Público"]].map(([q,n])=>`<b data-q="${q}">${n}</b>`).join("")}</div><p id="oy"></p></aside></div>`;
  const r=pan,K=S.con;K.f=[1,.85,1];let ult="",msj=["Tocá un sonido o bajá la música y mirá qué cambia.",""];const di=(t,c)=>{msj=[t,c||""];cambia()};
  $$(".can",r).forEach((c,i)=>{const n=FU[i],rie=$(".rie",c),ga=()=>gCon(i),L=()=>[Math.max(...OI.pc.v.map((v,j)=>v*voz(j)),OI.pc.p*prod()),VIVO.mus*1.15,VIVO.efe][i];
-  const de=[["Sin los locutores, en el stream no se escucha a nadie hablar.","mal"],["La música deja de sonar en el stream. El tema sigue corriendo.","mal"],["Los efectos quedan mudos: aunque toques un botón, no salen.","mal"]][i];
+  const de=[["Sin los conductores, en el stream no se escucha a nadie hablar.","mal"],["La música deja de sonar en el stream. El tema sigue corriendo.","mal"],["Los efectos quedan mudos: aunque toques un botón, no salen.","mal"]][i];
   rie.append(control("cfad",null,50,0,100,"Volumen de "+n,()=>K.f[i],v=>{K.f[i]=v;msj=v<.01?de:i===1&&v>.96?["La música está al máximo y les compite a las voces. Bajala un poco.","mal"]:v<.7?[`${n}: se escucha bajito en el stream.`,""]:[`${n}: volumen en ${(-60*(1-v)).toFixed(1)} dB.`,""]},(b,v)=>{b.style.top=100-100*v+"%";rie.style.setProperty("--v",v)},()=>rie.clientHeight));
   $("[data-m]",c).onclick=()=>{K.m[i]=+!K.m[i];K.m[i]?di(...de):di(`${n}: vuelve a sonar en el stream.`,"bien")};
   $("[data-a]",c).onclick=()=>{K.a[i]=+!K.a[i];di(K.a[i]?`${n}: auricular en verde. Se escucha en el stream y también en la sala.`:`${n}: auricular apagado. Sale solo en el stream.`,K.a[i]?"bien":"")};
@@ -134,13 +134,13 @@ const deAY=(g,n)=>AY[g].l.find(q=>q.n===n);
 const PTS=[
  ["#dm",()=>deAY("placa","DIRECT MONITOR")],[".tec",e=>deAY("placa",{v48:"48V",inst:"INST",air:"AIR"}[e.dataset.k])],
  ["#jk",()=>deAY("placa","Salida de auriculares")],
- ["#eng",()=>({n:"Matrix caído",q:"Hace de cuenta que Matrix se colgó: las voces ya no vuelven por la PC.",u:"Para practicar la falla. Prendé el directo y fijate si los locutores se vuelven a escuchar."})],
+ ["#eng",()=>({n:"Matrix caído",q:"Hace de cuenta que Matrix se colgó: las voces ya no vuelven por la PC.",u:"Para practicar la falla. Prendé el directo y fijate si los conductores se vuelven a escuchar."})],
  [".barras",()=>({n:"Los medidores",q:"Muestran cuánto suena cada cosa en este momento. Verde está bien y rojo es demasiado fuerte."})],
  [".sale",()=>({n:"La onda en vivo",q:"En gris se ve cómo entra el sonido y en color, cómo sale. Si lo bajás, el color se achica. En rojo, la voz se rompe."})],
- ["#cerca",()=>({n:"La distancia al micrófono",q:"Arrastrá los auriculares para acercar o alejar al locutor. De muy lejos la voz se pierde, y muy pegado suena más fuerte que los demás.",s:"Hay un micrófono por locutor. Cada uno va con su cable de micrófono (XLR) a su canal del mixer."})],
+ ["#cerca",()=>({n:"La distancia al micrófono",q:"Arrastrá los auriculares para acercar o alejar al conductor. De muy lejos la voz se pierde, y muy pegado suena más fuerte que los demás.",s:"Hay un micrófono por conductor. Cada uno va con su cable de micrófono (XLR) a su canal del mixer."})],
  [".can .ce",e=>({n:"Volumen",d:FU[e.closest(".can").dataset.i],q:"Subí o bajá la palanca para cambiar cuánto se escucha en el stream. La barra de colores muestra lo que está saliendo.",...(e.closest(".can").dataset.i==="1"?{c:"La música no tiene que tapar las voces."}:{})})],
  [".can [data-m]",e=>({n:"Silenciar",d:FU[e.closest(".can").dataset.i],q:"Corta esa fuente del stream sin mover la palanca. Con otro toque vuelve igual que antes."})],
- [".can [data-a]",e=>e.disabled?{n:"Auricular",d:"Locutores",q:"Acá queda apagado: a los locutores ya los escuchan todos por Matrix."}:{n:"Auricular",d:FU[e.closest(".can").dataset.i],q:"En verde, se escucha en el stream y también en la sala. Apagado, sale solo en el stream."}],
+ [".can [data-a]",e=>e.disabled?{n:"Auricular",d:"Conductores",q:"Acá queda apagado: a los conductores ya los escuchan todos por Matrix."}:{n:"Auricular",d:FU[e.closest(".can").dataset.i],q:"En verde, se escucha en el stream y también en la sala. Apagado, sale solo en el stream."}],
  ["[data-e]",e=>({n:e.dataset.e,d:"efecto",q:"Un toque y suena. Viaja por Wi-Fi a la PC del stream y lo escuchan todos, también el público."})],
  [".tie",()=>({n:"Por dónde va el tema",q:"Arrastrá la bolita para adelantar o volver atrás la música."})],
  ["[data-c]",e=>({n:e.title,d:"música",q:{z:"Cambia entre seguir los temas en orden o al azar.","-1":"Vuelve al tema de antes.","0":"Frena la música donde está y la sigue desde ahí.","1":"Pasa al tema que sigue.",s:"Corta la música y la deja al principio.",r:"Arranca el mismo tema desde cero."}[e.dataset.c]})],

@@ -7,14 +7,14 @@ const nuevoEstado=()=>({
  dm:0,inst:[0,0],air:[0,0],v48:0, /* botones de la Focusrite. dm: 0 apagado, 1 mono, 2 estéreo · inst y air, uno por entrada · 48V solo prende la luz: los mixers no lo usan */
  amp:[.6,.6,.6,.6,.6,0,0,0], /* las tres últimas salidas están libres */
  mc:CERO,mm:CERO,nc:1,charla:0,
- /* las perillas del mixer de los locutores: una por canal (el último es el 6/7) y las generales */
+ /* las perillas del mixer de los conductores: una por canal (el último es el 6/7) y las generales */
  k:{gain:Array(6).fill(.5),pan:Array(6).fill(.5),hi:Array(6).fill(.5),mid:Array(6).fill(.5),lo:Array(6).fill(.5),aux:Array(6).fill(0),eff:Array(6).fill(0)},
  /* y las del mixer del sonidista: canales 1, 2 y 3/4 (el 3/4 no tiene MID) */
  u:{gain:[.5,.5,.5],pan:[.5,.5,.5],hi:[.5,.5,.5],mid:[.5,.5,.5],lo:[.5,.5,.5],fx:[0,0,0]},pa:.4,le:.6,uf:.6,m2:CERO,m3:CERO,us:[1,0,0],
  dl:.4,rp:.4,ph:.6,as:.6,es:.6,f6:CERO,usb:0,ult:null,
- con:{f:[1,1,1],m:[0,0,0],a:[1,1,1],on:1,t:0}, /* Consola OBS: locutores, música y efectos (volumen, silencio, auricular), y la música */
+ con:{f:[1,1,1],m:[0,0,0],a:[1,1,1],on:1,t:0}, /* Consola OBS: conductores, música y efectos (volumen, silencio, auricular), y la música */
  eng:1, /* motor de Matrix: se reinicia con Restart Audio Engine */
- /* los cruces de Matrix. Filas: voces, micrófono del productor, música, efectos, OBS y Windows · columnas: locutores, OBS (el público), productor y sonidista */
+ /* los cruces de Matrix. Filas: voces, micrófono del productor, música, efectos, OBS y Windows · columnas: conductores, OBS (el público), productor y sonidista */
  cx:[[1,1,0,0],[1,0,0,0],[1,1,1,0],[1,1,1,0],[0,0,1,1],[0,0,1,0]]
 });
 let S=nuevoEstado();
@@ -39,7 +39,7 @@ const prod=()=>suyo(0)*fader(S.mm)*ent(1); /* el sonidista */
 const pasado=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6,roto=()=>pasado()||!!S.inst[0]&&S.g1>.2;
 /* el soplido que suman INST y AIR */
 const soplo=()=>[0,1].reduce((a,j)=>a+[S.g1,S.g2][j]*2*(S.inst[j]?1:S.air[j]?.16:0),0);
-/* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (locutor) o una salida del mixer: "main", "fon", "aux" (con u adelante, las del mixer del sonidista) */
+/* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (conductor) o una salida del mixer: "main", "fon", "aux" (con u adelante, las del mixer del sonidista) */
 function mezcla(q){
  const z={voz:[0,0,0,0,0],prod:0,usb:0,mus:0,efe:0,cha:0,win:0,sop:0,sis:0,m:[0,0]},V=[0,1,2,3,4].map(voz),ub=usb()*ent(0),mp=[1,2].map(i=>suyo(i)*fader(S.mm)*ent(1));
  /* lo que entra por la columna c; OBS trae adentro todo lo de la suya */
@@ -90,7 +90,7 @@ function late(){
 /* w: lo que suena en ese lugar en este momento (el sonido tarda en llegar) */
 const nivel=(z,w=VIVO)=>({voz:Math.max(...z.voz.map((x,i)=>x*w.v[i]),z.prod*w.p),mus:Math.max(z.mus,z.usb,...z.m)*w.mus,efe:z.efe*w.efe,cha:z.cha*w.cha,win:z.win*w.win,sop:z.sop*.2});
 
-/* de quién es lo que se oye en un lugar: 0 a 4 locutores, 5 sonidista, 6 productor, -1 música y efectos */
+/* de quién es lo que se oye en un lugar: 0 a 4 conductores, 5 sonidista, 6 productor, -1 música y efectos */
 const deQuien=(z,w)=>z.cha*w.cha>.05?6:z.efe*w.efe>.25?-1:w.q>=0&&(w.q<5?z.voz[w.q]:z.prod)>.05?w.q:-1;
 
 /* ---- sonido: voces y música grabadas, que se bajan recién al activarlo; los efectos se hacen acá ---- */
@@ -112,7 +112,7 @@ async function prende(){
    const g=c.createGain(),cl=c.createWaveShaper(),lo=F("lowshelf",220),mid=F("peaking",1300),hi=F("highshelf",3800),pan=c.createStereoPanner?c.createStereoPanner():null;mid.Q.value=.7;cl.curve=new Float32Array([-1,0,1]);
    let u=g;for(const n of [cl,lo,mid,hi,pan,env])if(n){u.connect(n);u=n}return {g,lo,mid,hi,pan,env,eff}};
   AU.can=[dl,dl,dl,dl,dl,dl,dl2,dl2,dl2].map(canal);AU.eco2=eco2;AU.fb2=fb2;AU.pr=[];AU.eco=eco;AU.dl=dl;AU.fb=fb;
-  for(const i of [0,1,2,3,4,6])AU.vo.push(AU.can[i].env); /* cinco locutores y el sonidista */
+  for(const i of [0,1,2,3,4,6])AU.vo.push(AU.can[i].env); /* cinco conductores y el sonidista */
   for(const n of ["mus","efe","win","cha","sop"])AU.bus[n]=G(0,sal);
   const s=c.createBufferSource();s.buffer=ru;s.loop=true;const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1800;s.connect(hp);hp.connect(AU.bus.sop);s.start();
  }

@@ -159,7 +159,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 (()=>{const q=s=>document.querySelector(s),d=document.documentElement;let v=0;try{v=sessionStorage.mxpc}catch(e){}if(v)d.classList.add("pcok");
 q("#enpc button").onclick=()=>{d.classList.add("pcok");try{sessionStorage.mxpc=1}catch(e){}};q("#igual").onclick=()=>d.classList.add("igual","pcok");
 if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
-<div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un locutor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
+<div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un conductor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
 <div class="chips" id="chips"></div>
 <div id="que"><span>Tocá cualquier parte y te explica para qué sirve. En la grilla podés conectar y cortar: lo que conectes se escucha.</span></div>
 <div id="cuer"><div id="esc"><div id="lon">
@@ -176,14 +176,14 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <aside id="pan" aria-label="Explicación y sonido"><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261223a"></script>
+<script src="matrix-sim.js?v=20261225k"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
 /* ============ LA SALA, COMO EJEMPLO ============
    Filas = entradas, columnas = salidas. c: canales. */
 const ENT=[
- {id:"a128",d:"ASIO128",c:2,a:"Focusrite USB ASIO",b:"",t:"ASIO",s:"loc",nom:"Locutores (Focusrite)",q:"la Focusrite: el canal 1 son los locutores y el 2, el sonidista"},
+ {id:"a128",d:"ASIO128",c:2,a:"Focusrite USB ASIO",b:"",t:"ASIO",s:"loc",nom:"Conductores (Focusrite)",q:"la Focusrite: el canal 1 son los conductores y el 2, el sonidista"},
  {id:"w1in",d:"WIN1.IN",c:2},{id:"w2in",d:"WIN2.IN",c:2},
  {id:"vaio1",d:"VAIO1",c:8,a:"Matrix VAIO 1",b:"VBMatrix In 1",s:"mus",nom:"Música y videos",q:"la música, los videos y los efectos de la PC"},
  {id:"vaio2",d:"VAIO2",c:8,a:"Matrix VAIO 2",b:"VBMatrix In 2",s:"obs",nom:"OBS",q:"el sonido de OBS"},
@@ -192,7 +192,7 @@ const ENT=[
  {id:"vban1",d:"VBAN1",c:8,a:"NOTEBOOK-SONIDO",b:"Stream1",s:"efe",nom:"Efectos del sonidista",q:"la notebook del sonidista, que llega por la red"},
  {id:"w3in",d:"WIN3.IN",c:2},{id:"w4in",d:"WIN4.IN",c:2}];
 const SAL=[
- {id:"a128",d:"ASIO128",c:2,a:"Focusrite USB ASIO",b:"",t:"ASIO",nom:"Auriculares de los locutores",q:"la Focusrite, que va a los auriculares de los locutores"},
+ {id:"a128",d:"ASIO128",c:2,a:"Focusrite USB ASIO",b:"",t:"ASIO",nom:"Auriculares de los conductores",q:"la Focusrite, que va a los auriculares de los conductores"},
  {id:"w1out",d:"WIN1.OUT",c:2},{id:"w2out",d:"WIN2.OUT",c:2},{id:"w3out",d:"WIN3.OUT",c:2},
  {id:"vaio1",d:"VAIO1",c:8,a:"Matrix VAIO 1",b:"VBMatrix Out 1",nom:"Lo que recibe OBS",q:"Sonar y OBS, por un cable virtual"},
  {id:"vaio2",d:"VAIO2",c:8,a:"Matrix VAIO 2",b:"VBMatrix Out 2",nom:"Salida virtual 2",q:"una salida virtual libre"},
@@ -356,13 +356,13 @@ const REC=[
    ve(()=>fila("w1in"),"Esta es su fila nueva."),
    cl(()=>cru("w1in","w2out"),"Prendé los cuatro cuadritos donde se cruza con los auriculares del productor.",()=>{cruce(EI.w1in,SI.w2out,1);marcaC("w1in",0,"w2out",0);pinta()}),
    ve(()=>cru("w1in","w2out"),"Ahora sí: mirá abajo cómo se mueven los dos oídos del productor.")]},
- {id:"un-lado",oye:"a128",solo:["loc"],t:"Que los locutores se escuchen solo de un lado",
-  k:"un solo lado;un lado;oido;oreja;izquierdo;derecho;solo por un lado;escucharse;canal;auriculares locutor",
+ {id:"un-lado",oye:"a128",solo:["loc"],t:"Que los conductores se escuchen solo de un lado",
+  k:"un solo lado;un lado;oido;oreja;izquierdo;derecho;solo por un lado;escucharse;canal;auriculares conductor",
   r:"Cada cruce son cuatro cuadritos: dos van al oído izquierdo y dos al derecho. Apagando los de un lado, el sonido sale solo por el otro.",g:"03-2-4/-/s1",
   a:()=>{base();pinta()},
   p:()=>[...ABRE,
    ve(()=>fila("a128"),"Las filas son las entradas. Esta es la Focusrite, con su etiqueta roja de ASIO: por acá llegan las voces."),
-   ve(()=>colh("a128"),"Las columnas son las salidas. Esta es la vuelta a la Focusrite, o sea los auriculares de los locutores."),
+   ve(()=>colh("a128"),"Las columnas son las salidas. Esta es la vuelta a la Focusrite, o sea los auriculares de los conductores."),
    ve(()=>cru("a128","a128"),"Donde se cruzan está la conexión. Son cuatro cuadritos prendidos."),
    ve(()=>lado("a128","a128",0),"La columna 1 es el oído izquierdo."),
    ve(()=>lado("a128","a128",1),"La columna 2 es el oído derecho."),
@@ -375,9 +375,9 @@ const REC=[
   a:()=>{base();pinta()},
   p:()=>[...ABRE,
    ve(()=>fila("vaio1"),"Buscá la fila por donde entra la aplicación. En este ejemplo, la música y los videos entran por VAIO1."),
-   ve(()=>cru("vaio1","a128"),"Este es el cruce con los auriculares de los locutores. Está en 0 dB."),
+   ve(()=>cru("vaio1","a128"),"Este es el cruce con los auriculares de los conductores. Está en 0 dB."),
    cl(()=>cru("vaio1","a128"),"Dejá el mouse encima, mantené Ctrl y girá la rueda hacia abajo.",async ya=>{await bajaDb("vaio1","a128",-6,ya)},"Ctrl + rueda ↓"),
-   ve(()=>cru("vaio1","a128"),"Bajó solo la música, y solo para los locutores."),
+   ve(()=>cru("vaio1","a128"),"Bajó solo la música, y solo para los conductores."),
    ve(()=>cru("vaio1","w2out"),"El productor la sigue escuchando igual, porque ese es otro cruce."),
    ve(()=>cru("a128","a128"),"Y las voces tampoco cambiaron.")]},
  {id:"mic-productor",oye:"a128",solo:["prod"],t:"No se escucha el micrófono del productor",
@@ -392,7 +392,7 @@ const REC=[
    cl(()=>T('#sel button[data-d="0"]'),"Elegí el micrófono de la lista.",()=>{badD.delete("w1in");$("#sel").classList.remove("on");pinta()}),
    ve(()=>tarj("w1in"),"Ahora está en blanco: Matrix lo reconoce."),
    cl(()=>[$("#bLogo")],"Falta ver si está conectado. Tocá el logo de Matrix para abrir la grilla.",ABRE[0].d),
-   ve(()=>cru("w1in","a128"),"Este es el cruce del micrófono con los auriculares de los locutores. Está vacío: por eso no lo escuchan."),
+   ve(()=>cru("w1in","a128"),"Este es el cruce del micrófono con los auriculares de los conductores. Está vacío: por eso no lo escuchan."),
    cl(()=>cru("w1in","a128"),"Prendé los cuatro cuadritos.",()=>{cruce(EI.w1in,SI.a128,1);marcaC("w1in",1,"a128",1);pinta()}),
    cl(()=>cru("w1in","a128"),"Está en −24 dB, muy bajo. Subilo con Ctrl y la rueda hacia arriba.",async ya=>{await bajaDb("w1in","a128",0,ya)},"Ctrl + rueda ↑"),
    ve(()=>cru("w1in","a128"),"Listo. Entrada en blanco, cruce prendido y buen volumen.")]},
@@ -417,11 +417,11 @@ const REC=[
    ve(()=>cru("vaio2","vbanO"),"Ahora el sonidista escucha solo OBS, que es lo mismo que sale al aire.")]}
 ];
 const FAQ=[
- {id:"general-locutores",t:"Bajar el volumen general de todos los locutores",
-  k:"volumen general;todos los locutores;mas bajo;focusrite;fixture;medidor;auriculares locutores;volumen de los auriculares",
-  r:"Eso no se hace en Matrix sino en la Focusrite, porque ahí pasa la mezcla de todos los micrófonos. La perilla grande, MONITOR, es el volumen de los locutores. La perilla chica es solo para los auriculares enchufados adelante de la Focusrite.",g:"03-2-4/-/s2"},
- {id:"grilla-ok",t:"La grilla está bien pero los locutores no escuchan nada",
-  k:"grilla bien;locutores no escuchan;no escuchan nada;boton focusrite;directo;sin sonido",
+ {id:"general-conductores",t:"Bajar el volumen general de todos los conductores",
+  k:"volumen general;todos los conductores;mas bajo;focusrite;fixture;medidor;auriculares conductores;volumen de los auriculares",
+  r:"Eso no se hace en Matrix sino en la Focusrite, porque ahí pasa la mezcla de todos los micrófonos. La perilla grande, MONITOR, es el volumen de los conductores. La perilla chica es solo para los auriculares enchufados adelante de la Focusrite.",g:"03-2-4/-/s2"},
+ {id:"grilla-ok",t:"La grilla está bien pero los conductores no escuchan nada",
+  k:"grilla bien;conductores no escuchan;no escuchan nada;boton focusrite;directo;sin sonido",
   r:"Prendé DIRECT MONITOR en la Focusrite: pasa la voz a los auriculares sin dar la vuelta por la PC. Si así se escucha, el problema está en Matrix o en la PC. Probá Restart Audio Engine y, si sigue, reiniciá la PC. Si tampoco se escucha con el directo, reiniciá la computadora y todo el hardware: interfaz, mixers y amplificador.",g:"03-2-4/-/s2"},
  {id:"cada-audio",t:"Controlar cada audio por separado",
   k:"cada audio;por separado;independiente;independientemente;controlar audios;cada fuente",

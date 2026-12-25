@@ -370,7 +370,7 @@ const K={
  sobre:{t:"Sobrescribir",q:"Pisa el archivo si ya hay uno con ese nombre.",p:"Apagado, para no borrar una grabación.",g:"conf"},
  remux:{t:"Convertir a mp4",q:"Pasa la grabación a MP4 cuando termina.",p:"Solo hace falta si se graba en MKV.",g:"conf"},
  replay:{t:"Nombre del búfer",q:"El nombre de los clips del búfer de repetición.",p:"No lo usamos.",g:"conf"},
- retardo:{t:"Retardo de la transmisión",q:"Hace que el directo salga unos segundos más tarde.",p:"Está apagado para que el chat y los locutores vayan casi a la par.",g:"conf"},
+ retardo:{t:"Retardo de la transmisión",q:"Hace que el directo salga unos segundos más tarde.",p:"Está apagado para que el chat y los conductores vayan casi a la par.",g:"conf"},
  aceptar:{t:"Aceptar",q:"Guarda los cambios y cierra."},cancelar:{t:"Cancelar",q:"Cierra sin guardar. Si tocaste algo sin querer, este es el botón."},aplicar:{t:"Aplicar",q:"Guarda los cambios y deja la ventana abierta. Está gris porque no hay nada para guardar."},
  /* salida avanzada */
  /* ventana principal */
@@ -390,7 +390,7 @@ const K={
  dCht:{t:"Chat multistream",q:"Los mensajes de YouTube, Twitch y Kick, todos juntos. Los trae Social Stream Ninja.",p:"El productor lee y modera desde acá, sin cambiar de ventana.",g:"ssn"},
  msg:{t:"Un mensaje del chat",q:"Clic izquierdo: lo resalta. Clic derecho: abre el menú para borrarlo o bloquear a esa persona.",p:"Se modera acá y vale para la plataforma de donde vino.",g:"ssnM"},
  muteOn:{t:"Micrófono silenciado",q:"El parlante tachado quiere decir que este sonido está apagado.",p:"En “Ya comenzamos” el público escucha solo la música. Nada de lo que se hable en la sala sale al aire.",g:"aud"},
- dChat:{t:"Abrir Chat",q:"Panel propio. Maneja el chat que se ve en la tele de la sala.",p:"Los locutores leen los mensajes sin mirar el celular.",g:"chat"},
+ dChat:{t:"Abrir Chat",q:"Panel propio. Maneja el chat que se ve en la tele de la sala.",p:"Los conductores leen los mensajes sin mirar el celular.",g:"chat"},
  pre:{t:"Vista previa",q:"Lo que está viendo el público en este momento.",p:"Acá la dibujamos como esquema, para que se entienda qué cámara va en cada lugar.",g:"esc"},
  prop:{t:"Propiedades",q:"La configuración de la fuente elegida. En una cámara, por ejemplo, cuál es y con qué resolución.",p:"Primero se elige la fuente en la lista. Después, clic acá.",g:"esc"},
  filtros:{t:"Filtros",q:"Efectos para la fuente elegida: sacar ruido, recortar, poner un borde.",p:"Primero se elige la fuente en la lista. Después, clic acá.",g:"esc"},
@@ -449,7 +449,7 @@ const ESC=[
  {n:"CAMARA IZQUIEDA ZOOM",q:"Primer plano del lado izquierdo.",p:"Ideal cuando uno habla largo.",f:["c922",...COM],b:[cam("cC","C922","lado izquierdo"),TT]},
  {n:"DOS CAMARAS",q:"Las dos cámaras de los costados juntas.",p:"Va bien cuando dos personas charlan entre sí.",f:["marco2","clonI","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",4,14,44,66),cam("cB","C920e","derecha",52,14,44,66),TT]},
  {n:"TRES CAMARAS",q:"Las tres cámaras a la vez.",p:"Se ven las reacciones de todos al mismo tiempo.",f:["marco3","clonI","clonM","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",3,18,30,58),cam("cA","BRIO","medio",35,18,30,58),cam("cB","C920e","derecha",67,18,30,58),TT]},
- {n:"ESCENA CON VIDEO HORIZONTAL Y CHAT",q:"Muestra un video acostado, con la cámara chiquita y el chat.",p:"Para reaccionar a algo sin que los locutores desaparezcan.",f:["overlay","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","horizontal",4,6,64,64),cam("cA","BRIO","",71,6,25,30),cam("cT","Chat en vivo","",4,74,64,20)]},
+ {n:"ESCENA CON VIDEO HORIZONTAL Y CHAT",q:"Muestra un video acostado, con la cámara chiquita y el chat.",p:"Para reaccionar a algo sin que los conductores desaparezcan.",f:["overlay","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","horizontal",4,6,64,64),cam("cA","BRIO","",71,6,25,30),cam("cT","Chat en vivo","",4,74,64,20)]},
  {n:"ESCENA CON VIDEO Y CHAT",q:"Lo mismo, pero para un video parado, como un TikTok.",f:["fondo","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","vertical",8,5,30,90),cam("cA","BRIO","",46,8,46,46),cam("cT","Chat en vivo","",46,60,46,34)]},
  {n:"CAMARA GENERAL + CAMARA PRODUCCION",q:"Quedó sin terminar. No se usa.",f:["ent","foc","mus","sfx"],b:[cam("cX","Sin terminar","")]},
  {n:"----------------------------",sep:1,q:"Es una escena vacía que hace de renglón.",p:"Separa lo que se usa en vivo de lo que va antes y después."},
@@ -626,7 +626,7 @@ document.addEventListener("scroll",e=>{if(hot&&!small()&&e.target!==bub&&Math.ab
 function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").matches||innerHeight<=500?"Tocá lo que quieras: no se rompe nada.":"Pasá el mouse por cualquier parte de OBS y te cuenta qué hace. No se rompe nada."}
 </script>
 <script src="obs-ventanas.js"></script>
-<script src="obs-recorridos.js?v=20261224a"></script>
+<script src="obs-recorridos.js?v=20261225k"></script>
 <script src="obs-animado.js"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
