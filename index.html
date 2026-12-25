@@ -187,6 +187,7 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 @keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
 @keyframes kb{to{transform:scale(1.1) translateX(-2%)}}
 .banner::before{content:"";position:absolute;inset:0;border-radius:23px;z-index:-1;background:linear-gradient(90deg,#070718f2 8%,color-mix(in srgb,var(--c) 40%,#070718) 55%,#07071822)}
+.banner>img[src*="ph-editor"]{left:36%;width:78%;object-position:0 42%;-webkit-mask:linear-gradient(90deg,#0000,#000 16%);mask:linear-gradient(90deg,#0000,#000 16%)}
 .banner .in{padding:30px 32px;max-width:720px}
 .banner .in h1{margin:0 0 8px}
 .band{position:relative;margin:60px 0;padding:70px 0;isolation:isolate;overflow:hidden}
@@ -444,13 +445,14 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 .cor a{position:relative;flex:1 1 0;min-width:0;color:#fff;text-decoration:none;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}.cor a+a{margin-left:calc(7px - var(--s))}
 .cor a:first-child{flex-basis:calc(var(--m2) - 56px);clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}.cor a:last-child{clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
 .cor .fot{position:absolute;inset:0;overflow:hidden}.cor .fot::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#04040ff5 2%,#04040f9e 38%,#04040f1a 76%)}
-.cor img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.08) brightness(.8);transition:transform .9s cubic-bezier(.25,.6,.25,1),opacity .6s}.p-productor img{object-position:50% 40%}.p-sonidista img{object-position:30% 50%}.p-cm img{object-position:72% 50%}.p-editor img{object-position:55% 30%}
+.cor img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.08) brightness(.8);transition:transform .9s cubic-bezier(.25,.6,.25,1),opacity .6s}.p-productor img{object-position:50% 40%}.p-sonidista img{object-position:36% 40%}.p-cm img{object-position:72% 50%}.p-editor img{object-position:17% 50%}
 .cor div{position:absolute;left:56px;bottom:26px;width:clamp(120px,16.5vw,265px)}.cor a:first-child div{left:var(--m2)}
 .cor h2{margin:0;font-size:clamp(20px,2.1vw,36px);font-weight:900;letter-spacing:-.03em;line-height:1.04}.cor p{color:#d3d7f0;font-size:16px;line-height:1.4;margin:.45em 0 .75em}.cor .ir{font-weight:700;border-bottom:2px solid #fff;padding-bottom:3px}
 .cor a:focus-visible{outline:0}.cor a:focus-visible .ir{outline:3px solid #fff;outline-offset:6px}
 @media(hover:hover){.cor a:is(:hover,:focus-visible){flex-grow:1.5}.cor a:is(:hover,:focus-visible) img{transform:scale(1.07)}.cor a:is(:hover,:focus-visible) img+img{opacity:.2}}
 @media(max-width:820px) and (orientation:portrait){body:has(.pus) #back{left:auto;right:16px}.cor{--q:9vw;display:block;height:auto}.cor a{display:block;height:min(58vw,440px);clip-path:polygon(0 var(--q),100% 0,100% calc(100% - var(--q)),0 100%)}.cor a+a{margin:calc(6px - var(--q)) 0 0}.cor a:first-child{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--q)),0 100%)}.cor a:last-child{clip-path:polygon(0 var(--q),100% 0,100% 100%,0 100%)}
  .cor .fot::after{background:linear-gradient(90deg,#04040fe6,#04040f80 55%,#04040f00)}.cor div,.cor a:first-child div{left:clamp(20px,6.2vw,120px);bottom:auto;top:50%;width:68%;transform:translateY(-50%)}.cor h2{font-size:clamp(25px,7.2vw,46px)}.cor p{margin:.25em 0 .55em}.cor .foco img{transform:scale(1.07)}.cor .foco img+img{opacity:.2}
+ .cor .p-editor .fot{background:#12020f}.p-editor img{left:30%;object-position:0 50%;-webkit-mask:linear-gradient(90deg,#0000,#000 14%);mask:linear-gradient(90deg,#0000,#000 14%)}
  main:has(.cor)+footer{margin-top:34px}}
 /* en el celular, al llegar a las fotos, la página entera se demora un tramo corto (con lo de arriba y lo de abajo a la vista)
    mientras una foto le deja el lugar a la otra. --fijo lo calcula dosMeta */
@@ -600,7 +602,7 @@ const ROLES = {
    `Sobre todo, iniciativa, organización y buena comunicación. No se trata solamente de saber usar OBS, sino de entender cómo funciona todo el programa, anticiparte a los problemas y ayudar a que cada integrante pueda hacer bien su trabajo. La calidad de la transmisión depende mucho de tu actitud y de cómo lleves adelante al equipo.`,
    `## ¿Por dónde empezar?`,
    `Podés empezar con las guías de OBS: ${L("03-1-1-1","qué es y para qué lo usamos")}, ${L("03-1-1-2","su configuración inicial")} y ${L("03-1-1-3","las escenas y fuentes")}. Después podés seguir con el audio, las cámaras y las herramientas que usamos durante el directo. También es importante conocer los ${L("03-1-1-7","problemas más comunes de OBS")}, porque durante una transmisión vas a tener que saber cómo reaccionar cuando algo no salga como esperabas.`]},
- sonidista:{n:"Sonidista",ico:"rol-sonidista",col:"#ff2d6f",corto:"Control de audio",foto:"ph-rack",
+ sonidista:{n:"Sonidista",ico:"rol-sonidista",col:"#ff2d6f",corto:"Control de audio",foto:"ph-mesa",
   bio:"El sonidista se encarga de que todo se escuche correctamente durante una transmisión. Trabaja con los micrófonos, la música, los efectos y las distintas fuentes de audio.",
   hace:["Controla los **niveles** de las distintas fuentes de audio y los micrófonos.","Se encarga de que los **locutores se escuchen** con un volumen adecuado.","Maneja la **música y los efectos** de sonido según lo que sucede en el programa.","Realiza y controla las **conexiones físicas y virtuales** entre los equipos.","Detecta y **soluciona problemas** cuando una fuente no se escucha o el audio no funciona como debería."],
   mente:"El sonidista tiene que conseguir que **nadie se escuche demasiado alto o demasiado bajo** y que cada sonido aparezca en el momento adecuado. Su trabajo puede pasar desapercibido cuando todo sale bien, pero se nota inmediatamente cuando algo falla.",
@@ -627,7 +629,7 @@ const ROLES = {
    `Creatividad, constancia y mucha curiosidad. Tenés que aprender a mirar el contenido desde el lado de quien lo recibe: qué llama la atención, qué genera curiosidad y qué hace que alguien quiera seguir mirando. También es importante estar al tanto de las tendencias y saber distinguir cuáles pueden servir para cada programa.`,
    `## ¿Por dónde empezar?`,
    `Podés empezar mirando nuestras redes en ${L("03-3-1","Instagram y TikTok")}, para conocer qué publicamos y cómo manejamos las cuentas. Después conocé el ${L("03-1-6","Drive del proyecto")}, donde están los logos, fondos y otros recursos que vas a necesitar. Para crear los flyers, podés empezar con el video de <a href="#programa/canva/cm">Canva</a>.`]},
- editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",foto:"ph-edit",
+ editor:{n:"Editor",ico:"rol-editor",col:"#2fd08a",corto:"Producción audiovisual",foto:"ph-editor",
   bio:"El editor se encarga de crear y editar los videos e imágenes que representan a cada programa. Trabaja junto al productor y al Community Manager para preparar materiales para las transmisiones y las redes.",
   hace:["Edita **videos publicitarios** en formatos horizontales y verticales.","Crea **resúmenes y clips** a partir de las transmisiones, junto al CM.","Diseña **miniaturas, portadas, logos, overlays** y otros elementos visuales.","Prepara y adapta **imágenes y videos** para las transmisiones o las redes.","Trabaja sobre los **pedidos** del productor y del CM."],
   mente:"Tiene que **entender qué necesita cada programa** y convertir esas ideas en resultados visuales, cuidando los detalles para que representen la identidad de cada programa.",
@@ -955,6 +957,7 @@ function vCreditos(){return `<div class="view"><div class="wrap" style="padding-
 <li><a href="https://commons.wikimedia.org/wiki/File:Control_room.jpg" target="_blank" rel="noopener">Control room</a>: dominio público.</li>
 <li><a href="https://commons.wikimedia.org/wiki/File:Audio_mixer_wide_shot.jpg" target="_blank" rel="noopener">Audio mixer wide shot</a>, de Lchader: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
 <li>Los íconos del OBS interactivo son los oficiales de <a href="https://github.com/obsproject/obs-studio" target="_blank" rel="noopener">OBS Studio</a> (carpeta frontend/forms/images): licencia GPL-2.0.</li>
+<li><a href="https://www.pexels.com/photo/video-editor-working-in-dark-17147713/" target="_blank" rel="noopener">Video editor working in dark</a>, de Cemrecan Yurtman: licencia Pexels.</li>
 <li>Otras fotos de <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>, con licencia Pexels (uso libre).</li></ul></div></div>`}
 
 function vPuestos(){
