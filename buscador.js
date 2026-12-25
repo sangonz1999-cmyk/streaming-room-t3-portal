@@ -111,7 +111,7 @@ const FRASES={
 /* ---------- palabras ---------- */
 const bNorm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," y ").replace(/[^a-z0-9]+/g," ").trim();
 const bVacias=new Set("a al algo ahi aca alla ante como con cual cuales cuando cuanto cuantos cuanta cuantas de del desde donde el ella ellos en es esa ese eso esos esas esta estan este esto estos estas estoy fue ha hace hacen hacer hago hay hola la las le les lo los me mi mis mostra mostrame mostrar muestra muestre muestres necesito nos no o para pero podes poder podemos por porfa porque pone poner pongo ponele puedo puede pueden que quiero quisiera queremos quien quienes saber se sea ser si sin sobre son su sus te tenes tener tengo tiene tienen tipo tu un una uno unas unos usa usan usar uso usamos utiliza va van vamos ver veo vos y ya yo cosa cosas funciona funcionan funcionar funcione anda andan andar sirve sirven explicame explica decime dice ayuda ayudame favor muy mas estaba esten debo deberia hacia fin nada todo toda cada tan asi ni ir voy cuales significa pasa paso quedo quede".split(" "));
-const RAROS={voz:"voc",voces:"voc",luz:"luc",luces:"luc",tv:"tele",televisor:"tele",television:"tele",tele:"tele",dos:"dos",mixer:"mixer",mixers:"mixer",micro:"mic",micros:"mic",mic:"mic",mics:"mic",mike:"mic",cable:"cable",cables:"cable",cam:"camar",cams:"camar",compu:"computador",compus:"computador",ordenador:"computador",laptop:"notebook",laptops:"notebook",netbook:"notebook",fixture:"focusrit",fixtur:"focusrit",fixtures:"focusrit",scarlett:"focusrit",insta:"instagram",ig:"instagram",yt:"youtub",tik:"tiktok",tok:"tiktok",thumbnail:"miniatur",thumbnails:"miniatur",portada:"miniatur",portadas:"miniatur",lag:"trab",laguea:"trab",lagueado:"trab",bpm:"bpm",obs:"obs",negra:"negr",negro:"negr",sonar:"sonar",sonido:"sonid",sonidos:"sonid",suena:"sonid",suenan:"sonid",subo:"sub",sube:"sub",suben:"sub",bajo:"baj",baja:"baj",bajan:"baj",oigo:"oir",oyen:"oir",hablo:"habl",corto:"cort",corta:"cort"};
+const RAROS={microfono:"mic",microfonos:"mic",auricular:"auricular",auriculares:"auricular",voz:"voc",voces:"voc",luz:"luc",luces:"luc",tv:"tele",televisor:"tele",television:"tele",tele:"tele",dos:"dos",mixer:"mixer",mixers:"mixer",micro:"mic",micros:"mic",mic:"mic",mics:"mic",mike:"mic",cable:"cable",cables:"cable",cam:"camar",cams:"camar",compu:"computador",compus:"computador",ordenador:"computador",laptop:"notebook",laptops:"notebook",netbook:"notebook",fixture:"focusrit",fixtur:"focusrit",fixtures:"focusrit",scarlett:"focusrit",insta:"instagram",ig:"instagram",yt:"youtub",tik:"tiktok",tok:"tiktok",thumbnail:"miniatur",thumbnails:"miniatur",portada:"miniatur",portadas:"miniatur",lag:"trab",laguea:"trab",lagueado:"trab",bpm:"bpm",obs:"obs",negra:"negr",negro:"negr",sonar:"sonar",sonido:"sonid",sonidos:"sonid",suena:"sonid",suenan:"sonid",subo:"sub",sube:"sub",suben:"sub",bajo:"baj",baja:"baj",bajan:"baj",oigo:"oir",oyen:"oir",hablo:"habl",corto:"cort",corta:"cort"};
 const bRaiz=w=>{if(RAROS[w])return RAROS[w];if(w.length<5)return w.length===4&&w[3]==="s"&&!/^(tres|obs)$/.test(w)?w.slice(0,3):w;
  let r=w.replace(/(aciones|iciones|uciones|acion|icion|ucion|amientos|imientos|amiento|imiento|adores|adoras|idores|idoras|ador|adora|edor|edora|aciones|andolo|andola|ando|iendo|yendo|arlos|arlas|arlo|arla|arme|arse|erlo|erla|erme|erse|irlo|irla|irme|irse|ados|adas|idos|idas|ado|ada|ido|ida|aron|ieron|aban|aba|amos|emos|imos|ar|er|ir|an|en|as|es|os|a|e|o|s|i)$/,"");
  if(r.length<3)r=w.slice(0,3);return r.replace(/z$/,"c").replace(/qu$/,"c").replace(/gu$/,"g")};
@@ -148,7 +148,7 @@ function armaBuscador(e){ /* e: {BUS,GI,DOCS,ROLES,PROGS,REC} */
  for(const [id,t,r,p,l] of e.BUS.o)F.push({h:"obs.html#ver-k-"+id,c:"op",t,d:"OBS › "+l.replace(/ > /g," › "),x:r+(p?" ¶ "+p:""),k:"",ex:l,im:"obs",g:"op"+l,z:.8});
  for(const id in e.PROGS){const p=e.PROGS[id];F.push({h:"#programa/"+id,c:"prog",t:p.n,d:"Programas › "+p.cat,x:p.que.replace(/ ?Guía en preparación\.?/,""),k:p.n+";que es "+p.n+";"+(p.kw||""),im:p.ico,g:"pr"+id,z:.98})}
  for(const id in e.ROLES){const r=e.ROLES[id],m=a=>a.map(x=>x.replace(/\*\*/g,"")).join(" ¶ ");
-  F.push({h:"#puesto/"+id,c:"puesto",t:r.n,d:"Puestos",x:r.bio.replace(/\*\*/g,"")+" ¶ "+m(r.hace),k:`que hace el ${r.n};${r.n};tareas del ${r.n};ser ${r.n};puesto de ${r.n}`,im:r.ico,g:"r"+id,z:1.08});
+  F.push({h:"#puesto/"+id,c:"puesto",t:r.n,d:"Puestos",x:r.bio.replace(/\*\*/g,"")+" ¶ "+m(r.hace),k:`${/community/i.test(r.n)?"cm;":""}que hace el ${r.n};${r.n};tareas del ${r.n};ser ${r.n};puesto de ${r.n}`,im:r.ico,g:"r"+id,z:1.08});
   F.push({h:"#formacion/"+id,c:"puesto",t:"Cómo se aprende el puesto de "+r.n.toLowerCase(),d:"Formación › "+r.n,x:r.empieza.filter(p=>!p.startsWith("##")).map(p=>p.replace(/<[^>]+>/g,"")).join(" ¶ "),k:`aprender ${r.n};como ser ${r.n};que tengo que aprender para ${r.n};por donde empiezo ${r.n}`,im:r.ico,g:"f"+id,z:1})}
  F.push({h:"#proyecto",c:"pag",t:"Conocé el proyecto",d:"Inicio",x:"El Streaming Room es un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.",k:"que es el streaming room;quien puede entrar;quienes pueden participar;de que ano hay que ser;quien creo el streaming room;de que se trata el proyecto;quienes lo hacen;proyecto",im:"logo-chico",g:"py",z:1},
   {h:"#puestos",c:"pag",t:"Los puestos",d:"Puestos",x:"Productor, sonidista, community manager y editor. Cada uno cumple una función y todos van por un mismo objetivo.",k:"puestos;que puestos hay;como me sumo;como me anoto;quiero participar;como entro al streaming;en que me puedo anotar;roles;que puedo hacer en el streaming room;sumarme;unirme;participar",im:"logo-chico",g:"pu",z:1.05},
@@ -157,30 +157,42 @@ function armaBuscador(e){ /* e: {BUS,GI,DOCS,ROLES,PROGS,REC} */
  /* pesos de cada palabra */
  const df={},voc={};
  for(const f of F){const w=(s,o)=>{for(const p of bPal(s||"")){const r=bRaiz(p);o[r]=(o[r]||0)+1;if(!voc[r]||p.length<voc[r].length)voc[r]=p}return o};
-  f.T=w(f.t,{});f.K=(f.k||"").split(";").concat(f.t.split(" · ")[0]).filter(Boolean).map(s=>w(s,{})).filter(o=>Object.keys(o).length);f.P=new Set((f.k||"").split(";").concat(f.t).map(bNorm));f.E=w((f.ex||"")+" "+f.d,{});f.X=w(f.x,{});
+  f.N=bPal(f.t.split(" · ")[0]).join(" ");f.T=w(f.t,{});f.K=(f.k||"").split(";").concat(f.t.split(" · ")[0]).filter(Boolean).map(s=>w(s,{})).filter(o=>Object.keys(o).length);f.P=new Set((f.k||"").split(";").concat(f.t).map(bNorm));f.E=w((f.ex||"")+" "+f.d,{});f.X=w(f.x,{});
   for(const r of new Set([...Object.keys(f.T),...f.K.flatMap(Object.keys),...Object.keys(f.X)]))df[r]=(df[r]||0)+1}
  const vis=new Map;for(const f of F)for(const s of [f.t,f.k,f.x])for(const p of bPal(s||""))vis.set(p,bRaiz(p));
  return BIX={F,df,vis,N:F.length}}
 const bIdf=r=>Math.log(1+BIX.N/((BIX.df[r]||.7)+.5));
 
-/* de lo escrito a palabras buscables: arregla errores de tipeo y completa la última mientras se escribe */
+/* de lo escrito a palabras buscables. Mientras se escribe, la última palabra vale por todas las que empiezan igual
+   ("sonid" es sonido y también sonidista); si nada empieza así, se busca la más parecida, aunque también esté a medio escribir.
+   r raíz · pre otras raíces que valen · ex la palabra existe tal cual · med está a medio escribir */
 function entiende(q){
- const ps=bPal(q),fin=/\s$/.test(q),W=[],arr=[];
- ps.forEach((p,i)=>{let r=bRaiz(p),pre=null;const ult=!fin&&i===ps.length-1;
-  if(!BIX.df[r]){let b=null,bd=9;
-   if(ult&&p.length>1){const m=[...BIX.vis].filter(([v])=>v.startsWith(p)).sort((a,b)=>(BIX.df[b[1]]||0)-(BIX.df[a[1]]||0));if(m.length)pre=new Set(m.slice(0,12).map(x=>x[1]))}
-   if(!pre&&p.length>3&&!PARIENTE[r]){const mx=p.length>7?2:1;for(const [v,s] of BIX.vis){if(v.length<4||v[0]!==p[0]&&p.length<6)continue;const d=bDist(p,v)+(v[0]!==p[0]?.5:0)-Math.min(.4,(BIX.df[s]||0)/500);if(d<=mx&&d<bd){bd=d;b=[v,s]}}
-    for(const v in RAROS){if(v.length<5)continue;const d=bDist(p,v);if(d<=mx&&d<bd){bd=d;b=[v,RAROS[v]]}}
-    if(b){r=b[1];p.length>4&&bNorm(b[0])!==p&&arr.push([p,b[0]])}}}
-  else if(ult&&p.length>2&&p.length<6){const m=[...BIX.vis].filter(([v,s])=>v.startsWith(p)&&s!==r);if(m.length)pre=new Set([r,...m.slice(0,10).map(x=>x[1])])}
-  if(!W.some(w=>w.r===r&&!pre))W.push({r,p,pre,ex:!!BIX.df[r],sin:PARIENTE[r]||new Set})});
- return {W,arr}}
-const cuanto=(o,w)=>{if(o[w.r])return 1;if(w.pre)for(const r of w.pre)if(o[r])return w.ex?.45:.85;for(const s of w.sin)if(o[s])return .55;return 0};
+ let ps=bPal(q);const fin=/\s$/.test(q),W=[],arr=[],V=[...BIX.vis];
+ if(!ps.length&&!fin){const u=bNorm(q).split(" ").pop();if(u.length>1)ps=[u]}   /* "son", "con": cortas y vacías, pero son un comienzo */
+ const todo=ps.slice();if(!fin&&ps.length>1&&ps[ps.length-1].length===1&&!BIX.vis.has(ps[ps.length-1]))ps.pop();   /* una letra suelta al final todavía no dice nada */
+ ps.forEach((p,i)=>{let r=bRaiz(p),pre=null,med=false;const ult=!fin&&i===ps.length-1,real=BIX.vis.has(p)||!!RAROS[p],hay=!!BIX.df[r];
+  if(ult?p.length>1&&(!real||p.length>2):!hay&&p.length>3){
+   const m=new Set(V.filter(([v])=>v!==p&&v.startsWith(p)).map(x=>x[1]));
+   if(real){m.delete(r);if(m.size)pre=m}
+   else if(m.size===1)r=[...m][0];
+   else if(m.size){pre=m;med=true}}
+  if(!pre&&!BIX.df[r]&&p.length>3&&!PARIENTE[r]){
+   const mx=p.length>7?2:1,L=p.length,C=[];
+   for(const [v,s] of V){if(v.length<4||v[0]!==p[0]&&L<6)continue;const o=v[0]!==p[0]?.5:0,g=Math.min(.4,(BIX.df[s]||0)/500);
+    let d=bDist(p,v)+o-g,ok=d<=mx;if(ult&&L>4&&v.length>L){const z=Math.min(bDist(p,v.slice(0,L)),bDist(p,v.slice(0,L+1)))+o;if(z<=mx){ok=true;d=Math.min(d,z+.35-g)}}
+    if(ok)C.push([d,v,s])}
+   for(const v in RAROS)if(v.length>4){const d=bDist(p,v);if(d<=mx)C.push([d,v,RAROS[v]])}
+   if(C.length){C.sort((a,b)=>a[0]-b[0]);const b=C[0];r=b[2];const o=new Set(C.filter(c=>c[0]<=b[0]+.45&&c[2]!==r).slice(0,6).map(c=>c[2]));if(o.size){pre=o;med=true}
+    if(L>4&&b[1]!==p&&!o.size)arr.push([p,b[1]])}}
+  if(!W.some(w=>w.r===r&&!pre))W.push({r,p,pre,med,ex:!med&&!!BIX.df[r],sin:!med&&PARIENTE[r]||new Set})});
+ return {W,arr,ps:todo}}
+const cuanto=(o,w)=>{if(o[w.r])return w.med?.85:1;if(w.pre)for(const r of w.pre)if(o[r])return w.ex?.55:.85;for(const s of w.sin)if(o[s])return .55;return 0};
 const bPROB=/\b(no|falla|error|problema|roto|rota|negr[ao]|cort[ao]|trab[ao]|mal|raro|bajo|fuerte|satura\w*|lent[ao]|desapareci\w*|perdi\w*)\b/,bQUE=/\b(que es|que hace|para que|como funciona|que significa|que son|cual es)\b/;
+const NOMBRE={puesto:.42,eq:.3,prog:.26,pag:.24};
 function busca(q){
- const {W,arr}=entiende(q),n=bNorm(q);if(!W.length)return {r:[],W,arr};
- const pb=bPROB.test(n),que=bQUE.test(n);
- for(const w of W)w.i=w.pre?Math.max(1.5,Math.min(...[...w.pre].map(bIdf))):bIdf(w.r);
+ const {W,arr,ps}=entiende(q),n=bNorm(q),nc=ps.join(" ");if(!W.length)return {r:[],W,arr};
+ const pb=bPROB.test(n),que=bQUE.test(n),solo=n.replace(/\b(el|la|los|las|un|una|de|del|en)\b/g," ").trim().split(/ +/).length<=ps.length||W[W.length-1].med;
+ for(const w of W)w.i=w.pre?Math.max(1.5,Math.min(...[...w.pre].slice(0,60).map(bIdf))):bIdf(w.r);
  const Q=W.reduce((a,w)=>a+w.i,0),R=[];
  for(const f of BIX.F){let s=0,hay=0;
   for(const w of W){const t=cuanto(f.T,w),x=cuanto(f.X,w),e=cuanto(f.E,w);let k=0;for(const o of f.K)k=Math.max(k,cuanto(o,w));
@@ -191,11 +203,12 @@ function busca(q){
   let p=((.58*s+.42*fr)*f.z+(f.P.has(n)?.14:0))*(hay===W.length?1:.82);
   if(pb)p*=f.c==="prob"?1.1:f.c==="eq"&&/\banda|\bprende/.test(n)?.94:f.c==="puesto"||f.c==="prog"?.85:1;
   if(que)p*=f.c==="eq"||f.c==="parte"?1.08:f.c==="prob"?.9:1;
-  R.push({f,s:p})}
- R.sort((a,b)=>b.s-a.s);
+  /* si lo escrito es el comienzo del nombre de un puesto, un equipo o un programa, eso va primero */
+  R.push({f,s:p,o:p+(solo&&!pb&&NOMBRE[f.c]&&(f.N.startsWith(nc)||f.c==="pag"&&f.N.includes(" "+nc))?NOMBRE[f.c]+(f.N===nc?.06:0):0)})}
+ R.sort((a,b)=>b.o-a.o);
  /* que no haya diez resultados del mismo lugar */
  const ya={},V=new Set,r=[];for(const x of R){const f=x.f,i=f.t+f.x;if(x.s<.2||V.has(i))continue;const m=f.c==="op"?2:f.c==="parte"?3:2,k=f.c==="guia"||f.c==="prob"?f.g:f.g;if((ya[k]=(ya[k]||0)+1)>m)continue;V.add(i);r.push(x);if(r.length>=40)break}
- const top=r.length?r[0].s:0;
+ const top=r.reduce((m,x)=>Math.max(m,x.s),0);
  return {r:r.filter(x=>x.s>=Math.max(.2,top*.45)),W,arr,top}}
 
 /* el pedacito de texto que contesta: arranca en la oración que más se parece a lo que se preguntó */
