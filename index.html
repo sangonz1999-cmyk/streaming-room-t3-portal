@@ -389,6 +389,8 @@ ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;heigh
  .ind{display:none;position:fixed;left:10px;right:10px;top:122px;bottom:76px;max-height:none;z-index:24;background:#0f0f2e;border:1px solid var(--blue);border-radius:16px;padding:12px;box-shadow:0 20px 60px #000c}.ind.ab{display:block}
  .cap{scroll-margin-top:134px}.cap h3.sec,.cap h4.sub{scroll-margin-top:134px}}
 .row>div{min-width:0}
+/* al tocar o dejar apretado, el celular no pinta de celeste, no selecciona el texto ni levanta una copia de la foto (ver también "dejar apretado") */
+html{-webkit-tap-highlight-color:transparent}:is(a:not([target]),button,[onclick]):not(.libro *){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
 @media(max-width:480px){.ico.xl{width:84px;height:84px;border-radius:24px}.ico.xl img{width:56px;height:56px}.ico.xl+div h1.t{font-size:clamp(26px,8.6vw,40px);overflow-wrap:anywhere}}
 /* celular: solo la flecha, para que no tape lo que se lee */
@@ -648,7 +650,7 @@ body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3,.nj
 </footer>
 
 <script src="guias-index.js?v=20261225a"></script>
-<script src="buscador-datos.js?v=20261225a"></script>
+<script src="buscador-datos.js?v=20261225b"></script>
 <script src="obs-recorridos.js?v=20261224a"></script>
 <script src="buscador.js?v=20261225b"></script>
 <script>
@@ -1264,6 +1266,12 @@ async function route(keep){
  if(a==="puestos"||a==="puesto"||a==="formacion")setTimeout(()=>Object.values(ROLES).forEach(r=>{if(!FOTOS[r.foto]){const i=FOTOS[r.foto]=new Image();i.src=`img/web/${r.foto}.webp`;i.decode&&i.decode().catch(()=>{})}}),900);
  if(a==="guia"&&docDe(b)){irA(docDe(b).id===b?"":b,d);apunta()}else destino=null;
 }
+/* dejar apretado: en tarjetas y botones no sale el menú del navegador ni se arrastra la foto. Adentro de las guías, en los enlaces que
+   salen de la página y con el botón derecho del mouse, todo sigue como siempre */
+{let dedo=false;const pieza=e=>{const p=e.target.closest&&e.target.closest("a,button,[onclick]");return p&&!p.matches("[target]")&&!p.closest(".libro")};
+ addEventListener("pointerdown",e=>dedo=e.pointerType==="touch",true);
+ addEventListener("contextmenu",e=>{if((e.pointerType?e.pointerType==="touch":dedo)&&pieza(e))e.preventDefault()});
+ addEventListener("dragstart",e=>{if(pieza(e))e.preventDefault()})}
 /* al volver desde un resultado, la búsqueda sigue ahí */
 const retoma=()=>{const q=history.state&&history.state.q;if(q&&!$("#so").classList.contains("on"))openS(q)};
 addEventListener("hashchange",()=>{if($("#so").classList.contains("on"))ocultaS();route().then(retoma)});route().then(retoma);
