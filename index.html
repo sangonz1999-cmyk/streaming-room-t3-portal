@@ -281,9 +281,6 @@ ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;heigh
 .btn.ghost{background:#ffffff14;border:1px solid #ffffff40}
 
 /* lo que se aprende: dibujo y texto, sin borde ni fondo, para que no parezca un botón */
-.apr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 26px}
-.apr li{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;line-height:1.25}
-.apr svg{flex:none;width:38px;height:38px;fill:none;stroke:var(--k);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 9px var(--k));animation:flt 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}
 
 /* guias */
 .guide{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;text-decoration:none;border:1px solid var(--line);background:#ffffff0a;margin-bottom:10px;font-weight:700;transition:.25s}
@@ -414,7 +411,7 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
  header::before{-webkit-backdrop-filter:none;backdrop-filter:none}
  #bgc .l3,#bgc .o2,#bgc .p:nth-of-type(2n){display:none}
  .banner>img{animation:none}.rv.abre{--en:e-sube}
- .apr svg{animation:none;filter:none}.hlogo{filter:none}
+ .hlogo{filter:none}
  .rv.vis{animation-duration:.55s;animation-delay:calc(min(var(--i,0),5)*70ms + var(--d,0ms))}
  .acc.open{box-shadow:none}
 }
@@ -536,17 +533,10 @@ html.quieto .sk::after{animation:none}
 #mov{background:none;border:0;padding:8px;color:#9fd0ff;text-decoration:underline}
 
 /* ===== Interactivos: escenas que se mueven solas. Fuera de la pantalla quedan en pausa ===== */
-.jgs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
-.jue{--c:#2f8cff;position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;border:1px solid #ffffff1f;background:radial-gradient(90% 75% at 50% 32%,color-mix(in srgb,var(--c) 46%,#0a0a20),#0a0a20 85%);transition:border-color .3s,box-shadow .3s}
-.jue:hover,.jue:focus-visible{border-color:var(--c);box-shadow:0 14px 50px -14px var(--c)}
-.jue.gr{grid-column:1/-1}
+.jue{--c:#2f8cff;position:relative;display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate}
 .esc{position:relative;height:300px;overflow:hidden;perspective:1100px;display:flex;align-items:center;justify-content:center}.esc>*{flex:none}
-.gr .esc{height:450px;-webkit-mask:linear-gradient(#000 88%,#0000);mask:linear-gradient(#000 88%,#0000)}
 .esc *{pointer-events:none}
 .jue:not(.viva) .esc *{animation-play-state:paused!important}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px 24px}
-.pie h2{margin:0;font-size:26px;font-weight:900;line-height:1.15}.pie p{margin:4px 0 0;color:#cfd3ef;font-size:16px}
-.pie .go{margin:0;flex:none}.jue:hover .go{gap:16px}
 /* mapa: la foto es el mapa real sin señal; la luz corre encima por los mismos cables */
 .map3{position:relative;flex:none;width:830px;aspect-ratio:1500/1030;animation:planea 15.600s ease-in-out infinite alternate;will-change:transform}
 .map3 img,.map3 svg{position:absolute;inset:0;width:100%;height:100%}
@@ -581,11 +571,38 @@ html.quieto .sk::after{animation:none}
 .nb .pad{fill:none;stroke:#fff;stroke-width:6;opacity:0}.nb .pad.on{animation:pad .5s ease-out}@keyframes pad{0%{opacity:1}100%{opacity:0}}
 .sale{position:absolute;font-size:42px;line-height:1;transform:translate(-50%,-50%);animation:sale 1.9s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes sale{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-330%) rotate(var(--g)) scale(1)}}
-@media(max-width:760px){.jgs{grid-template-columns:1fr;gap:16px;margin-top:20px}.esc{height:250px}.gr .esc{height:270px}
+@media(max-width:760px){.esc{height:250px}
  .map3{width:640px;animation:sigue 5.200s ease-in-out infinite}@keyframes sigue{0%,20%,100%{transform:translate(135px,-20px) rotateX(22deg) rotateZ(-3deg)}52%,78%{transform:translate(-135px,34px) rotateX(18deg) rotateZ(3deg)}}
 .nb{margin-top:10px}.sale{font-size:34px!important}
- .pie{padding:14px 18px 18px}.pie h2{font-size:22px}.logir{width:72px;height:72px}}
+ .logir{width:72px;height:72px}}
 @media(max-width:1000px){.gri{grid-template-columns:72px repeat(5,33px);font-size:12px;gap:5px}.gri i{height:31px}.gri .x6{display:none}}@media(max-width:370px){.gri{grid-template-columns:68px repeat(4,31px)}.gri .x5{display:none}}
+/* ---------- páginas de sección: proyecto, formación, interactivos y docentes ---------- */
+.nv{--m:clamp(20px,6.2vw,120px);--a:max(var(--m),50vw - 640px);position:relative}.nv h1.t{font-size:clamp(44px,6.6vw,104px);margin:0;letter-spacing:-.03em}.nv h2.t{font-size:clamp(30px,3.9vw,62px);margin:0;letter-spacing:-.03em}.nv p{margin:0;font-size:clamp(18px,1.5vw,22px);line-height:1.55;color:#e3e6f8;text-wrap:pretty}
+.nv .pp-im{left:0}body:has(.nvw) #back{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;line-height:1;justify-content:center;align-items:center}body:has(.nvw) #back span{display:none}
+.i-podcast .pp-im img{object-position:50% 60%}.i-mixer .pp-im img{object-position:60% 40%}
+.nh{margin-top:-62px;min-height:min(78svh,760px);display:flex;align-items:flex-end;padding:130px var(--a) calc(6vw + 34px);clip-path:polygon(0 0,100% 0,100% calc(100% - 6vw),0 100%);overflow:hidden}.nh::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#04040fe0,#04040f8c 48%,#04040f1a),linear-gradient(0deg,#04040f99,#04040f00 50%)}.nh>div{position:relative;z-index:2;max-width:820px}.nh p{margin-top:18px;color:#fff;max-width:620px}
+.n2{display:grid;grid-template-columns:5fr 7fr;gap:20px clamp(30px,6vw,110px);padding:clamp(44px,5.4vw,90px) var(--a)}.n2 p+p{margin-top:16px}
+.nap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(26px,3vw,48px) 34px}.nap li{display:flex;align-items:center;gap:18px;font-size:clamp(19px,1.7vw,26px);font-weight:800;line-height:1.2;letter-spacing:-.01em}.nap svg{flex:none;width:clamp(44px,4vw,60px);aspect-ratio:1;fill:none;stroke:url(#nvg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.nap svg *{stroke-dasharray:80;stroke-dashoffset:80}.nap .vis svg *{animation:traza 1.3s cubic-bezier(.5,0,.2,1) calc(var(--i)*110ms + .25s) forwards}@keyframes traza{to{stroke-dashoffset:0}}.quieto .nap svg *{stroke-dashoffset:0}
+.nba{overflow:hidden;padding:clamp(90px,10vw,170px) var(--a);clip-path:polygon(0 5vw,100% 0,100% calc(100% - 5vw),0 100%)}.nba::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#04040fe6,#04040f99 50%,#04040f26)}.nba>div{position:relative;z-index:2;max-width:640px}.nba p{margin-top:14px;color:#fff}
+/* la foto se corre apenas mientras bajás; lo hace el navegador solo, sin código */
+@supports(animation-timeline:view()){.nba .pp-im{animation:corre linear both;animation-timeline:view()}@keyframes corre{from{transform:translateY(-5%) scale(1.12)}to{transform:translateY(5%) scale(1.12)}}.quieto .nba .pp-im{animation:none}}
+/* formación: una franja por puesto */
+.nt{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:18px 60px;padding:clamp(34px,6vh,70px) var(--a) clamp(28px,4vh,46px)}.nt h1.t{font-size:clamp(40px,5vw,80px)}
+.nf{overflow:hidden}.nf a{--s:4.5vw;position:relative;display:flex;align-items:center;height:clamp(120px,19vh,190px);padding:0 var(--a);color:#fff;text-decoration:none;border-top:1px solid #ffffff24;overflow:hidden}.nf a:last-child{border-bottom:1px solid #ffffff24}.nf .fo{position:absolute;inset:0 0 0 46%;overflow:hidden;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%);transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}.nf h2{margin:0;font-size:clamp(27px,3.7vw,60px);font-weight:900;letter-spacing:-.035em;line-height:1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.nf p{font-size:17px;margin-top:8px;transition:transform .5s .04s cubic-bezier(.2,.8,.2,1)}.nf .tx{position:relative;z-index:1}.nf u{position:absolute;z-index:1;right:var(--a);text-decoration:none;font-weight:800;border-bottom:2px solid #fff;padding-bottom:3px}.nf img+img{transition:opacity .6s}
+.nf .pp-im::after{content:"";position:absolute;inset:0;background:#04040f59;transition:opacity .5s}
+@media(hover:hover){.nf a:is(:hover,:focus-visible) :is(h2,p){transform:translateX(22px)}.nf a:is(:hover,:focus-visible) .pp-im::after{opacity:0}.nf a:is(:hover,:focus-visible) .fo{clip-path:polygon(0 0,100% 0,100% 100%,calc(var(--s)*-1) 100%)}}
+.nya{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;padding:clamp(40px,5vw,76px) var(--a) 10px}.nya .pp-bt{margin:0}
+/* interactivos */
+.jue.nj{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;min-height:clamp(380px,62vh,560px);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 62%,#06061a),#0a0a24 75%);clip-path:polygon(0 4vw,100% 0,100% calc(100% - 4vw),0 100%)}.nj+.nj{margin-top:calc(8px - 4vw)}.nj:nth-child(2n){grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:linear-gradient(260deg,color-mix(in srgb,var(--c) 62%,#06061a),#0a0a24 75%)}.nj:nth-child(2n) .esc{order:2}.nj .esc{height:100%;min-height:380px;-webkit-mask:none;mask:none}.nj .tx{padding:7vw 30px 7vw 10px}.nj:nth-child(2n) .tx{padding-left:var(--a)}.nj h2{margin:0;font-size:clamp(30px,3.7vw,60px);font-weight:900;letter-spacing:-.035em;line-height:1.04}.nj p{margin-top:12px}.nj .esc{overflow:visible}.nj .esc>*{scale:1.15}.nj .map3{scale:.84}.nj .map3 img{-webkit-mask:linear-gradient(90deg,#000 84%,#0000 99%);mask:linear-gradient(90deg,#000 84%,#0000 99%)}.nj .nb{scale:.92}.nj .logir{bottom:22%;right:12%}
+@media(max-width:1000px){body:has(.nvw) #back{left:auto;right:16px}.nj .map3{scale:.66}}
+/* docentes */
+.nli a{display:flex;align-items:baseline;gap:8px 26px;padding:18px 0;color:#fff;text-decoration:none;border-bottom:1px solid #ffffff2b;position:relative}.nli a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.nli a:hover::after,.nli a:focus-visible::after{transform:none}.nli b{font-size:clamp(20px,1.8vw,28px);font-weight:900;letter-spacing:-.02em;line-height:1.15;transition:transform .4s cubic-bezier(.2,.8,.2,1)}.nli a:hover b{transform:translateX(12px)}.nli small{margin-left:auto;text-align:right;font-size:15.5px;color:#b9c0e4}.nli h3{margin:38px 0 4px;font-size:22px;font-weight:900}.n2 .ay{position:sticky;top:96px;align-self:start}.n2 .ay p{margin-top:14px}.nv p a{color:#fff;text-underline-offset:4px}
+@media(max-width:820px) and (orientation:portrait){.nv h1.t{font-size:clamp(42px,12.4vw,98px)}.nv h2.t{font-size:clamp(31px,8.6vw,62px)}.nh{min-height:66svh;padding-bottom:calc(9vw + 26px);clip-path:polygon(0 0,100% 0,100% calc(100% - 9vw),0 100%)}.nh::before{background:linear-gradient(0deg,#04040ff0 16%,#04040f73 60%,#04040f1a)}.n2{display:block;padding:36px var(--m)}.n2>*+*{margin-top:16px}.n2 .ay{position:static}.nap{grid-template-columns:1fr 1fr;gap:28px 16px}.nap li{flex-direction:column;align-items:flex-start;gap:12px;font-size:19px}.nba{padding:calc(9vw + 60px) var(--m)}
+.nt{display:block}.nt p{margin-top:14px}.nf a{height:auto;min-height:37vw;padding:0 var(--m)}.nf .fo{left:34%}.nf .fo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04040f99,#04040f00 60%)}.nf .tx{max-width:66%}.nf h2{font-size:8vw}.nf u{display:none}.nya .pp-bt{margin-top:4px}
+.jue.nj,.jue.nj:nth-child(2n){display:flex;flex-direction:column;align-items:stretch;min-height:0;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 62%,#06061a),#0a0a24 85%);clip-path:polygon(0 9vw,100% 0,100% calc(100% - 9vw),0 100%)}.nj+.nj{margin-top:calc(6px - 9vw)}.nj .esc{order:0!important;height:78vw;min-height:0;padding-top:7vw}.nj .esc>*{scale:1}.nj .tx,.nj:nth-child(2n) .tx{padding:6px var(--m) calc(9vw + 34px)}.nj .pp-bt{margin-top:18px}
+body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3,.nj .nb{scale:1}.nj .logir{right:7%;bottom:8%}
+.nli a{display:block;padding:17px 0}.nli small{display:block;text-align:left;margin-top:5px}.nli b{font-size:22px}.nba,.nh{--a:var(--m)}}
 </style>
 </head>
 <body>
@@ -942,16 +959,15 @@ function vInicio(){
 let rotT;
 function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[...r.children];let i=0;rotT=setInterval(()=>{if(!document.body.contains(r)){clearInterval(rotT);return}s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},3200)}
 
+/* piezas de las páginas de sección: foto con su versión teñida encima, título por palabras, renglón que entra al aparecer y botón */
+const nvF=(a,b)=>`<span class="pp-im"><img src="img/web/${a}.webp" alt=""><img src="img/web/${b}.webp" alt=""></span>`,nvB=(h,t)=>`<div class="rv salta" style="--i:3"><a class="pp-bt" href="${h}">${t}</a></div>`,
+ nvT=(n,t)=>`<${n} class="t">${t}</${n}>`,rP=(t,i=1)=>`<p class="rv" style="--i:${i}">${t}</p>`;
 function vProyecto(){
- const aprende=[["Manejar transmisiones","#4aa3ff",'<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3v9l-6-3z"/>'],["Trabajar con sonido","#ff5c8f",'<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="2.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="17" y="14" width="4.5" height="6.5" rx="2"/>'],["Editar videos","#41dd9c",'<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8L20.5 17M8.4 16L20.5 7"/>'],["Diseñar contenido","#ffc83d",'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 0l.5.5a2.1 2.1 0 010 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/>'],["Manejar redes sociales","#ff9a4a",'<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 14.500l-2.600-2.500a1.600 1.600 0 012.600-1.800 1.600 1.600 0 012.600 1.800z"/><path d="M11 18.700h2"/>'],["Trabajar en equipo","#b08cff",'<circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 20c0-4 2.500-6 6-6s6 2 6 6"/><path d="M15.500 5.200a3.200 3.200 0 010 5.600M17.500 14.300c2.500.7 4 2.600 4 5.700"/>']].map(([t,k,d],i)=>`<li class="rv salta" style="--i:${i};--k:${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</li>`).join("");
- return `<div class="view">
- <div class="wrap" style="padding-top:36px">
-   <div class="rv"><h1 class="t">Conocé el <span class="grad">Streaming Room</span></h1><p class="lead" style="color:#fff">Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.</p></div>
-   <div class="card rv de-izq" style="--i:2;margin-top:26px;--c:#8a3cff;background:#0b0b24cc"><h3 style="font-size:26px;margin-bottom:8px">El proyecto</h3><p>Los propios estudiantes llevan adelante sus canales. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.</p><p style="margin-top:10px">Es un proyecto de la E.E.S.T. N.º 3 “Guillermo Kraft”, presentado en septiembre de 2025 y pensado para la escuela, el Barrio San José y todo Lomas de Zamora.</p><h3 style="margin:18px 0 12px">¿Qué podés aprender?</h3><ul class="apr">${aprende}</ul><p style="margin:18px 0 0">Y también ganás <mark>experiencia</mark>, desarrollás tus propias ideas y llevás adelante un <mark>proyecto real</mark>.</p></div>
- </div>
- <div class="wrap" style="margin-top:60px">
-   <div class="rv"><h2 class="t">¿Cómo <span class="grad">trabajamos</span>?</h2><p class="lead" style="color:#fff">Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.</p><button class="btn rv salta" onclick="go('puestos')" style="font-size:19px;padding:15px 28px;margin-top:10px">Conocé nuestros puestos →</button></div>
- </div></div>`;
+ const aprende=[["Manejar transmisiones",'<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3v9l-6-3z"/>'],["Trabajar con sonido",'<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="2.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="17" y="14" width="4.5" height="6.5" rx="2"/>'],["Editar videos",'<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8L20.5 17M8.4 16L20.5 7"/>'],["Diseñar contenido",'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 0l.5.5a2.1 2.1 0 010 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/>'],["Manejar redes sociales",'<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 14.500l-2.600-2.500a1.600 1.600 0 012.600-1.800 1.600 1.600 0 012.600 1.800z"/><path d="M11 18.700h2"/>'],["Trabajar en equipo",'<circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 20c0-4 2.500-6 6-6s6 2 6 6"/><path d="M15.500 5.200a3.200 3.200 0 010 5.600M17.500 14.300c2.500.7 4 2.600 4 5.700"/>']];
+ return `<div class="view nvw"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="nvg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#2f8cff"/><stop offset=".55" stop-color="#8a3cff"/><stop offset="1" stop-color="#ff2d6f"/></linearGradient></svg><section class="nv nh i-podcast">${nvF("ph-podcast","pu-podcast")}<div>${nvT("h1",'Conocé el <span class="grad">Streaming Room</span>')}${rP("Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.",3)}</div></section>
+ <section class="nv n2">${nvT("h2","El proyecto")}<div>${rP("Los propios estudiantes llevan adelante sus canales. Lo creó la profesora Dalia y lo sostienen estudiantes de 6° y 7°.")}${rP("Es un proyecto de la E.E.S.T. N.º 3 “Guillermo Kraft”, presentado en septiembre de 2025 y pensado para la escuela, el Barrio San José y todo Lomas de Zamora.",2)}</div></section>
+ <section class="nv" style="padding:0 var(--a) clamp(50px,6vw,96px)">${nvT("h2",'¿Qué podés <span class="grad">aprender</span>?')}<ul class="nap" style="margin:clamp(26px,3vw,46px) 0 34px">${aprende.map(([t,s],i)=>`<li class="rv" style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>${t}</li>`).join("")}</ul>${rP("Y también ganás <b>experiencia</b>, desarrollás tus propias ideas y llevás adelante un <b>proyecto real</b>.")}</section>
+ <section class="nv nba">${nvF("ini-equipo","ini-equipo-tinte")}<div>${nvT("h2","¿Cómo trabajamos?")}${rP("Detrás de cada transmisión hay un equipo que trabaja para que todo salga bien. Cada uno cumple una función y todos van por un mismo objetivo.")}${nvB("#puestos","Conocé nuestros puestos")}</div></section></div>`;
 }
 /* ================= INTERACTIVOS ================= */
 const EFS=["👏","😂","👍","❌","🥁","🎺","🦗","😱"];
@@ -971,13 +987,13 @@ function mapaVivo(){const T=5.2,R="#ff86cf",XS=[100,215,330,445,560],TV=["#ffd23
  POP.forEach(([x,y,r,t],i)=>{css+=`@keyframes p${i}{0%,${pc(t-.05)}{opacity:0;transform:scale(.6)}${pc(t+.15)}{opacity:.75;transform:none}${pc(t+1)},100%{opacity:0;transform:scale(1.15)}}`;g+=`<circle class="pop" cx="${x}" cy="${y}" r="${r}" fill="url(#luzm)" style="animation:p${i} ${T}s ease-out infinite"/>`});
  return `<div class="map3"><img src="img/mapa-mini.webp" alt=""><svg viewBox="0 0 1500 1030"><style>${css}</style><defs><radialGradient id="luzm"><stop offset="0" stop-color="#ffb3e2" stop-opacity=".75"/><stop offset="1" stop-color="#ff86cf" stop-opacity="0"/></radialGradient></defs>${g}<rect x="1236" y="56" width="234" height="164" rx="20" fill="#0c1030" stroke="#ff86cf" stroke-width="3"/><circle class="late" cx="1266" cy="94" r="9" fill="#ff3b45"/><text x="1286" y="103" fill="#fff" font-size="28" font-weight="800">En vivo</text>${[...Array(15)].map((_,i)=>`<rect class="ond" style="--t:${-(i*37%90)/100}s" x="${1258+i*13}" y="128" width="8" height="70" rx="4" fill="#ff9ad6"/>`).join("")}</svg></div>`}
 function vInteractivos(){
- const E=(h,c,t,p,esc,gr)=>`<a class="jue rv ${gr?"gr abre":""}" style="--c:${c}" href="${h}"><div class="esc" aria-hidden="true">${esc}</div><div class="pie"><div><h2>${t}</h2><p>${p}</p></div><span class="go">Probar →</span></div></a>`,
+ const E=(h,c,t,p,esc)=>`<a class="jue nj" style="--c:${c}" href="${h}"><div class="esc" aria-hidden="true">${esc}</div><div class="tx">${nvT("h2",t)}${rP(p)}<div class="rv salta" style="--i:2"><span class="pp-bt">Probar</span></div></div></a>`,
  mapa=mapaVivo(),
  obs=`<div class="vob"><div class="bar">OBS Studio<span><i class="late"></i>En vivo</span></div><div class="cu"><div class="es"><i></i><b>Cámara</b><b>Dos cámaras</b><b>Pantalla</b></div><div class="pv">${["set-azul","ph-podcast","ph-edit"].map((f,i)=>`<img src="img/web/${f}.webp" alt="" style="--t:${i*3-9}s">`).join("")}</div><div class="me"><i></i><i></i></div></div></div><img class="logir" src="img/obs.png" alt="">`,
  mat=`<div class="gri">${["Locutores","Música","OBS","Efectos","Avisos"].map(n=>`<b>${n}</b>`+[1,2,3,4,5,6].map(i=>`<i class="x${i}"></i>`).join("")).join("")}</div>`,
  lap=`<div class="nb"><img src="img/equipos/lap.webp" alt=""><svg viewBox="0 0 760 571">${[["132",-.0202,9.6044],["222",-.012,8.2241],["312",-.0038,6.8438]].map(([x,k,e])=>`<g class="vu" transform="matrix(.9838 0 ${k} .997 ${e} -1.0403)"><rect x="${x-2}" y="82" width="24" height="172" fill="#1f2735"/>${[...Array(12)].map((_,i)=>`<rect x="${x}" y="${(241.67-i*14.333).toFixed(1)}" width="20" height="10.3" fill="${i>9?"#ff4d43":i>7?"#ffc531":"#37d158"}" opacity=".2"/>`).join("")}</g>`).join("")}${EFS.map((_,i)=>`<rect class="pad" x="${393+i%4*64.3}" y="${i<4?70:177}" width="56" height="60" rx="13"/>`).join("")}</svg></div>`;
- return `<div class="view"><div class="wrap" style="padding-top:36px"><div class="rv"><h1 class="t">Tocá y <span class="grad">probá</span></h1><p class="lead" style="color:#fff">Los programas de la sala, para practicar sin miedo a romper nada.</p></div>
- <div class="jgs">${E("conexiones.html","#3f6bff","Guía de conexiones","Seguí el sonido desde el micrófono hasta el vivo.",mapa,1)}${E("obs.html","#2f8cff","OBS Studio","Tocá cada botón y mirá qué hace.",obs)}${E("matrix.html","#e0982a","Matrix","Elegí qué escucha cada uno.",mat)}${E("consola.html","#7a4dff","ConsolaOBS","Tirá efectos y manejá la música y los volúmenes.",lap)}</div></div></div>`}
+ return `<div class="view nvw"><section class="nv nt">${nvT("h1",'Tocá y <span class="grad">probá</span>')}${rP("Los programas de la sala, para practicar sin miedo a romper nada.",3)}</section>
+ <section class="nv">${E("conexiones.html","#2456ff","Guía de conexiones","Seguí el sonido desde el micrófono hasta el vivo.",mapa)}${E("obs.html","#5a35ff","OBS Studio","Tocá cada botón y mirá qué hace.",obs)}${E("matrix.html","#9a2bff","Matrix","Elegí qué escucha cada uno.",mat)}${E("consola.html","#e0249a","ConsolaOBS","Tirá efectos y manejá la música y los volúmenes.",lap)}</section></div>`}
 /* lo que cambia de a saltos (medidores, cruces de Matrix, efectos) va con un solo reloj, y solo mientras se ve */
 let jueT,jueIO;
 function juega(){clearInterval(jueT);if(jueIO)jueIO.disconnect();const J=[...document.querySelectorAll("#app .jue")];if(!J.length)return;
@@ -1027,13 +1043,9 @@ function ppVe(n){ppV[1]=n;document.querySelectorAll(".pp-iz button").forEach((b,
 function ppAb(b){const a=b.closest("article"),o=a.classList.toggle("ab");b.setAttribute("aria-expanded",o);if(o)ppVe([...a.parentElement.children].indexOf(a))}
 
 function vFormacion(){
- const cards=Object.entries(ROLES).map(([k,r],i)=>`<button class="card rv ${i%2?"de-der":"de-izq"}" style="--c:${r.col};--i:${i}" onclick="go('formacion/${k}')"><div class="row">${ico(r.ico,{role:1})}<div><h3 style="font-size:24px">${r.n}</h3><div class="mut">${r.corto}</div></div></div><span class="go" style="background:${r.col}">Acceder →</span></button>`).join("");
- return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px">
-  ${BN("ph-mixer","Integrantes actuales","Centro de formación","","#2fd08a")}<div class="rv">
-  <p class="lead" style="color:#fff">Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.</p></div>
-  <div class="grid g2" id="fcards" style="margin-top:30px">${cards}</div>
-  <div class="card rv" style="margin-top:34px;--c:#8a3cff"><div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3>¿Ya sabés lo básico?</h3><p class="mut" style="margin:0">Entrá directo a las guías, sin pasar por un puesto.</p></div><button class="btn ghost" onclick="go('biblioteca')">Ver todas las guías →</button></div></div>
- </div></div>`;
+ return `<div class="view nvw"><section class="nv nt">${nvT("h1",'Centro de <span class="grad">formación</span>')}${rP("Acá están las guías y los materiales de cada puesto: explicaciones paso a paso, capturas reales de los programas y soluciones a los problemas más comunes. Elegí tu puesto para ver cómo empezar y qué herramientas vas a usar.",3)}</section>
+ <section class="nv nf">${Object.entries(ROLES).map(([k,r],i)=>`<a class="rv ${i%2?"de-der":"de-izq"} q-${k}" style="--i:${i}" href="#formacion/${k}"><span class="fo">${nvF(r.foto,r.foto.replace("ph-","pu-"))}</span><div class="tx"><h2>${r.n}</h2><p>${r.corto}</p></div><u>Acceder</u></a>`).join("")}</section>
+ <section class="nv nya"><div>${nvT("h2","¿Ya sabés lo básico?")}<div style="margin-top:10px">${rP("Entrá directo a las guías, sin pasar por un puesto.")}</div></div>${nvB("#biblioteca","Ver todas las guías")}</section></div>`;
 }
 
 function vFormPuesto(k){
@@ -1159,11 +1171,10 @@ function zoom(img){const o=document.createElement("div");o.className="zoom";o.in
 
 
 const DRV={"00":["00 - Plan general del proyecto","1-qUUSk7HqoqfuR4eO72_6dgXATX-eDNSpVwaR7aAHSI"]};
-const dl=k=>{const d=DRV[k];return d?`<a class="guide" href="https://docs.google.com/document/d/${d[1]}/edit" target="_blank" rel="noopener"><b>${d[0]}</b><span class="st2">Abrir en Drive ↗</span></a>`:""};
-function vMaterial(){return `<h2 class="t" style="font-size:clamp(30px,5vw,46px);margin-top:46px">Todo el <span class="grad">material</span></h2><p class="lead">Una guía por tema, sin repetir. Al lado de cada una figuran los puestos que la usan.</p>`
- +DOCS.map(d=>`<a class="guide" href="#guia/${d.id}" style="flex-wrap:wrap"><b style="flex:1;min-width:200px">${d.t}</b><span class="pills">${d.roles.length===4?'<span class="pill">Todos los puestos</span>':pills(d.roles)}</span></a>`).join("")
- +`<h3 class="t" style="font-size:clamp(22px,3.2vw,30px);margin:34px 0 12px">Interno del equipo</h3>${dl("00")}`}
-function vDocentes(){return `<div class="view"><div class="wrap" data-h="150" style="padding-top:36px"><span class="kicker">Docentes</span><h1 class="t">Acceso para <span class="grad">docentes</span></h1><p class="lead">Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.</p><div class="card" style="margin-top:20px"><p class="mut" style="margin:0">A completar. Mientras tanto, las guías de la <a href="#biblioteca" style="color:#9fd0ff">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.</p></div>${vMaterial()}</div></div>`}
+function vDocentes(){
+ const D=DRV["00"];
+ return `<div class="view nvw"><section class="nv nh">${nvF("ph-manos","pu-manos")}<div>${nvT("h1",'Acceso para <span class="grad">docentes</span>')}${rP("Materiales de apoyo para acompañar la formación cuando los estudiantes de 7.º año no están disponibles.",3)}</div></section><section class="nv n2"><div class="ay">${nvT("h2",'Todo el <span class="grad">material</span>')}${rP("Una guía por tema, sin repetir. Al lado de cada una figuran los puestos que la usan.")}${rP('Las guías de la <a href="#biblioteca">biblioteca</a> están pensadas para seguirlas paso a paso sin saber el tema.',2)}</div><div class="nli">${DOCS.map((d,i)=>`<a class="rv de-der" style="--i:${i%4}" href="#guia/${d.id}"><b>${d.t}</b><small>${d.roles.length===4?"Todos los puestos":d.roles.map(r=>ROLES[r].n).join(", ")}</small></a>`).join("")}${D?`<h3 class="rv">Interno del equipo</h3><a class="rv" href="https://docs.google.com/document/d/${D[1]}/edit" target="_blank" rel="noopener"><b>${D[0]}</b><small>Abrir en Drive</small></a>`:""}</div></section></div>`;
+}
 
 /* ================= ANIMACIONES DE SCROLL ================= */
 let io,llego=0;
@@ -1238,7 +1249,7 @@ async function route(keep){
  const prof=(a==="puesto"?1:0)+(b?1:0),px=lado?lado*-Math.min(innerWidth*.35,260):0,mete=prof>=hondo;
  const viejo=!keep&&(tocado&&tocado.isConnected?tocado:$("#app .banner"));tocado=null;
  /* qué se agranda: lo que tocaste pasa a ser la portada; al volver, la portada vuelve a su tarjeta */
- const nuevo=()=>{const t=$("#app .banner");if(prof>=hondo&&prof)return t;const b=rutaV.split("/")[1];return b?[...document.querySelectorAll("#app .acc.foto,#app #fcards .card")].find(x=>x.outerHTML.includes("/"+b+"'")):null};
+ const nuevo=()=>{const t=$("#app .banner");if(prof>=hondo&&prof)return t;const b=rutaV.split("/")[1];return b?[...document.querySelectorAll("#app .acc.foto")].find(x=>x.outerHTML.includes("/"+b+"'")):null};
  const pinta=()=>{
  if(!keep){R.setProperty("--va",lado*36+"px");R.setProperty("--vy",lado?"0px":"10px");estaba=n}
  $("#app").innerHTML=h;nav(n);const H=$("#app [data-h]");const hu=H?+H.dataset.h:225;R.setProperty("--h",hu);R.setProperty("--h2",{225:285,300:245,330:275,35:345,150:205,270:215}[hu]||hu+50);
