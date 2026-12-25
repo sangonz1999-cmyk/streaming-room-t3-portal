@@ -672,7 +672,7 @@ function fluye(caja,im,c,r,f,entra){
    x.putImageData(I,0,0)})}
 const extra=q=>(q.u?`<h4>Cuándo usarlo</h4><p>${q.u}</p>`:"")+(q.s?`<h4>En la sala</h4><p>${q.s}</p>`:"")+(q.c?`<h4 class="oj">Cuidado</h4><p>${q.c}</p>`:"");
 /* la foto en grande se pide recién al abrir el equipo: el mapa carga las livianas */
-const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp8:"amp8-xl","hugel-m":"hugel-m-xl",mic:"mic-xl",auris:"auris-xl",mano:"mano-xl"},CERCA={mic:8.4,auris:9,mano:8};
+const GRANDE={"mixer-m":"mixer-xl",placa:"placa-xl",amp8:"amp8-xl","hugel-m":"hugel-m-xl",mic:"mic-xl",auris:"auris-xl",mano:"mano-xl",pc:"pc-xl"},CERCA={mic:8.4,auris:9,mano:8,pc:3.6};
 function enfoca(id,de){
  const e=EQ.find(q=>q.id===id),a=AY[AYID[id]],n=+id[1]+1,g=/^m\d/.test(id)?GUI.mic(n):/^a\d/.test(id)?GUI.auri(n):GUI[id],img=$("img",obj);
  limpia();const [W,H]=a?[a.W,a.H]:TAM[e.f];
