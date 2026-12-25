@@ -418,6 +418,13 @@ header .pas{top:auto;bottom:4px;height:2px;border-radius:0;background:#fff;box-s
 @media(max-width:1000px){header .tabs{gap:22px}}
 @media(min-width:821px),(orientation:landscape){.cam{width:min(1280px,100% - 2*clamp(20px,6.2vw,120px));margin:0 auto}.cam h2.t{padding:0 0 18px;font-size:clamp(28px,3.4vw,52px)}.dos{--m:26px;height:clamp(230px,20vw,320px);gap:12px}.dos a{border-radius:20px}.dos div,.dos a+a div{padding:0 26px 22px}.dos h3{font-size:clamp(21px,1.9vw,29px)}}
 @media(max-width:820px) and (orientation:portrait){header .bar{padding:12px 16px;gap:14px}header .tabsw{margin:0;flex:1}header .tabs{gap:20px}.dos{--alto:min(100vw,620px);--s:calc(var(--alto)*.57735);display:block;position:relative;overflow:hidden;height:var(--alto)}.dos a,.dos a:hover,.dos a:focus-visible{position:absolute;top:0;bottom:0;left:0;width:calc(66.667vw + var(--s)/2);transition:none;align-items:flex-start}.dos a+a,.dos a+a:hover,.dos a+a:focus-visible{left:33.333vw;justify-content:flex-end;align-items:flex-end;box-shadow:-6px 0 0 #08071c;transform:translateX(33.333vw) skewX(-30deg);will-change:transform}.dos picture,.dos a>i{position:absolute;inset:0}.dos a+a picture,.dos a+a>i{left:calc(var(--s)/-2);right:calc(var(--s)/-2);transform:skewX(30deg)}.dos img,.dos a:hover img,.dos a:focus-visible img{filter:none;transform:none;transition:none}.dos a::before,.dos a::after{display:none}.dos a>i{display:block;background:url(img/web/ini-proyecto-tinte.webp?v=2) 50%/cover;will-change:opacity}.dos a+a>i{background-image:url(img/web/ini-equipo-tinte.webp)}.dos div,.dos a+a div{position:relative;padding:18px 16px 20px;width:auto;will-change:transform}.dos a+a div{padding-right:calc(var(--s)/2 + 16px);text-align:right;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;transform:skewX(30deg) translateX(-33.333vw)}.dos h3{width:6em;font-size:clamp(16px,5vw,32px);line-height:1.1}.dos p{width:calc(65vw - 30px);margin:.45em 0 0;opacity:0;font-size:clamp(14px,3.9vw,19px);line-height:1.4}.dos span{display:inline-block;margin-top:9px}}
+/* en el celular el cambio es siempre el mismo recorrido: --v pasa de 0 a 1 con la clase b y solo se mueven transform y opacity,
+   que los resuelve la placa de video. Todo lleva el mismo tiempo y la misma curva para que el corte, las fotos y los textos vayan juntos */
+@media(max-width:820px) and (orientation:portrait){.dos{--v:0;--mov:.85s cubic-bezier(.5,0,.12,1)}.dos.b{--v:1}.dos>a:nth-child(2){transform:translateX(calc(33.333vw*(1 - var(--v)))) skewX(-30deg)}.dos>a:nth-child(2)>div{transform:skewX(30deg) translateX(calc(-33.333vw*(1 - var(--v))))}
+.dos>a:nth-child(1) :is(img,i){transform:translateX(calc(-16.667vw*var(--v))) scale(calc(1.09 - .09*var(--v)));will-change:transform}.dos>a:nth-child(2) img{transform:scale(calc(1 + .09*var(--v)));will-change:transform}.dos>a:nth-child(2)>i{transform:skewX(30deg) scale(calc(1 + .09*var(--v)))}
+.dos>a:nth-child(1)>i,.dos>a:nth-child(2) p{opacity:var(--v)}.dos>a:nth-child(2)>i,.dos>a:nth-child(1) p{opacity:calc(1 - var(--v))}.dos>a:nth-child(n)>i{will-change:transform,opacity}
+.dos>a:nth-child(1) span{transform:translateY(calc(var(--ct,44)*-1px*var(--v)))}.dos>a:nth-child(2) h3{transform:translateY(calc(var(--ct,44)*1px*(1 - var(--v))))}
+.dos.ya>a:nth-child(n),.dos.ya>a:nth-child(n) :is(div,img,i,h3,span){transition:transform var(--mov),opacity var(--mov)}.dos.ya>a:nth-child(n) p{transition:opacity .22s}.dos.ya:not(.b)>a:nth-child(1) p,.dos.ya.b>a:nth-child(2) p{transition:opacity .45s .32s}}
 /* el último pedacito de abajo es oscuro y sin foto: si el alto queda con decimales, no se escapa una línea de luz */
 .dos{clip-path:inset(0 0 2px)}
 /* ---------- puestos: cuatro fotos de borde a borde con el mismo corte inclinado del inicio ---------- */
@@ -930,28 +937,17 @@ const vEqui=()=>`<section class="eqs"><div class="eqc rv"><h2 class="t">El equip
 /* en el celular los equipos van juntos en una sola tarjeta; al tocarla salen por separado */
 function verEqui(b){const o=$("#eqd").classList.toggle("ab");b.setAttribute("aria-expanded",o);b.querySelector("span").textContent=o?"Ocultar detalles":"Ver detalles"}
 /* en el celular no hay mouse: las fotos van lado a lado y manda una sola, según dos líneas: el medio de las fotos y el medio de la pantalla.
-   Apenas se cruzan, el corte se corre entero hasta que manda la otra; si se vuelve a cruzar, vuelve, aunque esté a mitad de camino.
-   dosV: 0 = manda la primera · 1 = manda la segunda · dosW: a qué velocidad viene */
-const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");DOSC.addEventListener("change",()=>{const d=$("#eqd>div");if(d){d.innerHTML=eqGrupos();d.querySelectorAll(".rv").forEach(e=>e.classList.add("vis"))}});let dosR=0,dosV=0,dosW=0,dosT=0,dosB=[44,44];
+   Apenas se cruzan se pone la clase b y el CSS corre todo hasta que manda la otra; si se vuelve a cruzar, vuelve desde donde estaba.
+   La altura del cruce (dosY) se calcula una vez y al bajar solo se compara, sin volver a medir la página */
+const DOSC=matchMedia("(max-width:820px) and (orientation:portrait)");DOSC.addEventListener("change",()=>{const d=$("#eqd>div");if(d){d.innerHTML=eqGrupos();d.querySelectorAll(".rv").forEach(e=>e.classList.add("vis"))}});let dosY=1e9,dosD=null;
 const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
-/* cuánto lugar ocupa el texto que se esconde */
-function dosMide(e){const l=[...document.querySelectorAll(".dos a")];if(!l.length)return;dosB=l.map(a=>{const p=a.querySelector("p"),h=a.querySelector("h3");return p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight});if(!e){dosV=dosMeta();dosW=0}dosPinta();dosPide()}
-/* con la página arriba de todo siempre manda la primera, también en pantallas muy altas */
-function dosMeta(){const D=$(".dos");if(!D)return 0;const b=D.getBoundingClientRect(),c=b.top+b.height/2;return c<Math.min(document.documentElement.clientHeight/2,c+scrollY-30)?1:0}
-function dosPinta(){const D=$(".dos");if(!D)return;const [a,b]=D.children,q=(x,s)=>x.querySelector(s).style,on=DOSC.matches,x=(33.333*(1-dosV)).toFixed(3);
- b.style.transform=on?`translateX(${x}vw) skewX(-30deg)`:"";q(b,"div").transform=on?`skewX(30deg) translateX(-${x}vw)`:"";
- /* la segunda empuja la foto de la primera (y su tinte) a la par del corte */
- const em=on?`translateX(-${(33.333*Math.max(0,dosV-.5)).toFixed(3)}vw)`:"";q(a,"picture").transform=em;
- [a,b].forEach((e,i)=>{const w=Math.max(0,Math.min(1,(i?dosV-.5:.5-dosV)*2)),t=suave(.4,1,w),c=dosB[i]*(1-suave(0,.8,w));
-  /* la que crece también se acerca un poco; el tinte, igual que su foto */
-  const z=`scale(${(1+.09*w).toFixed(4)})`;q(e,"img").transform=on?z:"";q(e,"i").transform=on?(i?"skewX(30deg) ":em+" ")+z:"";
-  q(e,"i").opacity=on?(1-w).toFixed(3):"";q(e,"p").opacity=on?t.toFixed(3):"";q(e,i?"h3":"span").transform=on?`translateY(${(i?c:-c).toFixed(1)}px)`:""})}
-function dosMueve(t){dosR=0;if(!$(".dos"))return;const m=dosMeta(),d=dosV-m;let dt=(t-dosT)/1000;dosT=t;if(!(dt>0&&dt<.05))dt=.016;
- if(!d&&!dosW)return;
- if(document.documentElement.classList.contains("quieto")||Math.abs(d)<.001&&Math.abs(dosW)<.01){dosV=m;dosW=0}
- else{const k=9,z=(dosW+k*d)*dt,e=Math.exp(-k*dt);dosV=m+(d+z)*e;dosW=(dosW-k*z)*e}/* resorte sin rebote: arranca y frena suave */
- dosPinta();dosPide()}
-const dosPide=()=>{dosR=dosR||requestAnimationFrame(dosMueve)};addEventListener("scroll",dosPide,{passive:true});addEventListener("resize",dosMide);
+/* mide dónde se cruzan las líneas y cuánto lugar ocupa el texto que se esconde. Arriba de todo siempre manda la primera, también en pantallas muy altas */
+function dosMide(){const D=dosD=$(".dos");if(!D||!DOSC.matches)return;let y=D.offsetHeight/2;for(let e=D;e;e=e.offsetParent)y+=e.offsetTop;
+ dosY=Math.max(30,y-document.documentElement.clientHeight/2);
+ for(const a of D.children){const p=a.querySelector("p"),h=a.querySelector("h3");a.style.setProperty("--ct",p.offsetTop+p.offsetHeight-h.offsetTop-h.offsetHeight)}
+ dosVe();if(!D.classList.contains("ya"))requestAnimationFrame(()=>requestAnimationFrame(()=>D.classList.add("ya")))}
+function dosVe(){if(dosD)dosD.classList.toggle("b",scrollY>dosY)}
+addEventListener("scroll",dosVe,{passive:true});addEventListener("resize",dosMide);new ResizeObserver(dosMide).observe(document.body);
 function vInicio(){
  return `<div class="view">
  <section class="hero2"><div class="glow"></div>
