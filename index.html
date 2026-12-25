@@ -174,12 +174,8 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .ico.xl{width:110px;height:110px;border-radius:30px;animation:pulse 2.6s ease-in-out infinite}.ico.xl img{width:72px;height:72px}
 @keyframes pulse{50%{box-shadow:0 0 60px color-mix(in srgb,var(--c) 90%,transparent);transform:scale(1.05)}}
 .row{display:flex;gap:16px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;padding:8px 16px;font-weight:700;transition:.25s}
-.chip:hover{background:var(--grad);transform:scale(1.07) rotate(-1.5deg)}
 .pill{font-size:13px;padding:3px 11px;border-radius:99px;background:#ffffff1a;border:1px solid #ffffff30;font-weight:700}
 .pill.warn{border-color:#ffc83d99;color:var(--gold)}
-.pills{display:flex;gap:6px;flex-wrap:wrap}
 
 /* banners con foto */
 .banner{position:relative;border-radius:24px;clip-path:inset(0 round 24px);overflow:hidden;min-height:300px;display:flex;align-items:flex-end;isolation:isolate;border:1px solid var(--line);margin-bottom:26px}
@@ -226,7 +222,6 @@ button.card:hover,a.card:hover{transform:translateY(-6px);border-color:var(--c);
 .hpiso::after{top:102%;width:88%;height:17%;background:radial-gradient(closest-side,#02020cb3,#02020c94 25%,#02020c5c 50%,#02020c24 75%,#02020c00);animation:piso 5s ease-in-out infinite}}
 @keyframes piso{50%{transform:translate(-50%,-50%) scale(.86);opacity:.68}}
 @media(min-width:821px) and (hover:hover) and (max-height:600px){.hpiso{width:200px}}
-.chip.fx:hover{background:#ffffff1a;transform:none}
 /* marquee */
 .mq{overflow:hidden;margin:20px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .mq .tr{display:flex;gap:18px;width:max-content;animation:mq 34s linear infinite}
@@ -283,10 +278,6 @@ ul.ck li::before{content:"";position:absolute;left:4px;top:17px;width:11px;heigh
 /* lo que se aprende: dibujo y texto, sin borde ni fondo, para que no parezca un botón */
 
 /* guias */
-.guide{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;text-decoration:none;border:1px solid var(--line);background:#ffffff0a;margin-bottom:10px;font-weight:700;transition:.25s}
-a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#ffffff16}
-.guide .st2{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
-.guide.off{opacity:.5;pointer-events:none}
 .vid{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#000;border:1px solid var(--line);margin:18px 0 8px;cursor:pointer;box-shadow:0 20px 60px #0008}
 .vid img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:.5s}.vid:hover img{opacity:1;transform:scale(1.04)}
 .vid .pl{position:absolute;inset:0;display:grid;place-items:center}
@@ -295,7 +286,6 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 .vid .pl i::before{content:"";border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:8px}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vcap{font-size:14px;color:var(--mut);margin-bottom:18px}.vcap b{color:#fff}
-.sub1{font-size:23px;margin:26px 0 6px;color:#fff}
 @media(max-width:760px){.vid .pl i{width:60px;height:60px}.vid .pl i::before{border-left-width:19px;border-top-width:12px;border-bottom-width:12px;margin-left:6px}}
 .portada{--c:#2f8cff;max-width:780px}.portada>h2{font-size:25px;margin:30px 0 8px}.portada>h2:first-child{margin-top:0}
 .portada .pasos{list-style:none;margin:16px 0 0;padding:0}.cph em{font-style:normal}.libro:not(.solo) .cph em{display:none}
@@ -394,16 +384,13 @@ a.guide:hover{border-color:var(--blue);transform:translateX(6px);background:#fff
 .cap h3.sec{font-size:clamp(21px,2.6vw,26px);line-height:1.25;color:#fff;margin:40px 0 10px;scroll-margin-top:92px}
 .cap h4.sub{font-size:19px;color:#9fd0ff;margin:24px 0 8px;scroll-margin-top:92px}
 .cap p,.cap li{max-width:74ch}
-.dcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
-.dcs .card{display:block;text-decoration:none;padding:20px}.dcs h3{margin:0 0 6px;font-size:23px}.dcs p{margin:0 0 12px;font-size:16px}
-.dcs .icos{display:flex;gap:8px;margin-bottom:12px}
 @media(max-width:940px){.libro{display:block}
  #indb{display:flex;align-items:center;gap:10px;position:sticky;top:66px;z-index:20;width:100%;background:#16164af2;border:1px solid var(--blue);border-radius:14px;padding:11px 16px;font-weight:700;text-align:left;margin-bottom:18px}#indb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .ind{display:none;position:fixed;left:10px;right:10px;top:122px;bottom:76px;max-height:none;z-index:24;background:#0f0f2e;border:1px solid var(--blue);border-radius:16px;padding:12px;box-shadow:0 20px 60px #000c}.ind.ab{display:block}
  .cap{scroll-margin-top:134px}.cap h3.sec,.cap h4.sub{scroll-margin-top:134px}}
 .row>div{min-width:0}
 :focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
-@media(max-width:480px){.guide b{min-width:0;overflow-wrap:break-word}.guide .st2{white-space:normal;text-align:right}.ico.xl{width:84px;height:84px;border-radius:24px}.ico.xl img{width:56px;height:56px}.ico.xl+div h1.t{font-size:clamp(26px,8.6vw,40px);overflow-wrap:anywhere}}
+@media(max-width:480px){.ico.xl{width:84px;height:84px;border-radius:24px}.ico.xl img{width:56px;height:56px}.ico.xl+div h1.t{font-size:clamp(26px,8.6vw,40px);overflow-wrap:anywhere}}
 /* celular: solo la flecha, para que no tape lo que se lee */
 @media(max-width:1000px),(max-height:500px){#back{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;line-height:1}#back span{display:none}}
 /* celular: mismas entradas, sin lo que obliga a redibujar la pantalla entera a cada rato */
@@ -603,6 +590,29 @@ html.quieto .sk::after{animation:none}
 .jue.nj,.jue.nj:nth-child(2n){display:flex;flex-direction:column;align-items:stretch;min-height:0;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 62%,#06061a),#0a0a24 85%);clip-path:polygon(0 9vw,100% 0,100% calc(100% - 9vw),0 100%)}.nj+.nj{margin-top:calc(6px - 9vw)}.nj .esc{order:0!important;height:78vw;min-height:0;padding-top:7vw}.nj .esc>*{scale:1}.nj .tx,.nj:nth-child(2n) .tx{padding:6px var(--m) calc(9vw + 34px)}.nj .pp-bt{margin-top:18px}
 body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3,.nj .nb{scale:1}.nj .logir{right:7%;bottom:8%}
 .nli a{display:block;padding:17px 0}.nli small{display:block;text-align:left;margin-top:5px}.nli b{font-size:22px}.nba,.nh{--a:var(--m)}}
+/* ---------- cada puesto, biblioteca de guías y cada programa ---------- */
+.lg{display:flex;align-items:center;gap:14px;flex:none}.lg img{width:var(--l,60px);height:var(--l,60px);object-fit:contain;filter:drop-shadow(0 8px 14px #0007);transition:transform .5s cubic-bezier(.2,1.5,.4,1);transition-delay:calc(var(--n)*45ms)}
+.vis .lg img{animation:lgs .6s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--n)*80ms + var(--i,0)*70ms + .2s)}@keyframes lgs{from{opacity:0;transform:scale(.4) rotate(-14deg)}}
+@media(hover:hover){a:is(:hover,:focus-visible)>.lg img{transform:translateY(-6px) rotate(-5deg) scale(1.08)}}
+.gl a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 24px;align-items:center;padding:20px 0;color:#fff;text-decoration:none;border-bottom:1px solid #ffffff2b;position:relative}.gl a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.gl a:is(:hover,:focus-visible)::after{transform:none}
+.gl .lg{width:92px;display:grid;justify-items:center;gap:8px}.gl .lg img{--l:68px}.gl :is(.k2,.k3){grid-template-columns:1fr 1fr}.gl :is(.k2,.k3) img{--l:42px}.gl .k3 img:last-child{grid-column:1/-1}.gl .k3 img{--l:36px}.gl b{display:block;font-size:clamp(20px,1.8vw,28px);font-weight:900;letter-spacing:-.02em;line-height:1.15}.gl small{display:block;margin-top:5px;font-size:16px;line-height:1.4;color:#cdd2ee}
+/* cada puesto */
+.tms{padding:0 var(--a)}.tms article{border-top:1px solid #ffffff2b}.tms article:last-child{border-bottom:1px solid #ffffff2b}.tms h2{margin:0}.tms button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(20px,2.2vw,32px) 0;background:none;border:0;text-align:left;font-size:clamp(23px,2.6vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.1;color:#fff}.tms button::after{content:"";flex:none;width:13px;height:13px;margin:-6px 8px 0 0;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .35s}.tms .ab button::after{transform:translateY(6px) rotate(225deg)}
+.cu2{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1),visibility .42s}.cu2>div{overflow:hidden;min-height:0;max-width:820px}.ab .cu2{grid-template-rows:1fr;visibility:visible}.cu2 p{padding-bottom:18px}.ab .cu2 p{animation:ppl .5s cubic-bezier(.2,.8,.2,1) backwards}.ab .cu2 p+p{animation-delay:.08s}
+/* biblioteca */
+.flt{display:flex;flex-wrap:wrap;gap:4px 30px;padding:0 max(clamp(20px,6.2vw,120px),50vw - 640px) 26px}.flt button{position:relative;background:none;border:0;padding:12px 0;min-height:44px;font-size:18px;font-weight:800;color:#a9afd6;transition:color .25s}.flt button::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:4px;background:var(--grad);transform:skewX(-20deg) scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.flt :is(.on,button:hover){color:#fff}.flt .on::after{transform:skewX(-20deg)}
+.bm{--s:clamp(24px,4.4vw,70px);display:flex;flex-wrap:wrap;gap:6px 0;margin:0 -8px 0 calc(var(--s)*-1);overflow:hidden}.bm a{--c:color-mix(in oklab,#d0249a var(--t),#2456ff);position:relative;flex:1 1 30%;margin-right:calc(6px - var(--s));height:clamp(300px,43vh,390px);display:flex;align-items:flex-end;padding:0 calc(var(--s) + 34px) 26px calc(var(--s) + 26px);color:#fff;text-decoration:none;overflow:hidden;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);background:linear-gradient(200deg,var(--c),color-mix(in srgb,var(--c) 26%,#07071c) 78%)}
+.bm .lg{position:absolute;left:calc(var(--s) + 30px);top:26px;--l:clamp(72px,7.4vw,112px)}.bm .k3{--l:clamp(56px,5.6vw,84px)}.bm h2{margin:0;font-weight:900;letter-spacing:-.035em;line-height:1.02;font-size:clamp(23px,2.3vw,36px)}.bm p{margin-top:7px;font-size:16px;line-height:1.38;color:#fff}.bm small{display:block;margin-top:9px;font-size:15px;font-weight:700;color:#dfe2f6}.bm a::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 35%,#ffffff2e 50%,#0000 65%);transform:translateX(-100%)}@media(hover:hover){.bm a:is(:hover,:focus-visible)::before{transform:translateX(100%);transition:transform .8s ease-out}}
+/* programa */
+.lu{position:absolute;inset:0;background:radial-gradient(60% 90% at 76% 42%,#5a35ff,#2a1a8f 45%,#0a0826 85%)}.hp .lu{background:radial-gradient(46% 80% at 78% 46%,#6a3cff,#3323b4 42%,#0a0826 88%)}.gi{position:relative;z-index:2}.gi img{display:block;width:100%;animation:giz .9s cubic-bezier(.2,1.3,.4,1) both,gif 5s .9s ease-in-out infinite alternate}@keyframes giz{from{opacity:0;transform:scale(.6) rotate(-16deg)}}@keyframes gif{from{transform:translateY(7px) rotate(-2deg)}to{transform:translateY(-9px) rotate(2deg)}}.gi::after{content:"";display:block;width:76%;height:26px;margin:20px auto 0;background:radial-gradient(closest-side,#02020c8c,#0000)}
+.hp{align-items:center;justify-content:space-between;gap:40px}.hp::before{display:none}.nh.hp>div{max-width:640px}.hp>.gi{flex:none;width:clamp(170px,21vw,290px);margin-right:4vw}.nv .us{font-size:16.5px;font-weight:700;margin-top:14px}.bts{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(min-width:1000px){.pl:has(>:nth-child(7)){display:grid;grid-template-columns:1fr 1fr;column-gap:44px}}.pl a{display:block}.pl p{margin-top:5px;font-size:16.5px;line-height:1.4;color:#cdd2ee}.vi{padding-top:0}.vv .vid{border-radius:0;border:0;margin-top:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 3vw),0 100%)}
+@media(max-width:820px) and (orientation:portrait){.gl .lg{width:74px;gap:6px}.gl .lg img{--l:56px}.gl .k2 img{--l:34px}.gl .k3 img{--l:32px}.gl a{gap:4px 16px;padding:17px 0}.gl b{font-size:22px}
+.tms{padding:0 var(--m)}.flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:24px;padding-bottom:16px}.flt button{white-space:nowrap;flex:none}
+.bm{--s:7vw}.bm a{flex-basis:44%;height:50vw;padding:0 calc(var(--s) + 6px) 16px calc(var(--s) + 14px)}.bm .lg{left:calc(var(--s) + 20px);top:18px;gap:7px;--l:17vw}.bm .k2{--l:14vw}.bm .k3{--l:10.5vw}.bm h2{font-size:5.6vw}.bm :is(p,small){display:none}
+.nh.hp{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:6px;padding-top:96px;min-height:0}.hp>.gi{align-self:center;width:38vw;margin:0}.hp .lu{background:radial-gradient(90% 46% at 50% 26%,#6a3cff,#3323b4 48%,#0a0826)}.vi{padding-top:0}
+}
+.quieto :is(.gi img,.vis .lg img,.cu2 p){animation:none!important}
 </style>
 </head>
 <body>
@@ -763,7 +773,6 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const md=t=>t.replace(/\*\*([^*]+)\*\*/g,"<mark>$1</mark>");
 const ico=(n,o={})=>`<span class="ico ${o.s?'s ':''}${o.role?'role ':'solo '}${o.xl?'xl':''}"><img src="${o.role?ICON(n):`img/logos/${n}.webp`}" alt=""></span>`;
 const go=h=>{location.hash=h};
-const pills=ids=>ids.map(r=>`<span class="pill">${ROLES[r].n}</span>`).join("");
 function acc(title,sub,body,o={}){return `<div class="acc ${o.bg?"foto":""} ${o.open?'open':''} ${o.cls||''} rv ${o.e||''}" style="--i:${o.i||0};${o.c?`--c:${o.c}`:''}">${o.bg?`<img class="bg" src="img/web/${o.bg}-d.webp" alt="">`:""}<button class="acc-h" onclick="tg(this)">${o.ico||""}<span class="tx">${title}${sub?`<span class="sub">${sub}</span>`:""}</span><span class="chev"></span></button><div class="acc-b"><div class="acc-i"><div>${body}</div></div></div></div>`}
 function tg(b){const a=b.parentElement;a.classList.toggle("open");b.setAttribute("aria-expanded",a.classList.contains("open"));if(a.classList.contains("open")){a.querySelectorAll("li,p.a").forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)))}}
 /* ================= BARRA, BUSCADOR, VOLVER ================= */
@@ -847,7 +856,6 @@ $("#q").addEventListener("keydown",e=>{const l=[...document.querySelectorAll("#r
 $("#so").addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||e.target.id==="q")return;const l=[...document.querySelectorAll("#res .hz,#sug:not([hidden]) button")],i=l.indexOf(document.activeElement);if(i<0)return;e.preventDefault();(l[i+d]||$("#q")).focus()});
 
 /* ================= VISTAS ================= */
-const BN=(img,kick,title,txt,c)=>`<div class="banner rv abre" style="${c?"--c:"+c:""}"><img src="img/web/${img}.webp" alt=""><div class="in"><span class="kicker">${kick}</span><h1 class="t" style="font-size:clamp(34px,6.5vw,72px)">${title}</h1>${txt?`<p class="lead" style="color:#fff">${txt}</p>`:""}</div></div>`;
 /* abanico de programas del inicio */
 /* clave, color, descripción corta (celular) y larga (compu) */
 const FAN=[["obs","#0a3fae","El programa con el que se arma y se emite la transmisión.","El programa con el que se arma y se emite la transmisión: escenas, fuentes, audio y transiciones. Es el corazón del trabajo del productor."],
@@ -963,6 +971,10 @@ function startRot(){clearInterval(rotT);const r=$("#rot");if(!r)return;const s=[
 /* piezas de las páginas de sección: foto con su versión teñida encima, título por palabras, renglón que entra al aparecer y botón */
 const nvF=(a,b)=>`<span class="pp-im"><img src="img/web/${a}.webp" alt=""><img src="img/web/${b}.webp" alt=""></span>`,nvB=(h,t)=>`<div class="rv salta" style="--i:3"><a class="pp-bt" href="${h}">${t}</a></div>`,
  nvT=(n,t)=>`<${n} class="t">${t}</${n}>`,rP=(t,i=1)=>`<p class="rv" style="--i:${i}">${t}</p>`;
+/* íconos de los programas de una guía, quién la usa y lista de guías */
+const lgs=(ids,n=9)=>`<span class="lg k${Math.min(ids.length,n)}">${(ids.length?ids:[0]).slice(0,n).map((p,i)=>`<img src="${p?`img/logos/${PROGS[p].ico}.webp`:"img/logo2.webp"}" alt="" style="--n:${i}">`).join("")}</span>`;
+const quien=r=>r.length===4?"Todos los puestos":r.map(x=>ROLES[x].n).join(", ");
+const filas=(D,x="")=>`<div class="gl">${D.map((d,i)=>`<a class="rv de-der" style="--i:${i%5}" href="#guia/${d.id}${x}">${lgs(d.p,3)}<span><b>${d.t}</b><small>${d.s}</small></span></a>`).join("")}</div>`;
 function vProyecto(){
  const aprende=[["Manejar transmisiones",'<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3v9l-6-3z"/>'],["Trabajar con sonido",'<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="2.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="17" y="14" width="4.5" height="6.5" rx="2"/>'],["Editar videos",'<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8L20.5 17M8.4 16L20.5 7"/>'],["Diseñar contenido",'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 0l.5.5a2.1 2.1 0 010 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/>'],["Manejar redes sociales",'<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 14.500l-2.600-2.500a1.600 1.600 0 012.600-1.800 1.600 1.600 0 012.600 1.800z"/><path d="M11 18.700h2"/>'],["Trabajar en equipo",'<circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 20c0-4 2.500-6 6-6s6 2 6 6"/><path d="M15.500 5.200a3.200 3.200 0 010 5.600M17.500 14.300c2.500.7 4 2.600 4 5.700"/>']];
  return `<div class="view nvw"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="nvg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#2f8cff"/><stop offset=".55" stop-color="#8a3cff"/><stop offset="1" stop-color="#ff2d6f"/></linearGradient></svg><section class="nv nh i-podcast">${nvF("ph-podcast","pu-podcast")}<div>${nvT("h1",'Conocé el <span class="grad">Streaming Room</span>')}${rP("Un espacio donde podés crear programas, compartir tus ideas, hablar de temas que te interesan y aprender a hacer streaming.",3)}</div></section>
@@ -1051,50 +1063,33 @@ function vFormacion(){
 
 function vFormPuesto(k){
  const r=ROLES[k];if(!r)return vFormacion();
- const T=partes(r);
- return `<div class="view" style="--c:${r.col}"><div class="wrap" data-h="${{productor:225,sonidista:330,cm:35,editor:150}[k]}" style="padding-top:30px">
-  <div class="mut" style="margin-bottom:10px"><a href="#formacion" style="color:#9fd0ff">Formación</a> / ${r.n}</div>
-  ${BN(r.foto,"Formación",r.n,r.corto,r.col)}
-  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:26px">Cómo <span class="grad">empezar</span></h2>
-  <div style="max-width:780px"><p class="rv lead" style="font-size:19px;color:#fff;max-width:none">${r.empieza[0]}</p>
-  <h3 class="rv sub1">¿Por dónde empezar?</h3><p class="rv lead" style="font-size:19px;color:#fff;max-width:none">${T.donde}</p></div>
-  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:44px">Conocé <span class="grad">tu puesto</span></h2>
-  <div>
-   ${acc("¿Cómo es el trabajo?","Contado con más detalle",T.dia,{c:r.col})}
-   ${acc(T.nt,"Lo que más ayuda en este puesto",T.nec,{c:r.col})}
-  </div>
-  <h2 class="t rv" style="font-size:clamp(26px,4vw,40px);margin-top:44px">Tus <span class="grad">guías</span></h2><p class="lead rv">Entrá a una y elegí qué parte querés ver.</p><div class="dcs">${DOCS.filter(d=>d.id!=="intro"&&d.roles.includes(k)).map(d=>tarDoc(d,k)).join("")}</div>
- </div></div>`;
+ const T=partes(r),pu=r.foto.replace("ph-","pu-"),D=DOCS.filter(d=>d.id!=="intro"&&d.roles.includes(k));
+ return `<div class="view nvw"><section class="nv nh q-${k}">${nvF(r.foto,pu)}<div>${nvT("h1",r.n)}${rP(r.empieza[0],3)}</div></section>
+ <section class="nv n2">${nvT("h2",'¿Por dónde <span class="grad">empezar</span>?')}<div>${rP(T.donde)}</div></section>
+ <section class="nv tms">${[["¿Cómo es el trabajo?",T.dia],[T.nt,T.nec]].map(([a,b],i)=>`<article class="rv" style="--i:${i}"><h2><button aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.closest('article').classList.toggle('ab'))">${a}</button></h2><div class="cu2"><div>${b}</div></div></article>`).join("")}</section>
+ <section class="nv n2"><div class="ay">${nvT("h2",'Tus <span class="grad">guías</span>')}${rP("Entrá a una y elegí qué parte querés ver.")}</div>${filas(D,"/"+k)}</section></div>`;
 }
 const partes=r=>{const n=r.empieza.findIndex(p=>p.startsWith("## ")),p=x=>x.map(t=>`<p class="a">${t}</p>`).join("");return{dia:p(r.empieza.slice(1,n)),nt:r.empieza[n].slice(3),nec:p([r.empieza[n+1]]),donde:r.empieza[r.empieza.length-1]}};
 
 function vBiblioteca(){
- const f=window.__f||"",sec=`<div class="dcs">${DOCS.filter(d=>!f||d.roles.includes(f)).map(d=>tarDoc(d,f)).join("")}</div>`;
- return `<div class="view"><div class="wrap" data-h="270" style="padding-top:36px">
-  ${BN("ph-manos","Para consultar","Guías","Una guía completa por tema. Adentro, el índice te lleva a la parte que necesitás.","#ffb020")}
-  <div class="chips" style="margin:22px 0"><button class="chip" style="${!f?'background:var(--grad)':''}" onclick="filt('')">Todos</button>${Object.entries(ROLES).map(([k,r])=>`<button class="chip" style="${f===k?'background:var(--grad)':''}" onclick="filt('${k}')">${r.n}</button>`).join("")}</div>
-  ${sec}
- </div></div>`;
+ const f=window.__f||"",D=DOCS.filter(d=>!f||d.roles.includes(f)),flt=`<div class="flt" role="group" aria-label="Ver las guías de un puesto">${[["","Todas"],...Object.entries(ROLES).map(([k,r])=>[k,r.n])].map(([k,n])=>`<button class="${k===f?"on":""}" aria-pressed="${k===f}" onclick="filt('${k}')">${n}</button>`).join("")}</div>`,
+  cab=`<section class="nv nt">${nvT("h1",'Todas las <span class="grad">guías</span>')}${rP("Una guía completa por tema. Adentro, el índice te lleva a la parte que necesitás.",3)}</section>${flt}`,x=f?"/"+f:"",t=i=>`--t:${Math.round(i/Math.max(D.length-1,1)*100)}%`;
+ return `<div class="view nvw">${cab}<section class="nv bm">${D.map((d,i)=>`<a class="rv" style="${t(i)};--i:${i%3}" href="#guia/${d.id}${x}">${lgs(d.p,3)}<div><h2>${d.t}</h2><p>${d.s}</p><small>${quien(d.roles)}</small></div></a>`).join("")}</section></div>`
 }
 function filt(f){window.__f=f;route(true)}
 
 function vPrograma(id,ctx){
  const p=PROGS[id];if(!p)return vBiblioteca();
- const rel=ctx&&ROLES[ctx]?`<a href="#formacion/${ctx}" style="color:#9fd0ff">${ROLES[ctx].n}</a> / `:`<a href="#biblioteca" style="color:#9fd0ff">Biblioteca</a> / `;
- const c=ctx&&ROLES[ctx]?ROLES[ctx].col:"#2f8cff";
- return `<div class="view" style="--c:${c}"><div class="wrap" data-h="225" style="padding-top:30px">
-  <div class="mut" style="margin-bottom:10px">${rel}${p.n}</div>
-  <div class="row rv">${ico(p.ico,{xl:1})}<div><span class="kicker">${p.cat}</span><h1 class="t" style="margin:0">${p.n}</h1><div class="pills" style="margin-top:8px">${pills(p.roles)}</div></div></div>
-  <p class="lead rv" style="margin-top:22px;color:#fff;--i:1">${p.que}</p>
-  ${PVID[id]?`<div style="max-width:780px">${vid(PVID[id])}</div>`:""}
-  ${id==="matrix"?`<p class="rv"><a class="btn" href="matrix.html">Abrir Matrix interactivo →</a></p>`:""}${id==="consolaobs"?`<p class="rv"><a class="btn" href="consola.html">Abrir ConsolaOBS interactiva →</a></p>`:""}
-  ${id==="obs"?`<p class="rv"><a class="btn" href="obs.html">Abrir OBS interactivo →</a></p>`:["matrix","sonar","consolaobs"].includes(id)?`<p class="rv"><a class="btn" href="conexiones.html">Abrir el mapa del sonido →</a></p>`:""}
-  <h2 class="t rv" style="font-size:clamp(26px,4vw,38px);margin-top:34px">Guías</h2>
-  <div>${p.guias.length?(D=>{const ss=p.guias.map(i=>GSLUG[i]),x=ctx&&ROLES[ctx]?"/"+ctx:"",cs=D.c.filter(c=>ss.includes(c[0]));if(D.c.length===1)cs.pop();return (cs.length===D.c.length||D.c.length===1?`<a class="guide rv" href="#guia/${D.id}${x}"><b>${D.t}: guía completa</b><span class="st2">Leer →</span></a>`:"")+cs.map(c=>`<a class="guide rv" href="#guia/${c[0]}${x}"><b>${numDe(c[0])} ${c[1]}</b><span class="st2">${D.id===id?"Leer":D.t} →</span></a>`).join("")})(docDe(GSLUG[p.guias[0]])):`<p class="mut">${PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video de arriba.":"Todavía no hay guía de este programa."}</p>`}</div>
- </div></div>`;
+ const x=ctx&&ROLES[ctx]?"/"+ctx:"",D=p.guias.length?docDe(GSLUG[p.guias[0]]):null,cs=D?D.c.filter(c=>D.id===id||p.guias.map(i=>GSLUG[i]).includes(c[0])):[],
+  todo=D&&cs.length===D.c.length,G=[...(todo&&D.c.length>1||D&&D.c.length===1?[[D.id,D.t+(D.c.length>1?": guía completa":""),D.s]]:[]),...(D&&D.c.length===1?[]:cs.map(c=>[c[0],c[1],PARTE[c[0]]||""]))],
+  bt=[id==="matrix"&&["matrix.html","Probar Matrix"],id==="consolaobs"&&["consola.html","Probar ConsolaOBS"],id==="obs"&&["obs.html","Probar OBS"],["matrix","sonar","consolaobs"].includes(id)&&["conexiones.html","Ver el mapa del sonido"]].filter(Boolean),
+  bts=bt.length?`<div class="rv salta bts" style="--i:4">${bt.map(([h,t])=>`<a class="pp-bt" href="${h}">${t}</a>`).join("")}</div>`:"",
+  li=G.length?`<div class="nli pl">${G.map(([h,t,s],i)=>`<a class="rv de-der" style="--i:${i%5}" href="#guia/${h}${x}"><b>${t}</b>${s?`<p>${s}</p>`:""}</a>`).join("")}</div>`:rP(PVID[id]?"Todavía no hay una guía escrita de este programa. Para arrancar, mirá el video.":"Todavía no hay guía de este programa."),
+  us=p.roles.length?`<p class="us rv" style="--i:4">Lo usan: ${quien(p.roles)}</p>`:"",v=PVID[id]?`<div class="vv">${vid(PVID[id])}</div>`:"",lg=`<img src="img/logos/${p.ico}.webp" alt="">`;
+ return `<div class="view nvw"><section class="nv nh hp"><span class="lu"></span><div>${nvT("h1",p.n)}${rP(p.que,3)}${us}${bts}</div><span class="gi">${lg}</span></section>
+ <section class="nv n2"><div class="ay">${nvT("h2",G.length>1?'Elegí una <span class="grad">guía</span>':'La <span class="grad">guía</span>')}${G.length>1?rP(todo?"Podés leerla entera o ir directo a una parte.":"Andá directo a la parte que necesitás."):""}</div><div>${li}</div></section>${v?`<section class="nv n2 vi"><div class="ay">${nvT("h2",'Para <span class="grad">mirar</span>')}</div>${v}</section>`:""}</div>`;
 }
 
-const tarDoc=(d,ctx)=>`<a class="card rv" href="#guia/${d.id}${ctx?'/'+ctx:''}">${d.p.length?`<div class="icos">${d.p.map(p=>ico(PROGS[p].ico,{s:1})).join("")}</div>`:""}<h3>${d.t}</h3><p class="mut">${d.s}</p><div class="pills">${d.roles.length===4?'<span class="pill">Todos los puestos</span>':pills(d.roles)}</div></a>`;
 /* un documento de Google Docs por tema, con todas sus partes */
 const LIB={intro:"1ZFP_YoR2vDtM2TLHiNWE_JQ6_7dljaA39tai9hmWPBg",obs:"1u26kj5Yany3x5WJ1p3QE8QUXvq3SElspqJOqBaEIQCg",audio:"1t919Uyy2LvG6rXsic0aK0sSaVi9O3zxLFHArrW8HMUA",equipos:"1YBtos-uwa-s6b5C7lMmXI4DrDzIWJq1L_ivk09A-7Cc",chat:"11JQvvSwqPLyYCuWu6Ubh27cS6TGMB3eFNroIWJB2_9Y",gimp:"1hypWXAcLI5HFCli0gNQWJ3jMiSRAuikMmuZBJV3GE2E",video:"1KrFnoPjBlQLHN0drs5nyws4FSqkWMi0mR5VL04FvmnM",redes:"1PRa7uKwr0A3rWB9y2vsr7e2byLVTyaUljr0xJdXFBDg",github:"14HRI7eLksKToQfoS4t9NcV1DwfN-LyUa5Y0XJieSnaY"};
 const libA=d=>`<a class="libd" href="https://docs.google.com/document/d/${LIB[d.id]}/edit" target="_blank" rel="noopener" title="Hace falta tener acceso al documento">Abrir en Drive ↗</a>`;
