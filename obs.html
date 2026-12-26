@@ -219,6 +219,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .quieto *{transition:none!important;animation:none!important}
 </style>
 <script>const PVH=location.hash</script>
+<link rel="stylesheet" href="practica.css?v=20261229a">
+<link rel="stylesheet" href="obs-practica.css?v=20261229a">
 <link rel="stylesheet" href="primera.css?v=20261227b">
 </head>
 <body>
@@ -632,6 +634,8 @@ function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").m
 <script src="obs-animado.js?v=20261228a"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261228a" data-p="obs"></script>
+<script src="practica.js?v=20261229a"></script>
+<script src="obs-practica.js?v=20261229a"></script>
+<script src="primera.js?v=20261229a" data-p="obs"></script>
 </body>
 </html>

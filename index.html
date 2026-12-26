@@ -682,7 +682,7 @@ body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3{sca
 
 <script src="guias-index.js?v=20261225k"></script>
 <script src="obs-recorridos.js?v=20261228a"></script>
-<script src="buscador.js?v=20261227a"></script>
+<script src="buscador.js?v=20261229a"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : n==="logo-chico" ? "img/logo-chico.webp" : `img/${n}.png`;
@@ -839,7 +839,7 @@ const LUPA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" 
 /* q: vuelve a mostrar una búsqueda anterior (al volver desde un resultado) */
 /* los datos del buscador pesan bastante: bajan solos cuando la página ya está quieta, o al abrir el buscador si todavía no llegaron */
 let busP;
-function bajaBUS(){return busP=busP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="buscador-datos.js?v=20261228a";s.onload=ok;s.onerror=()=>{busP=null;s.remove();no()};document.head.append(s)})}
+function bajaBUS(){return busP=busP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="buscador-datos.js?v=20261229a";s.onload=ok;s.onerror=()=>{busP=null;s.remove();no()};document.head.append(s)})}
 addEventListener("load",()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>bajaBUS().catch(()=>{})),4000));
 function openS(q){bajaBUS().catch(()=>{});$("#so").classList.add("on");$("#q").value=q||"";buscar(q||"");if(!q)setTimeout(()=>$("#q").focus(),50)}
 function escribe(s){$("#q").value=s;buscar(s);$("#q").focus()}

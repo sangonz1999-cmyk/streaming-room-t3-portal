@@ -108,7 +108,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #osel{width:100%;font:600 15px "Segoe UI",system-ui,sans-serif;color:#fff;background:#232b55;border:1px solid var(--bo);border-radius:8px;padding:8px 9px}
 .lr{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:center;margin:10px 0 8px;font-size:13px}.lr u{height:9px;border-radius:5px;background:#ffffff1c;overflow:hidden}.lr i{display:block;height:100%;background:linear-gradient(90deg,#2fc24a 60%,#e2b21c 82%,#e33);clip-path:inset(0 100% 0 0)}
 #sue button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;position:relative}#sue button:hover{background:#ffffff14}#sue b{flex:none;width:12px;height:12px;border-radius:50%;background:#2fc24a;box-shadow:0 0 0 calc(var(--v,0)*8px) #2fc24a55}#sue span{flex:1}#sue em{font-style:normal;font-size:12.5px;color:#9fe3ae}#sue [aria-pressed=false]{opacity:.55}#sue [aria-pressed=false] b{background:#667}#sue [aria-pressed=false] em{color:#c3c7dd}
-#mis ul{list-style:none;margin:0;padding:0}#mis li{padding:4px 0 4px 26px;position:relative}#mis li::before{content:"";position:absolute;left:2px;top:7px;width:13px;height:13px;border:2px solid #7f8bd0;border-radius:4px}#mis li.si{color:#9fe3ae}#mis li.si::before{content:"✓";border-color:#2fc24a;background:#2fc24a;color:#06210d;font:900 12px/13px Arial;text-align:center}
 #lin{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}#lin path,.gu path{fill:none;stroke-width:2.5;stroke-dasharray:7 6;animation:corre .7s linear infinite}#lin path{stroke:var(--ring)}#lin circle{fill:var(--ring)}@keyframes corre{to{stroke-dashoffset:-13}}
 .sl{cursor:pointer}.sl.toc{outline:2px solid var(--ring);outline-offset:1px}
 .gu{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}.gu path{stroke:#dfe6ff}.gu path.si{stroke:#46e07a}
@@ -192,6 +191,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 .foc .ce [data-r]:not(.fo){opacity:.15}.foc .gf:not(.fo),.foc .gp:not(.fo){opacity:.28}.gf,.gp{cursor:pointer}.gf:hover .ff,.gp:hover .cc{border-color:#58636a}
 </style>
 <script>const PVH=location.hash</script>
+<link rel="stylesheet" href="practica.css?v=20261229a">
 <link rel="stylesheet" href="primera.css?v=20261227b">
 </head>
 <body>
@@ -218,7 +218,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <aside id="pan" aria-label="Explicación y sonido"><div id="pvp" role="group" aria-label="Panel"><button data-v="inf">Qué es</button><button data-v="oir">Escuchar</button><button data-v="mis">Practicar</button></div><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261228a"></script>
+<script src="matrix-sim.js?v=20261229a"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
@@ -297,7 +297,7 @@ function armaGrid(){let v=0;const E=ORD(ENT),S=ORD(SAL);for(const e of E){e.v=v;
  $("#g").innerHTML=`<div class="eq"><div class="mp"><u>${NCV} Outputs</u><s>${NFV} Inputs</s><canvas width="168" height="149"></canvas></div><div class="to">Target / Output</div><div class="so">Source / Input</div></div><div class="co">${col}</div><div class="fi2">${fil}</div><div class="ce" style="width:${NCV*30}px;height:${NFV*30}px">${ce}<svg class="gu" aria-hidden="true"></svg><span class="av"></span></div>`;
  CEL=[...document.querySelectorAll(".ce [data-r]")];enfocaG(null)}
 $("#pr").innerHTML=Array.from({length:20},(_,n)=>`<div><b>${String(n+1).padStart(2,"0")}</b><span> - Empty Preset</span></div>`).join("");
-function pinta(){pintaDev();pintaG();ajusta();pintaMis()}
+function pinta(){pintaDev();pintaG();ajusta()}
 function pintaG(){
  CEL.forEach(t=>{const r=+t.dataset.r,c=+t.dataset.c,i=+t.dataset.i,o=+t.dataset.o,v=on[r][c],x=v?fmt(gain[i][o]):"";t.classList.toggle("on",!!v);t.classList.toggle("sel",!!sel&&sel[0]===r&&sel[1]===c);if(t.textContent!==x)t.textContent=x});
  document.querySelectorAll(".gf").forEach(e=>e.classList.toggle("bad",badD.has(ENT[e.dataset.i].id)));document.querySelectorAll(".gp").forEach(e=>e.classList.toggle("bad",badD.has(SAL[e.dataset.o].id)));
@@ -353,7 +353,7 @@ $("#dev").addEventListener("contextmenu",e=>{const c=e.target.closest(".sl");e.p
 let lt=0;$("#dev").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const c=e.target.closest(".sl");clearTimeout(lt);if(c&&dW(c.dataset.d))lt=setTimeout(()=>menuCtx(c.dataset.d,e.clientX,e.clientY),500)});for(const n of ["pointerup","pointermove","pointercancel"])$("#dev").addEventListener(n,()=>clearTimeout(lt));
 $("#dev").addEventListener("click",e=>{const c=e.target.closest(".sl");if(c&&e.ctrlKey&&!TV.on&&dW(c.dataset.d))selector(c.dataset.d,e.clientX,e.clientY)});
 $("#sel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;const id=$("#sel").dataset.i;if(b.dataset.ctx){const r=$("#sel").getBoundingClientRect();return selector(id,r.left,r.top)}$("#sel").classList.remove("on");if(b.dataset.d==="x")saca(id);else if(b.dataset.d)elige(id,+b.dataset.d);else ficha(b.textContent.replace("›","").trim(),({"Open Windows Sound Dialog Box...":"Abre la ventana de sonido de Windows, donde se ven todos los micrófonos y parlantes de la PC.","Device Master":"Pone a este dispositivo como el que marca el ritmo. Los demás lo siguen.","Change Color":"Cambia el color del casillero para reconocerlo más rápido."})[b.textContent.replace("›","").trim()]||"")});
-const abreGrid=()=>{$("#gridwin").classList.add("on");$("#gs").scrollTo(0,0);acomoda();enfocaG(null);if(TV.on)return;pintaMis();fichaGri()};
+const abreGrid=()=>{$("#gridwin").classList.add("on");$("#gs").scrollTo(0,0);acomoda();enfocaG(null);if(TV.on)return;fichaGri()};
 const fichaGri=()=>ficha("Cada sonido tiene su color","Seguilo por su <b>fila</b>: donde hay un cuadrito pintado, le llega a la <b>columna</b> de arriba. Tocá un cuadrito para conectar o cortar, o un nombre para ver solo esa parte. <b>I</b> es el lado izquierdo y <b>D</b>, el derecho.");
 $("#gx").onclick=()=>$("#gridwin").classList.remove("on");
 $("#bLogo").onclick=()=>{if(!TV.on)abreGrid()};
@@ -609,7 +609,7 @@ $("#pvp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){
 $("#pvv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;$("#vban").classList.remove("on");if(b.dataset.v==="g")abreGrid();else if($("#gridwin").classList.contains("on")){$("#gridwin").classList.remove("on");fichaIni()}});
 {const g=$("#gridwin"),p=()=>document.querySelectorAll("#pvv button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="g")===g.classList.contains("on")));new MutationObserver(p).observe(g,{attributes:true,attributeFilter:["class"]});p()}
 /* arranque: #ver-<id> abre un recorrido directo */
-armaPanel();base();pinta();acomoda();pintaOir();pintaSue();pintaMis();
+armaPanel();base();pinta();acomoda();pintaOir();pintaSue();
 const fichaIni=()=>ficha("Tocá y probá","Esto anda como el Matrix de la sala. Tocá cualquier parte para saber para qué sirve, agregá o sacá dispositivos y conectalos en la grilla para escucharlos.",[["Abrir la grilla",()=>abreGrid(),"go"],["Mostrame cómo",()=>abre("agregar")]]);fichaIni();
 const h0=location.hash.match(/^#ver-(.+)$/);if(h0)setTimeout(()=>abre(h0[1]),300);
 /* #grilla: entra con la grilla ya abierta (botón "Verlo como el programa" de la guía de conexiones) */
@@ -617,6 +617,8 @@ if(location.hash==="#grilla")abreGrid();
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261228a" data-p="matrix"></script>
+<script src="practica.js?v=20261229a"></script>
+<script src="matrix-practica.js?v=20261229a"></script>
+<script src="primera.js?v=20261229a" data-p="matrix"></script>
 </body>
 </html>

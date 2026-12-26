@@ -15,9 +15,9 @@ matrix:{n:"Matrix",im:"img/web/por-grilla",
   [()=>T(".ff").slice(0,4),"Filas: lo que entra","Cada fila es un sonido y tiene su color: amarillo los conductores, violeta el sonidista, azul la música.",()=>abreGrid()],
   [()=>T(".cc").slice(0,6),"Columnas: a dónde va","Cada salida es alguien que escucha. Tiene dos columnas: I es el lado izquierdo y D, el derecho. Cuando le llega un sonido, toma su color."],
   [()=>CEL.filter(t=>+t.dataset.r<4&&+t.dataset.c<2),"Los cuadritos","Donde se cruzan una fila y una columna, se conectan. Pintados: ese sonido llega. Con un clic conectás o cortás cada uno."],
-  [()=>T("#pan"),"La explicación","Todo lo que toques se explica acá. También podés activar el sonido y escuchar cómo cambia."]],
+  [()=>T("#pan"),"La explicación","Todo lo que toques se explica acá. También podés activar el sonido y, en Practicar, resolver problemas."]],
  fin:()=>{cierraG();fichaIni()},
- l:()=>primero(["conectar","bajar-app","laptop-wifi","sonidista","agregar","un-lado"],TODO.map(h=>({id:h.id,g:h.p?"Cuando algo falla":"Otras dudas",t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))},
+ l:()=>[{g:PRI,t:"Resolver un problema",k:"practicar falla arreglar juego ejercicio desafio",f:()=>RETO()},...primero(["conectar","bajar-app","laptop-wifi","sonidista","agregar","un-lado"],TODO.map(h=>({id:h.id,g:h.p?"Cuando algo falla":"Otras dudas",t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))]},
 obs:{n:"OBS Studio",im:"img/web/por-obs",
  q:"El programa con el que se hace el vivo. Junta las cámaras, el sonido y los títulos, y los manda a YouTube y a las otras plataformas.",
  v:[[()=>T(".a-pre"),"Lo que ve el público","Esta imagen es la que sale en el vivo.",()=>{hide();pes("esc")}],
@@ -25,9 +25,10 @@ obs:{n:"OBS Studio",im:"img/web/por-obs",
   [()=>T(".a-fue"),"Fuentes","Son las piezas de la escena: la cámara, el logo, el título. El ojito las muestra o las esconde.",()=>pes("fue")],
   [()=>T(".a-mez"),"Mezclador de audio","Los volúmenes: los micrófonos, la música y lo demás. Si la barra se mueve, hay sonido.",()=>pes("mez")],
   [()=>T(".a-ctl"),"Controles","Desde acá se empieza y se termina la transmisión, y también se graba.",()=>pes("ctl")],
-  [()=>T(".a-cht"),"Chat","Lo que escribe la gente durante el programa.",()=>pes("cht")]],
+  [()=>T(".a-cht"),"Chat","Lo que escribe la gente durante el programa.",()=>pes("cht")],
+  [()=>T("#oMod"),"Para practicar","Con “Practicar”, los botones funcionan como en OBS y hay problemas para resolver.",()=>pes("esc")]],
  fin:()=>{pes("esc");scrollTo(0,0)},
- l:()=>[...primero(MASOBS,REC.map(h=>({id:h.id,g:h.c,t:h.t,k:h.k+" "+(h.r||""),f:()=>ver(h)}))),{g:"Abrir",t:"Los ajustes de OBS",k:"configuracion opciones",r:1,f:()=>openSet("emision")},{g:"Abrir",t:"Los plugins que usamos",k:"complementos agregados",r:1,f:()=>openWin("plugins")}]},
+ l:()=>[{g:PRI,t:"Resolver un problema",k:"practicar falla arreglar juego ejercicio desafio",f:()=>RETO()},...primero(MASOBS,REC.map(h=>({id:h.id,g:h.c,t:h.t,k:h.k+" "+(h.r||""),f:()=>ver(h)}))),{g:"Abrir",t:"Los ajustes de OBS",k:"configuracion opciones",r:1,f:()=>openSet("emision")},{g:"Abrir",t:"Los plugins que usamos",k:"complementos agregados",r:1,f:()=>openWin("plugins")}]},
 consola:{n:"ConsolaOBS",im:"img/web/por-consola",
  q:"La mesa de sonido en la pantalla. Con esto el sonidista sube y baja volúmenes, pone música y tira efectos durante el programa.",
  v:[[()=>T("#fu .cd").slice(0,1),"Una tarjeta por sonido","Esta es la de los micrófonos de los conductores. Al lado están la música, los efectos y los demás.",()=>{panel("pf");D("#fz").scrollTo(0,0)}],
@@ -35,9 +36,9 @@ consola:{n:"ConsolaOBS",im:"img/web/por-consola",
   [()=>T("#mini"),"La música","Acá se elige el tema, se le da play y se cambia el volumen."],
   [()=>T("#pe"),"Los efectos","Aplausos, risas, redoble. Un toque y suenan.",()=>panel("pe")],
   [()=>T(".mod"),"Dos maneras de usarla","Con “Qué es cada cosa”, tocás algo y te lo explica. Con “Probar”, funciona como la de verdad.",()=>panel("pf")],
-  [()=>T("#lado"),"Para practicar","Acá dice cómo se está escuchando el programa. Abajo hay tareas cortas: se tildan solas cuando te salen.",()=>panel("la")]],
+  [()=>T("#lado"),"Para practicar","Acá dice cómo se está escuchando el programa. Abajo te doy un problema para que lo arregles, o tareas cortas que se tildan solas.",()=>panel("la")]],
  fin:()=>panel("pf"),
- l:()=>primero(["volumen","silenciar","musica","efecto","mezcla","auricular","sinsonido"],TODO.map(h=>({id:h.id,g:h.gr,t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))},
+ l:()=>[{g:PRI,t:"Resolver un problema",k:"practicar falla arreglar juego ejercicio desafio",f:()=>RETO()},...primero(["volumen","silenciar","musica","efecto","mezcla","auricular","sinsonido"],TODO.map(h=>({id:h.id,g:h.gr,t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))]},
 conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
  q:"El mapa de la sala: todos los equipos y los cables que los unen. Muestra por dónde viaja el sonido, del micrófono al vivo.",
  v:[[()=>["m0","m1","m2","m3","m4"].map(i=>EL[i]),"Empieza acá","Los micrófonos de los conductores. Los puntitos de luz que corren por los cables son sus voces.",()=>pon("ver")],
@@ -47,7 +48,7 @@ conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
   [()=>T("#aire"),"En vivo","Lo que escucha el público en su casa."],
   [()=>T(".tabs"),"Lo que podés hacer","Tocá un equipo para verlo de cerca. Con estos botones seguís el sonido, practicás dónde va cada cable o buscás una falla."]],
  fin:()=>{},
- l:()=>[{g:PRI,t:"Conectar los cables de la sala",k:"cable enchufar conectar",f:()=>pon("cam")},{g:PRI,t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>pon("fal")},...REC.map((r,i)=>({g:i<2?PRI:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Seguir el sonido",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
+ l:()=>[{g:PRI,t:"Conectar los cables de la sala",k:"cable enchufar conectar armar desconectado",f:()=>{pestana("fal");ARMAR.entra()}},{g:PRI,t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>{pestana("fal");nueva()}},...REC.map((r,i)=>({g:i<2?PRI:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Seguir el sonido",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
 }[P];
 const ORD=["Transmitir","Escenas y cámaras","Audio","Chat y paneles","Problemas","Grabar","Otros","Música","Efectos","Fuentes","Escenas","Lo primero","Ajustes","Cuando algo falla","Dudas","Otras dudas"];
 /* arriba de todo lo que más se busca; después cada grupo, con lo animado antes que lo escrito */
@@ -106,9 +107,10 @@ const giB=document.createElement("button");giB.className="pvb pvgi";giB.innerHTM
 const top=D(".top"),bot=(t,c,f)=>{const b=document.createElement("button");b.className="pvb "+c;b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};return b};
 if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(giB,bot("Ayuda","",saluda),s)}
 else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),bot("Ayuda","",saluda))}
-if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes y música</button><button data-v="pe">Efectos</button><button data-v="la">Practicar</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");D("#bPrac").onclick=()=>panel(D("#cuer").dataset.v==="la"?"pf":"la");
+if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes</button><button data-v="pe">Efectos</button><button data-v="la">Practicar</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");D("#bPrac").onclick=()=>panel(D("#cuer").dataset.v==="la"?"pf":"la");
  /* en los tutoriales se pasa solo a la mitad que hace falta */
  const l0=lleva;lleva=function(){const e=bl()[0],s=e&&e.closest&&e.closest("#pf,#pe");if(s)panel(s.id);l0()}}
+if(P==="consola"&&PVH==="#practicar")panel("la");
 if(!vio()&&!PVH)saluda();
 window.PRIMERA={panel,saluda,arranca,aprende,va,C};
 })();

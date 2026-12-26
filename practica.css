@@ -1,0 +1,18 @@
+/* Practicar y resolver problemas: igual en ConsolaOBS, Matrix y OBS */
+.prac,.reto{font:500 15px/1.4 "Segoe UI",system-ui,sans-serif;color:#e6ebff}.prac button,.reto button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+.prac h3{margin:0 0 6px;font-size:19px;line-height:1.2;font-weight:700;color:#fff}.prac .pro0 p{margin:0 0 12px;color:#c3cbe8}.prac .hac{margin-top:22px}.prac .hac h3{margin-bottom:9px}
+.prac .dale{height:42px;padding:0 18px;border-radius:3px 12px 3px 12px;background:linear-gradient(100deg,#2f6bff,#8a3cff 55%,#ff2d6f);color:#fff;font-weight:700}.prac .dale:hover{filter:brightness(1.15)}.prac.con .pro0{display:none}.prac.con .hac{display:none}
+.prac ul{list-style:none;margin:0 -8px;padding:0}.prac li{display:flex;align-items:center;gap:4px;border-radius:9px;padding:0}.prac li::before{display:none}.prac li:hover{background:#ffffff0f}
+.prac .ta{flex:1;display:flex;align-items:center;gap:11px;padding:9px 8px;line-height:1.3}.prac .ta b{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #7f8bd0;display:grid;place-items:center;font:900 13px/1 "Segoe UI",sans-serif;color:#06210d}
+.prac .ver{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:#ffffff14;display:grid;place-items:center}.prac .ver::before{content:"";margin-left:3px;border:6px solid transparent;border-left:10px solid #a9b8ff;border-right:0}.prac .ver:hover{background:linear-gradient(100deg,#2f5cff,#8b3dff)}.prac .ver:hover::before{border-left-color:#fff}
+.prac .si .ta{color:#9fe3ae}.prac .si .ta b{background:#3fd048;border-color:#3fd048;animation:tic .45s cubic-bezier(.3,1.7,.5,1)}.prac .si .ta b::before{content:"✓"}@keyframes tic{0%{transform:scale(.3)}}
+/* el problema: queda a la vista mientras se busca */
+.reto{flex:none;padding:15px 18px 14px;background:linear-gradient(100deg,#51204a,#33215c);transition:background .4s}.reto[hidden]{display:none!important}.reto.ok{background:linear-gradient(100deg,#14553c,#164a5c)}
+.reto h3{margin:0;font-size:18px;line-height:1.3;font-weight:650;color:#fff}.reto p{margin:8px 0 0}.reto .pis{padding-left:12px;box-shadow:inset 3px 0 0 #ffc83d;color:#ffeec4}.reto small{display:block;margin-top:9px;font-size:13px;color:#c9e9dc}
+.reto .rb{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.reto .rb button{height:36px;padding:0 14px;border-radius:9px;background:#ffffff1f;font-weight:650;color:#fff}.reto .rb button:hover{background:#ffffff33}.reto .rb .si{background:#fff;color:#2a1650}.reto.ok .rb .si{color:#0d3b2a}.reto .rb .si:hover{filter:brightness(.92);background:#fff}
+.aca{animation:aca 1s ease-in-out infinite;border-radius:8px}@keyframes aca{0%,100%{box-shadow:0 0 0 3px var(--ring,#ffc83d)}50%{box-shadow:0 0 0 8px #ffc83d66}}
+@media(max-width:1100px),(max-height:520px){/* con poco lugar queda solo la última pista */.reto .pis:not(:last-of-type){display:none}.reto{padding:10px 14px}.reto h3{font-size:16px}.reto p{margin-top:5px;font-size:14.5px}.reto .rb{margin-top:8px}.reto .rb button{height:38px}.reto small{display:none}}
+@media(max-height:520px) and (orientation:landscape){.reto{padding:6px 12px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.reto h3{flex:1 1 240px;font-size:14.5px}.reto p{margin:0;order:3;flex:1 0 100%;font-size:13.5px;line-height:1.3}.reto .rb{margin:0;flex-wrap:nowrap}.reto .rb button{height:32px;padding:0 11px;font-size:13.5px}.prac h3{font-size:16px}.prac .ta{padding:6px 8px}.prac .dale{height:38px}}
+.tour .reto{visibility:hidden}
+.enreto #pvp [data-v=mis]{display:none}
+@media(orientation:portrait) and (max-width:800px){.enreto #cuer #pan{height:25%}}
