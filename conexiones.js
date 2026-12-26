@@ -407,12 +407,12 @@ const lucesF=f=>{for(const [k,j,,,,pal] of TEC)pal.forEach(([X,Y,W,H,c],q)=>{con
 /* el cable de los auriculares que se enchufan adelante de la Focusrite: aparece cuando hace falta */
 const VIO="#a78bff",AUR={id:"fono",c:["#8f6bff"],len:600,h:new Float32Array(NH),q:new Int8Array(NH).fill(-1),cometa:0};VIVO_C.set(AUR.c,VIO);
 function auricular(f,niv){
- const [k,ay,n,ax]=ENI.f_aur,r=17,w=n*r,d=document.createElement("div"),im=new Image;d.className="jack";im.alt="";im.src="img/conector/f_aur.webp";
+ const [k,ay,n,ax]=ENI.f_aur,r=25,w=n*r,d=document.createElement("div"),im=new Image;d.className="jack";im.alt="";im.src="img/conector/f_aur.webp";
  im.style.cssText=`left:${(795-w*ax)/8.66}%;top:${(208.5-w*k*ay)/2.79}%;width:${w/8.66}%`;d.append(im);$(".ench",f).append(d);fluye(d,im,AUR,r,"f_aur",false);
  vivos.push(()=>{const j=TK%NH,z=mezcla("fono"),o=S.eng?OI.ida:OI.dir;AUR.h[j]=S.jack?lim(niv()):0;AUR.q[j]=S.jack&&S.fono>.03?deQuien(z,o):-1});
  /* desenchufados quedan flotando al lado, listos para volver a ponerlos */
  if(modo==="fal"){d.style.opacity=0;HAY.set(d,()=>d.style.opacity=S.jack)}
- else{d.classList.add("ficha");d.style.cssText=`--x:.5%;--y:${2.6*r/2.79}%;--g:5deg;transform-origin:${795/8.66}% ${208.5/2.79}%`;HAY.set(d,()=>d.classList.toggle("fuera",!S.jack))}HAY.get(d)()}
+ else{d.classList.add("ficha");d.insertAdjacentHTML("afterbegin",PUNTA_J(795,208.5,r,866,279,1));d.style.cssText=`--x:.5%;--y:${3.4*r/2.79}%;--g:5deg;transform-origin:${795/8.66}% ${208.5/2.79}%`;HAY.set(d,()=>d.classList.toggle("fuera",!S.jack))}HAY.get(d)()}
 const n1=()=>Math.max(...OI.placa.v.map((v,i)=>v*voz(i))),n2=()=>OI.placa.p*prod();
 function aros(f){const col=n=>n>1.1?"#ff4338":n>.05?"#35e07a":"#4a4f5e";[()=>roto()&&n1()>.2?"#ff4338":col(n1()),()=>col(n2())].forEach((fn,k)=>{
  const [x,y,w,h]=AROS[k],a=document.createElement("i"),u=`url(${IM("placa-aro"+(k+1))}) 0 0/100% 100% no-repeat`;a.className="aro";
@@ -538,7 +538,7 @@ placa:{t:"Focusrite",pf:0,n:"Focusrite",f:"placa",c:"La interfaz de audio",e:["p
   /* los auriculares de adelante: al enchufarlos se escucha por ahí */
   {const b=document.createElement("button"),k=$("#jk",r);b.className="tecla";b.setAttribute("aria-label","Salida de auriculares");b.style.cssText="left:91.8%;top:74.8%";b.onclick=e=>{e.stopPropagation();toca("jack",-1)};k.onclick=()=>toca("jack",-1);f.append(b);auricular(f,()=>Math.max(oido(0,"fono"),oido(1,"fono")));
    const ba=[$$(".barras span",r),$$(".barras div",r)].flatMap(l=>[...l].slice(4));let ya=null;
-   HAY.set(k,()=>{k.innerHTML=S.jack?'Auriculares enchufados':'Probar&nbsp;<span class="larga">salida de&nbsp;</span>auriculares';k.classList.toggle("on",!!S.jack);for(const e of [k,b])e.setAttribute("aria-pressed",!!S.jack);for(const e of ba)e.style.display=S.jack?"":"none";
+   HAY.set(k,()=>{/* se puede tocar el agujero o la ficha */b.style.top=S.jack?"85%":"93.4%";b.style.height=S.jack?"45%":"62%";k.innerHTML=S.jack?'Auriculares enchufados':'Probar&nbsp;<span class="larga">salida de&nbsp;</span>auriculares';k.classList.toggle("on",!!S.jack);for(const e of [k,b])e.setAttribute("aria-pressed",!!S.jack);for(const e of ba)e.style.display=S.jack?"":"none";
     if(ya!==S.jack){ya=S.jack;if(modo!=="fal"){OIDO=ya?"fono":0;ajusta();HAY.get("oy")?.()}}});HAY.get(k)()}
   mueve(r,[["",()=>Math.max(n1()*.75,S.inst[0]*S.g1*.24)],["",()=>Math.max(n2()*.75,S.inst[1]*S.g2*.24)],["",()=>oido(0)],["",()=>oido(1)],["",()=>oido(0,"fono")],["",()=>oido(1,"fono")]]);
   salida(r,()=>{const A=OI.placa,q=A.q,l=q>=0&&q<5;const j=+(q===5),v=l?n1():n2(),so=S.inst[j]*[S.g1,S.g2][j]*(.2+.12*Math.random());return {e:(l?A.v[q]*mesa(q):A.p*suyo(0)*fader(S.mm))*.75,s:Math.max(v*.75,so),q:v>.05?q:-1,r:v>.2&&(l?roto():S.inst[1]&&S.g2>.2),t:[0,0,S.air[j]*8]}});
