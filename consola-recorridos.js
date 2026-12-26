@@ -209,7 +209,7 @@ const TODO=[...REC,...FAQ];
 /* ---------- buscador ---------- */
 function busca(q){const ws=nor(q).split(/\s+/).filter(w=>w.length>2);if(!ws.length)return[];return TODO.map(h=>{const t=nor(h.t),k=nor(h.k),r=nor(h.r);let s=0;for(const w of ws)s+=t.includes(w)?3:k.includes(w)?2:r.includes(w)?1:0;return[h,s]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
 const bq=$("#bq"),br=$("#br"),fl=h=>`<button data-id="${h.id}">${h.t}<small>${h.p?"Te lo muestro paso a paso":"Respuesta corta"}</small></button>`;
-const lista=l=>{br.innerHTML=l.length?l.map(fl).join(""):"<button disabled>No encontré eso. Probá con otras palabras o mirá la lista de Tutoriales.</button>";br.classList.add("on")};
+const lista=l=>{br.innerHTML=l.length?l.map(fl).join(""):"<button disabled>No encontré eso. Probá con otras palabras o mirá la lista de Aprender.</button>";br.classList.add("on")};
 const sug=()=>bq.value.trim()?lista(busca(bq.value)):lista(["conectar","sinsonido","volumen","musica","efecto"].map(i=>TODO.find(h=>h.id===i)));
 bq.addEventListener("input",sug);bq.addEventListener("focus",sug);bq.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=br.querySelector("[data-id]");b&&b.click()}if(e.key==="Escape"){br.classList.remove("on");bq.blur()}});
 br.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){br.classList.remove("on");bq.value="";bq.blur();abre(b.dataset.id)}});document.addEventListener("click",e=>{if(!e.target.closest(".pre"))br.classList.remove("on")});

@@ -33,9 +33,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #br{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--bu);border:1px solid var(--bo);border-radius:12px;box-shadow:0 16px 40px #000c;overflow:hidden;display:none}
 #br.on{display:block}#br button{display:block;width:100%;padding:9px 14px;font-size:14px;font-weight:500}#br button:hover,#br button:focus{background:#ffffff14}#br small{display:block;color:var(--mut);font-size:12px}
 .chips{flex:none;display:flex;gap:7px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
-.chips button{flex:none;font-size:13px;font-weight:600;color:#dfe2ff;background:#ffffff14;border-radius:8px;padding:6px 12px;white-space:nowrap}.chips button:hover{background:#ffffff2b}
+.chips[hidden],#enpc{display:none!important}.chips button{flex:none;font-size:13px;font-weight:600;color:#dfe2ff;background:#ffffff14;border-radius:8px;padding:6px 12px;white-space:nowrap}.chips button:hover{background:#ffffff2b}
 /* lo que hay debajo del mouse, en criollo */
-#que{flex:none;min-height:42px;display:flex;align-items:center;gap:10px;padding:5px 16px;background:#121629;color:#dbe1f7;font-size:14.5px;line-height:1.35}#que b{color:#fff;font-weight:600}
+.fq{flex:none;display:flex;align-items:stretch;background:#121629}#pvv{flex:none;display:flex;padding:0 6px 0 14px}#pvv button{padding:0 18px;font:700 15px "Segoe UI",system-ui,sans-serif;color:#aeb6d8;border-bottom:3px solid #0000}#pvv button[aria-pressed=true]{color:#fff;border-color:#8a5cff}#pvv button:hover{color:#fff}
+#que{flex:1;min-height:42px;display:flex;align-items:center;gap:10px;padding:5px 16px;background:#121629;color:#dbe1f7;font-size:14.5px;line-height:1.35}#que b{color:#fff;font-weight:600}
 /* escritorio con las dos ventanas */
 #esc{flex:1;min-height:0;position:relative;overflow:auto;background:linear-gradient(140deg,#1b2a4a,#111a30 60%,#0c1222);scrollbar-width:thin;scrollbar-color:#40506f transparent}
 #lon{position:relative}
@@ -51,7 +52,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .hz{position:absolute;left:685px;top:27px;width:112px;text-align:center;font:700 12.5px Arial;color:var(--te)}
 .vb{position:absolute;left:818px;top:12px;width:66px;height:23px;background:#8c9091;color:#4b5052;font:700 13px/19px Arial;text-align:center;border:2px solid #63686a;border-width:2px 7px}.vb.on{background:#6bb6d8;color:#06202c}
 .wb{position:absolute;top:10px;width:26px;height:25px;background:#1d2022;color:#fff;font:700 18px/25px Arial;text-align:center}
-.sc{position:absolute;left:0;width:1002px;border-top:2px solid #15181a;border-bottom:1px solid #4a5054}
+#mx.an .tk,#mx.an .cj,#mx.an .hz,#mx.an .wb,#mx.an #estado:not(.ac){display:none}#mx.an .vb{left:438px}#mx.an #estado{left:236px;width:196px}
+.sc{position:absolute;left:0;width:100%;border-top:2px solid #15181a;border-bottom:1px solid #4a5054}
 .sc>b{position:absolute;left:0;top:0;bottom:0;width:40px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:700 15.5px/40px Arial;color:var(--te);letter-spacing:.3px}
 .sl{position:absolute;height:71px;background:#000;border-radius:6px;color:#b9b9b9;font-size:11px;overflow:hidden;cursor:default}
 .sl .n{position:absolute;left:6px;top:5px;font-size:11px;line-height:14px;white-space:nowrap}.sl .bg{position:absolute;top:4px;left:65px;width:48px;height:16px;border-radius:3px;text-align:center;font:700 11px/16px Arial;background:#6e5c14;color:#0c0c0c}.sl .b2{position:absolute;top:4px;left:118px;width:35px;height:16px;border-radius:3px;background:#8e9293;text-align:center;font:700 10.5px/16px Arial;color:#0c0c0c}
@@ -107,7 +109,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .lr{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:center;margin:10px 0 8px;font-size:13px}.lr u{height:9px;border-radius:5px;background:#ffffff1c;overflow:hidden}.lr i{display:block;height:100%;background:linear-gradient(90deg,#2fc24a 60%,#e2b21c 82%,#e33);clip-path:inset(0 100% 0 0)}
 #sue button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;position:relative}#sue button:hover{background:#ffffff14}#sue b{flex:none;width:12px;height:12px;border-radius:50%;background:#2fc24a;box-shadow:0 0 0 calc(var(--v,0)*8px) #2fc24a55}#sue span{flex:1}#sue em{font-style:normal;font-size:12.5px;color:#9fe3ae}#sue [aria-pressed=false]{opacity:.55}#sue [aria-pressed=false] b{background:#667}#sue [aria-pressed=false] em{color:#c3c7dd}
 #mis ul{list-style:none;margin:0;padding:0}#mis li{padding:4px 0 4px 26px;position:relative}#mis li::before{content:"";position:absolute;left:2px;top:7px;width:13px;height:13px;border:2px solid #7f8bd0;border-radius:4px}#mis li.si{color:#9fe3ae}#mis li.si::before{content:"✓";border-color:#2fc24a;background:#2fc24a;color:#06210d;font:900 12px/13px Arial;text-align:center}
-#lin{position:absolute;left:0;top:0;width:1002px;height:781px;z-index:5;pointer-events:none;overflow:visible}#lin path,.gu path{fill:none;stroke-width:2.5;stroke-dasharray:7 6;animation:corre .7s linear infinite}#lin path{stroke:var(--ring)}#lin circle{fill:var(--ring)}@keyframes corre{to{stroke-dashoffset:-13}}
+#lin{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}#lin path,.gu path{fill:none;stroke-width:2.5;stroke-dasharray:7 6;animation:corre .7s linear infinite}#lin path{stroke:var(--ring)}#lin circle{fill:var(--ring)}@keyframes corre{to{stroke-dashoffset:-13}}
 .sl{cursor:pointer}.sl.toc{outline:2px solid var(--ring);outline-offset:1px}
 .gu{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}.gu path{stroke:#dfe6ff}.gu path.si{stroke:#46e07a}
 .av{position:absolute;display:none;z-index:2;pointer-events:none;width:max-content;max-width:270px;background:#171a2ef5;border:1px solid #6d7bd0;border-radius:9px;padding:8px 11px;color:#dbe1f7;font:500 13px/1.4 "Segoe UI",system-ui,sans-serif}.av b{display:block;color:#fff;font-size:14px}.av u{display:block;text-decoration:none;color:#ffd77a}.av u.si{color:#7fe79b}
@@ -120,7 +122,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #dice .oi{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:9px;padding:7px 10px;margin:0 0 9px;font-size:13px}#dice .oi div{flex:1}#dice .oi .lr{margin:4px 0 0;font-size:12px;gap:3px 8px}#dice .oi .lr u{height:7px}#dice .oi>button{background:#ffffff1f;border-radius:8px;padding:8px 10px;font-size:16px}
 @media(max-height:519px) and (orientation:landscape){#dice{width:244px!important;max-height:calc(100vh - 12px);overflow:auto;font-size:14px;padding:12px 12px 9px}#dice p{min-height:0}#dice .bo2 span{display:none}#dice .bo2{flex-wrap:wrap}}
 @media(max-width:1000px){#pan{width:250px;font-size:13px}#pan section{padding:10px 12px}#pan h3{font-size:16px}}
-@media(orientation:portrait) and (max-width:800px){#cuer{flex-direction:column}#pan{width:auto;height:42%;border-left:0;border-top:1px solid #ffffff2b}}
+#pvp{display:none}
+@media(orientation:portrait) and (max-width:800px),(max-height:500px) and (orientation:landscape){#que{display:none}#pvv{flex:1;padding:0}#pvv button{flex:1;height:44px;text-align:center}
+ #pvp{display:flex;position:sticky;top:0;z-index:2;background:#10142a}#pvp button{flex:1;height:44px;text-align:center;font-weight:700;color:#aeb6d8;border-bottom:3px solid #0000}#pvp button[aria-pressed=true]{color:#fff;border-color:#8a5cff}
+ #pan[data-v=inf] section:not(#inf),#pan[data-v=oir] section:not(#oir,#sue),#pan[data-v=mis] section:not(#mis){display:none}#pan section{border:0}#inf{background:none;min-height:0}}
+@media(orientation:portrait) and (max-width:800px){#cuer{flex-direction:column}#pan{width:auto;height:35%;border-left:0;border-top:1px solid #ffffff2b}#pan section{padding:12px 16px;font-size:15.5px}}
+@media(max-height:500px) and (orientation:landscape){#pvv{flex:0 0 calc(100% - 250px)}#pvv button,#pvp button{height:34px;font-size:14px}}
 /* celular: conviene acostado, y mejor en la PC */
 #gira{display:none;position:fixed;inset:0;z-index:99;background:#0b1020;place-items:center;text-align:center;padding:24px;font-size:17px;line-height:1.4;overflow:auto}#gira h2{margin:16px 0 6px;font-size:28px}#gira p{margin:0 auto 14px;max-width:310px}#gira .pc{background:#ffffff12;border-radius:12px;padding:12px 16px;color:#dfe5ff}#gira small{display:block;color:#b9bdd9;margin:12px 0 18px;font-size:14px}#gira a{color:#a9c0ff}#gira button{display:block;margin:0 auto 12px;border-radius:12px;padding:13px 22px;font-weight:700;background:#ffffff1f}#gira #girar{background:#3b5bfd}#gira #girar[hidden]{display:none}
 #gira .ce{width:84px;height:84px;fill:none;stroke:#fff;stroke-width:1.4;display:block;margin:0 auto;animation:gir 2.6s ease-in-out infinite}@keyframes gir{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}}
@@ -155,6 +162,8 @@ html.cel:not(.pcok) #enpc{display:flex}
 @media(max-width:700px){#dice{width:300px;font-size:14px;padding:11px 12px 8px}#dice p{min-height:0}#que{font-size:13px}.top{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>const PVH=location.hash</script>
+<link rel="stylesheet" href="primera.css?v=20261226a">
 </head>
 <body>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
@@ -164,8 +173,8 @@ html.cel:not(.pcok) #enpc{display:flex}
 q("#enpc button").onclick=()=>{d.classList.add("pcok");try{sessionStorage.mxpc=1}catch(e){}};q("#igual").onclick=()=>d.classList.add("igual","pcok");
 if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un conductor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
-<div class="chips" id="chips"><button aria-hidden="true" tabindex="-1" style="visibility:hidden">·</button></div>
-<div id="que"><span>Tocá cualquier parte y te explica para qué sirve. En la grilla podés conectar y cortar: lo que conectes se escucha.</span></div>
+<div class="chips" id="chips" hidden><button aria-hidden="true" tabindex="-1" style="visibility:hidden">·</button></div>
+<div class="fq"><div id="pvv" role="group" aria-label="Qué ver"><button data-v="d">Dispositivos</button><button data-v="g">Grilla</button></div><div id="que"><span>Tocá cualquier parte y te explica para qué sirve. En la grilla podés conectar y cortar: lo que conectes se escucha.</span></div></div>
 <div id="cuer"><div id="esc"><div id="lon">
  <div class="vt" id="mx">
   <div class="cb"><button id="bBurger" aria-label="Menú principal"><i></i><i></i><i></i></button>
@@ -177,10 +186,10 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
  <div class="vt" id="gridwin"><div class="wt"><i></i><span>VB-Audio Matrix Routing Grid</span><button tabindex="-1" aria-hidden="true">─</button><button tabindex="-1" aria-hidden="true">☐</button><button class="cx" id="gx" aria-label="Cerrar la grilla">✕</button></div><div class="gm"><span>File</span><span>Source</span><span>Target</span><span>Options</span></div><div class="gz"><div class="gs" id="gs"><div class="g" id="g"></div></div><div class="pr" id="pr"></div></div></div>
  <div class="vt" id="vban"></div>
 </div></div>
-<aside id="pan" aria-label="Explicación y sonido"><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
+<aside id="pan" aria-label="Explicación y sonido"><div id="pvp" role="group" aria-label="Panel"><button data-v="inf">Qué es</button><button data-v="oir">Escuchar</button><button data-v="mis">Practicar</button></div><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261226a"></script>
+<script src="matrix-sim.js?v=20261226b"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
@@ -212,12 +221,16 @@ let n0=0;for(const l of [ENT,SAL]){n0=0;for(const e of l){e.p=n0;n0+=e.c}}
 const NF=ENT.reduce((s,e)=>s+e.c,0),NC=SAL.reduce((s,e)=>s+e.c,0);
 /* casilleros de la ventana principal: [id, nombre, x, y, ancho, tipo, texto cuando está vacío] */
 const VAC="CTL+Click here to select Device",OFF="VBAN Service is OFF",ENA="CTL+Click 'Online' to enable",IPE="192.168.1.50",VOF="This Virtual ASIO is Offline",X4=[40,279,518,757];
-const SEC=[["ASIO Devices",50,159],["Windows Devices",210,163],["VAIO",374,83],["VBAN Streams",458,162],["Virtual ASIO",621,160]];
-const SLO=[["clk","CLOCK",40,55,176,"m","Sync by Internal Clock"],["a128","ASIO128",228,55,761,"m",VAC],["a64a","ASIO64A",40,133,469,"m",VAC],["a64b","ASIO64B",519,133,470,"m",VAC],
+let SEC=[["ASIO Devices",50,159],["Windows Devices",210,163],["VAIO",374,83],["VBAN Streams",458,162],["Virtual ASIO",621,160]];
+let SLO=[["clk","CLOCK",40,55,176,"m","Sync by Internal Clock"],["a128","ASIO128",228,55,761,"m",VAC],["a64a","ASIO64A",40,133,469,"m",VAC],["a64b","ASIO64B",519,133,470,"m",VAC],
  ...["w1in","w2in","w3in","w4in"].map((d,i)=>[d,"WIN"+(i+1)+".IN",X4[i],216,231,"m",VAC]),...["w1out","w2out","w3out","w4out"].map((d,i)=>[d,"WIN"+(i+1)+".OUT",X4[i],294,231,"m",VAC]),
  ...[1,2,3,4].map((n,i)=>["vaio"+n,"VAIO"+n,X4[i],379,231,"v","Matrix VAIO is Offline"]),...[1,2,3,4].map((n,i)=>["vban"+n,"VBAN"+n,X4[i],463,231,"v",OFF]),["vban64","VBAN64",40,541,949,"v",OFF],
  ["vs8","VASIO8",40,627,231,"v",VOF],["vs128","VASIO128",280,627,709,"v",VOF],["vs64a","VASIO64A",40,704,469,"v",VOF],["vs64b","VASIO64B",519,704,470,"v",VOF]];
 const EXP={clk:"El reloj: marca la velocidad a la que trabaja todo. Se deja como está.",a128:"Lugar para otra placa ASIO, el tipo de conexión de las placas profesionales. Está libre: la Focusrite usa ASIO128.",w:"Lugar vacío para un dispositivo de Windows. Con Ctrl + clic se elige uno.",wo:"Lugar vacío para una salida de Windows. Con Ctrl + clic se elige una.",va:"Entradas y salidas virtuales: cables de audio que existen solo adentro de la PC.",vb:"Audio que viaja por la red entre dos computadoras. Este casillero está libre: se prende con Ctrl + clic en Online.",vs:"Conexión virtual para programas de música. En la sala no se usa."};
+/* celular parado: los mismos casilleros, de a dos por fila, para que se lean sin correr la pantalla de costado */
+const ANCHA={SEC,SLO,w:1006,h:785},ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3","vaio4"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
+ return{SEC:[["ASIO Devices",50,159],["Windows Devices",210,319],["VAIO",530,160],["VBAN Streams",691,238],["Virtual ASIO",930,160]],SLO:SLO.map(s=>[s[0],s[1],...r[s[0]],231,s[5],s[6]]),w:523,h:1096}})();let FOR=ANCHA;
+function forma(){const f=innerWidth<700&&innerHeight>innerWidth?ANGOSTA:ANCHA;if(f===FOR)return;FOR=f;({SEC,SLO}=f);$("#mx").classList.toggle("an",f===ANGOSTA);$("#mx").style.width=f.w+"px";$("#mx").style.height=f.h+"px";pintaDev()}
 let on,gain,badD,sel,estado,vbanOn,vb1,vbS; /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
 const EI=Object.fromEntries(ENT.map((e,i)=>[e.id,i])),SI=Object.fromEntries(SAL.map((e,i)=>[e.id,i]));
 /* un cruce son los canales 1 y 2 de la entrada con los canales 1 y 2 de la salida */
@@ -325,10 +338,10 @@ addEventListener("keydown",e=>{if(TV.on||!e.ctrlKey)return;const f={r:reinicia,"
 document.addEventListener("click",e=>{if(!e.target.closest("#sel,#bBurger,#menu")){$("#sel").classList.remove("on");$("#menu").classList.remove("on")}},true);
 /* tamaño: entra completa si puede; en el celular queda legible y se desliza */
 const POS={};
-function acomoda(){const E=$("#esc"),W=E.clientWidth,H=E.clientHeight;ESC=Math.max(W<700?.62:.5,Math.min(1.2,(W-24)/1006,(H-24)/785));const m=$("#mx");m.style.transform=`scale(${ESC})`;const mx=Math.max(8,(W-1006*ESC)/2),my=Math.max(8,(H-785*ESC)/2);m.style.left=mx+"px";m.style.top=my+"px";
- const g=$("#gridwin"),e=H<330?.62:W<700?.8:Math.min(1,Math.max(.75,ESC*1.05)),gw=Math.min(1256,(W-(W<700?8:56))/e),gh=Math.min(871,(H-(W<700?8:36))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${POS.gridwin?.[0]??(W-gw*e)/2}px;top:${POS.gridwin?.[1]??(H-gh*e)/2}px`;$(".gz").style.gridTemplateColumns=gw<760?"minmax(0,1fr)":"";$("#pr").hidden=gw<760;
+function acomoda(){forma();const E=$("#esc"),W=E.clientWidth,H=E.clientHeight,AN=FOR.w,AL=FOR.h;ESC=W<700?(W-10)/AN:Math.max(.5,Math.min(1.2,(W-24)/AN,(H-24)/AL));const m=$("#mx");m.style.transform=`scale(${ESC})`;const mx=Math.max(4,(W-AN*ESC)/2),my=Math.max(4,(H-AL*ESC)/2);m.style.left=mx+"px";m.style.top=my+"px";
+ const g=$("#gridwin"),e=H<330?.62:W<700?.76:Math.min(1,Math.max(.75,ESC*1.05)),gw=Math.min(1256,(W-(W<700?8:56))/e),gh=Math.min(871,(H-(W<700?8:36))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${POS.gridwin?.[0]??(W-gw*e)/2}px;top:${POS.gridwin?.[1]??(H-gh*e)/2}px`;$(".gz").style.gridTemplateColumns=gw<760?"minmax(0,1fr)":"";$("#pr").hidden=gw<760;
  const v=$("#vban");v.style.transform=`scale(${ESC})`;v.style.left=(POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20))+"px";v.style.top=(POS.vban?.[1]??Math.max(8,(H-663*ESC)/2))+"px";
- $("#lon").style.cssText=`width:${Math.max(W-1,1006*ESC+16)}px;height:${Math.max(H-1,785*ESC+16)}px`}
+ $("#lon").style.cssText=`width:${Math.max(W-1,AN*ESC+8)}px;height:${Math.max(H-1,AL*ESC+8)}px`}
 new ResizeObserver(acomoda).observe($("#esc"));
 /* las ventanas se mueven desde la barra de título */
 for(const id of ["gridwin","vban"]){let q=null;const v=$("#"+id);v.addEventListener("pointerdown",e=>{if(TV.on||!e.target.closest(".wt")||e.target.closest("button"))return;q=[e.clientX-v.offsetLeft,e.clientY-v.offsetTop];v.setPointerCapture(e.pointerId)});v.addEventListener("pointermove",e=>{if(!q)return;POS[id]=[e.clientX-q[0],Math.max(0,e.clientY-q[1])];v.style.left=POS[id][0]+"px";v.style.top=POS[id][1]+"px"});v.addEventListener("pointerup",()=>q=null);v.addEventListener("pointercancel",()=>q=null)}
@@ -488,14 +501,20 @@ $("#velo").addEventListener("click",e=>{e.stopPropagation();const v=e.target.clo
  else if(k==="pau"){if(TV.fin)return ver(TV.rec);TV.pausa=!TV.pausa;dice.querySelector("[data-v=pau]").textContent=TV.pausa?"Seguir":"Pausa"}});
 addEventListener("keydown",e=>{if(!TV.on)return;const k={ArrowLeft:"ant",ArrowRight:"sig"," ":"pau",Escape:"fin"}[e.key];if(k){e.preventDefault();dice.querySelector(`[data-v=${k}]`).click()}},true);
 addEventListener("resize",()=>{if(TV.on)cartel()});
+/* pestañas: Dispositivos o Grilla arriba; en el celular, también las del panel */
+const vePan=v=>{$("#pan").dataset.v=v;document.querySelectorAll("#pvp button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};vePan("inf");
+$("#pvp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){e.stopPropagation();vePan(b.dataset.v);$("#pan").scrollTop=0}});
+$("#pvv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;$("#vban").classList.remove("on");if(b.dataset.v==="g")abreGrid();else if($("#gridwin").classList.contains("on")){$("#gridwin").classList.remove("on");fichaIni()}});
+{const g=$("#gridwin"),p=()=>document.querySelectorAll("#pvv button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="g")===g.classList.contains("on")));new MutationObserver(p).observe(g,{attributes:true,attributeFilter:["class"]});p()}
 /* arranque: #ver-<id> abre un recorrido directo */
 armaPanel();base();pinta();acomoda();pintaOir();pintaSue();pintaMis();
-ficha("Tocá y probá","Esto anda como el Matrix de la sala. Tocá cualquier parte para saber para qué sirve, agregá o sacá dispositivos y conectalos en la grilla para escucharlos.",[["Abrir la grilla",()=>abreGrid(),"go"],["Mostrame cómo",()=>abre("agregar")]]);
+const fichaIni=()=>ficha("Tocá y probá","Esto anda como el Matrix de la sala. Tocá cualquier parte para saber para qué sirve, agregá o sacá dispositivos y conectalos en la grilla para escucharlos.",[["Abrir la grilla",()=>abreGrid(),"go"],["Mostrame cómo",()=>abre("agregar")]]);fichaIni();
 const h0=location.hash.match(/^#ver-(.+)$/);if(h0)setTimeout(()=>abre(h0[1]),300);
 /* #grilla: entra con la grilla ya abierta (botón "Verlo como el programa" de la guía de conexiones) */
 if(location.hash==="#grilla")abreGrid();
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
+<script src="primera.js?v=20261226a" data-p="matrix"></script>
 </body>
 </html>

@@ -105,7 +105,7 @@ function estela(I,t){const ce=$("#g .ce");if(!ce)return;const F=new Map,ya=new S
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
 /* t: título, p: explicación, b: botones [texto, qué hace, clase] */
-function ficha(t,p,b=[]){BT=b;$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#pan").scrollTop=0}
+function ficha(t,p,b=[]){BT=b;if(typeof vePan==="function")vePan("inf");$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#pan").scrollTop=0}
 const lis=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const minu=n=>/^(Focusrite|OBS|VBAN)/.test(n)?n:n[0].toLowerCase()+n.slice(1);
 function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[0]||SAL[0]).id;const s=AU&&AU.on;

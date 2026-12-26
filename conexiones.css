@@ -12,7 +12,7 @@ a{color:var(--ac);text-underline-offset:3px}
 .top{position:absolute;left:0;top:0;width:100%;transition:width .45s var(--ease);height:var(--cab);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;pointer-events:none}
 .top>*{pointer-events:auto}
 .top .iz{display:flex;gap:6px}.top a,#son{display:flex;align-items:center;gap:8px;color:var(--tx);text-decoration:none;font-size:14.5px;font-weight:500;height:38px;padding:0 13px;border-radius:9px;background:#0d1122a6;transition:background .2s}
-.top a:hover,#son:hover{background:#0d1122}
+.top a:hover,#son:hover{background:#0d1122}.pvd{display:flex;gap:6px}.pvd .pvb{height:38px}
 .top svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #son .ola,#son .no{transition:opacity .2s}#son:not(.on) .ola{opacity:0}#son.on .no{opacity:0}#son.on{color:#0b2417;background:var(--ok)}
 .tabs{position:relative;display:flex;background:#0d1122a6;border-radius:10px;padding:3px}
