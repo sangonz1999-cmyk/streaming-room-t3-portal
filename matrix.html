@@ -165,10 +165,9 @@ html.cel:not(.pcok) #enpc{display:flex}
 .ce .ini{border-left-color:#7e93a3}.ce .inf{border-top-color:#7e93a3}
 .ff i::after{background:var(--k)}.cc i::after{background:var(--q,#37d15a)}
 .ff .no,.cc .no{font-weight:700;max-width:146px;color:var(--k,#fff)}.cc .no{color:#fff}.gf .tg,.gp .tg{color:#0a0c12}
-/* la luz corre como un hilo de agua: bordes suaves y punta redonda */
-.este{opacity:.8}.este b{will-change:transform}
-.este.h{height:30px;mask:linear-gradient(#0000 1px,#000 9px 21px,#0000 29px),linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask-composite:intersect}.este.h b{left:0;top:1px;width:330px;height:28px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 38%,transparent) 45%,var(--k) 88%,#fff)}
-.este.v{width:30px;mask:linear-gradient(90deg,#0000 1px,#000 9px 21px,#0000 29px)}.este.v b{left:1px;top:100%;width:28px;height:330px;border-radius:14px 14px 0 0;background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--k) 38%,transparent) 45%,var(--k) 88%,#fff)}
+.este.h{height:30px;-webkit-mask:repeating-linear-gradient(90deg,#0000 0 2px,#000 2px 29px,#0000 29px 30px);mask:repeating-linear-gradient(90deg,#0000 0 2px,#000 2px 29px,#0000 29px 30px)}.este.h b{left:0;top:2px;width:330px;height:27px;background:linear-gradient(90deg,#35e07000,#35e07073 50%,#4dff8fd0 90%,#eafff1)}
+.este.v{width:30px;-webkit-mask:repeating-linear-gradient(0deg,#0000 0 1px,#000 1px 28px,#0000 28px 30px);mask:repeating-linear-gradient(0deg,#0000 0 1px,#000 1px 28px,#0000 28px 30px)}.este.v b{left:2px;top:100%;width:27px;height:330px;background:linear-gradient(0deg,#35e07000,#35e07073 50%,#4dff8fd0 90%,#eafff1)}
+.este.h b{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 45%,transparent) 50%,var(--k) 90%,#fff)}.este.v b{background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--k) 45%,transparent) 50%,var(--k) 90%,#fff)}
 /* las ondas de la gota */
 .onda{position:absolute;border-radius:50%;pointer-events:none;z-index:2;will-change:transform,opacity;background:radial-gradient(closest-side,color-mix(in srgb,var(--k) 30%,transparent),color-mix(in srgb,var(--k) 12%,transparent) 62%,color-mix(in srgb,var(--k) 80%,transparent) 86%,color-mix(in srgb,var(--k) 45%,#fff) 91%,transparent)}
 .agua,.borde{position:absolute;pointer-events:none;text-decoration:none}.agua{inset:0;overflow:hidden}.borde{inset:-3px;border:2px solid var(--k);border-radius:7px;opacity:0;box-shadow:0 0 6px var(--k)}
@@ -209,7 +208,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <aside id="pan" aria-label="Explicación y sonido"><div id="pvp" role="group" aria-label="Panel"><button data-v="inf">Qué es</button><button data-v="oir">Escuchar</button><button data-v="mis">Practicar</button></div><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261226e"></script>
+<script src="matrix-sim.js?v=20261226f"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;

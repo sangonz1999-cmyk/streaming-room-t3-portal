@@ -87,9 +87,9 @@ document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidd
    En reposo está todo quieto. En cada turno se enciende una fila, su sonido corre cuadrito por cuadrito, dobla en cada cruce
    conectado, sube por la columna y la salida se enciende. Recién cuando termina empieza la fila siguiente.
    Las estelas son tiras que solo se corren (transform), para que no pese. */
-const PASO=30,VEL=400,COLA=330,SALE=.5,DURA=1.6;let TUR=null,ULT=-1,PEND=null,LIB=0,ANTES=null;
-/* cuánto tarda la luz en recorrer una distancia: arranca despacio y toma velocidad, como el agua */
-const tarda=l=>l<=0?0:l/VEL+.16*(1-Math.exp(-l/70));
+const PASO=30,VEL=400,COLA=330,SALE=.45,DURA=1.6;let TUR=null,ULT=-1,PEND=null,LIB=0,ANTES=null;
+/* cuánto tarda la luz en recorrer una distancia, siempre a la misma velocidad */
+const tarda=l=>l<=0?0:l/VEL;
 /* un golpe de sonido: sube, y baja rebotando cada vez menos */
 const pulso=d=>{if(d<0||d>DURA)return 0;if(d<.17)return Math.sin(d/.17*Math.PI/2);const x=(d-.17)/(DURA-.17);return Math.pow(1-x,1.5)*(.8+.2*Math.cos(x*20))};
 const GOLPE=Array.from({length:41},(_,n)=>pulso(n/40*DURA));
