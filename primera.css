@@ -21,7 +21,12 @@
 #pv .o button::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(-9deg);transition:background .2s,opacity .2s}
 #pv .o .go{margin-bottom:8px}#pv .o .go::before{background:var(--gr)}
 #pv .o button:not(.go)::before{background:#fff;opacity:0}#pv .o button:not(.go):hover::before{opacity:.12}
-#pv .pvg{display:none;align-items:center;gap:12px;margin:20px 0 0;font-size:14.5px;color:#c9cbee}#pv .pvg svg{flex:none;width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.5;animation:pvgira 3.4s ease-in-out infinite}@keyframes pvgira{0%,30%{transform:none}55%,85%{transform:rotate(-90deg)}}
+#pv .pvg{display:none;align-items:center;gap:12px;margin:20px 0 0;font-size:14.5px;color:#c9cbee}#pv .pvg svg{flex:none;width:40px;height:40px;overflow:visible}
+.pvgi{display:none!important;width:42px;padding:0!important}.pvcel .pvgi{display:inline-flex!important}.pvgi svg{flex:none;width:28px!important;height:28px!important;overflow:visible}.pvgi svg,.pvg svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}:is(.pvgi,.pvg) .mu{fill:#fff;stroke-width:1}
+:is(.pvgi,.pvg) g{transform-origin:16px 16px;transform:rotate(42deg);animation:pvgira 3.6s cubic-bezier(.6,0,.2,1) infinite}@keyframes pvgira{0%,38%{transform:rotate(42deg)}58%,76%{transform:rotate(90deg)}100%{transform:rotate(42deg)}}
+@media(max-width:430px) and (orientation:portrait){body:not(.pvc) .top #volver{width:40px;padding:0!important;justify-content:center;font-size:0;flex:none}#volver::before{content:"‹";font:700 25px/1 "Segoe UI",system-ui,sans-serif;margin-top:-4px}body.pvc #volver::before{content:none}}
+@media(orientation:landscape){body:not(.pvgir) .pvgi{display:none!important}}
+#pvm{position:fixed;left:50%;bottom:22px;z-index:220;width:max-content;max-width:min(380px,calc(100vw - 28px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#17153c;color:#fff;padding:14px 18px;border-radius:4px 16px 4px 16px;font:600 16px/1.4 "Segoe UI",system-ui,sans-serif;box-shadow:0 14px 44px #000b;transition:.25s}#pvm.on{opacity:1;transform:translate(-50%,0)}
 #pv .pvg button{font-weight:700;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 #pv .x{position:absolute;right:18px;top:16px;z-index:2;width:44px;height:44px;border-radius:50%;background:#08081c99;text-align:center;font-size:19px;line-height:44px}
 
@@ -59,8 +64,9 @@
  #pv .t{width:56%;padding:14px 0 14px 26px}#pv .f{left:54%}#pv h2{font-size:32px}#pv .q{margin:6px 0 10px;font-size:15.5px;line-height:1.35}#pv .o{gap:0}#pv .o button{padding:8px 18px 9px;font-size:16.5px}#pv .o small{font-size:13px;margin:0}#pv .o .go{margin-bottom:4px}#pvr .c{width:330px;padding:12px 16px 10px;font-size:15px}#pvr h3{font-size:18px}#pvr p{margin-bottom:8px}#pvr .pvbt button{min-height:38px}}
 @media(max-width:820px) and (orientation:portrait){
  #pv{display:block}#pv .f{left:0;top:0;bottom:auto;height:36%;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}#pv .f img{height:118%;left:-3%}#pv .f::after{background:linear-gradient(0deg,#08081c99,#0000 50%)}
- #pv .t{width:auto;min-height:100%;padding:calc(36vh + 8px) 22px 22px;display:flex;flex-direction:column}#pv h2{font-size:clamp(34px,10.5vw,46px)}#pv .q{margin:10px 0 18px;font-size:18px}#pv .o{max-width:none;margin:0 -4px}#pv .o button{padding:13px 20px 14px}.cel #pv .pvg{display:flex}
+ #pv .t{width:auto;min-height:100%;padding:calc(36vh + 8px) 22px 22px;display:flex;flex-direction:column}#pv h2{font-size:clamp(34px,10.5vw,46px)}#pv .q{margin:10px 0 18px;font-size:18px}#pv .o{max-width:none;margin:0 -4px}#pv .o button{padding:13px 20px 14px}.pvcel #pv .pvg{display:flex}
  #pvr .c{left:10px!important}
 }
 @media(max-height:700px) and (orientation:portrait){#pv .f{height:27%}#pv .t{padding-top:calc(27vh + 4px)}#pv .q{font-size:16.5px;margin:8px 0 12px}#pv .o button{padding:10px 18px 11px;font-size:17.5px}#pv .pvg{margin-top:10px}}
 @media(max-height:500px) and (orientation:landscape){[data-menu=ruta] .pvd .pvb,[data-menu=abre] .pvd .pvb{display:none}}
+@media(max-width:380px){.pvn{font-size:14px;letter-spacing:-.02em}.pvb{padding:0 11px!important}.pvgi{padding:0!important}}

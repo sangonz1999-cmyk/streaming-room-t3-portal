@@ -7,7 +7,7 @@ const MXI=[ /* lo que entra: nombre, de dónde, dibujo, color, cómo se llama en
  {n:"Música",d:"Y videos",x:"disco",c:"#6d95ff",p:"VAIO1",f:"La música",q:"La música y los videos que se ponen en la PC."},
  {n:"Efectos",d:"Del sonidista",k:"an",im:"img/equipos/lap.webp",c:"#ff5f4a",p:"VBAN1",f:"Los efectos",pl:1,q:"Lo que dispara el sonidista desde su notebook. Viaja por Wi-Fi."},
  {n:"OBS",d:"Sale al vivo",im:"img/obs.png",c:"#e8edff",p:"VAIO2",f:"El sonido de OBS",q:"Todo lo que recibe OBS vuelve a entrar acá. Así se puede escuchar lo mismo que el público."},
- {n:"Windows",d:"Avisos de la PC",x:"aviso",c:"#a4afd2",p:"VAIO3",f:"Los avisos de Windows",pl:1,q:"Los ruiditos de la computadora, como el de un mensaje nuevo."}];
+ {n:"Windows",d:"Avisos de la PC",x:"aviso",c:"#9be15d",p:"VAIO3",f:"Los avisos de Windows",pl:1,q:"Los ruiditos de la computadora, como el de un mensaje nuevo."}];
 const MXO=[
  {n:"Conductores",k:"tri",im:"img/equipos/auris.webp",p:"ASIO128",a:"a los conductores",f:"Los conductores escuchan",o:0},
  {n:"Público",x:"celu",p:"VAIO1",a:"al público",f:"El público escucha",o:"aire"},

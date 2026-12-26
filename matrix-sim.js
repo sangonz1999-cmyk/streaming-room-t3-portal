@@ -76,11 +76,12 @@ function late(){if(document.hidden)return;const t=SEG();
   document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");po(e,a<2?I[i][a]:0)});document.querySelectorAll(".cc i").forEach(e=>{const [o,b]=e.dataset.m.split(",");po(e,b<2?O[o][b]:0)});
   for(const t of CEL){const r=+t.dataset.r,c=+t.dataset.c;if(!on[r][c]){if(t.v){t.v=0;t.style.setProperty("--v",0)}continue}const i=+t.dataset.i,a=r-ENT[i].p;po(t,a<2?I[i][a]:0)}
   estela(I,t)}
+ if($("#gridwin").classList.contains("on"))document.querySelectorAll(".gp").forEach(e=>{const o=+e.dataset.o;let m=.02,q="";if(hay(SAL[o]))for(const k in LV){const v=LV[k]*Math.max(llega(o,k,0),llega(o,k,1));if(v>m){m=v;q=TONO[k]}}if(q&&e.q!==q){e.q=q;e.style.setProperty("--q",q)}});
  const L=O[SI[OYE]]||[0,0];document.querySelectorAll(".lr i").forEach(e=>e.style.clipPath=`inset(0 ${100-L[+e.dataset.b]*100}% 0 0)`);
  document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
- if(t-ultT>.3){ultT=t;const q=quienes(1),s=q.length?"Ahora te llega: <b>"+q.join(", ")+"</b>":"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
+ if(t-ultT>.3){ultT=t;const q=quienes(1),s=q.length?"Ahora te llega: "+q.join(", "):"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
 const NK={prod:"el productor",loc:"los conductores",cam:"la cámara",mus:"la música",win:"un aviso de Windows",efe:"los efectos del sonidista"};
-const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,0),llega(SI[OYE],k,1))>.02).map(k=>NK[k]);
+const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,0),llega(SI[OYE],k,1))>.02).map(k=>`<b style="color:${TONO[k]}">${NK[k]}</b>`);
 const cruza=(i,o)=>{for(let a=0;a<ENT[i].c;a++)for(let b=0;b<SAL[o].c;b++)if(on[ENT[i].p+a][SAL[o].p+b])return 1;return 0};
 const conectadas=o=>ENT.map((e,i)=>i).filter(i=>hay(ENT[i])&&cruza(i,o)),destinos=i=>SAL.map((s,o)=>o).filter(o=>hay(SAL[o])&&cruza(i,o));
 document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidden){if(VZ)corta(VZ);VZ=null;if(AU.mu){corta(AU.mu);AU.mu=null}}else if(AU.on){AU.c.resume();musica()}});
@@ -89,18 +90,18 @@ document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidd
    De cada fila que está sonando sale una luz que va cuadrito por cuadrito, dejando una estela. En cada cruce conectado
    un brazo dobla y sube por la columna hasta la salida. Son tiras que solo se corren (transform), para que no pese. */
 const PASO=30,VEL=270,COLA=330;let PROX={},ANTES=new Set;
-function tira(ce,cl,x,y,l,de){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",s=v?-1:1;t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px`;t.innerHTML="<b></b>";ce.append(t);
+function tira(ce,cl,x,y,l,de,k){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",s=v?-1:1;t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px;--k:${k}`;t.innerHTML="<b></b>";ce.append(t);
  t.firstChild.animate([{transform:`translate${e}(${-s*COLA}px)`},{transform:`translate${e}(${s*l}px)`}],{duration:(l+COLA)/VEL*1000,delay:de,fill:"both"}).onfinish=()=>t.remove()}
-const brilla=(e,de,d=800)=>e&&e.animate([{boxShadow:"0 0 0 2px #8dffb4,0 0 18px 4px #35e070"},{boxShadow:"0 0 0 0 #35e07000,0 0 0 0 #35e07000"}],{duration:d,delay:de,easing:"ease-out"});
+const brilla=(e,de,k,d=800)=>e&&e.animate([{boxShadow:`0 0 0 2px #fff,0 0 18px 5px ${k}`},{boxShadow:`0 0 0 0 ${k}00,0 0 0 0 ${k}00`}],{duration:d,delay:de,easing:"ease-out"});
 function estela(I,t){const ce=$("#g .ce");if(!ce)return;const F=new Map,ya=new Set;
  for(const q of CEL){const r=+q.dataset.r,c=+q.dataset.c;if(!on[r][c])continue;ya.add(r+","+c);const s=SAL[q.dataset.o],i=+q.dataset.i,a=r-ENT[i].p;if(!ANTES.has(r+","+c))PROX[i]=0;
-  if(a>1||c-s.p>1||!sale(s)||I[i][a]<.05||t<(PROX[i]||0))continue;(F.get(i)||F.set(i,[]).get(i)).push(q)}
+  if(a>1||c-s.p>1||!sale(s)||I[i][a]<.05||t<(PROX[i]||0)||FG&&(FG.i!=null?FG.i!==i:FG.o!==+q.dataset.o))continue;(F.get(i)||F.set(i,[]).get(i)).push(q)}
  ANTES=ya;const g=$("#gs"),x0=g.scrollLeft-PASO,x1=g.scrollLeft+g.clientWidth-229,y0=g.scrollTop-PASO,y1=g.scrollTop+g.clientHeight-227;
  /* los dos canales de una entrada salen juntos; lo que quedó fuera de la vista no se dibuja */
- for(const [i,L] of F){PROX[i]=t+3.6+Math.random()*.8;const filas=new Map,cols=new Map;for(const q of L){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,x+PASO));cols.set(x,[Math.max(cols.get(x)?.[0]||0,y),q.dataset.c]);if(x>x0&&x<x1&&y>y0&&y<y1)brilla(q,(x+PASO/2)/VEL*1000)}
-  for(const [y,l] of filas)if(y>y0&&y<y1)tira(ce,"h",0,y,l,0);
-  for(const r of new Set(L.map(q=>q.dataset.r)))brilla(document.querySelector(`.ff[data-r="${r}"]`),0,600);
-  for(const [x,[y,c]] of cols)if(x>x0&&x<x1){const d=(x+PASO/2)/VEL*1000;tira(ce,"v",x,0,y,d);brilla(document.querySelector(`.cc[data-c="${c}"]`),d+y/VEL*1000,1100)}}}
+ for(const [i,L] of F){PROX[i]=t+3.6+Math.random()*.8;const k=tono(i);const filas=new Map,cols=new Map;for(const q of L){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,x+PASO));cols.set(x,[Math.max(cols.get(x)?.[0]||0,y),q.dataset.c]);if(x>x0&&x<x1&&y>y0&&y<y1)brilla(q,(x+PASO/2)/VEL*1000,k)}
+  for(const [y,l] of filas)if(y>y0&&y<y1)tira(ce,"h",0,y,l,0,k);
+  for(const r of new Set(L.map(q=>q.dataset.r)))brilla(document.querySelector(`.ff[data-r="${r}"]`),0,k,600);
+  for(const [x,[y,c]] of cols)if(x>x0&&x<x1){const d=(x+PASO/2)/VEL*1000;tira(ce,"v",x,0,y,d,k);brilla(document.querySelector(`.cc[data-c="${c}"]`),d+y/VEL*1000,k,1100)}}}
 
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
@@ -112,7 +113,7 @@ function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[
  $("#oir").innerHTML=`<h4>Estás escuchando lo que sale por</h4><select id="osel" aria-label="Salida que estás escuchando">${op.map(s=>`<option value="${s.id}"${s.id===OYE?" selected":""}>${s.nom}</option>`).join("")}</select>${LR}<p class="lle" id="lle1" data-n="1"></p><button id="bSon" class="${s?"":"go"}">${s?"Silenciar":"🔊 Activar el sonido"}</button>`;
  const d=document.querySelector("#dice [data-v=son]");if(d)d.textContent=s?"🔊":"🔇";const n=document.querySelector("#dice .oq");if(n)n.textContent=SAL[SI[OYE]].nom}
 const LR='<div class="lr"><span>Oído izq.</span><u><i data-b="0"></i></u><span>Oído der.</span><u><i data-b="1"></i></u></div>';
-function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&e.s&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
+function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&e.s&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}" style="--k:${TONO[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
 function escucha(id){OYE=id;pintaOir();ajusta()}
 const MIS=[["Abrí la grilla tocando el logo",()=>$("#gridwin").classList.contains("on")],["Agregá el micrófono del productor y conectalo con los conductores",()=>{const o=SI.a128;return o>=0&&ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,o))}],["Sacale la música a los conductores",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares de los conductores");return o>=0&&!cruza(EI.vaio1,o)}],["Agregá el micrófono de la cámara y conectalo con el productor",()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}]],HECHO=new Set;
 function pintaMis(){if(TV.on)return;let c=!$("#mis").innerHTML;MIS.forEach((m,n)=>{if(!HECHO.has(n)&&m[1]()){HECHO.add(n);c=1}});if(c)$("#mis").innerHTML=`<h4>Probá vos</h4><ul>${MIS.map((m,n)=>`<li class="${HECHO.has(n)?"si":""}">${m[0]}</li>`).join("")}</ul>${HECHO.size===MIS.length?"<p><b>¡Listo!</b> Ya sabés lo básico de Matrix.</p>":""}`}
@@ -132,19 +133,19 @@ function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c)
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
  if(e.s==="obs"&&(L||R)&&s.id!=="vaio1")p+=" Por acá se oye lo que recibe OBS, o sea lo que está conectado a la salida VAIO1.";
  const tod=x=>()=>{cruce(i,o,x);if(!x)for(let q=0;q<e.c;q++)for(let w=0;w<s.c;w++)on[e.p+q][s.p+w]=0;pinta();if(x)oirCruce(i,o);fichaCruce(r,c)};
- ficha(`${e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos oídos",tod(1),"go"]]),...(L||R?[["Cortar",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])])}
+ ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${a===1&&e.id==="a128"?"Sonidista (Focusrite)":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos oídos",tod(1),"go"]]),...(L||R?[["Cortar",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])])}
 function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);if(!AU||!AU.on)prende();ajusta()}
 
 /* ---- líneas punteadas de la grilla: de la entrada al cuadrito y del cuadrito a la salida ---- */
 function guia(){const v=$(".gu"),av=$(".av");if(!v)return;const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(!t){v.innerHTML="";av.style.display="none";return}
  const x=t.offsetLeft+14,y=t.offsetTop+14,c=on[sel[0]][sel[1]],i=+t.dataset.i,o=+t.dataset.o,a=sel[0]-ENT[i].p,b=sel[1]-SAL[o].p;
- v.innerHTML=`<path class="${c?"si":""}" d="M0 ${y}H${Math.max(0,x-15)}M${x} ${Math.max(0,y-15)}V0"/>`;
+ v.innerHTML=`<path class="${c?"si":""}" style="--k:${tono(i,a)}" d="M0 ${y}H${Math.max(0,x-15)}M${x} ${Math.max(0,y-15)}V0"/>`;
  av.innerHTML=`<b>${ENT[i].nom} → ${minu(SAL[o].nom)}</b>Canal ${a+1} al ${b<2?`oído ${b?"derecho":"izquierdo"}`:"canal "+(b+1)}<u class="${c?"si":""}">${c?"Conectado, "+fmt(gain[i][o]).replace("0dB","0")+" dB":"Sin conectar"} · clic para ${c?"cortar":"conectar"}</u>`;
  av.style.display=TV.on?"none":"block";const g=$("#gs"),vx=g.scrollLeft+g.clientWidth-231,vy=g.scrollTop+g.clientHeight-229,w=av.offsetWidth,h=av.offsetHeight;av.style.left=(x+22+w>vx&&x-22-w>g.scrollLeft?x-22-w:x+22)+"px";av.style.top=(y+20+h>vy&&y-20-h>g.scrollTop?y-20-h:y+20)+"px"}
 /* ---- líneas de la ventana principal: a dónde va lo que tocaste ---- */
 function lineas(){const v=$("#lin");if(!FOCO||!FOCO.id){v.innerHTML="";return}const id=FOCO.id,cas=x=>SLO.find(s=>s[0]===(x==="vbanO"?"vban1":x)),C=(x,sal,abajo)=>{const s=cas(x);return[s[2]+s[4]*(sal?.6:.4),s[3]+(abajo?71:0)]},L=[];
- const i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&viva(ENT[i]))for(const d of destinos(i))L.push([id,SAL[d].id]);if(o!=null&&hay(SAL[o])&&(i==null||!hay(ENT[i])))for(const e of conectadas(o))if(viva(ENT[e]))L.push([ENT[e].id,SAL[o].id]);
- v.innerHTML=L.map(([a,b])=>{const d=cas(b)[3]>cas(a)[3]?1:cas(b)[3]<cas(a)[3]?-1:0,[x,y]=C(a,0,d>0),[X,Y]=C(b,1,d<=0&&d!==0),k=d?Math.max(14,Math.abs(Y-y)*.5)*d:-22;return `<path d="M${x} ${y}C${x} ${y+k} ${X} ${Y-(d?k:22)} ${X} ${Y}"/><circle cx="${X}" cy="${Y}" r="5"/>`}).join("")}
+ const i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&viva(ENT[i]))for(const d of destinos(i))L.push([id,SAL[d].id,tono(i)]);if(o!=null&&hay(SAL[o])&&(i==null||!hay(ENT[i])))for(const e of conectadas(o))if(viva(ENT[e]))L.push([ENT[e].id,SAL[o].id,tono(e)]);
+ v.innerHTML=L.map(([a,b,q])=>{const d=cas(b)[3]>cas(a)[3]?1:cas(b)[3]<cas(a)[3]?-1:0,[x,y]=C(a,0,d>0),[X,Y]=C(b,1,d<=0&&d!==0),k=d?Math.max(14,Math.abs(Y-y)*.5)*d:-22;return `<path style="--k:${q}" d="M${x} ${y}C${x} ${y+k} ${X} ${Y-(d?k:22)} ${X} ${Y}"/><circle style="--k:${q}" cx="${X}" cy="${Y}" r="5"/>`}).join("")}
 function marca(id){FOCO=id?{id}:null;document.querySelectorAll("#dev .sl").forEach(e=>e.classList.toggle("toc",e.dataset.d===id));lineas()}
 
 /* ============ AGREGAR, CAMBIAR Y SACAR DISPOSITIVOS ============ */

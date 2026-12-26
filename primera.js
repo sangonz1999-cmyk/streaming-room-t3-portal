@@ -10,8 +10,8 @@ matrix:{n:"Matrix",im:"img/web/por-grilla",
  v:[[()=>T('.sl[data-d="a128"]'),"Los casilleros","Cada uno es algo por donde entra o sale sonido. Este es la Focusrite: por acá entran los micrófonos de los conductores.",()=>{cierraG();D("#esc").scrollTo(0,0)}],
   [()=>T('.sl[data-d="a128"] .me'),"Las barritas","Se mueven cuando hay sonido. Si están quietas, por ahí no está pasando nada."],
   [()=>T("#pvv [data-v=g]"),"La grilla","Es la parte más importante: donde se conecta todo. Se abre desde acá o tocando el logo de Matrix.",()=>cierraG()],
-  [()=>T(".ff").slice(0,4),"Filas: lo que entra","Cada fila es un sonido. Las primeras son los micrófonos y las de abajo, la música y los videos.",()=>abreGrid()],
-  [()=>T(".cc").slice(0,6),"Columnas: a dónde va","Cada columna es alguien que escucha: los conductores, la tele, el productor."],
+  [()=>T(".ff").slice(0,4),"Filas: lo que entra","Cada fila es un sonido y tiene su color: amarillo los conductores, violeta el sonidista, azul la música.",()=>abreGrid()],
+  [()=>T(".cc").slice(0,6),"Columnas: a dónde va","Cada columna es alguien que escucha. La tirita de arriba muestra los colores de todo lo que le llega."],
   [()=>CEL.filter(t=>+t.dataset.r<4&&+t.dataset.c<2),"Los cuadritos","Donde se cruzan una fila y una columna, se conectan. Prendido: ese sonido llega. Tocalo y lo cortás o lo conectás."],
   [()=>T("#pan"),"La explicación","Todo lo que toques se explica acá. También podés activar el sonido y escuchar cómo cambia."]],
  fin:()=>{cierraG();fichaIni()},
@@ -51,16 +51,18 @@ const pes=v=>{if(chico())pestana(v)},cierraG=()=>{for(const v of ["#gridwin","#v
 /* cada programa deja libre su pantalla antes de mostrar otra cosa */
 const limpia=()=>{if(typeof TV==="object"&&TV.on)salir();T("#ans.on").forEach(a=>a.classList.remove("on"))};
 
+/* el dibujo de girar: un celular inclinado, con una flecha a cada lado */
+const DIB='<svg viewBox="0 0 32 32" aria-hidden="true"><g><rect x="10.8" y="6.4" width="10.4" height="19.2" rx="2.3"/><path class="mu" d="M13.6 6.6h4.8l-.6 1.3h-3.6z"/></g><path d="M2.05 14.8A14 14 0 0 1 14 2.15M10.9.6L14.2 2.1 11.6 4.8"/><path d="M29.95 17.2A14 14 0 0 1 18 29.85M21.1 31.4L17.8 29.9 20.4 27.2"/></svg>';
+
 /* ---- bienvenida ---- */
 const llave="pv-"+P,vio=()=>{try{return localStorage[llave]}catch(e){return 1}},anota=()=>{try{localStorage[llave]=1}catch(e){}};
-document.body.insertAdjacentHTML("beforeend",`<section id="pv" role="dialog" aria-modal="true" aria-labelledby="pvh"><div class="f" aria-hidden="true"></div><button class="x" data-a="solo" aria-label="Cerrar">✕</button><div class="t"><h2 id="pvh" tabindex="-1">${C.n}</h2><p class="q">${C.q}</p><div class="o"><button class="go" data-a="ver">Mostrame qué es cada parte<small>Son ${C.v.length} paradas cortas</small></button><button data-a="apr">Quiero aprender algo<small>Elegís qué y te lo muestro paso a paso</small></button><button data-a="solo">Explorar por mi cuenta<small>Es para practicar: tocá tranquilo, no se rompe nada</small></button></div><div class="pvg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.6h2"/></svg><span>Con el celular acostado se ve más grande. <button data-a="gira" hidden>Acostarlo</button></span></div></div></section>
+document.body.insertAdjacentHTML("beforeend",`<section id="pv" role="dialog" aria-modal="true" aria-labelledby="pvh"><div class="f" aria-hidden="true"></div><button class="x" data-a="solo" aria-label="Cerrar">✕</button><div class="t"><h2 id="pvh" tabindex="-1">${C.n}</h2><p class="q">${C.q}</p><div class="o"><button class="go" data-a="ver">Mostrame qué es cada parte<small>Son ${C.v.length} paradas cortas</small></button><button data-a="apr">Quiero aprender algo<small>Elegís qué y te lo muestro paso a paso</small></button><button data-a="solo">Explorar por mi cuenta<small>Es para practicar: tocá tranquilo, no se rompe nada</small></button></div><div class="pvg">${DIB}<span>Con el celular acostado se ve más grande. <button data-a="gira">Acostarlo</button></span></div></div></section>
 <div id="pvr" role="dialog" aria-live="polite"><div class="l"></div><div class="c"><h3></h3><p></p><div class="pvbt"><i></i><button class="s" data-a="no">Salir</button><button class="n" data-a="sig">Siguiente</button></div></div></div>
 <aside id="pva" aria-label="Aprender"><div class="p"><header><h2>Aprender</h2><button data-a="cie" aria-label="Cerrar">✕</button></header><input type="search" placeholder="¿Qué querés aprender?" aria-label="Buscar qué aprender" autocomplete="off"><div class="pvli"></div></div></aside>`);
 const pv=D("#pv"),pvr=D("#pvr"),pva=D("#pva"),foto=D("#pv .f");
 function saluda(){limpia();para();pva.classList.remove("on");if(!foto.firstChild)foto.innerHTML=`<img src="${C.im}-m.webp" srcset="${C.im}-m.webp 1000w,${C.im}.webp 1900w" sizes="90vw" alt="">`;pv.classList.add("on");pv.scrollTop=0;D("#pvh").focus({preventScroll:true})}
 function chau(){pv.classList.remove("on");anota()}
-{const g=D("#girar"),b=D("#pv [data-a=gira]");if(g&&!g.hidden){b.hidden=false;b.onclick=()=>g.click()}}
-pv.addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a||a==="gira")return;chau();if(a==="ver")arranca();else if(a==="apr")aprende()});
+pv.addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="gira")return gira();chau();if(a==="ver")arranca();else if(a==="apr")aprende()});
 
 /* ---- recorrido por la pantalla: una luz que va de parte en parte ---- */
 let i=-1,reloj=0;const luz=D("#pvr .l"),car=D("#pvr .c");
@@ -85,10 +87,20 @@ D("#pva input").addEventListener("input",e=>llena2(e.target.value));
 pva.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-n]");if(b){pva.classList.remove("on");LI[b.dataset.n].f()}else if(e.target===pva||e.target.closest("[data-a=cie]"))pva.classList.remove("on")});
 addEventListener("keydown",e=>{const ab=pv.classList.contains("on")?1:pvr.classList.contains("on")?2:pva.classList.contains("on")?3:0;if(!ab)return;if(e.key==="Escape"){ab===1?chau():ab===2?para():pva.classList.remove("on")}else if(ab===2&&e.key==="ArrowRight")D("#pvr .n").click();else if(ab===2&&e.key==="ArrowLeft"&&i>0)va(i-1);else return void e.stopPropagation();e.preventDefault();e.stopPropagation()},true);
 
+/* ---- girar el celular: un botón con un celular que se da vuelta. Si el teléfono no deja hacerlo solo, dice cómo ---- */
+
+let avi=0;const aviso=t=>{let a=D("#pvm");if(!a){a=document.createElement("div");a.id="pvm";a.setAttribute("role","status");document.body.append(a)}a.textContent=t;a.classList.add("on");clearTimeout(avi);avi=setTimeout(()=>a.classList.remove("on"),5200)};
+const fuera=()=>{try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+async function gira(){if(document.body.classList.contains("pvgir"))return fuera();
+ try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");document.body.classList.add("pvgir");giB.setAttribute("aria-label","Volver a ponerlo parado")}catch(e){fuera();aviso("Acostá el celular y la pantalla se acomoda. Si no gira, sacale el bloqueo de rotación.")}}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("pvgir")){document.body.classList.remove("pvgir");giB.setAttribute("aria-label","Ponerlo acostado");fuera()}});
+if(navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<600)document.documentElement.classList.add("pvcel");
+const giB=document.createElement("button");giB.className="pvb pvgi";giB.innerHTML=DIB;giB.setAttribute("aria-label","Ponerlo acostado");giB.onclick=e=>{e.stopPropagation();gira()};
+
 /* ---- botones de siempre ---- */
 const top=D(".top"),bot=(t,c,f)=>{const b=document.createElement("button");b.className="pvb "+c;b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};return b};
-if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(bot("Ayuda","",saluda),s)}
-else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(bot("Aprender","ap",aprende),bot("Ayuda","",saluda))}
+if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(giB,bot("Ayuda","",saluda),s)}
+else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),bot("Ayuda","",saluda))}
 if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes y música</button><button data-v="pe">Efectos</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");
  /* en los tutoriales se pasa solo a la mitad que hace falta */
  const l0=lleva;lleva=function(){const e=bl()[0],s=e&&e.closest&&e.closest("#pf,#pe");if(s)panel(s.id);l0()}}
