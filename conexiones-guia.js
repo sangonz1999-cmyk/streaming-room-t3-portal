@@ -63,4 +63,4 @@ ason:[
  {n:"Escucha lo mismo que el público",t:"Si acá suena mal, al aire también."},
  {n:"Le llega por Wi-Fi",t:"El sonido sale de la PC, viaja hasta la notebook, y los auriculares van enchufados ahí. No pasan por la Focusrite."}]};
 /* el orden para conocer la sala entera */
-const SIGUE=["placa","mixer","m0","a0","amp0","pc","mc4u","lap","mcha","aprod"];
+const SIGUE=["placa","mixer","amp0","pc","mc4u","lap"];

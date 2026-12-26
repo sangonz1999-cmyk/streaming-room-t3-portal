@@ -44,7 +44,7 @@ conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
   [()=>T("#aire"),"En vivo","Lo que escucha el público en su casa."],
   [()=>T(".tabs"),"Lo que podés hacer","Tocá un equipo para verlo de cerca. Con estos botones seguís el sonido, practicás dónde va cada cable o buscás una falla."]],
  fin:()=>{},
- l:()=>[...REC.map(r=>({g:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Practicar",t:"Conectar los cables de la sala",k:"cable enchufar conectar",f:()=>pon("cam")},{g:"Practicar",t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>pon("fal")},{g:"Practicar",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>tocan(k)}))]}
+ l:()=>[...REC.map(r=>({g:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Practicar",t:"Conectar los cables de la sala",k:"cable enchufar conectar",f:()=>pon("cam")},{g:"Practicar",t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>pon("fal")},{g:"Practicar",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
 }[P];
 const ORD=["Transmitir","Grabar","Escenas y cámaras","Audio","Chat y paneles","Problemas","Otros"];
 const pes=v=>{if(chico())pestana(v)},cierraG=()=>{for(const v of ["#gridwin","#vban"])D(v).classList.remove("on")},panel=v=>{D("#cuer").dataset.v=v;T("#pvt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};

@@ -63,3 +63,4 @@
  #pvr .c{left:10px!important}
 }
 @media(max-height:700px) and (orientation:portrait){#pv .f{height:27%}#pv .t{padding-top:calc(27vh + 4px)}#pv .q{font-size:16.5px;margin:8px 0 12px}#pv .o button{padding:10px 18px 11px;font-size:17.5px}#pv .pvg{margin-top:10px}}
+@media(max-height:500px) and (orientation:landscape){[data-menu=ruta] .pvd .pvb,[data-menu=abre] .pvd .pvb{display:none}}
