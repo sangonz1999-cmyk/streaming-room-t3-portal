@@ -103,3 +103,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac2);outline-of
 #gira a{color:#a9c0ff}
 @media(max-height:520px) and (orientation:landscape){#mini .tp .bb{height:16px}.pd .ca{width:var(--pw)}}
 @media(max-height:345px) and (orientation:landscape){.top{height:34px}.top>a,.pre input,.her button{height:26px}#cab{height:28px}#bAj{height:24px}#chip{height:20px}.barra{height:22px}.cd{--v:clamp(44px,calc(100cqh - 112px),var(--vu))}}
+/* panel de al lado: cómo suena y tareas */
+#todo{flex:1;min-height:0;display:flex}#todo>#prog{min-width:0}
+#lado{flex:0 0 322px;overflow:auto;background:#10142a;border-left:1px solid #ffffff1f;font:500 15px/1.4 "Segoe UI",system-ui,sans-serif;scrollbar-width:thin;scrollbar-color:#40506f transparent}
+#lado section{padding:18px 18px 16px;border-bottom:1px solid #ffffff17}#lado section:last-child{border:0}#lado h3{margin:0 0 12px;font-size:19px;line-height:1.2;color:#fff}
+.ba3{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-items:center;color:#cdd5f0}.ba3 u{height:11px;border-radius:6px;background:#ffffff1a;overflow:hidden}.ba3 i{display:block;height:100%;background:linear-gradient(90deg,#3fd048 68%,#e6a321 84%,#ee3d4f);clip-path:inset(0 calc(100% - var(--l,0)*100%) 0 0);transition:clip-path .08s linear}
+#lado .dic{margin:14px 0 13px;min-height:42px;font-weight:650;color:#fff}#lado .dic.mal{color:#ffb84d}
+#lSon{height:38px;padding:0 16px;border-radius:9px;background:#ffffff1f;color:#fff;font-weight:650}#lSon:hover{background:#ffffff33}
+#lado ul{list-style:none;margin:0 -8px;padding:0}#lado li{display:flex;align-items:center;gap:4px;border-radius:9px}#lado li:hover{background:#ffffff0f}
+.ta{flex:1;display:flex;align-items:center;gap:11px;padding:9px 8px;text-align:left;color:#e6ebff;line-height:1.3}.ta b{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #7f8bd0;display:grid;place-items:center;font:900 13px/1 "Segoe UI",sans-serif;color:#06210d}
+.ver{flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff14;display:grid;place-items:center}.ver::before{content:"";margin-left:3px;border:6px solid transparent;border-left:10px solid #a9b8ff;border-right:0}.ver:hover{background:linear-gradient(100deg,#2f5cff,#8b3dff)}.ver:hover::before{border-left-color:#fff}
+#lado .si .ta{color:#9fe3ae}#lado .si .ta b{background:#3fd048;border-color:#3fd048;animation:tic .45s cubic-bezier(.3,1.7,.5,1)}#lado .si .ta b::before{content:"✓"}@keyframes tic{0%{transform:scale(.3)}}
+.esA label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;color:#fff}.esA select{flex:0 1 170px;min-width:0;height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--bo);background:#232b55;color:#fff;font-weight:600}.esA p{margin:9px 0 0;color:#aeb8dc;font-size:13.5px}
+.aca{animation:aca 1s ease-in-out infinite;border-radius:8px}@keyframes aca{0%,100%{box-shadow:0 0 0 3px var(--ring)}50%{box-shadow:0 0 0 8px #ffc83d66}}
+/* con pocas fuentes a la vista, las tarjetas aprovechan el lugar */
+@media(min-width:1101px){#fu:not(:has(.cd:nth-of-type(5))) .cd{width:calc(var(--cw)*1.24);--v:clamp(112px,calc(100cqh - 180px),calc(var(--vu)*1.7))}#fu:not(:has(.cd:nth-of-type(5))) .cd :is(.vu,.es){margin-left:9px}#fu:not(:has(.cd:nth-of-type(5))) .cd .fa{right:22px}}
+@media(min-width:1101px) and (max-height:820px){#lado section{padding:13px 16px 12px}#lado h3{margin-bottom:8px;font-size:17.5px}.ba3{gap:6px 12px}#lado .dic{margin:9px 0 9px;min-height:40px;font-size:14.5px}#lSon{height:34px}.ta{padding:6px 8px;font-size:14.5px}}
+@media(min-width:1101px){#bEsc,#bOir{display:none!important}#bPrac{display:none}}
+@media(max-width:1100px){#cuer>#lado{display:none;flex:1 1 0;border:0}#cuer[data-v=la]>#pf,#cuer[data-v=la]>#pe{display:none}#cuer[data-v=la]>#lado{display:block}}
+@media(max-width:900px) and (orientation:portrait){#bPrac,#bEsc,#bOir{display:none!important}}
+@media(max-height:520px) and (orientation:landscape){#bEsc{display:none!important}#cuer[data-v=la]>#lado{display:grid;grid-template-columns:1fr 1.35fr;align-content:start}#lado .hac{grid-column:2;grid-row:1/3}#lado section{padding:10px 14px}#lado h3{font-size:16px;margin-bottom:7px}#lado .dic{margin:9px 0;min-height:0}.ta{padding:6px 8px}}

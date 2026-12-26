@@ -34,7 +34,8 @@ consola:{n:"ConsolaOBS",im:"img/web/por-consola",
   [()=>T("#fu .cd:first-child :is(.vu,.fa)"),"El volumen","La barra de color muestra cuánto suena y el control blanco lo sube o lo baja. Si llega al rojo, está muy fuerte."],
   [()=>T("#mini"),"La música","Acá se elige el tema, se le da play y se cambia el volumen."],
   [()=>T("#pe"),"Los efectos","Aplausos, risas, redoble. Un toque y suenan.",()=>panel("pe")],
-  [()=>T(".mod"),"Dos maneras de usarla","Con “Qué es cada cosa”, tocás algo y te lo explica. Con “Probar”, funciona como la de verdad.",()=>panel("pf")]],
+  [()=>T(".mod"),"Dos maneras de usarla","Con “Qué es cada cosa”, tocás algo y te lo explica. Con “Probar”, funciona como la de verdad.",()=>panel("pf")],
+  [()=>T("#lado"),"Para practicar","Acá dice cómo se está escuchando el programa. Abajo hay tareas cortas: se tildan solas cuando te salen.",()=>panel("la")]],
  fin:()=>panel("pf"),
  l:()=>primero(["volumen","silenciar","musica","efecto","mezcla","auricular","sinsonido"],TODO.map(h=>({id:h.id,g:h.gr,t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))},
 conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
@@ -51,7 +52,7 @@ conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
 const ORD=["Transmitir","Escenas y cámaras","Audio","Chat y paneles","Problemas","Grabar","Otros","Música","Efectos","Fuentes","Escenas","Lo primero","Ajustes","Cuando algo falla","Dudas","Otras dudas"];
 /* arriba de todo lo que más se busca; después cada grupo, con lo animado antes que lo escrito */
 function primero(ids,l){const a=ids.map(i=>l.find(h=>h.id===i)).filter(Boolean).map(h=>({...h,g:PRI}));return[...a,...l.filter(h=>!ids.includes(h.id)).sort((x,y)=>ORD.indexOf(x.g)-ORD.indexOf(y.g)||!!x.r-!!y.r)]}
-const pes=v=>{if(chico())pestana(v)},cierraG=()=>{for(const v of ["#gridwin","#vban"])D(v).classList.remove("on")},panel=v=>{D("#cuer").dataset.v=v;T("#pvt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
+const pes=v=>{if(chico())pestana(v)},cierraG=()=>{for(const v of ["#gridwin","#vban"])D(v).classList.remove("on")},panel=v=>{D("#cuer").dataset.v=v;T("#pvt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));D("#bPrac")?.setAttribute("aria-pressed",v==="la")};
 /* cada programa deja libre su pantalla antes de mostrar otra cosa */
 const limpia=()=>{if(typeof TV==="object"&&TV.on)salir();T("#ans.on").forEach(a=>a.classList.remove("on"))};
 
@@ -105,9 +106,9 @@ const giB=document.createElement("button");giB.className="pvb pvgi";giB.innerHTM
 const top=D(".top"),bot=(t,c,f)=>{const b=document.createElement("button");b.className="pvb "+c;b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};return b};
 if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(giB,bot("Ayuda","",saluda),s)}
 else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),bot("Ayuda","",saluda))}
-if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes y música</button><button data-v="pe">Efectos</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");
+if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes y música</button><button data-v="pe">Efectos</button><button data-v="la">Practicar</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");D("#bPrac").onclick=()=>panel(D("#cuer").dataset.v==="la"?"pf":"la");
  /* en los tutoriales se pasa solo a la mitad que hace falta */
  const l0=lleva;lleva=function(){const e=bl()[0],s=e&&e.closest&&e.closest("#pf,#pe");if(s)panel(s.id);l0()}}
 if(!vio()&&!PVH)saluda();
-window.PRIMERA={saluda,arranca,aprende,va,C};
+window.PRIMERA={panel,saluda,arranca,aprende,va,C};
 })();
