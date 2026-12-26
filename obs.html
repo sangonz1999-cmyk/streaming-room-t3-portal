@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .scr{position:relative;background:#000;aspect-ratio:16/9;width:min(100cqw,177.77cqh);overflow:hidden;container-type:inline-size}
 .bx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:700;font-size:clamp(10px,1.25vw,17px);border:1px solid #ffffff40;padding:4px}
 .bx small{font-weight:400;font-size:.78em;color:#e3e6ff}
-.cA{background:linear-gradient(140deg,#24407c,#152345)}.cB{background:linear-gradient(140deg,#6b2147,#34112a)}.cC{background:linear-gradient(140deg,#1d5c4d,#0f2f2a)}.cV{background:linear-gradient(140deg,#4b3a86,#251d49)}.cT{background:#000b;border-color:#fff6}.cX{background:#0b0b24}
+.cA{background:linear-gradient(140deg,#24407c,#152345)}.cB{background:linear-gradient(140deg,#6b2147,#34112a)}.cC{background:linear-gradient(140deg,#1d5c4d,#0f2f2a)}.cV{background:linear-gradient(140deg,#4b3a86,#251d49)}.cT{background:#000b;border-color:#fff6}.cK{background:#0a1030e0;border-color:#fff6}.cX{background:#0b0b24}
 .esq{position:absolute;right:6px;top:5px;font-size:10px;background:#000a;padding:1px 6px;border-radius:4px;color:#ddd;z-index:3}
 /* mezclador */
 .mix{display:flex;height:100%;min-width:max-content}
@@ -144,7 +144,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #pico{position:fixed;z-index:49;width:12px;height:12px;border-radius:2px;background:var(--bo);transform:rotate(45deg);opacity:0;pointer-events:none}#bub.on+#pico.si{opacity:1;transition:opacity .14s .06s}
 #bub p{margin:0 0 8px}#bub p.pp{margin:10px 0 12px}#bub b.pq{display:block;color:var(--ac);font-size:13px;font-weight:600;margin-bottom:1px}
 #bub .ej{font-size:12.5px;color:#e9cf8f;margin:0 0 11px}
-#bub a{display:table;color:var(--ac);font-size:13.5px;font-weight:600;text-decoration:none}#bub a:hover{text-decoration:underline}
+#bub .gv{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 9px;padding:9px 12px;border-radius:8px;background:linear-gradient(100deg,#2f5cff,#8b3dff);color:#fff;font-weight:650;font-size:13.5px;line-height:1.25;text-align:left}#bub .gv::before{content:"";flex:none;border:5px solid transparent;border-left:9px solid #fff;border-right:0}#bub .gv:hover{filter:brightness(1.12)}#bub a{display:table;color:var(--ac);font-size:13.5px;font-weight:600;text-decoration:none}#bub a:hover{text-decoration:underline}
 #bub .cx{position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:50%;text-align:center;font-size:13px;color:#b9bfdc}
 #bub .cx:hover{background:#ffffff1f;color:#fff}
 .mt-tabs{display:none}
@@ -451,8 +451,8 @@ const ESC=[
  {n:"CAMARA IZQUIEDA ZOOM",q:"Primer plano del lado izquierdo.",p:"Ideal cuando uno habla largo.",f:["c922",...COM],b:[cam("cC","C922","lado izquierdo"),TT]},
  {n:"DOS CAMARAS",q:"Las dos cámaras de los costados juntas.",p:"Va bien cuando dos personas charlan entre sí.",f:["marco2","clonI","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",4,14,44,66),cam("cB","C920e","derecha",52,14,44,66),TT]},
  {n:"TRES CAMARAS",q:"Las tres cámaras a la vez.",p:"Se ven las reacciones de todos al mismo tiempo.",f:["marco3","clonI","clonM","clonD",...COM],b:[cam("cX","",""),cam("cC","C922","izquierda",3,18,30,58),cam("cA","BRIO","medio",35,18,30,58),cam("cB","C920e","derecha",67,18,30,58),TT]},
- {n:"ESCENA CON VIDEO HORIZONTAL Y CHAT",q:"Muestra un video acostado, con la cámara chiquita y el chat.",p:"Para reaccionar a algo sin que los conductores desaparezcan.",f:["overlay","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","horizontal",4,6,64,64),cam("cA","BRIO","",71,6,25,30),cam("cT","Chat en vivo","",4,74,64,20)]},
- {n:"ESCENA CON VIDEO Y CHAT",q:"Lo mismo, pero para un video parado, como un TikTok.",f:["fondo","vlc","multi","chat",...COM],b:[cam("cX","",""),cam("cV","Video","vertical",8,5,30,90),cam("cA","BRIO","",46,8,46,46),cam("cT","Chat en vivo","",46,60,46,34)]},
+ {n:"ESCENA CON VIDEO HORIZONTAL Y CHAT",q:"Muestra un video acostado, con la cámara chiquita y el chat.",p:"Para reaccionar a algo sin que los conductores desaparezcan.",f:["overlay","vlc","multi","brio","chat",...COM],b:[cam("cX","",""),cam("cV","Video","horizontal",3,8,66,66),cam("cT","Título en vivo","",3,79,66,13),cam("cA","BRIO","",72,8,25,28),cam("cK","Chat en vivo","",72,40,25,52)]},
+ {n:"ESCENA CON VIDEO Y CHAT",q:"Lo mismo, pero para un video parado, como un TikTok.",f:["fondo","vlc","multi","brio","chat",...COM],b:[cam("cX","",""),cam("cV","Video","vertical",8,5,30,90),cam("cA","BRIO","",46,8,46,46),cam("cK","Chat en vivo","",46,60,46,34)]},
  {n:"CAMARA GENERAL + CAMARA PRODUCCION",q:"Quedó sin terminar. No se usa.",f:["ent","foc","mus","sfx"],b:[cam("cX","Sin terminar","")]},
  {n:"----------------------------",sep:1,q:"Es una escena vacía que hace de renglón.",p:"Separa lo que se usa en vivo de lo que va antes y después."},
  {n:"YA COMENZAMOS (NO TOCAR",m:["foc"],q:"La pantalla de espera, antes de empezar. Suena la música y el micrófono queda silenciado.",p:"Le da tiempo a la gente para que llegue, y nadie escucha lo que se habla en la sala.",f:["ya","mus","foc"],b:[cam("cV","YA COMENZAMOS","video en bucle")]},
@@ -573,7 +573,7 @@ function closeSet(){$("#dim").classList.remove("on");hide();url(null,"",location
 const bub=$("#bub"),pico=$("#pico"),small=()=>matchMedia("(max-width:820px) and (min-height:501px)").matches;let yShow=0,hot=null,pin=false,th,ts;
 function show(el,p){
  const k=el.dataset.k,x=K[k];if(!x)return;clearTimeout(th);if(hot)hot.classList.remove("hot");hot=el;pin=p;el.classList.add("hot");
- bub.innerHTML=`<button class="cx" aria-label="Cerrar">✕</button><h4></h4><p>${x.q}</p>${x.p?`<p class="pp"><b class="pq">¿Por qué?</b>${x.p}</p>`:""}${x.s?`<div class="es">${x.s[0].map(o=>`<i class="${o===x.s[1]?"on":""}">${o}</i>`).join("")}</div><div class="ep"><span>← más liviano</span><span>mejor calidad →</span></div>`:""}${x.op?`<ul class="op">${x.op[0].map(o=>`<li class="${o===x.op[1]?"on":""}">${o}</li>`).join("")}</ul>`:""}${SIN_CONFIRMAR.has(k)||x.ej?`<p class="ej">Valor de ejemplo: falta confirmarlo con la PC del stream.</p>`:""}${(x.o||[]).filter?.(o=>1).map(o=>`<button class="go" data-w="${o[0]}">${o[1]} →</button>`).join("")||""}${x.g?`<a href="./#guia/${GL(x.g,k)}">Ver la guía →</a>`:""}`;
+ bub.innerHTML=`<button class="cx" aria-label="Cerrar">✕</button><h4></h4><p>${x.q}</p>${x.p?`<p class="pp"><b class="pq">¿Por qué?</b>${x.p}</p>`:""}${x.s?`<div class="es">${x.s[0].map(o=>`<i class="${o===x.s[1]?"on":""}">${o}</i>`).join("")}</div><div class="ep"><span>← más liviano</span><span>mejor calidad →</span></div>`:""}${x.op?`<ul class="op">${x.op[0].map(o=>`<li class="${o===x.op[1]?"on":""}">${o}</li>`).join("")}</ul>`:""}${SIN_CONFIRMAR.has(k)||x.ej?`<p class="ej">Valor de ejemplo: falta confirmarlo con la PC del stream.</p>`:""}${(x.o||[]).filter?.(o=>1).map(o=>`<button class="go" data-w="${o[0]}">${o[1]} →</button>`).join("")||""}${typeof guiaDe==="function"&&guiaDe(k,el)||""}${x.g?`<a href="./#guia/${GL(x.g,k)}">Leer la guía →</a>`:""}`;
  bub.querySelector("h4").textContent=x.t;bub.classList.add("on");yShow=el.getBoundingClientRect().top;
  if(small()){const r=el.getBoundingClientRect(),top=innerHeight-bub.offsetHeight-16;if(r.bottom>top){const s=el.closest(".pg,.db");if(s)s.scrollTop+=r.bottom-top+10}return}
  const w=bub.offsetWidth,h=bub.offsetHeight,m=10,pg=el.closest("#pg");let l,t,r=el.getBoundingClientRect();
@@ -592,12 +592,12 @@ function show(el,p){
  pico.classList.toggle("si",!!q);if(q){pico.style.left=q[0]-6+"px";pico.style.top=q[1]-6+"px"}
 }
 function hide(){clearTimeout(ts);clearTimeout(th);if(hot)hot.classList.remove("hot");hot=null;pin=false;bub.classList.remove("on")}
-const later=()=>{clearTimeout(th);if(!pin)th=setTimeout(hide,260)};
+const later=()=>{clearTimeout(th);if(!pin)th=setTimeout(hide,420)};
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||small())return;
- if(bub.contains(e.target)){clearTimeout(th);return}
+ if(bub.contains(e.target)){clearTimeout(th);clearTimeout(ts);return}
  const el=e.target.closest("[data-k]");clearTimeout(ts);
  if(!el||("menu" in el.dataset&&$("#mn").classList.contains("on"))){later();return}if(el===hot){clearTimeout(th);return}if(pin)return;
- ts=setTimeout(()=>show(el,false),hot?90:160)});
+ ts=setTimeout(()=>show(el,false),hot?bub.querySelector('.gv')?320:90:160)});
 document.addEventListener("pointerleave",later);
 document.addEventListener("click",e=>{
  const t=e.target;
@@ -628,10 +628,10 @@ document.addEventListener("scroll",e=>{if(hot&&!small()&&e.target!==bub&&Math.ab
 function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").matches||innerHeight<=500?"Tocá lo que quieras: no se rompe nada.":"Pasá el mouse por cualquier parte de OBS y te cuenta qué hace. No se rompe nada."}
 </script>
 <script src="obs-ventanas.js"></script>
-<script src="obs-recorridos.js?v=20261225k"></script>
-<script src="obs-animado.js"></script>
+<script src="obs-recorridos.js?v=20261228a"></script>
+<script src="obs-animado.js?v=20261228a"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261227b" data-p="obs"></script>
+<script src="primera.js?v=20261228a" data-p="obs"></script>
 </body>
 </html>

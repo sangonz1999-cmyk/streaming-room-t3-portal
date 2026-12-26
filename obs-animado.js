@@ -38,6 +38,16 @@ function pone(b){$("#scr").insertAdjacentHTML("beforeend",`<div class="bx nace $
 function suma(f,n,b){$("#fues").insertAdjacentHTML("afterbegin",`<div class="li on" data-k="f_${f}">${I(F[f].i)}<span class="n">${n}</span>${IB("ojo","ojo")}${IB("candado","lock")}</div>`);[...$("#fues").children].slice(1).forEach(x=>x.classList.remove("on"));$("#fues").scrollTop=0;$("#fsel").textContent=n;pone(b)}
 function escenaNueva(n){document.querySelectorAll("#escs .on").forEach(x=>x.classList.remove("on"));const a=$("#escs [data-e='0']");a.insertAdjacentHTML("afterend",`<button data-k="e0" class="li on"><span class="n">${n}</span></button>`);$("#escs").scrollTop=0;$("#scr").innerHTML="";$("#fues").innerHTML="";$("#mix").innerHTML="";$("#fsel").textContent="Ninguna fuente seleccionada"}
 function ojo(f,on){const l=$(`#fues [data-k=f_${f}]`);if(!l)return;l.classList.toggle("nov",!on);l.querySelector(".ib").innerHTML=I(on?"ojo":"ojoNo")}
+/* el título pasa adelante o atrás de la cámara, y la fuente sube o baja en la lista */
+const tituloB=()=>[...document.querySelectorAll("#scr .cT")].find(x=>/Título/.test(x.textContent));
+function verTitulo(on){ojo("titulo",on);tituloB().style.visibility=on?"":"hidden"}
+function capaT(arriba){const l=$("#fues"),li=$("#fues [data-k=f_titulo]"),t=tituloB(),c=$("#scr .cA");arriba?l.prepend(li):l.append(li);arriba?c.after(t):c.before(t);t.style.opacity=arriba?"":"0";l.scrollTop=arriba?0:1e5}
+/* mueve y agranda lo último que se agregó, como arrastrando de la esquina */
+async function acomoda(pasos,ya){const b=$("#scr").lastElementChild,run=TV.run;b.style.transition=ya?"none":"left .8s,top .8s,width .8s,height .8s";for(const p of ya?pasos.slice(-1):pasos){["left","top","width","height"].forEach((k,i)=>b.style[k]=p[i]+"%");if(!ya)await dormir(1000,run)}}
+/* ventana de Agregar fuente con las dos opciones: una nueva o una que ya existe */
+function dosOpciones(lista){chau();$("#obs").insertAdjacentHTML("beforeend",`<div class="mini"><div class="tbar">Añadir fuente</div><p>○ Crear nueva</p><p><button data-x="exi">● Añadir fuente existente</button></p>${lista.map((n,i)=>`<p style="padding-left:20px"><button data-x="ex${i}">${n}</button></p>`).join("")}<div><button class="ok">Aceptar</button></div></div>`)}
+/* sube o baja un volumen de a poco. top: lugar del control, en %; n: cuánto se mueve la barra */
+async function desliza(f,desde,hasta,n,ya){const db=t=>(-(t-6)*.53).toFixed(1),run=TV.run,q=ya?1:22;for(let i=1;i<=q;i++){const t=desde+(hasta-desde)*i/q;vol(f,t,db(t),LV[f]+(n-LV[f])*i/q);if(!ya)await dormir(60,run)}}
 function caja(i,t,c){const b=$("#scr").querySelectorAll(".bx")[i];b.textContent=t;b.style.background=c}
 function panel(s,on){$(s).style.visibility=on?"":"hidden"}
 function admin(on){const v=$("#admin");if(v)v.remove();if(on)$("[data-k=inTx]").insertAdjacentHTML("afterend",`<button class="b nace" id="admin">Administrar emisión</button>`)}
@@ -78,7 +88,7 @@ const TV={on:false,vel:1,run:0,i:0,rec:null,pasos:[],pausa:false,ya:false,hecho:
 document.body.insertAdjacentHTML("beforeend",`<div id="velo"><div id="luz"></div><div id="mano"><svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1L9 21z"/></svg><i></i></div><div id="dice" role="dialog" aria-live="polite"><div class="ba"><i></i></div><b class="ti"></b><p></p><small class="rp">Se repite hasta que toques ›</small><div class="bo2"><button data-v="ant" aria-label="Paso anterior">‹</button><button data-v="pau" aria-label="Pausar"></button><button data-v="sig" aria-label="Paso siguiente">›</button><span></span><button data-v="fin" class="ok"></button></div></div></div>`);
 const luz=$("#luz"),mano=$("#mano"),dice=$("#dice");
 const dormir=(ms,run)=>new Promise((ok,no)=>{let q=ms/TV.vel;const t=()=>{if(run!==TV.run)return no("corte");if(!TV.pausa)q-=40;q<=0?ok():setTimeout(t,40)};q<40?(run!==TV.run?no("corte"):ok()):t()});
-function limpio(rec){quieto=true;chau();$("#mn").classList.remove("on");closeSet();estudio(0);vivo(0);graba(0);aviso("");admin(0);panel(".a-mez",1);LV.foc=.68;sim=false;ot="emi";yk=false;adv=false;fi=0;const t=$("#tit");if(t)t.removeAttribute("id");
+function limpio(rec){quieto=true;chau();$("#mn").classList.remove("on");closeSet();estudio(0);vivo(0);graba(0);aviso("");admin(0);panel(".a-mez",1);LV.foc=.68;LV.mus=.42;sim=false;ot="emi";yk=false;adv=false;fi=0;const t=$("#tit");if(t)t.removeAttribute("id");
  $("[data-k=titIn]").textContent="Tema del programa";txt("sCpu","CPU: 1.1%");$("#cht").innerHTML=MSG.map(m=>msj(m)).join("");$("#escs").scrollTop=0;scene(rec&&rec.e||0);$("#cht").scrollTop=1e5;document.querySelectorAll(".db").forEach(x=>{if(x.id!=="cht")x.scrollTop=0});if(rec&&rec.a)rec.a()}
 /* llevar a la vista sin mover la página de afuera */
 function traer(e,ya){for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p);if(!/auto|scroll/.test(o.overflowY+o.overflowX))continue;const a=p.getBoundingClientRect(),r=e.getBoundingClientRect(),b=ya||TV.vel>5?"instant":"smooth";
@@ -167,6 +177,9 @@ function sueltos(){if(SUE)return SUE;SUE=[];const visto=new Set(),antes=cur,q0=q
  closeSet();document.querySelectorAll("[data-menu]").forEach(b=>{menu(b);anota(["menu",b.dataset.k],"Menú "+b.textContent,$("#mn"))});$("#mn").classList.remove("on");scene(antes);quieto=q0;
  SUE.forEach(s=>s.p=()=>[...camino(s.donde),ve(s.k0,s.q),...(s.p0?[ve(s.k0,s.p0)]:[])]);
  return SUE}
+/* de cada cosa que se explica, el recorrido que la muestra. Solo van los que están hechos a mano */
+const GUIAN={};Object.entries({"salir-al-aire":"inTx sTx dCtl e10",terminar:"e11",grabar:"inGr sGr",titulo:"dTit titIn titAp titLi f_titulo",silenciar:"mute muteOn","volumen-obs":"volu dMez f_mus",eco:"auri monitor","cambiar-escena":"dEsc e0 e1 e2 e3 e4 e5","video-programa":"e6 e7 f_vlc","camaras-aparte":"e13 e14 e15 e16 srF srMode filtE","chat-escena":"f_chat","chat-tele":"dChat",moderar:"dCht msg","modo-estudio":"modoE",transicion:"tran dTra tTr tR1 tR2",bordes:"fMask fTra mTi mFo xTam xRel",croma:"f_marco2 f_marco3 f_overlay","camara-otra-escena":"f_clonI f_clonD f_clonM cTi cSrc","agregar-camara":"f_brio f_c920 f_c922 f_prod","agregar-imagen":"dFue f_logo f_color f_fondo","agregar-filtro":"filtros","filtros-microfono":"f_foc","mostrar-ocultar":"ojo",capas:"orden","crear-escena":"mas","camara-negra":"prop",coleccion:"mCol e18",copia:"mPerfil","agregar-panel":"mPaneles",plugins:"mHerr",botonera:"atajo","obs-lento":"sCpu sFps","se-corta":"sRed","conectar-youtube":"conectar clave servicio","crear-transmision":"aiInt","agregar-plataforma":"aiPan aiOut aiAdd aiSet aiNom aiSrv",bitrate:"brE brv aiBr",resolucion:"base salida fps",nvenc:"encE enc encG","donde-graba":"ruta srPath",formato:"formato srFmt remux","bitrate-grabacion":"brG",pistas:"pistaE pistasG pista"}).forEach(([r,l])=>l.split(" ").forEach(k=>GUIAN[k]=r));
+function guiaDe(k,e){let r=GUIAN[k];if(!r||MARCO||k==="orden"&&!e.closest(".a-fue"))return"";r=REC.find(x=>x.id===r);return r?`<button class="gv" data-ver="${r.id}">${r.t}</button>`:""}
 let IX=null;
 /* primero los recorridos hechos a mano; después, las opciones sueltas */
 function buscarOBS(q){if(!IX)IX=preparar([...REC.map(r=>({t:r.t,k:r.k,r:r.r,x:1.15,o:r})),...sueltos().map(s=>({t:s.t,k:s.k,r:s.r+" "+(s.p0||""),x:.82,o:s}))]);
@@ -177,7 +190,7 @@ const bq=$("#bq"),br=$("#br");
 function cierraBusca(){br.classList.remove("on");bq.blur()}
 const filaB=h=>`<button data-ver="${h.id}"><b>${h.t}</b><span>${h.r||""}</span></button>`;
 function lista(){const q=bq.value.trim();
- if(q.length<2){const g={};REC.forEach(r=>(g[r.c]=g[r.c]||[]).push(r));br.innerHTML=Object.entries(g).map(([c,a])=>`<h4>${c}</h4>${a.map(r=>filaB({id:r.id,t:r.t})).join("")}`).join("")}
+ if(q.length<2){const g={"Lo que más se usa":MASOBS.map(i=>REC.find(r=>r.id===i))};REC.filter(r=>!MASOBS.includes(r.id)).forEach(r=>(g[r.c]=g[r.c]||[]).push(r));br.innerHTML=Object.entries(g).map(([c,a])=>`<h4>${c}</h4>${a.map(r=>filaB({id:r.id,t:r.t})).join("")}`).join("")}
  else{const h=buscarOBS(q);br.innerHTML=h.length?h.map(filaB).join(""):`<p>No encontré eso en OBS. Probá con menos palabras, por ejemplo “micrófono” o “grabación”.</p>`}
  br.scrollTop=0;br.classList.add("on")}
 bq.addEventListener("focus",lista);bq.addEventListener("input",lista);

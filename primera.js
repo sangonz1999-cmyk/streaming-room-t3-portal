@@ -5,6 +5,7 @@ const P=document.currentScript.dataset.p,H=document.documentElement,D=s=>documen
 try{if(localStorage.quieto==="1")H.classList.add("quieto")}catch(e){}
 if(H.classList.contains("marco"))return;
 const chico=()=>innerWidth<=820&&innerHeight>innerWidth;
+const PRI="Lo que más se usa";
 const C={
 matrix:{n:"Matrix",im:"img/web/por-grilla",
  q:"El programa que reparte el sonido de la sala. Acá se decide qué escucha cada uno: los conductores, el productor, el sonidista y el público.",
@@ -16,7 +17,7 @@ matrix:{n:"Matrix",im:"img/web/por-grilla",
   [()=>CEL.filter(t=>+t.dataset.r<4&&+t.dataset.c<2),"Los cuadritos","Donde se cruzan una fila y una columna, se conectan. Pintados: ese sonido llega. Con un clic conectás o cortás cada uno."],
   [()=>T("#pan"),"La explicación","Todo lo que toques se explica acá. También podés activar el sonido y escuchar cómo cambia."]],
  fin:()=>{cierraG();fichaIni()},
- l:()=>TODO.map(h=>({g:h.p?"Te lo muestro paso a paso":"Dudas",t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)}))},
+ l:()=>primero(["conectar","bajar-app","laptop-wifi","sonidista","agregar","un-lado"],TODO.map(h=>({id:h.id,g:h.p?"Cuando algo falla":"Otras dudas",t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))},
 obs:{n:"OBS Studio",im:"img/web/por-obs",
  q:"El programa con el que se hace el vivo. Junta las cámaras, el sonido y los títulos, y los manda a YouTube y a las otras plataformas.",
  v:[[()=>T(".a-pre"),"Lo que ve el público","Esta imagen es la que sale en el vivo.",()=>{hide();pes("esc")}],
@@ -26,7 +27,7 @@ obs:{n:"OBS Studio",im:"img/web/por-obs",
   [()=>T(".a-ctl"),"Controles","Desde acá se empieza y se termina la transmisión, y también se graba.",()=>pes("ctl")],
   [()=>T(".a-cht"),"Chat","Lo que escribe la gente durante el programa.",()=>pes("cht")]],
  fin:()=>{pes("esc");scrollTo(0,0)},
- l:()=>[{g:"Abrir",t:"Los ajustes de OBS",k:"configuracion opciones",f:()=>openSet("emision")},{g:"Abrir",t:"Los plugins que usamos",k:"complementos agregados",f:()=>openWin("plugins")},...REC.map(h=>({g:h.c,t:h.t,k:h.k+" "+(h.r||""),f:()=>ver(h)})).sort((a,b)=>ORD.indexOf(a.g)-ORD.indexOf(b.g))]},
+ l:()=>[...primero(MASOBS,REC.map(h=>({id:h.id,g:h.c,t:h.t,k:h.k+" "+(h.r||""),f:()=>ver(h)}))),{g:"Abrir",t:"Los ajustes de OBS",k:"configuracion opciones",r:1,f:()=>openSet("emision")},{g:"Abrir",t:"Los plugins que usamos",k:"complementos agregados",r:1,f:()=>openWin("plugins")}]},
 consola:{n:"ConsolaOBS",im:"img/web/por-consola",
  q:"La mesa de sonido en la pantalla. Con esto el sonidista sube y baja volúmenes, pone música y tira efectos durante el programa.",
  v:[[()=>T("#fu .cd").slice(0,1),"Una tarjeta por sonido","Esta es la de los micrófonos de los conductores. Al lado están la música, los efectos y los demás.",()=>{panel("pf");D("#fz").scrollTo(0,0)}],
@@ -35,7 +36,7 @@ consola:{n:"ConsolaOBS",im:"img/web/por-consola",
   [()=>T("#pe"),"Los efectos","Aplausos, risas, redoble. Un toque y suenan.",()=>panel("pe")],
   [()=>T(".mod"),"Dos maneras de usarla","Con “Qué es cada cosa”, tocás algo y te lo explica. Con “Probar”, funciona como la de verdad.",()=>panel("pf")]],
  fin:()=>panel("pf"),
- l:()=>TODO.map(h=>({g:h.gr,t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)}))},
+ l:()=>primero(["volumen","silenciar","musica","efecto","mezcla","auricular","sinsonido"],TODO.map(h=>({id:h.id,g:h.gr,t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))},
 conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
  q:"El mapa de la sala: todos los equipos y los cables que los unen. Muestra por dónde viaja el sonido, del micrófono al vivo.",
  v:[[()=>["m0","m1","m2","m3","m4"].map(i=>EL[i]),"Empieza acá","Los micrófonos de los conductores. Los puntitos de luz que corren por los cables son sus voces.",()=>pon("ver")],
@@ -45,9 +46,11 @@ conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
   [()=>T("#aire"),"En vivo","Lo que escucha el público en su casa."],
   [()=>T(".tabs"),"Lo que podés hacer","Tocá un equipo para verlo de cerca. Con estos botones seguís el sonido, practicás dónde va cada cable o buscás una falla."]],
  fin:()=>{},
- l:()=>[...REC.map(r=>({g:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Practicar",t:"Conectar los cables de la sala",k:"cable enchufar conectar",f:()=>pon("cam")},{g:"Practicar",t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>pon("fal")},{g:"Practicar",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
+ l:()=>[{g:PRI,t:"Conectar los cables de la sala",k:"cable enchufar conectar",f:()=>pon("cam")},{g:PRI,t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>pon("fal")},...REC.map((r,i)=>({g:i<2?PRI:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Seguir el sonido",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
 }[P];
-const ORD=["Transmitir","Grabar","Escenas y cámaras","Audio","Chat y paneles","Problemas","Otros"];
+const ORD=["Transmitir","Escenas y cámaras","Audio","Chat y paneles","Problemas","Grabar","Otros","Música","Efectos","Fuentes","Escenas","Lo primero","Ajustes","Cuando algo falla","Dudas","Otras dudas"];
+/* arriba de todo lo que más se busca; después cada grupo, con lo animado antes que lo escrito */
+function primero(ids,l){const a=ids.map(i=>l.find(h=>h.id===i)).filter(Boolean).map(h=>({...h,g:PRI}));return[...a,...l.filter(h=>!ids.includes(h.id)).sort((x,y)=>ORD.indexOf(x.g)-ORD.indexOf(y.g)||!!x.r-!!y.r)]}
 const pes=v=>{if(chico())pestana(v)},cierraG=()=>{for(const v of ["#gridwin","#vban"])D(v).classList.remove("on")},panel=v=>{D("#cuer").dataset.v=v;T("#pvt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
 /* cada programa deja libre su pantalla antes de mostrar otra cosa */
 const limpia=()=>{if(typeof TV==="object"&&TV.on)salir();T("#ans.on").forEach(a=>a.classList.remove("on"))};
