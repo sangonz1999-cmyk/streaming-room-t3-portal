@@ -39,6 +39,8 @@ const FICHA=(k,eq)=>/^v/.test(k)?["el cable del micrófono del conductor "+numF(
  :k==="n2"?eq==="mc4u"?["el cable de MAIN OUT","Sacaste el cable de MAIN OUT: de este mixer no sale nada hacia la Focusrite.","El mixer volvió a mandarle el sonido a la Focusrite."]:["el cable de la entrada 2","Sin el cable de la entrada 2, el sonidista no llega ni a la PC ni al vivo. Los conductores siguen igual.","La entrada 2 volvió a recibir al sonidista."]
  :k==="n1"?["el cable del micrófono del sonidista","Sacaste el micrófono del sonidista: por el canal 1 no entra nada.","El micrófono del sonidista volvió a entrar por el canal 1."]
  :["el cable que viene de la Focusrite","Sin este cable no le llega nada al amplificador: ningún conductor escucha.","El amplificador volvió a recibir el sonido de la Focusrite."];
+/* fichas en camino a enchufarse, y qué hacer cuando encajan */
+const VAN={},TRABA={};
 let fichaEq=null,fotoIni="";
 /* qué se cuenta abajo: primero la ficha que se acaba de tocar; si después se mueve otra cosa, manda esa */
 function avisoFicha(fn){
@@ -48,7 +50,7 @@ function avisoFicha(fn){
  if(!sabeFicha&&!f&&fotoS()===fotoIni&&r[1]==="bien"&&$(".tf",pan))return["Tocá la ficha de un cable para sacarla y fijate qué cambia.",""];
  return f&&r[1]!=="mal"?[FICHA(f,fichaEq)[1],"mal"]:r}
 function fichas(f,eq,W,H){
- fichaEq=eq;fotoIni=fotoS();const L=PLUG.filter(p=>p[1]===eq),im=$$(".ench img",f);let tras=$(".ench",f);
+ fichaEq=eq;for(const k in VAN){S.sin[k]=0;delete VAN[k]}fotoIni=fotoS();const L=PLUG.filter(p=>p[1]===eq),im=$$(".ench img",f);let tras=$(".ench",f);
  for(const [k,,n] of L){const [x,y,r,fo]=TRES?F3[eq][n]:ENCH[eq][n],d=TRES?-V3[eq].lado:PUN(fo)[0],lado=!TRES&&/^[cr]/.test(fo),w=document.createElement("div"),i=im[n];
   if(!TRES){w.className="ficha"+(lado?" derecha":"");w.style.cssText=`--x:${(lado?.5:.55)*r/W*100}%;--y:${d*(lado?3.3:2)*r/H*100}%;--g:${d*(lado?5:6)}deg;transform-origin:${x/W*100}% ${y/H*100}%;--co:${((1-ENI[fo][1])*100).toFixed(2)}%`;i.before(w);w.append(i)}
   const b=document.createElement("button"),nom=FICHA(k,eq)[0];b.className="tecla tf";
@@ -56,12 +58,14 @@ function fichas(f,eq,W,H){
   const plug=fo==="plug",plana=TRES&&V3[eq].plana,sl=TRES&&sueltaF(eq,fo),nar=plug?4.35:1.75,fin=plug?7.6:4.8;
   const lugar=s=>{let cx=0,cy=d*r*.9,an=2.8*r,al=3.6*r;if(TRES){if(s){const m=(fin-nar)/2;cx=(sl.corre[0]+sl.eje[0]*m)*r;cy=-(sl.corre[1]+sl.eje[1]*m)*r;al=((fin+nar)*Math.abs(sl.eje[1])+1.6)*r;an=4*r}else if(plana){cy=-3.7*r;al=8*r;an=2.7*r}else if(plug){cy=d*1.3*r;al=4.8*r}}else if(s){cx=.55*r;cy+=d*2*r}
    b.style.cssText=`left:${(x+cx)/W*100}%;top:${(y+cy)/H*100}%;width:${an/W*100}%;height:${al/H*100}%`};
-  const saca=()=>{S.sin[k]=S.sin[k]?0:1;$(".nuevo",pan)?.classList.remove("nuevo");
+  /* al enchufar, el sonido vuelve recién cuando la ficha encaja. Si se la toca antes, se arrepiente y queda afuera */
+  const saca=()=>{if(TRES&&S.sin[k]&&!quieto){if(VAN[k]===0)delete VAN[k];else VAN[k]=0;HAY.get(b)();return}cambio()};
+  const cambio=()=>{delete VAN[k];S.sin[k]=S.sin[k]?0:1;$(".nuevo",pan)?.classList.remove("nuevo");
    if(/^[vo]\d/.test(k)){const m=MANDOS.find(m=>new RegExp("(conductor|canal) "+numF(k)+"$").test(m.nom));if(m)elige(m)}
-   S.ult=null;S.cu=[k,fotoS()];if(!sabeFicha){sabeFicha=true;try{localStorage.mapaFicha=1}catch(e){}$$(".tf",f).forEach(e=>e.classList.remove("late"))}navigator.vibrate?.(12);cambia()};
+   S.ult=null;S.cu=[k,fotoS()];if(!sabeFicha){sabeFicha=true;try{localStorage.mapaFicha=1}catch(e){}$$(".tf",f).forEach(e=>e.classList.remove("late"))}if(!TRES)navigator.vibrate?.(12);cambia()};TRABA[k]=()=>{if(VAN[k]===0)cambio()};
   b.onclick=e=>{e.stopPropagation();saca()};if(!sabeFicha)b.classList.add("late");
   tras.after(b);tras=b;
-  HAY.set(b,()=>{const s=!!S.sin[k];w.classList.toggle("fuera",s);b.classList.toggle("fuera",s);lugar(s);b.setAttribute("aria-label",(s?"Enchufar ":"Sacar ")+nom);b.title=(s?"Enchufar ":"Sacar ")+nom});HAY.get(b)()}}
+  HAY.set(b,()=>{const s=!!(VAN[k]??S.sin[k]);w.classList.toggle("fuera",s);b.classList.toggle("fuera",s);lugar(s);b.setAttribute("aria-label",(s?"Enchufar ":"Sacar ")+nom);b.title=(s?"Enchufar ":"Sacar ")+nom});HAY.get(b)()}}
 /* zoom: dos dedos para acercar, uno para correr la imagen, y botones para el que no se da cuenta.
    En la foto de un equipo, con el dedo solo se mueve el control ya elegido: así correrla no desacomoda nada */
 let sabeLupa=false;try{sabeLupa=!!localStorage.mapaLupa}catch(e){}

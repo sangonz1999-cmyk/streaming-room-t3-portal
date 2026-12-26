@@ -683,7 +683,7 @@ function molde(f){if(MOLDE[f])return MOLDE[f].ok?MOLDE[f]:null;const m=MOLDE[f]=
 const RGB={},rgbDe=c=>RGB[c]||(RGB[c]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
 /* pinta cada cable con el color de la voz que lleva, y unos pulsos corren para donde va el sonido */
 /* las fichas de un equipo, para dibujarlas en 3D. prob: en Probarlo se pueden sacar */
-function lista3(eq,prob){const L=PLUG.filter(p=>p[1]===eq).map(([k,,n])=>{const c=CO[k],entra=LLEGO[k]===eq;return {k,eq,n,col:c.c[0],entra,afuera:()=>prob&&!!S.sin[k],luz:t=>{const s=entra?c.len:0,v=Math.min(1,enCable(c,t,s)),q=deCable(c,t,s);return [(q>=0?.92:v>=.05?Math.min(.92,.25+v):0)*(prob&&!entra&&(S.sin[k]||eq==="amp0"&&S.sin.ida)?0:1),q>=0||v>=.05?luzDe(c,q):null]}}});
+function lista3(eq,prob){const L=PLUG.filter(p=>p[1]===eq).map(([k,,n])=>{const c=CO[k],entra=LLEGO[k]===eq;return {k,eq,n,col:c.c[0],entra,trabo:()=>prob&&TRABA[k]?.(),afuera:()=>prob&&!!(VAN[k]??S.sin[k]),luz:t=>{const s=entra?c.len:0,v=Math.min(1,enCable(c,t,s)),q=deCable(c,t,s);return [(q>=0?.92:v>=.05?Math.min(.92,.25+v):0)*(prob&&!entra&&(S.sin[k]||eq==="amp0"&&S.sin.ida)?0:1),q>=0||v>=.05?luzDe(c,q):null]}}});
  if(eq==="placa"&&prob)L.push({k:"jack",eq,pos:[795,208,30,"plug",2],col:VIO,afuera:()=>!S.jack,luz:t=>{const v=enCable(AUR,t,0),q=deCable(AUR,t,0);return [S.jack&&(q>=0||v>.05)?.92:0,q>=0||v>=.05?luzDe(AUR,q):null]}});return L}
 function pasaPor(caja,id){$$("img",caja).forEach((im,n)=>{const [cb]=PLUG.find(p=>p[1]===id&&p[2]===n)||[],c=CO[cb],[,,r,f]=ENCH[id][n];if(c)fluye(caja,im,c,r,f,LLEGO[cb]===id)})}
 function fluye(caja,im,c,r,f,entra){
@@ -768,7 +768,7 @@ addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&
 /* ---------- pantallas del panel ---------- */
 let modo="ver",actual=null,falla=null,lista=false,ganadas=0,ruta=null;
 const VOL=t=>`<button class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
-const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;volando.splice(0).forEach(f=>f());vivos=[];cada=[];VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
+const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;volando.splice(0).forEach(f=>f());vivos=[];cada=[];MUEVE3=false;VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
 function pone(h){limpia();pan.innerHTML=h;espera(caj,[]);
  /* cuando el menú terminó de armarse, se esperan todas sus fotos */
  if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=3")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
@@ -944,7 +944,7 @@ function cuadro(t){requestAnimationFrame(cuadro);
  const n=t-tkT>=TIC;while(t-tkT>=TIC)niveles(tkT+TIC);viaja(t);
  /* quieto, en el celular alcanza con redibujar cuando cambian los niveles */
  mideRitmo(t-tAnt);tAnt=t;
- if(!CEL||n||sucio||FL&&nit<2){sucio=false;if(menu!=="foco"&&menu!=="lleno"&&menu!=="matriz"&&menu!=="caminos")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}
+ const map=!CEL||n||sucio||FL&&nit<2;if(map||MUEVE3){if(map)sucio=false;if(map&&menu!=="foco"&&menu!=="lleno"&&menu!=="matriz"&&menu!=="caminos")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}
 escucha();
 {let t=0;const no=()=>{clearTimeout(t);if(modo==="ver"&&!actual&&hayFoco)luz(null)};
  $$(".eq").forEach(b=>{b.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse"||modo!=="ver"||actual)return;clearTimeout(t);t=setTimeout(()=>{if(actual||modo!=="ver")return;verCamino(b.dataset.id)},160)});b.addEventListener("pointerleave",no)})}
