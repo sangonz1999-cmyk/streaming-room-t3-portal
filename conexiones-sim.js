@@ -11,6 +11,7 @@ const nuevoEstado=()=>({
  k:{gain:Array(6).fill(.5),pan:Array(6).fill(.5),hi:Array(6).fill(.5),mid:Array(6).fill(.5),lo:Array(6).fill(.5),aux:Array(6).fill(0),eff:Array(6).fill(0)},
  /* y las del mixer del sonidista: canales 1, 2 y 3/4 (el 3/4 no tiene MID) */
  u:{gain:[.5,.5,.5],pan:[.5,.5,.5],hi:[.5,.5,.5],mid:[.5,.5,.5],lo:[.5,.5,.5],fx:[0,0,0]},pa:.4,le:.6,uf:.6,m2:CERO,m3:CERO,us:[1,0,0],
+ sin:{},cu:null, /* sin: las fichas que están desenchufadas · cu: la última que se tocó */
  dl:.4,rp:.4,ph:.6,as:.6,es:.6,f6:CERO,usb:0,ult:null,
  con:{f:[1,1,1],m:[0,0,0],a:[1,1,1],on:1,t:0}, /* Consola OBS: conductores, música y efectos (volumen, silencio, auricular), y la música */
  eng:1, /* motor de Matrix: se reinicia con Restart Audio Engine */
@@ -18,6 +19,8 @@ const nuevoEstado=()=>({
  cx:[[1,1,0,0],[1,0,0,0],[1,1,1,0],[1,1,1,0],[0,0,1,1],[0,0,1,0]]
 });
 let S=nuevoEstado();
+/* 1 si ese cable está enchufado, 0 si lo sacaron */
+const puesto=k=>S.sin[k]?0:1;
 const fader=v=>v<.02?0:Math.pow(v/CERO,1.6),peri=(v,med)=>v<.03?0:v/med;
 /* cerca se escucha fuerte, lejos se pierde */
 /* cuánto deja pasar cada fuente de la Consola OBS: arriba 0 dB, abajo -60 */
@@ -25,18 +28,18 @@ const gCon=i=>S.con.m[i]||S.con.f[i]<.01?0:Math.pow(10,-3*(1-S.con.f[i]));
 const TEMAS=[["De fondo",1],["Tranquilo",.86],["Movido",1.15]]; /* nombre y velocidad */
 const boca=d=>d<.5?.25+d*1.5:1+(d-.5)*1.7;
 /* GAIN: al medio no cambia nada; de punta a punta, 20 dB menos o 20 dB más */
-const gan=v=>Math.pow(10,(v-.5)*2),capta=i=>boca(S.dist[i])*gan(S.k.gain[i]);
+const gan=v=>Math.pow(10,(v-.5)*2),capta=i=>puesto("v"+i)*boca(S.dist[i])*gan(S.k.gain[i]);
 const usb=()=>S.usb?gan(S.k.gain[5])*fader(S.f6)*fader(S.main):0; /* lo que suena por el canal 6/7 */
 /* EQ de -15 a +15 dB, como dice el equipo */
 const eq=v=>(v-.5)*30;
 const mesa=i=>capta(i)*fader(S.fad[i])*fader(S.main); /* lo que sale del mixer */
 /* INST está hecho para una guitarra: con un mixer enchufado, entra mucho más fuerte y se rompe */
-const INS=3.2,ent=j=>peri([S.g1,S.g2][j],.5)*(S.inst[j]?INS:1);
+const INS=3.2,ent=j=>puesto(j?"n2":"mix")*peri([S.g1,S.g2][j],.5)*(S.inst[j]?INS:1);
 const voz=i=>mesa(i)*ent(0);
 /* el mixer del sonidista, canal por canal: 0 es su micrófono, 1 y 2 la música de prueba */
-const suyo=i=>S.us[i]*gan(S.u.gain[i])*fader([S.mc,S.m2,S.m3][i]);
+const suyo=i=>(i?1:puesto("n1"))*S.us[i]*gan(S.u.gain[i])*fader([S.mc,S.m2,S.m3][i]);
 const prod=()=>suyo(0)*fader(S.mm)*ent(1); /* el sonidista */
-const pasado=()=>S.g1>.8||fader(S.main)>1.45&&S.g1>.6,roto=()=>pasado()||!!S.inst[0]&&S.g1>.2;
+const pasado=()=>puesto("mix")&&(S.g1>.8||fader(S.main)>1.45&&S.g1>.6),roto=()=>!!pasado()||!!puesto("mix")&&!!S.inst[0]&&S.g1>.2;
 /* el soplido que suman INST y AIR */
 const soplo=()=>[0,1].reduce((a,j)=>a+[S.g1,S.g2][j]*2*(S.inst[j]?1:S.air[j]?.16:0),0);
 /* lo que le llega a cada par de oídos. q: "aire", "prod", "son", 0..4 (conductor) o una salida del mixer: "main", "fon", "aux" (con u adelante, las del mixer del sonidista) */
@@ -45,14 +48,14 @@ function mezcla(q){
  /* lo que entra por la columna c; OBS trae adentro todo lo de la suya */
  const col=c=>{if(!S.eng)return;const x=S.cx;const g=c===1?gCon(0):1;if(x[0][c]){z.voz=V.map(v=>v*g);z.prod=prod()*g;z.usb=ub*g;z.m=mp.map(v=>v*g);z.sis=soplo()*g}if(x[1][c])z.cha=S.charla;if(x[2][c]&&(c===1||S.con.a[1]))z.mus=gCon(1);if(x[3][c]&&(c===1||S.con.a[2]))z.efe=gCon(2);if(x[5][c])z.win=1;if(c===1)z.sop=S.nc?0:1;else if(x[4][c])col(1)};
  if(q==="aire"){col(1);return z}
- if(q==="main"||q==="fon"){const k=q==="fon"?peri(S.ph,.6):1;z.voz=[0,1,2,3,4].map(i=>mesa(i)*k);z.usb=usb()*k;return z}
- if(q==="umain"||q==="ufon"){const k=fader(S.mm)*(q==="ufon"?peri(S.uf,.6):1);z.prod=suyo(0)*k;z.m=[1,2].map(i=>suyo(i)*k);return z}
+ if(q==="main"||q==="fon"){const k=q==="fon"?peri(S.ph,.6):puesto("mix");z.voz=[0,1,2,3,4].map(i=>mesa(i)*k);z.usb=usb()*k;return z}
+ if(q==="umain"||q==="ufon"){const k=fader(S.mm)*(q==="ufon"?peri(S.uf,.6):puesto("n2"));z.prod=suyo(0)*k;z.m=[1,2].map(i=>suyo(i)*k);return z}
  if(q==="uaux"){const a=i=>suyo(i)*S.u.fx[i]*1.3;z.prod=a(0);z.m=[a(1),a(2)];return z}
  /* AUX: mezcla aparte, no depende de las palancas */
  if(q==="aux"){const k=peri(S.as,.6)*1.3;z.voz=[0,1,2,3,4].map(i=>capta(i)*S.k.aux[i]*k);z.usb=S.usb*gan(S.k.gain[5])*S.k.aux[5]*k;return z}
  const c=q==="prod"?2:q==="son"?3:0;col(c);
  if(c===0){
-  const k=q==="fono"?peri(S.fono,.6):peri(S.mon,.6)*peri(S.amp[q],.6);
+  const k=q==="fono"?peri(S.fono,.6):puesto("ida")*puesto("o"+q)*peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */
   if(S.dm){z.voz=V;z.prod=prod();z.usb=ub;z.m=mp;z.sis=soplo()}
   z.voz=z.voz.map(x=>x*k);z.sop*=k;for(const f of ["prod","usb","mus","efe","cha","win","sis"])z[f]*=k;z.m=z.m.map(x=>x*k);

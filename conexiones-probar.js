@@ -29,6 +29,41 @@ function armaBanco(zona,a){
  acerca=m=>{if(m.b&&(chica()||ZK>1))l.va(m.b,ZK>1?ZK:Math.min(4,1150/f.clientWidth))};
  $(".mesa",e).addEventListener("click",q=>{let m=null,d=34;for(const o of MANDOS){if(!o.b)continue;const r=o.b.getBoundingClientRect(),h=Math.hypot(Math.max(r.left-q.clientX,0,q.clientX-r.right),Math.max(r.top-q.clientY,0,q.clientY-r.bottom));if(h<d){d=h;m=o}}
   if(m){$(".nuevo",pan)?.classList.remove("nuevo");elige(m);if(ZK===1)acerca(m)}})}
+/* ---------- sacar y poner los cables ----------
+   Al tocar una ficha sale del equipo y queda flotando al lado: el sonido que iba por ahí se corta. Se toca de nuevo y vuelve */
+let sabeFicha=false;try{sabeFicha=!!localStorage.mapaFicha}catch(e){}
+const fotoS=()=>JSON.stringify({...S,cu:0}),numF=k=>+k[1]+1;
+const FICHA=(k,eq)=>/^v/.test(k)?["el cable del micrófono del conductor "+numF(k),`Sacaste el cable del conductor ${numF(k)}: su voz ya no entra al mixer. A los demás se los escucha igual.`,`El conductor ${numF(k)} volvió a entrar al mixer.`]
+ :/^o/.test(k)?["los auriculares del conductor "+numF(k),`El conductor ${numF(k)} se quedó sin auriculares. Los demás siguen escuchando.`,`El conductor ${numF(k)} escucha de nuevo.`]
+ :k==="mix"?eq==="mixer"?["el cable de MAIN OUT","Sacaste el cable de MAIN OUT: el mixer sigue andando, pero lo que hablan los conductores no llega a la Focusrite.","El mixer volvió a mandarle el sonido a la Focusrite."]:["el cable de la entrada 1","Sin el cable de la entrada 1, los conductores no llegan ni a la PC ni al vivo. El sonidista sigue igual.","La entrada 1 volvió a recibir a los conductores."]
+ :k==="n2"?eq==="mc4u"?["el cable de MAIN OUT","Sacaste el cable de MAIN OUT: de este mixer no sale nada hacia la Focusrite.","El mixer volvió a mandarle el sonido a la Focusrite."]:["el cable de la entrada 2","Sin el cable de la entrada 2, el sonidista no llega ni a la PC ni al vivo. Los conductores siguen igual.","La entrada 2 volvió a recibir al sonidista."]
+ :k==="n1"?["el cable del micrófono del sonidista","Sacaste el micrófono del sonidista: por el canal 1 no entra nada.","El micrófono del sonidista volvió a entrar por el canal 1."]
+ :["el cable que viene de la Focusrite","Sin este cable no le llega nada al amplificador: ningún conductor escucha.","El amplificador volvió a recibir el sonido de la Focusrite."];
+let fichaEq=null;
+/* qué se cuenta abajo: primero la ficha que se acaba de tocar; si después se mueve otra cosa, manda esa */
+function avisoFicha(fn){
+ if(S.cu&&S.cu[1]===fotoS()){const k=S.cu[0],t=FICHA(k,fichaEq);return S.sin[k]?[t[1],"mal"]:[t[2],"bien"]}
+ const r=fn(),f=Object.keys(S.sin).find(k=>S.sin[k]);
+ /* la primera vez se avisa que las fichas se pueden sacar */
+ if(!sabeFicha&&!f&&r[1]==="bien"&&$(".tf",pan))return["Tocá la ficha de un cable para sacarla y fijate qué cambia.",""];
+ return f&&r[1]!=="mal"?[FICHA(f,fichaEq)[1],"mal"]:r}
+function fichas(f,eq,W,H){
+ fichaEq=eq;const L=PLUG.filter(p=>p[1]===eq),im=$$(".ench img",f);let tras=$(".ench",f);
+ for(const [k,,n] of L){const [x,y,r,fo]=ENCH[eq][n],d=PUN(fo)[0],lado=/^[cr]/.test(fo),w=document.createElement("div"),i=im[n];
+  w.className="ficha"+(lado?" derecha":"");w.style.cssText=`--x:${(lado?.5:.55)*r/W*100}%;--y:${d*(lado?3.3:2)*r/H*100}%;--g:${d*(lado?5:6)}deg;transform-origin:${x/W*100}% ${y/H*100}%;--co:${((1-ENI[fo][1])*100).toFixed(2)}%`;
+  i.before(w);w.append(i);
+  /* la punta de metal, que solo se ve con la ficha afuera */
+  if(lado)w.insertAdjacentHTML("afterbegin",PUNTA_J(x,y,r,W,H));
+  const b=document.createElement("button"),nom=FICHA(k,eq)[0];b.className="tecla tf";
+  b.style.cssText=`left:${x/W*100}%;top:${(y+d*(lado?2.2:1)*r)/H*100}%;width:${3*r/W*100}%;height:${(lado?4.6:3.4)*r/H*100}%;--x:${.55*r/W*100}%`;
+  const saca=()=>{S.sin[k]=S.sin[k]?0:1;$(".nuevo",pan)?.classList.remove("nuevo");
+   if(/^[vo]\d/.test(k)){const m=MANDOS.find(m=>new RegExp("(conductor|canal) "+numF(k)+"$").test(m.nom));if(m)elige(m)}
+   S.ult=null;S.cu=[k,fotoS()];if(!sabeFicha){sabeFicha=true;try{localStorage.mapaFicha=1}catch(e){}$$(".tf",f).forEach(e=>e.classList.remove("late"))}navigator.vibrate?.(12);cambia()};
+  b.onclick=e=>{e.stopPropagation();saca()};if(!sabeFicha)b.classList.add("late");
+  tras.after(b);tras=b;
+  HAY.set(b,()=>{const s=!!S.sin[k];w.classList.toggle("fuera",s);b.classList.toggle("fuera",s);b.style.translate=s?`${(lado?.5:.55)/3*100}% ${d*(lado?3.3/4.6:2/3.4)*100}%`:"";b.setAttribute("aria-label",(s?"Enchufar ":"Sacar ")+nom);b.title=(s?"Enchufar ":"Sacar ")+nom});HAY.get(b)()}}
+/* una punta de jack dibujada, desde donde entra la ficha hacia abajo */
+const PUNTA_J=(x,y,r,W,H)=>`<svg class="punta" viewBox="0 0 20 58" preserveAspectRatio="none" aria-hidden="true" style="left:${(x-.45*r)/W*100}%;top:${(y-.1*r)/H*100}%;width:${.9*r/W*100}%;height:${2.7*r/H*100}%"><defs><linearGradient id="mj"><stop offset="0" stop-color="#6d6f75"/><stop offset=".3" stop-color="#f4f5f7"/><stop offset=".55" stop-color="#b9bcc3"/><stop offset="1" stop-color="#55575d"/></linearGradient></defs><path fill="url(#mj)" d="M2 0h16v42l-3 3 3 4-6 8q-2 2-4 0l-6-8 3-4-3-3z"/><path fill="#17181c" d="M2 16h16v2.600H2zM2 29h16v2.600H2z"/></svg>`;
 /* zoom: dos dedos para acercar, uno para correr la imagen, y botones para el que no se da cuenta.
    En la foto de un equipo, con el dedo solo se mueve el control ya elegido: así correrla no desacomoda nada */
 let sabeLupa=false;try{sabeLupa=!!localStorage.mapaLupa}catch(e){}
