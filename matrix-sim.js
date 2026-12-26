@@ -115,7 +115,7 @@ function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;const ya=new Se
  /* si se conectó o se cortó algo, el próximo turno es de esa fila */
  if(ANTES){const m=[...ya].filter(x=>!ANTES.has(x)).concat([...ANTES].filter(x=>!ya.has(x)));if(m.length){const r=+m[0].split(",")[0];desdeCero();if(m.length<5)PEND=ENT.findIndex(e=>r>=e.p&&r<e.p+e.c)}}ANTES=ya;
  if(TUR&&t>TUR.fin){cortaT();LIB=t+.4}if(TUR||t<LIB)return;
- const sx=g.scrollLeft,sy=g.scrollTop,x1=sx+g.clientWidth-229,y1=sy+g.clientHeight-229,l=turnos(sy-15,y1);if(!l.length)return;
+ const sx=g.scrollLeft,sy=g.scrollTop,x1=sx+g.clientWidth-GX,y1=sy+g.clientHeight-GY,l=turnos(sy-15,y1);if(!l.length)return;
  const T=(PEND!=null&&l.find(x=>x.i===PEND))||l.find(x=>x.n>ULT)||l[0];PEND=null;ULT=T.n;
  const k=tono(T.i,T.as[0]),filas=new Map,cols=new Map;TUR={...T,t,k,an:[],ce:new Map,co:new Map,fin:0};
  const blo=new Map;
@@ -125,17 +125,18 @@ function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;const ya=new Se
  for(const [y,m] of filas)tira(ce,"h",sx,y,m-sx,SALE,k,0);
  /* en cada cruce cae una sola gota, en el medio de sus cuadritos */
  for(const L of blo.values()){const m=n=>L.reduce((s,p)=>s+p[n],0)/L.length;gota(ce,m(0),m(1),62,Math.min(...L.map(p=>p[2])),k,1.3,.9)}
- let fin=SALE+1;for(const [c,[x,y,d,l]] of cols){const u=d+tarda(l+Math.max(0,y-sy))-tarda(l);tira(ce,"v",x,0,y,d,k,l);TUR.co.set(c,u);moja(document.querySelector(`.cc[data-c="${c}"]`),11,146,165,u,k,2,1.1);fin=Math.max(fin,u+DURA)}
+ let fin=SALE+1;for(const [c,[x,y,d,l]] of cols){const u=d+tarda(l+Math.max(0,y-sy))-tarda(l);tira(ce,"v",x,0,y,d,k,l);TUR.co.set(c,u);moja(document.querySelector(`.cc[data-c="${c}"]`),11,MINI?92:146,MINI?110:165,u,k,2,1.1);fin=Math.max(fin,u+DURA+.5)}
  TUR.fin=t+fin;const s=ENT[T.i].s;if(s==="efe"||s==="win")dispara(s)}
 /* qué fila y qué columnas están encendidas en este momento */
 function medidas(t){const d=TUR?t-TUR.t:-1;
  document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");e.parentNode.classList.toggle("viv",!!TUR&&TUR.i===+i&&TUR.as.includes(+a)&&d<DURA*.5)});
+ document.querySelectorAll(".gp").forEach(p=>{const s=SAL[p.dataset.o],u=TUR&&(TUR.co.get(s.p)??TUR.co.get(s.p+1)),v=u!=null&&d>=u;if(v)p.style.setProperty("--q",TUR.k);p.classList.toggle("oye",v)});
  document.querySelectorAll(".cc").forEach(p=>{const u=TUR?.co.get(+p.dataset.c),v=u!=null&&d>=u&&d<u+DURA*.5;if(v)p.style.setProperty("--q",TUR.k);p.classList.toggle("viv",v)})}
 
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
 /* t: título, p: explicación, b: botones [texto, qué hace, clase] */
-function ficha(t,p,b=[]){BT=b;if(typeof vePan==="function")vePan("inf");$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#pan").scrollTop=0}
+function ficha(t,p,b=[]){BT=b;if(typeof vePan==="function")vePan("inf");$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#pan").scrollTop=0;const x=$("#inf");x.getAnimations().forEach(a=>a.cancel());x.animate([{backgroundColor:"#4a3bd0",transform:"translateX(14px)",opacity:.3},{backgroundColor:"#3a35a8",transform:"none",opacity:1,offset:.35},{}],{duration:700,easing:"ease-out"})}
 const lis=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const minu=n=>/^(Focusrite|OBS|VBAN)/.test(n)?n:n[0].toLowerCase()+n.slice(1);
 function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[0]||SAL[0]).id;const s=AU&&AU.on;
@@ -156,20 +157,20 @@ function oidos(i,o){const e=ENT[i],s=SAL[o];return[0,1].map(b=>canales(e).some(a
 function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c);if(!t)return;const i=+t.dataset.i,o=+t.dataset.o,e=ENT[i],s=SAL[o],a=r-e.p,b=c-s.p,v=on[r][c],[L,R]=oidos(i,o);
  let p="";
  if(a>1||b>1)p="En la sala solo se usan los canales 1 y 2. Por los demás no viaja sonido, así que este cuadrito no cambia nada.";
- else p+=L&&R?"Conectado: se escucha por los dos oídos.":L?"Se escucha solo por el oído izquierdo. La columna D, la del derecho, está cortada.":R?"Se escucha solo por el oído derecho. La columna I, la del izquierdo, está cortada.":"No están conectados: por esta salida no se lo escucha.";
+ else p+=L&&R?"Está conectado y se escucha de los dos lados.":L?"Se escucha solo del lado izquierdo. Para el otro lado, prendé la columna D.":R?"Se escucha solo del lado derecho. Para el otro lado, prendé la columna I.":"No están conectados, así que no se escucha. Prendé los cuadritos donde se cruzan.";
  if(e.s==="obs"&&s.id==="vaio1"&&(L||R))p="<b>Cuidado:</b> le estás mandando a OBS su propio sonido. En la realidad eso hace un acople. Conviene cortarlo.";
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
  if(e.s==="obs"&&(L||R)&&s.id!=="vaio1")p+=" Por acá se oye lo que recibe OBS, o sea lo que está conectado a la salida VAIO1.";
  const tod=x=>()=>{cruce(i,o,x);if(!x)for(let q=0;q<e.c;q++)for(let w=0;w<s.c;w++)on[e.p+q][s.p+w]=0;pinta();if(x)oirCruce(i,o);fichaCruce(r,c)};
- ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos oídos",tod(1),"go"]]),...(L||R?[["Cortar",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[]),...(L&&R?[["Solo un oído",()=>{for(let q=0;q<2;q++)on[e.p+q][s.p+1]=0;pinta();fichaCruce(r,c)}]]:[])])}
+ ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos lados",tod(1),"go"]]),...(L||R?[["Cortar todo",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])])}
 function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);if(!AU||!AU.on)prende();ajusta()}
 
 /* ---- líneas punteadas de la grilla: de la entrada al cuadrito y del cuadrito a la salida ---- */
 function guia(){const v=$(".gu"),av=$(".av");if(!v)return;const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(!t){v.innerHTML="";av.style.display="none";return}
  const x=t.offsetLeft+14,y=t.offsetTop+14,c=on[sel[0]][sel[1]],i=+t.dataset.i,o=+t.dataset.o,a=sel[0]-ENT[i].p;
  v.innerHTML=`<path class="${c?"si":""}" style="--k:${tono(i,a)}" d="M0 ${y}H${Math.max(0,x-15)}M${x} ${Math.max(0,y-15)}V0"/>`;
- av.innerHTML=`<b>${ENT[i].nom} → ${minu(SAL[o].nom)}</b><u class="${c?"si":""}">${c?"Conectado, "+fmt(gain[i][o]).replace("0dB","0")+" dB":"Sin conectar"} · un clic ${bloque(t).every(q=>on[q[0]][q[1]])?"corta":"conecta"} los cuatro</u>`;
- av.style.display=TV.on?"none":"block";const g=$("#gs"),vx=g.scrollLeft+g.clientWidth-231,vy=g.scrollTop+g.clientHeight-229,w=av.offsetWidth,h=av.offsetHeight;av.style.left=(x+22+w>vx&&x-22-w>g.scrollLeft?x-22-w:x+22)+"px";av.style.top=(y+20+h>vy&&y-20-h>g.scrollTop?y-20-h:y+20)+"px"}
+ av.innerHTML=`<b>${ENT[i].nom} → ${minu(SAL[o].nom)}</b><u class="${c?"si":""}">${c?"Conectado, "+fmt(gain[i][o]).replace("0dB","0")+" dB":"Sin conectar"} · clic para ${c?"cortar":"conectar"}</u>`;
+ av.style.display=TV.on?"none":"block";const g=$("#gs"),vx=g.scrollLeft+g.clientWidth-GX,vy=g.scrollTop+g.clientHeight-GY,w=av.offsetWidth,h=av.offsetHeight;av.style.left=(x+22+w>vx&&x-22-w>g.scrollLeft?x-22-w:x+22)+"px";av.style.top=(y+20+h>vy&&y-20-h>g.scrollTop?y-20-h:y+20)+"px"}
 /* ---- líneas de la ventana principal: a dónde va lo que tocaste ---- */
 function lineas(){const v=$("#lin");if(!FOCO||!FOCO.id){v.innerHTML="";return}const id=FOCO.id,cas=x=>SLO.find(s=>s[0]===(x==="vbanO"?"vban1":x)),C=(x,sal,abajo)=>{const s=cas(x);return[s[2]+s[4]*(sal?.6:.4),s[3]+(abajo?71:0)]},L=[];
  const i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&viva(ENT[i]))for(const d of destinos(i))L.push([id,SAL[d].id,tono(i)]);if(o!=null&&hay(SAL[o])&&(i==null||!hay(ENT[i])))for(const e of conectadas(o))if(viva(ENT[e]))L.push([ENT[e].id,SAL[o].id,tono(e)]);
@@ -220,4 +221,4 @@ function fichaVban(q){const x=parseFloat(q.style.left),y=parseFloat(q.style.top)
 const foto=()=>JSON.stringify({on,gain,badD:[...badD],vbanOn,vb1,vbS,d:[...ENT,...SAL].filter(e=>/^w/.test(e.id)).map(e=>[e.id,e.a,e.t])});
 function repone(f){f=JSON.parse(f);on=f.on;gain=f.gain;badD=new Set(f.badD);vbanOn=f.vbanOn;vb1=f.vb1;vbS=f.vbS;estado="";for(const [id,a,t] of f.d)pone(id,lado0(id)[1].find(d=>d.n===a&&d.t===t));sel=null;armaGrid();pinta();pintaSue();pintaOir();ajusta()}
 const PRES={};
-function fichaPreset(n){const t="Preset "+String(n+1).padStart(2,"0");ficha(t,PRES[n]?"Este lugar guarda una grilla armada. Se puede cargar para volver a dejarla igual.":"Un lugar vacío para guardar la grilla como está ahora y recuperarla después.",[...(PRES[n]?[["Cargar",()=>{repone(PRES[n]);que("<b>Listo.</b> La grilla volvió a como la habías guardado.")},"go"]]:[]),["Guardar acá",()=>{PRES[n]=foto();$("#pr").children[n].textContent=`${String(n+1).padStart(2,"0")} - Mi grilla`;fichaPreset(n)},PRES[n]?"":"go"]])}
+function fichaPreset(n){const t="Preset "+String(n+1).padStart(2,"0");ficha(t,PRES[n]?"Este lugar guarda una grilla armada. Se puede cargar para volver a dejarla igual.":"Un lugar vacío para guardar la grilla como está ahora y recuperarla después.",[...(PRES[n]?[["Cargar",()=>{repone(PRES[n]);que("<b>Listo.</b> La grilla volvió a como la habías guardado.")},"go"]]:[]),["Guardar acá",()=>{PRES[n]=foto();$("#pr").children[n].lastChild.textContent=" - Mi grilla";fichaPreset(n)},PRES[n]?"":"go"]])}
