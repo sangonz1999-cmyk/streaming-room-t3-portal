@@ -49,21 +49,19 @@ function avisoFicha(fn){
  return f&&r[1]!=="mal"?[FICHA(f,fichaEq)[1],"mal"]:r}
 function fichas(f,eq,W,H){
  fichaEq=eq;fotoIni=fotoS();const L=PLUG.filter(p=>p[1]===eq),im=$$(".ench img",f);let tras=$(".ench",f);
- for(const [k,,n] of L){const [x,y,r,fo]=ENCH[eq][n],d=PUN(fo)[0],lado=/^[cr]/.test(fo),w=document.createElement("div"),i=im[n];
-  w.className="ficha"+(lado?" derecha":"");w.style.cssText=`--x:${(lado?.5:.55)*r/W*100}%;--y:${d*(lado?4.9:2)*r/H*100}%;--g:${d*(lado?5:6)}deg;transform-origin:${x/W*100}% ${y/H*100}%;--co:${((1-ENI[fo][1])*100).toFixed(2)}%`;
-  i.before(w);w.append(i);
-  /* la punta de metal, que solo se ve con la ficha afuera */
-  if(lado)w.insertAdjacentHTML("afterbegin",PUNTA_J(x,y,r,W,H));
+ for(const [k,,n] of L){const [x,y,r,fo]=TRES?F3[eq][n]:ENCH[eq][n],d=TRES?-V3[eq].lado:PUN(fo)[0],lado=!TRES&&/^[cr]/.test(fo),w=document.createElement("div"),i=im[n];
+  if(!TRES){w.className="ficha"+(lado?" derecha":"");w.style.cssText=`--x:${(lado?.5:.55)*r/W*100}%;--y:${d*(lado?3.3:2)*r/H*100}%;--g:${d*(lado?5:6)}deg;transform-origin:${x/W*100}% ${y/H*100}%;--co:${((1-ENI[fo][1])*100).toFixed(2)}%`;i.before(w);w.append(i)}
   const b=document.createElement("button"),nom=FICHA(k,eq)[0];b.className="tecla tf";
-  b.style.cssText=`left:${x/W*100}%;top:${(y+d*(lado?2.2:1)*r)/H*100}%;width:${3*r/W*100}%;height:${(lado?4.6:3.4)*r/H*100}%;--x:${.55*r/W*100}%`;
+  /* dónde se toca: sobre la ficha, enchufada o afuera */
+  const plug=fo==="plug",plana=TRES&&V3[eq].plana,sl=TRES&&sueltaF(eq,fo),nar=plug?4.35:1.75,fin=plug?7.6:4.8;
+  const lugar=s=>{let cx=0,cy=d*r*.9,an=2.8*r,al=3.6*r;if(TRES){if(s){const m=(fin-nar)/2;cx=(sl.corre[0]+sl.eje[0]*m)*r;cy=-(sl.corre[1]+sl.eje[1]*m)*r;al=((fin+nar)*Math.abs(sl.eje[1])+1.6)*r;an=4*r}else if(plana){cy=-3.7*r;al=8*r;an=2.7*r}else if(plug){cy=d*1.3*r;al=4.8*r}}else if(s){cx=.55*r;cy+=d*2*r}
+   b.style.cssText=`left:${(x+cx)/W*100}%;top:${(y+cy)/H*100}%;width:${an/W*100}%;height:${al/H*100}%`};
   const saca=()=>{S.sin[k]=S.sin[k]?0:1;$(".nuevo",pan)?.classList.remove("nuevo");
    if(/^[vo]\d/.test(k)){const m=MANDOS.find(m=>new RegExp("(conductor|canal) "+numF(k)+"$").test(m.nom));if(m)elige(m)}
    S.ult=null;S.cu=[k,fotoS()];if(!sabeFicha){sabeFicha=true;try{localStorage.mapaFicha=1}catch(e){}$$(".tf",f).forEach(e=>e.classList.remove("late"))}navigator.vibrate?.(12);cambia()};
   b.onclick=e=>{e.stopPropagation();saca()};if(!sabeFicha)b.classList.add("late");
   tras.after(b);tras=b;
-  HAY.set(b,()=>{const s=!!S.sin[k];w.classList.toggle("fuera",s);b.classList.toggle("fuera",s);b.style.translate=s?`${(lado?.5:.55)/3*100}% ${d*(lado?2.4/4.6:2/3.4)*100}%`:"";b.setAttribute("aria-label",(s?"Enchufar ":"Sacar ")+nom);b.title=(s?"Enchufar ":"Sacar ")+nom});HAY.get(b)()}}
-/* la punta de un plug grande, de 6,35 mm: vaina larga, dos aros negros y la cabeza con su cuello. sube: apunta hacia arriba, para la ficha que entra de frente */
-const PUNTA_J=(x,y,r,W,H,sube)=>{const h=(sube?2.7:4.3)*r;return `<svg class="punta" viewBox="0 0 100 358" preserveAspectRatio="none" aria-hidden="true" style="left:${(x-.6*r)/W*100}%;top:${(sube?y-.25*r-h:y-.12*r)/H*100}%;width:${1.2*r/W*100}%;height:${h/H*100}%;${sube?"transform:scaleY(-1)":""}"><defs><linearGradient id="mj"><stop offset="0" stop-color="#5b5d63"/><stop offset=".16" stop-color="#aeb1b8"/><stop offset=".32" stop-color="#fdfdfe"/><stop offset=".5" stop-color="#c9ccd2"/><stop offset=".78" stop-color="#7d8087"/><stop offset=".92" stop-color="#a5a8ae"/><stop offset="1" stop-color="#4b4d53"/></linearGradient></defs><path fill="url(#mj)" d="M2 0H98V208H2zM2 222H98V254H2zM2 268H98V284C98 292 84 294 80 302C78 308 88 312 88 320C88 334 66 356 50 356C34 356 12 334 12 320C12 312 22 308 20 302C16 294 2 292 2 284z"/><path fill="#141519" d="M4 207H96V223H4zM4 253H96V269H4z"/><path fill="#fff" opacity=".3" d="M27 207h9v16h-9zM27 253h9v16h-9z"/></svg>`};
+  HAY.set(b,()=>{const s=!!S.sin[k];w.classList.toggle("fuera",s);b.classList.toggle("fuera",s);lugar(s);b.setAttribute("aria-label",(s?"Enchufar ":"Sacar ")+nom);b.title=(s?"Enchufar ":"Sacar ")+nom});HAY.get(b)()}}
 /* zoom: dos dedos para acercar, uno para correr la imagen, y botones para el que no se da cuenta.
    En la foto de un equipo, con el dedo solo se mueve el control ya elegido: así correrla no desacomoda nada */
 let sabeLupa=false;try{sabeLupa=!!localStorage.mapaLupa}catch(e){}
