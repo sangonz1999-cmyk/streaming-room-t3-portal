@@ -115,10 +115,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .av{position:absolute;display:none;z-index:2;pointer-events:none;width:max-content;max-width:270px;background:#171a2ef5;border:1px solid #6d7bd0;border-radius:9px;padding:8px 11px;color:#dbe1f7;font:500 13px/1.4 "Segoe UI",system-ui,sans-serif}.av b{display:block;color:#fff;font-size:14px}.av u{display:block;text-decoration:none;color:#ffd77a}.av u.si{color:#7fe79b}
 /* la luz del sonido: la tira se ve solo dentro de los cuadritos, y adentro corre la estela */
 .este{position:absolute;overflow:hidden;opacity:.68;pointer-events:none;z-index:1}.este b{position:absolute;display:block}
-.este.h{height:30px;-webkit-mask:repeating-linear-gradient(90deg,#0000 0 2px,#000 2px 29px,#0000 29px 30px);mask:repeating-linear-gradient(90deg,#0000 0 2px,#000 2px 29px,#0000 29px 30px)}.este.h b{left:0;top:2px;width:330px;height:27px;background:linear-gradient(90deg,#35e07000,#35e07073 50%,#4dff8fd0 90%,#eafff1)}
-.este.v{width:30px;-webkit-mask:repeating-linear-gradient(0deg,#0000 0 1px,#000 1px 28px,#0000 28px 30px);mask:repeating-linear-gradient(0deg,#0000 0 1px,#000 1px 28px,#0000 28px 30px)}.este.v b{left:2px;top:100%;margin-top:-330px;width:27px;height:330px;background:linear-gradient(0deg,#35e07000,#35e07073 50%,#4dff8fd0 90%,#eafff1)}
 .ce [data-r].on{background:color-mix(in srgb,#2fa84a calc(var(--v,0)*100%),#3c4043)}
-.ff i::after,.cc i::after{content:"";position:absolute;inset:0;background:#37d15a}.ff i::after{clip-path:inset(0 calc(100% - var(--v,0)*100%) 0 0)}.cc i::after{clip-path:inset(calc(100% - var(--v,0)*100%) 0 0 0)}
+.ff i::after,.cc i::after{content:"";position:absolute;inset:0;background:#37d15a;transform:scaleX(0);transform-origin:0 50%}.cc i::after{transform:scaleY(0);transform-origin:50% 100%}
 #dice .oi{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:9px;padding:7px 10px;margin:0 0 9px;font-size:13px}#dice .oi div{flex:1}#dice .oi .lr{margin:4px 0 0;font-size:12px;gap:3px 8px}#dice .oi .lr u{height:7px}#dice .oi>button{background:#ffffff1f;border-radius:8px;padding:8px 10px;font-size:16px}
 @media(max-height:519px) and (orientation:landscape){#dice{width:244px!important;max-height:calc(100vh - 12px);overflow:auto;font-size:14px;padding:12px 12px 9px}#dice p{min-height:0}#dice .bo2 span{display:none}#dice .bo2{flex-wrap:wrap}}
 @media(max-width:1000px){#pan{width:250px;font-size:13px}#pan section{padding:10px 12px}#pan h3{font-size:16px}}
@@ -167,14 +165,21 @@ html.cel:not(.pcok) #enpc{display:flex}
 .ce .ini{border-left-color:#7e93a3}.ce .inf{border-top-color:#7e93a3}
 .ff i::after{background:var(--k)}.cc i::after{background:var(--q,#37d15a)}
 .ff .no,.cc .no{font-weight:700;max-width:146px;color:var(--k,#fff)}.cc .no{color:#fff}.gf .tg,.gp .tg{color:#0a0c12}
-.este.h b{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 45%,transparent) 50%,var(--k) 90%,#fff)}.este.v b{background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--k) 45%,transparent) 50%,var(--k) 90%,#fff)}
+/* la luz corre como un hilo de agua: bordes suaves y punta redonda */
+.este{opacity:.8}.este b{will-change:transform}
+.este.h{height:30px;mask:linear-gradient(#0000 1px,#000 9px 21px,#0000 29px),linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask-composite:intersect}.este.h b{left:0;top:1px;width:330px;height:28px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 38%,transparent) 45%,var(--k) 88%,#fff)}
+.este.v{width:30px;mask:linear-gradient(90deg,#0000 1px,#000 9px 21px,#0000 29px)}.este.v b{left:1px;top:100%;width:28px;height:330px;border-radius:14px 14px 0 0;background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--k) 38%,transparent) 45%,var(--k) 88%,#fff)}
+/* las ondas de la gota */
+.onda{position:absolute;border-radius:50%;pointer-events:none;z-index:2;will-change:transform,opacity;background:radial-gradient(closest-side,color-mix(in srgb,var(--k) 30%,transparent),color-mix(in srgb,var(--k) 12%,transparent) 62%,color-mix(in srgb,var(--k) 80%,transparent) 86%,color-mix(in srgb,var(--k) 45%,#fff) 91%,transparent)}
+.agua,.borde{position:absolute;pointer-events:none;text-decoration:none}.agua{inset:0;overflow:hidden}.borde{inset:-3px;border:2px solid var(--k);border-radius:7px;opacity:0;box-shadow:0 0 6px var(--k)}
+.ff,.cc{transition:background-color .7s ease-out,border-color .7s ease-out}.ff.viv,.cc.viv{z-index:3;transition-duration:.18s}
+.lr i{transition:clip-path .09s linear}#sue b{transition:box-shadow .09s linear}
 .gu path.si{stroke:var(--k)}#lin path{stroke:var(--k,var(--ring))}#lin circle{fill:var(--k,var(--ring))}
 #sue b{background:var(--k);box-shadow:0 0 0 calc(var(--v,0)*8px) color-mix(in srgb,var(--k) 33%,transparent)}
 .pu{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--k);margin-right:8px}
 /* una fila o una columna tocada: queda sola su parte */
-.ff i::after,.cc i::after{transition:clip-path .06s linear}
 .nm b,.fn b{display:inline-block;width:14px;margin-left:3px;border-radius:3px;background:#dfe6ff;color:#0b0e1a;font-weight:700;line-height:14px}
-.ff.viv,.cc.viv{border-color:var(--k,var(--q));background:color-mix(in srgb,var(--k,var(--q)) 26%,#000)}.ce .blo{border-color:#fff!important}
+.ff.viv,.cc.viv{border-color:color-mix(in srgb,var(--k,var(--q)) 55%,#33383b);background-color:color-mix(in srgb,var(--k,var(--q)) 14%,#000)}.ce .blo{border-color:#fff!important}
 .foc .ce [data-r]:not(.fo){opacity:.15}.foc .gf:not(.fo),.foc .gp:not(.fo){opacity:.28}.gf,.gp{cursor:pointer}.gf:hover .ff,.gp:hover .cc{border-color:#58636a}
 </style>
 <script>const PVH=location.hash</script>
@@ -204,7 +209,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <aside id="pan" aria-label="Explicación y sonido"><div id="pvp" role="group" aria-label="Panel"><button data-v="inf">Qué es</button><button data-v="oir">Escuchar</button><button data-v="mis">Practicar</button></div><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261226d"></script>
+<script src="matrix-sim.js?v=20261226e"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;

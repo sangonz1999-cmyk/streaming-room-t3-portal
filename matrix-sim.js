@@ -87,13 +87,24 @@ document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidd
    En reposo está todo quieto. En cada turno se enciende una fila, su sonido corre cuadrito por cuadrito, dobla en cada cruce
    conectado, sube por la columna y la salida se enciende. Recién cuando termina empieza la fila siguiente.
    Las estelas son tiras que solo se corren (transform), para que no pese. */
-const PASO=30,VEL=400,COLA=330,SALE=.45;let TUR=null,ULT=-1,PEND=null,LIB=0,ANTES=null;
-/* un golpe de sonido: sube de repente y baja rebotando */
-const pulso=d=>d<0||d>1.1?0:d<.1?d/.1:(1-(d-.1))*(.72+.28*Math.cos((d-.1)*17));
-function tira(ce,cl,x,y,l,de,k){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",s=v?-1:1;t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px;--k:${k}`;t.innerHTML="<b></b>";ce.append(t);
- t.firstChild.animate([{transform:`translate${e}(${-s*COLA}px)`},{transform:`translate${e}(${s*l}px)`}],{duration:(l+COLA)/VEL*1000,delay:de*1000,fill:"both"}).onfinish=()=>t.remove()}
-const brilla=(e,de,k,d=800)=>{if(e)TUR.an.push(e.animate([{boxShadow:`0 0 0 2px #fff,0 0 18px 5px ${k}`},{boxShadow:`0 0 0 0 ${k}00,0 0 0 0 ${k}00`}],{duration:d,delay:de*1000,easing:"ease-out"}))};
-function cortaT(){if(TUR)TUR.an.forEach(a=>a.cancel());document.querySelectorAll("#g .este").forEach(e=>e.remove());TUR=null}
+const PASO=30,VEL=400,COLA=330,SALE=.5,DURA=1.6;let TUR=null,ULT=-1,PEND=null,LIB=0,ANTES=null;
+/* cuánto tarda la luz en recorrer una distancia: arranca despacio y toma velocidad, como el agua */
+const tarda=l=>l<=0?0:l/VEL+.16*(1-Math.exp(-l/70));
+/* un golpe de sonido: sube, y baja rebotando cada vez menos */
+const pulso=d=>{if(d<0||d>DURA)return 0;if(d<.17)return Math.sin(d/.17*Math.PI/2);const x=(d-.17)/(DURA-.17);return Math.pow(1-x,1.5)*(.8+.2*Math.cos(x*20))};
+const GOLPE=Array.from({length:41},(_,n)=>pulso(n/40*DURA));
+const anima=(e,k,o)=>{const a=e.animate(k,{fill:"both",...o,duration:o.duration*1000,delay:o.delay*1000});TUR.an.push(a);return a};
+function tira(ce,cl,x,y,l,de,k,d0){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",T=l+COLA,D=tarda(d0+T)-tarda(d0);t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px;--k:${k}`;t.innerHTML="<b></b>";ce.append(t);
+ const N=14;anima(t.firstChild,Array.from({length:N+1},(_,n)=>{const p=T*Math.pow(n/N,1.6);return{offset:Math.min(1,(tarda(d0+p)-tarda(d0))/D),transform:`translate${e}(${v?-p:p-COLA}px)`}}),{duration:D,delay:de})}
+/* una gota: tres ondas que nacen en un punto, se agrandan y se van volviendo transparentes */
+function gota(en,x,y,R,de,k,du=1.4,f=1){const h=[];for(let n=0;n<3;n++){const b=document.createElement("b");b.className="onda";b.style.cssText=`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px;--k:${k}`;en.append(b);h.push(b);const o=f*[1,.7,.45][n];
+ anima(b,[{transform:"scale(.03)",opacity:0},{offset:.07,opacity:o},{offset:.45,opacity:o*.5},{transform:"scale(1)",opacity:0}],{duration:du,delay:de+n*.17,easing:"cubic-bezier(.2,.65,.35,1)"})}return h}
+/* la gota adentro de una fila o de una columna, y el borde que se expande hacia afuera */
+function moja(e,x,y,R,de,k,sx,sy){if(!e)return;const a=document.createElement("u");a.className="agua";e.prepend(a);gota(a,x,y,R,de,k,1.7,1.35);
+ for(const n of [0,1]){const b=document.createElement("u");b.className="borde";b.style.setProperty("--k",k);e.append(b);anima(b,[{transform:"scale(1)",opacity:0},{offset:.1,opacity:n?.5:.9},{transform:`scale(${sx},${sy})`,opacity:0}],{duration:1.4,delay:de+n*.22,easing:"cubic-bezier(.15,.6,.3,1)"})}
+ anima(e,[{},{offset:.09,borderColor:`color-mix(in srgb,${k} 60%,#fff)`,backgroundColor:`color-mix(in srgb,${k} 58%,#000)`},{offset:.4,borderColor:k,backgroundColor:`color-mix(in srgb,${k} 26%,#000)`},{}],{duration:DURA,delay:de,easing:"ease-out",fill:"none"});
+ const m=e.querySelector("i"),X=e.classList.contains("ff")?"X":"Y";if(m)TUR.an.push(m.animate(GOLPE.map(v=>({transform:`scale${X}(${v.toFixed(3)})`})),{duration:DURA*1000,delay:de*1000,pseudoElement:"::after"}))}
+function cortaT(){if(TUR)TUR.an.forEach(a=>a.cancel());document.querySelectorAll("#g .este,#g .agua,#g .borde,#g .ce>.onda").forEach(e=>e.remove());TUR=null}
 const desdeCero=()=>{cortaT();ULT=-1;PEND=null;LIB=0};
 /* los cuadritos por donde pasa ahora el sonido de una entrada */
 const pasan=(i,as)=>CEL.filter(q=>{if(+q.dataset.i!==i)return 0;const r=+q.dataset.r,c=+q.dataset.c,s=SAL[q.dataset.o];return as.includes(r-ENT[i].p)&&c-s.p<2&&on[r][c]&&sale(s)&&!(FG&&(FG.i!=null?FG.i!==i:FG.o!==+q.dataset.o))});
@@ -107,16 +118,19 @@ function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;const ya=new Se
  const sx=g.scrollLeft,sy=g.scrollTop,x1=sx+g.clientWidth-229,y1=sy+g.clientHeight-229,l=turnos(sy-15,y1);if(!l.length)return;
  const T=(PEND!=null&&l.find(x=>x.i===PEND))||l.find(x=>x.n>ULT)||l[0];PEND=null;ULT=T.n;
  const k=tono(T.i,T.as[0]),filas=new Map,cols=new Map;TUR={...T,t,k,an:[],ce:new Map,co:new Map,fin:0};
- for(const q of pasan(T.i,T.as)){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,Math.min(x+PASO,x1)));if(x<sx-PASO||x>x1)continue;const d=SALE+(x-sx+PASO/2)/VEL;TUR.ce.set(q,d);brilla(q,d,k);const c=+q.dataset.c;if(!cols.has(c)||cols.get(c)[1]<y)cols.set(c,[x,y,d])}
- for(const a of T.as)brilla(document.querySelector(`.ff[data-r="${ENT[T.i].p+a}"]`),0,k,900);
- for(const [y,m] of filas)tira(ce,"h",sx,y,m-sx,SALE,k);
- let fin=SALE+1;for(const [c,[x,y,d]] of cols){const u=d+Math.max(0,y-sy)/VEL;tira(ce,"v",x,0,y,d,k);TUR.co.set(c,u);brilla(document.querySelector(`.cc[data-c="${c}"]`),u,k,1100);fin=Math.max(fin,u+1.1)}
+ const blo=new Map;
+ for(const q of pasan(T.i,T.as)){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,Math.min(x+PASO,x1)));if(x<sx-PASO||x>x1)continue;const l=x-sx+PASO/2,d=SALE+tarda(l);TUR.ce.set(q,d);(blo.get(q.dataset.o)||blo.set(q.dataset.o,[]).get(q.dataset.o)).push([x+PASO/2,y+PASO/2,d]);
+  anima(q,[{},{offset:.13,backgroundColor:`color-mix(in srgb,${k} 90%,#fff)`,borderColor:"#fff"},{}],{duration:1.3,delay:d-.08,easing:"ease-out",fill:"none"});const c=+q.dataset.c;if(!cols.has(c)||cols.get(c)[1]<y)cols.set(c,[x,y,d,l])}
+ for(const a of T.as)moja(document.querySelector(`.ff[data-r="${ENT[T.i].p+a}"]`),26,11,170,0,k,1.12,2);
+ for(const [y,m] of filas)tira(ce,"h",sx,y,m-sx,SALE,k,0);
+ /* en cada cruce cae una sola gota, en el medio de sus cuadritos */
+ for(const L of blo.values()){const m=n=>L.reduce((s,p)=>s+p[n],0)/L.length;gota(ce,m(0),m(1),62,Math.min(...L.map(p=>p[2])),k,1.3,.9)}
+ let fin=SALE+1;for(const [c,[x,y,d,l]] of cols){const u=d+tarda(l+Math.max(0,y-sy))-tarda(l);tira(ce,"v",x,0,y,d,k,l);TUR.co.set(c,u);moja(document.querySelector(`.cc[data-c="${c}"]`),11,146,165,u,k,2,1.1);fin=Math.max(fin,u+DURA)}
  TUR.fin=t+fin;const s=ENT[T.i].s;if(s==="efe"||s==="win")dispara(s)}
-/* medidores de la grilla: en cero, salvo por donde está pasando el sonido */
-function medidas(t){const d=TUR?t-TUR.t:-1,po=(e,v)=>{v=Math.round(v*24)/24;if(e.v!==v){e.v=v;e.style.setProperty("--v",v)}};
- document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(","),s=!!TUR&&TUR.i===+i&&TUR.as.includes(+a);po(e,s?pulso(d):0);e.parentNode.classList.toggle("viv",s)});
- document.querySelectorAll(".cc i").forEach(e=>{const p=e.parentNode,u=TUR?.co.get(+p.dataset.c),v=u==null?0:pulso(d-u);if(v)p.style.setProperty("--q",TUR.k);po(e,v);p.classList.toggle("viv",v>0)});
- for(const q of CEL)po(q,TUR?.ce.has(q)?pulso(d-TUR.ce.get(q)):0)}
+/* qué fila y qué columnas están encendidas en este momento */
+function medidas(t){const d=TUR?t-TUR.t:-1;
+ document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");e.parentNode.classList.toggle("viv",!!TUR&&TUR.i===+i&&TUR.as.includes(+a)&&d<DURA*.5)});
+ document.querySelectorAll(".cc").forEach(p=>{const u=TUR?.co.get(+p.dataset.c),v=u!=null&&d>=u&&d<u+DURA*.5;if(v)p.style.setProperty("--q",TUR.k);p.classList.toggle("viv",v)})}
 
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
