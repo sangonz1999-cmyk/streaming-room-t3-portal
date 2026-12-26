@@ -2,6 +2,7 @@
    n: nombre · q: qué es, en una frase · im: captura · v: paradas del recorrido [qué se ilumina, título, texto, antes] · l: lista de Aprender */
 (()=>{
 const P=document.currentScript.dataset.p,H=document.documentElement,D=s=>document.querySelector(s),T=s=>[...document.querySelectorAll(s)];
+try{if(localStorage.quieto==="1")H.classList.add("quieto")}catch(e){}
 if(H.classList.contains("marco"))return;
 const chico=()=>innerWidth<=820&&innerHeight>innerWidth;
 const C={

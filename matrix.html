@@ -159,7 +159,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 .bo2 button.ok{background:#2f4cff}.bo2 button:disabled{opacity:.35}
 .fi{padding:2px 0 8px;font-size:15px}.fi em{display:block;font-style:normal;margin-bottom:8px}.fi a,.fi button{margin-right:8px}
 @media(max-width:700px){#dice{width:300px;font-size:14px;padding:11px 12px 8px}#dice p{min-height:0}#que{font-size:13px}.top{padding:7px 9px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quieto *{transition:none!important;animation:none!important}
 /* un color por sonido: la fila, sus cuadritos y la luz que viaja. Cada columna muestra arriba los colores que le llegan */
 .ce [data-r]{border-color:color-mix(in srgb,var(--k) 27%,#18222a);background:color-mix(in srgb,var(--k) 8%,#000)}.ce .nu{border-color:#1a242b;background:#000}
 .ce [data-r].on{background:color-mix(in srgb,var(--k) calc(42% + var(--v,0)*52%),#0b0e14);border-color:var(--k);font-weight:700;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -192,7 +192,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 .foc .ce [data-r]:not(.fo){opacity:.15}.foc .gf:not(.fo),.foc .gp:not(.fo){opacity:.28}.gf,.gp{cursor:pointer}.gf:hover .ff,.gp:hover .cc{border-color:#58636a}
 </style>
 <script>const PVH=location.hash</script>
-<link rel="stylesheet" href="primera.css?v=20261227a">
+<link rel="stylesheet" href="primera.css?v=20261227b">
 </head>
 <body>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
@@ -605,6 +605,6 @@ if(location.hash==="#grilla")abreGrid();
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261227a" data-p="matrix"></script>
+<script src="primera.js?v=20261227b" data-p="matrix"></script>
 </body>
 </html>

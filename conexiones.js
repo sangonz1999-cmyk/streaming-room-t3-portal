@@ -2,7 +2,8 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp`;
 /* quieto: Windows o el celular tienen apagadas las animaciones. Se sacan los adornos, pero el sonido viaja igual: es lo que explica el mapa */
-const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* las animaciones se quitan con el botón del pie de la página, no por el ajuste de Windows */
+const quieto=(()=>{try{return localStorage.quieto==="1"}catch(e){return false}})();
 const suave=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 
 /* ---------- equipos: grupo, foto, lugar en el mapa (1500 x 1030) y cuándo se enciende ---------- */

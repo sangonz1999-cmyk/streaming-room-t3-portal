@@ -216,10 +216,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
  .mi{padding:5px 12px;font-size:12px}.msg{font-size:10px;padding:3px 4px;gap:4px;grid-template-columns:13px minmax(0,1fr);border-left-width:2px}.msg i{width:13px;height:13px;font-size:7px;border-radius:3px}.chn{font-size:9px;padding:2px 5px}
  #bub{width:264px;font-size:13px;padding:10px 12px;border-radius:10px;max-height:calc(100vh - 12px);max-height:calc(100svh - 12px)}#bub h4{font-size:14.5px;margin-bottom:7px;padding-bottom:7px}#bub .cx{top:5px;right:6px}#bub p{margin-bottom:6px}#bub p.pp{margin:6px 0 8px}#bub p.ej{margin-bottom:7px}#bub .go{padding:5px 11px;margin-bottom:6px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quieto *{transition:none!important;animation:none!important}
 </style>
 <script>const PVH=location.hash</script>
-<link rel="stylesheet" href="primera.css?v=20261227a">
+<link rel="stylesheet" href="primera.css?v=20261227b">
 </head>
 <body>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div><p id="hint"></p><button class="aj" data-w="plugins">Plugins</button><button class="aj" id="goSet">Ajustes</button></div>
@@ -515,7 +515,7 @@ function scene(i){
  $("#mix").innerHTML=au.map(f=>`<div class="ch${MUT.has(f)?" mut":""}" data-ch="${f}"><div class="ac">Activo</div>${B("f_"+f,F[f].n+" ▾","nm")}<div class="dbv">${f==="mus"?"-16.0":"0.0"} dB</div><button class="fd" data-k="volu" aria-label="Volumen de ${F[f].n}"><span class="sl"><i style="top:${f==="mus"?36:6}%"></i></span><span class="mt"><i data-m="${f}"></i></span><span class="tks">${[0,-6,-12,-18,-24,-30,-36,-42,-48,-54,-60].map(d=>`<u>${d}</u>`).join("")}</span></button><div class="bt">${MUT.has(f)?IB("muteOn","mudo"):IB("mute","alt")}${IB("auri","auri")}</div></div>`).join("")||`<p style="padding:10px;color:#a5a9b5">Esta escena no tiene audio.</p>`;
 }
 const LV={foc:.68,mus:.42,sfx:.12,ent:.1,app:.18};
-if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{if(document.hidden)return;document.querySelectorAll("[data-m]").forEach(m=>{const b=LV[m.dataset.m];m.style.transform=`scaleY(${(1-Math.min(.8,Math.max(.03,b+(Math.random()-.5)*b*.5))).toFixed(2)})`})},150);
+setInterval(()=>{if(document.hidden||document.documentElement.classList.contains("quieto"))return;document.querySelectorAll("[data-m]").forEach(m=>{const b=LV[m.dataset.m];m.style.transform=`scaleY(${(1-Math.min(.8,Math.max(.03,b+(Math.random()-.5)*b*.5))).toFixed(2)})`})},150);
 
 /* ============ AJUSTES ============ */
 const R=(l,k,v,c="sel")=>`<button class="rw" data-k="${k}"><span class="lb">${l}</span><span class="fl ${c}">${v}</span></button>`;
@@ -632,6 +632,6 @@ function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").m
 <script src="obs-animado.js"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261227a" data-p="obs"></script>
+<script src="primera.js?v=20261227b" data-p="obs"></script>
 </body>
 </html>
