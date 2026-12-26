@@ -74,7 +74,8 @@ function late(){if(document.hidden)return;const t=SEG();
  if($("#gridwin").classList.contains("on")){
   const po=(e,v)=>{v=Math.round(v*24)/24;if(e.v!==v){e.v=v;e.style.setProperty("--v",v)}};
   document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");po(e,a<2?I[i][a]:0)});document.querySelectorAll(".cc i").forEach(e=>{const [o,b]=e.dataset.m.split(",");po(e,b<2?O[o][b]:0)});
-  for(const t of CEL){const r=+t.dataset.r,c=+t.dataset.c;if(!on[r][c]){if(t.v){t.v=0;t.style.setProperty("--v",0)}continue}const i=+t.dataset.i,a=r-ENT[i].p;po(t,a<2?I[i][a]:0)}}
+  for(const t of CEL){const r=+t.dataset.r,c=+t.dataset.c;if(!on[r][c]){if(t.v){t.v=0;t.style.setProperty("--v",0)}continue}const i=+t.dataset.i,a=r-ENT[i].p;po(t,a<2?I[i][a]:0)}
+  estela(I,t)}
  const L=O[SI[OYE]]||[0,0];document.querySelectorAll(".lr i").forEach(e=>e.style.clipPath=`inset(0 ${100-L[+e.dataset.b]*100}% 0 0)`);
  document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
  if(t-ultT>.3){ultT=t;const q=quienes(1),s=q.length?"Ahora te llega: <b>"+q.join(", ")+"</b>":"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
@@ -83,6 +84,23 @@ const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,
 const cruza=(i,o)=>{for(let a=0;a<ENT[i].c;a++)for(let b=0;b<SAL[o].c;b++)if(on[ENT[i].p+a][SAL[o].p+b])return 1;return 0};
 const conectadas=o=>ENT.map((e,i)=>i).filter(i=>hay(ENT[i])&&cruza(i,o)),destinos=i=>SAL.map((s,o)=>o).filter(o=>hay(SAL[o])&&cruza(i,o));
 document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidden){if(VZ)corta(VZ);VZ=null;if(AU.mu){corta(AU.mu);AU.mu=null}}else if(AU.on){AU.c.resume();musica()}});
+
+/* ---- el sonido viajando por la grilla ----
+   De cada fila que está sonando sale una luz que va cuadrito por cuadrito, dejando una estela. En cada cruce conectado
+   un brazo dobla y sube por la columna hasta la salida. Son tiras que solo se corren (transform), para que no pese. */
+const PASO=30,VEL=270,COLA=330;let PROX={},ANTES=new Set;
+function tira(ce,cl,x,y,l,de){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",s=v?-1:1;t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px`;t.innerHTML="<b></b>";ce.append(t);
+ t.firstChild.animate([{transform:`translate${e}(${-s*COLA}px)`},{transform:`translate${e}(${s*l}px)`}],{duration:(l+COLA)/VEL*1000,delay:de,fill:"both"}).onfinish=()=>t.remove()}
+const brilla=(e,de,d=800)=>e&&e.animate([{boxShadow:"0 0 0 2px #8dffb4,0 0 18px 4px #35e070"},{boxShadow:"0 0 0 0 #35e07000,0 0 0 0 #35e07000"}],{duration:d,delay:de,easing:"ease-out"});
+function estela(I,t){const ce=$("#g .ce");if(!ce)return;const F=new Map,ya=new Set;
+ for(const q of CEL){const r=+q.dataset.r,c=+q.dataset.c;if(!on[r][c])continue;ya.add(r+","+c);const s=SAL[q.dataset.o],i=+q.dataset.i,a=r-ENT[i].p;if(!ANTES.has(r+","+c))PROX[i]=0;
+  if(a>1||c-s.p>1||!sale(s)||I[i][a]<.05||t<(PROX[i]||0))continue;(F.get(i)||F.set(i,[]).get(i)).push(q)}
+ ANTES=ya;const g=$("#gs"),x0=g.scrollLeft-PASO,x1=g.scrollLeft+g.clientWidth-229,y0=g.scrollTop-PASO,y1=g.scrollTop+g.clientHeight-227;
+ /* los dos canales de una entrada salen juntos; lo que quedó fuera de la vista no se dibuja */
+ for(const [i,L] of F){PROX[i]=t+3.6+Math.random()*.8;const filas=new Map,cols=new Map;for(const q of L){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,x+PASO));cols.set(x,[Math.max(cols.get(x)?.[0]||0,y),q.dataset.c]);if(x>x0&&x<x1&&y>y0&&y<y1)brilla(q,(x+PASO/2)/VEL*1000)}
+  for(const [y,l] of filas)if(y>y0&&y<y1)tira(ce,"h",0,y,l,0);
+  for(const r of new Set(L.map(q=>q.dataset.r)))brilla(document.querySelector(`.ff[data-r="${r}"]`),0,600);
+  for(const [x,[y,c]] of cols)if(x>x0&&x<x1){const d=(x+PASO/2)/VEL*1000;tira(ce,"v",x,0,y,d);brilla(document.querySelector(`.cc[data-c="${c}"]`),d+y/VEL*1000,1100)}}}
 
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
