@@ -66,42 +66,57 @@ function medidor(cv,A,B){const x=cv.getContext("2d"),n=A.length,m=B?2:1,R=14/m,w
 const LM={};let ultT=0;
 function late(){if(document.hidden)return;const t=SEG();
  if(VZ&&(t>VZ.t+VZ.f[2]/30+.3||!SUE[VZ.k]||!micros().includes(VZ.k))){corta(VZ);VZ=null}if(!VZ)habla();
- for(const k of ["efe","win"])if(t>prox[k]){prox[k]=t+(k==="efe"?7+Math.random()*4:12+Math.random()*6);if(SUE[k])dispara(k)}
+ if(!$("#gridwin").classList.contains("on"))for(const k of ["efe","win"])if(t>prox[k]){prox[k]=t+(k==="efe"?7+Math.random()*4:12+Math.random()*6);if(SUE[k])dispara(k)}
  const m={prod:0,loc:0,cam:0,mus:SUE.mus?.14+.5*MUSICA.v[Math.floor((t-m0)*30)%MUSICA.v.length]/9:0};if(VZ)m[VZ.k]=(+VZ.f[3][Math.floor((t-VZ.t)*30)]||0)/9*.86;for(const k of ["efe","win"]){const d=t-EV[k].t;m[k]=SUE[k]&&d<EV[k].d?.8*(1-d/EV[k].d):0}
  for(const k in LV)LV[k]+=(m[k]-LV[k])*(m[k]>LV[k]?.8:.35);
  const I=ENT.map((e,i)=>[nivIn(i,0),nivIn(i,1)]),O=SAL.map((s,o)=>hay(s)?[nivOut(o,0),nivOut(o,1)]:[0,0]),lar=(v,n)=>Array.from({length:n},(_,k)=>v[k]||0);
  document.querySelectorAll("#dev .me").forEach(c=>{const id=c.dataset.m,i=EI[id],o=SI[id==="vban1"?"vbanO":id];if(i!=null&&o!=null)medidor(c,lar(I[i],ENT[i].c),lar(O[o],SAL[o].c));else medidor(c,i!=null?I[i]:O[o])});
- if($("#gridwin").classList.contains("on")){
-  const po=(e,v)=>{v=Math.round(v*24)/24;if(e.v!==v){e.v=v;e.style.setProperty("--v",v)}};
-  document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(",");po(e,a<2?I[i][a]:0)});document.querySelectorAll(".cc i").forEach(e=>{const [o,b]=e.dataset.m.split(",");po(e,b<2?O[o][b]:0)});
-  for(const t of CEL){const r=+t.dataset.r,c=+t.dataset.c;if(!on[r][c]){if(t.v){t.v=0;t.style.setProperty("--v",0)}continue}const i=+t.dataset.i,a=r-ENT[i].p;po(t,a<2?I[i][a]:0)}
-  estela(I,t)}
- if($("#gridwin").classList.contains("on"))document.querySelectorAll(".gp").forEach(e=>{const o=+e.dataset.o;let m=.02,q="";if(hay(SAL[o]))for(const k in LV){const v=LV[k]*Math.max(llega(o,k,0),llega(o,k,1));if(v>m){m=v;q=TONO[k]}}if(q&&e.q!==q){e.q=q;e.style.setProperty("--q",q)}});
- const L=O[SI[OYE]]||[0,0];document.querySelectorAll(".lr i").forEach(e=>e.style.clipPath=`inset(0 ${100-L[+e.dataset.b]*100}% 0 0)`);
- document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
- if(t-ultT>.3){ultT=t;const q=quienes(1),s=q.length?"Ahora te llega: "+q.join(", "):"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
+ const gr=$("#gridwin").classList.contains("on"),G=gr&&!suena();if(gr){estela(t);medidas(t)}else if(TUR)cortaT();
+ /* con la grilla abierta y sin audio, el panel acompaña lo que se ve pasar */
+ const dT=TUR?t-TUR.t:-1,L=G?[0,1].map(b=>pulso(dT-(TUR?.co.get(SAL[SI[OYE]].p+b)??1e9))):O[SI[OYE]]||[0,0];document.querySelectorAll(".lr i").forEach(e=>e.style.clipPath=`inset(0 ${100-L[+e.dataset.b]*100}% 0 0)`);
+ document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=G?TUR&&ENT[TUR.i].s===k?pulso(dT):0:k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
+ if(t-ultT>.3){ultT=t;const q=G?tocan():quienes(1),s=G?(q.length?"Le llegan: "+q.join(", "):"<b>No hay nada conectado a esta salida.</b>"):q.length?"Ahora te llega: "+q.join(", "):"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
 const NK={prod:"el productor",loc:"los conductores",cam:"la cámara",mus:"la música",win:"un aviso de Windows",efe:"los efectos del sonidista"};
+const tocan=()=>{const l=new Set,s=SAL[SI[OYE]];ENT.forEach((e,i)=>{if(viva(e)&&SUE[e.s])for(const a of e.id==="a128"&&TV.on?[0]:[0,1])if(on[e.p+a][s.p]||on[e.p+a][s.p+1])l.add(`<b style="color:${tono(i,a)}">${e.id==="a128"&&a?"el sonidista":e.s==="obs"?"OBS":NK[e.s]}</b>`)});return[...l]};
 const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,0),llega(SI[OYE],k,1))>.02).map(k=>`<b style="color:${TONO[k]}">${NK[k]}</b>`);
 const cruza=(i,o)=>{for(let a=0;a<ENT[i].c;a++)for(let b=0;b<SAL[o].c;b++)if(on[ENT[i].p+a][SAL[o].p+b])return 1;return 0};
 const conectadas=o=>ENT.map((e,i)=>i).filter(i=>hay(ENT[i])&&cruza(i,o)),destinos=i=>SAL.map((s,o)=>o).filter(o=>hay(SAL[o])&&cruza(i,o));
 document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidden){if(VZ)corta(VZ);VZ=null;if(AU.mu){corta(AU.mu);AU.mu=null}}else if(AU.on){AU.c.resume();musica()}});
 
-/* ---- el sonido viajando por la grilla ----
-   De cada fila que está sonando sale una luz que va cuadrito por cuadrito, dejando una estela. En cada cruce conectado
-   un brazo dobla y sube por la columna hasta la salida. Son tiras que solo se corren (transform), para que no pese. */
-const PASO=30,VEL=270,COLA=330;let PROX={},ANTES=new Set;
+/* ---- el sonido viajando por la grilla, de a una fila por turno ----
+   En reposo está todo quieto. En cada turno se enciende una fila, su sonido corre cuadrito por cuadrito, dobla en cada cruce
+   conectado, sube por la columna y la salida se enciende. Recién cuando termina empieza la fila siguiente.
+   Las estelas son tiras que solo se corren (transform), para que no pese. */
+const PASO=30,VEL=400,COLA=330,SALE=.45;let TUR=null,ULT=-1,PEND=null,LIB=0,ANTES=null;
+/* un golpe de sonido: sube de repente y baja rebotando */
+const pulso=d=>d<0||d>1.1?0:d<.1?d/.1:(1-(d-.1))*(.72+.28*Math.cos((d-.1)*17));
 function tira(ce,cl,x,y,l,de,k){if(l<=0)return;const t=document.createElement("i"),v=cl==="v",e=v?"Y":"X",s=v?-1:1;t.className="este "+cl;t.style.cssText=`left:${x}px;top:${y}px;${v?"height":"width"}:${l}px;--k:${k}`;t.innerHTML="<b></b>";ce.append(t);
- t.firstChild.animate([{transform:`translate${e}(${-s*COLA}px)`},{transform:`translate${e}(${s*l}px)`}],{duration:(l+COLA)/VEL*1000,delay:de,fill:"both"}).onfinish=()=>t.remove()}
-const brilla=(e,de,k,d=800)=>e&&e.animate([{boxShadow:`0 0 0 2px #fff,0 0 18px 5px ${k}`},{boxShadow:`0 0 0 0 ${k}00,0 0 0 0 ${k}00`}],{duration:d,delay:de,easing:"ease-out"});
-function estela(I,t){const ce=$("#g .ce");if(!ce)return;const F=new Map,ya=new Set;
- for(const q of CEL){const r=+q.dataset.r,c=+q.dataset.c;if(!on[r][c])continue;ya.add(r+","+c);const s=SAL[q.dataset.o],i=+q.dataset.i,a=r-ENT[i].p;if(!ANTES.has(r+","+c))PROX[i]=0;
-  if(a>1||c-s.p>1||!sale(s)||I[i][a]<.05||t<(PROX[i]||0)||FG&&(FG.i!=null?FG.i!==i:FG.o!==+q.dataset.o))continue;(F.get(i)||F.set(i,[]).get(i)).push(q)}
- ANTES=ya;const g=$("#gs"),x0=g.scrollLeft-PASO,x1=g.scrollLeft+g.clientWidth-229,y0=g.scrollTop-PASO,y1=g.scrollTop+g.clientHeight-227;
- /* los dos canales de una entrada salen juntos; lo que quedó fuera de la vista no se dibuja */
- for(const [i,L] of F){PROX[i]=t+3.6+Math.random()*.8;const k=tono(i);const filas=new Map,cols=new Map;for(const q of L){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,x+PASO));cols.set(x,[Math.max(cols.get(x)?.[0]||0,y),q.dataset.c]);if(x>x0&&x<x1&&y>y0&&y<y1)brilla(q,(x+PASO/2)/VEL*1000,k)}
-  for(const [y,l] of filas)if(y>y0&&y<y1)tira(ce,"h",0,y,l,0,k);
-  for(const r of new Set(L.map(q=>q.dataset.r)))brilla(document.querySelector(`.ff[data-r="${r}"]`),0,k,600);
-  for(const [x,[y,c]] of cols)if(x>x0&&x<x1){const d=(x+PASO/2)/VEL*1000;tira(ce,"v",x,0,y,d,k);brilla(document.querySelector(`.cc[data-c="${c}"]`),d+y/VEL*1000,k,1100)}}}
+ t.firstChild.animate([{transform:`translate${e}(${-s*COLA}px)`},{transform:`translate${e}(${s*l}px)`}],{duration:(l+COLA)/VEL*1000,delay:de*1000,fill:"both"}).onfinish=()=>t.remove()}
+const brilla=(e,de,k,d=800)=>{if(e)TUR.an.push(e.animate([{boxShadow:`0 0 0 2px #fff,0 0 18px 5px ${k}`},{boxShadow:`0 0 0 0 ${k}00,0 0 0 0 ${k}00`}],{duration:d,delay:de*1000,easing:"ease-out"}))};
+function cortaT(){if(TUR)TUR.an.forEach(a=>a.cancel());document.querySelectorAll("#g .este").forEach(e=>e.remove());TUR=null}
+const desdeCero=()=>{cortaT();ULT=-1;PEND=null;LIB=0};
+/* los cuadritos por donde pasa ahora el sonido de una entrada */
+const pasan=(i,as)=>CEL.filter(q=>{if(+q.dataset.i!==i)return 0;const r=+q.dataset.r,c=+q.dataset.c,s=SAL[q.dataset.o];return as.includes(r-ENT[i].p)&&c-s.p<2&&on[r][c]&&sale(s)&&!(FG&&(FG.i!=null?FG.i!==i:FG.o!==+q.dataset.o))});
+function turnos(y0,y1){const l=[];for(const e of ORD(ENT)){const i=ENT.indexOf(e);if(!viva(e)||!SUE[e.s])continue;
+ /* por la Focusrite entran dos cosas distintas: cada una va en su turno */
+ for(const as of e.id!=="a128"?[[0,1]]:TV.on?[[0]]:[[0],[1]]){const y=(e.v+as[0])*PASO;if(y>y0&&y<y1&&pasan(i,as).length)l.push({i,as,n:e.v+as[0]})}}return l}
+function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;const ya=new Set;on.forEach((f,r)=>f.forEach((v,c)=>{if(v)ya.add(r+","+c)}));
+ /* si se conectó o se cortó algo, el próximo turno es de esa fila */
+ if(ANTES){const m=[...ya].filter(x=>!ANTES.has(x)).concat([...ANTES].filter(x=>!ya.has(x)));if(m.length){const r=+m[0].split(",")[0];desdeCero();if(m.length<5)PEND=ENT.findIndex(e=>r>=e.p&&r<e.p+e.c)}}ANTES=ya;
+ if(TUR&&t>TUR.fin){cortaT();LIB=t+.4}if(TUR||t<LIB)return;
+ const sx=g.scrollLeft,sy=g.scrollTop,x1=sx+g.clientWidth-229,y1=sy+g.clientHeight-229,l=turnos(sy-15,y1);if(!l.length)return;
+ const T=(PEND!=null&&l.find(x=>x.i===PEND))||l.find(x=>x.n>ULT)||l[0];PEND=null;ULT=T.n;
+ const k=tono(T.i,T.as[0]),filas=new Map,cols=new Map;TUR={...T,t,k,an:[],ce:new Map,co:new Map,fin:0};
+ for(const q of pasan(T.i,T.as)){const x=q.offsetLeft-2,y=q.offsetTop-2;filas.set(y,Math.max(filas.get(y)||0,Math.min(x+PASO,x1)));if(x<sx-PASO||x>x1)continue;const d=SALE+(x-sx+PASO/2)/VEL;TUR.ce.set(q,d);brilla(q,d,k);const c=+q.dataset.c;if(!cols.has(c)||cols.get(c)[1]<y)cols.set(c,[x,y,d])}
+ for(const a of T.as)brilla(document.querySelector(`.ff[data-r="${ENT[T.i].p+a}"]`),0,k,900);
+ for(const [y,m] of filas)tira(ce,"h",sx,y,m-sx,SALE,k);
+ let fin=SALE+1;for(const [c,[x,y,d]] of cols){const u=d+Math.max(0,y-sy)/VEL;tira(ce,"v",x,0,y,d,k);TUR.co.set(c,u);brilla(document.querySelector(`.cc[data-c="${c}"]`),u,k,1100);fin=Math.max(fin,u+1.1)}
+ TUR.fin=t+fin;const s=ENT[T.i].s;if(s==="efe"||s==="win")dispara(s)}
+/* medidores de la grilla: en cero, salvo por donde está pasando el sonido */
+function medidas(t){const d=TUR?t-TUR.t:-1,po=(e,v)=>{v=Math.round(v*24)/24;if(e.v!==v){e.v=v;e.style.setProperty("--v",v)}};
+ document.querySelectorAll(".ff i").forEach(e=>{const [i,a]=e.dataset.m.split(","),s=!!TUR&&TUR.i===+i&&TUR.as.includes(+a);po(e,s?pulso(d):0);e.parentNode.classList.toggle("viv",s)});
+ document.querySelectorAll(".cc i").forEach(e=>{const p=e.parentNode,u=TUR?.co.get(+p.dataset.c),v=u==null?0:pulso(d-u);if(v)p.style.setProperty("--q",TUR.k);po(e,v);p.classList.toggle("viv",v>0)});
+ for(const q of CEL)po(q,TUR?.ce.has(q)?pulso(d-TUR.ce.get(q)):0)}
 
 /* ============ PANEL ============ */
 let BT=[],FOCO=null;
@@ -127,20 +142,19 @@ function oidos(i,o){const e=ENT[i],s=SAL[o];return[0,1].map(b=>canales(e).some(a
 function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c);if(!t)return;const i=+t.dataset.i,o=+t.dataset.o,e=ENT[i],s=SAL[o],a=r-e.p,b=c-s.p,v=on[r][c],[L,R]=oidos(i,o);
  let p="";
  if(a>1||b>1)p="En la sala solo se usan los canales 1 y 2. Por los demás no viaja sonido, así que este cuadrito no cambia nada.";
- else if(e.s==="loc"&&a===1&&!L&&!R)p+="Este es el canal 2 de la Focusrite, por donde entra el sonidista. Los conductores entran por el canal 1, que es la fila de arriba.";
- else p+=L&&R?"Se escucha por los dos oídos.":L?"Se escucha solo por el oído izquierdo. Falta la columna 2, que es el derecho.":R?"Se escucha solo por el oído derecho. Falta la columna 1, que es el izquierdo.":"No están conectados: por esta salida no se lo escucha.";
+ else p+=L&&R?"Conectado: se escucha por los dos oídos.":L?"Se escucha solo por el oído izquierdo. La columna D, la del derecho, está cortada.":R?"Se escucha solo por el oído derecho. La columna I, la del izquierdo, está cortada.":"No están conectados: por esta salida no se lo escucha.";
  if(e.s==="obs"&&s.id==="vaio1"&&(L||R))p="<b>Cuidado:</b> le estás mandando a OBS su propio sonido. En la realidad eso hace un acople. Conviene cortarlo.";
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
  if(e.s==="obs"&&(L||R)&&s.id!=="vaio1")p+=" Por acá se oye lo que recibe OBS, o sea lo que está conectado a la salida VAIO1.";
  const tod=x=>()=>{cruce(i,o,x);if(!x)for(let q=0;q<e.c;q++)for(let w=0;w<s.c;w++)on[e.p+q][s.p+w]=0;pinta();if(x)oirCruce(i,o);fichaCruce(r,c)};
- ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${a===1&&e.id==="a128"?"Sonidista (Focusrite)":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos oídos",tod(1),"go"]]),...(L||R?[["Cortar",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])])}
+ ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos oídos",tod(1),"go"]]),...(L||R?[["Cortar",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[]),...(L&&R?[["Solo un oído",()=>{for(let q=0;q<2;q++)on[e.p+q][s.p+1]=0;pinta();fichaCruce(r,c)}]]:[])])}
 function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);if(!AU||!AU.on)prende();ajusta()}
 
 /* ---- líneas punteadas de la grilla: de la entrada al cuadrito y del cuadrito a la salida ---- */
 function guia(){const v=$(".gu"),av=$(".av");if(!v)return;const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(!t){v.innerHTML="";av.style.display="none";return}
- const x=t.offsetLeft+14,y=t.offsetTop+14,c=on[sel[0]][sel[1]],i=+t.dataset.i,o=+t.dataset.o,a=sel[0]-ENT[i].p,b=sel[1]-SAL[o].p;
+ const x=t.offsetLeft+14,y=t.offsetTop+14,c=on[sel[0]][sel[1]],i=+t.dataset.i,o=+t.dataset.o,a=sel[0]-ENT[i].p;
  v.innerHTML=`<path class="${c?"si":""}" style="--k:${tono(i,a)}" d="M0 ${y}H${Math.max(0,x-15)}M${x} ${Math.max(0,y-15)}V0"/>`;
- av.innerHTML=`<b>${ENT[i].nom} → ${minu(SAL[o].nom)}</b>Canal ${a+1} al ${b<2?`oído ${b?"derecho":"izquierdo"}`:"canal "+(b+1)}<u class="${c?"si":""}">${c?"Conectado, "+fmt(gain[i][o]).replace("0dB","0")+" dB":"Sin conectar"} · clic para ${c?"cortar":"conectar"}</u>`;
+ av.innerHTML=`<b>${ENT[i].nom} → ${minu(SAL[o].nom)}</b><u class="${c?"si":""}">${c?"Conectado, "+fmt(gain[i][o]).replace("0dB","0")+" dB":"Sin conectar"} · un clic ${bloque(t).every(q=>on[q[0]][q[1]])?"corta":"conecta"} los cuatro</u>`;
  av.style.display=TV.on?"none":"block";const g=$("#gs"),vx=g.scrollLeft+g.clientWidth-231,vy=g.scrollTop+g.clientHeight-229,w=av.offsetWidth,h=av.offsetHeight;av.style.left=(x+22+w>vx&&x-22-w>g.scrollLeft?x-22-w:x+22)+"px";av.style.top=(y+20+h>vy&&y-20-h>g.scrollTop?y-20-h:y+20)+"px"}
 /* ---- líneas de la ventana principal: a dónde va lo que tocaste ---- */
 function lineas(){const v=$("#lin");if(!FOCO||!FOCO.id){v.innerHTML="";return}const id=FOCO.id,cas=x=>SLO.find(s=>s[0]===(x==="vbanO"?"vban1":x)),C=(x,sal,abajo)=>{const s=cas(x);return[s[2]+s[4]*(sal?.6:.4),s[3]+(abajo?71:0)]},L=[];

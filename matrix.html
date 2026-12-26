@@ -172,10 +172,13 @@ html.cel:not(.pcok) #enpc{display:flex}
 #sue b{background:var(--k);box-shadow:0 0 0 calc(var(--v,0)*8px) color-mix(in srgb,var(--k) 33%,transparent)}
 .pu{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--k);margin-right:8px}
 /* una fila o una columna tocada: queda sola su parte */
+.ff i::after,.cc i::after{transition:clip-path .06s linear}
+.nm b,.fn b{display:inline-block;width:14px;margin-left:3px;border-radius:3px;background:#dfe6ff;color:#0b0e1a;font-weight:700;line-height:14px}
+.ff.viv,.cc.viv{border-color:var(--k,var(--q));background:color-mix(in srgb,var(--k,var(--q)) 26%,#000)}.ce .blo{border-color:#fff!important}
 .foc .ce [data-r]:not(.fo){opacity:.15}.foc .gf:not(.fo),.foc .gp:not(.fo){opacity:.28}.gf,.gp{cursor:pointer}.gf:hover .ff,.gp:hover .cc{border-color:#58636a}
 </style>
 <script>const PVH=location.hash</script>
-<link rel="stylesheet" href="primera.css?v=20261226g">
+<link rel="stylesheet" href="primera.css?v=20261226h">
 </head>
 <body>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
@@ -201,7 +204,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <aside id="pan" aria-label="Explicación y sonido"><div id="pvp" role="group" aria-label="Panel"><button data-v="inf">Qué es</button><button data-v="oir">Escuchar</button><button data-v="mis">Practicar</button></div><section id="inf" aria-live="polite"></section><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261226c"></script>
+<script src="matrix-sim.js?v=20261226d"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
@@ -266,19 +269,24 @@ const franja=l=>l.length?`background:linear-gradient(90deg,${l.map((c,n)=>`${c} 
 /* los colores que le llegan a una salida */
 const llegan=o=>{const l=new Set;ENT.forEach((e,i)=>{if(hay(e))for(let a=0;a<e.c;a++)for(let b=0;b<SAL[o].c;b++)if(on[e.p+a][SAL[o].p+b])l.add(tono(i,a))});return[...l]};
 const corto=n=>(n=n.replace(/^Auriculares (de los |del )/,"").replace(/ \(Focusrite\)/,""),n[0].toUpperCase()+n.slice(1)),nomFila=(i,a)=>ENT[i].id==="a128"&&a===1?"Sonidista":corto(ENT[i].nom);
+/* al lado del número de canal: I, izquierda; D, derecha */
+const LD=(k,si)=>k<2&&si?`${k+1}<b>${"ID"[k]}</b>`:k+1;
 /* tocar una fila o una columna deja sola su parte de la grilla */
-let FG=null;function enfocaG(f){FG=f&&FG&&f.i===FG.i&&f.o===FG.o?null:f;$("#g").classList.toggle("foc",!!FG);if(!FG)return;const {i,o}=FG;
+/* los cuatro cuadritos que van juntos: dos canales que entran por dos oídos */
+const bloque=t=>{const a=ENT[t.dataset.i].p,b=SAL[t.dataset.o].p,r=a+(+t.dataset.r-a&~1),c=b+(+t.dataset.c-b&~1);return[[r,c],[r,c+1],[r+1,c],[r+1,c+1]]};
+let FG=null;function enfocaG(f){desdeCero();FG=f&&FG&&f.i===FG.i&&f.o===FG.o?null:f;$("#g").classList.toggle("foc",!!FG);if(!FG)return;const {i,o}=FG;
  for(const t of CEL)t.classList.toggle("fo",i!=null?+t.dataset.i===i:+t.dataset.o===o);document.querySelectorAll(".gf").forEach(e=>e.classList.toggle("fo",i!=null?+e.dataset.i===i:!!cruza(+e.dataset.i,o)));document.querySelectorAll(".gp").forEach(e=>e.classList.toggle("fo",o!=null?+e.dataset.o===o:!!cruza(i,+e.dataset.o)))}
 const TODA=["Ver toda la grilla",()=>{enfocaG(null);fichaGri()}];
 function armaGrid(){let v=0;const E=ORD(ENT),S=ORD(SAL);for(const e of E){e.v=v;v+=e.c}NFV=v;v=0;for(const s of S){s.v=v;v+=s.c}NCV=v;
- const col=S.map(s=>{const o=SAL.indexOf(s);return `<div class="gp${s.c<3?" an":""}" data-o="${o}" style="width:${s.c*30}px"><b>${s.d}</b><u class="tg">${s.t||""}</u>${Array.from({length:s.c},(_,k)=>`<div class="cc" data-c="${s.p+k}" style="left:${k*30+1}px"><i data-m="${o},${k}"></i>${k<2&&!/^Salida virtual/.test(s.nom)?`<span class="no">${corto(s.nom)}</span>`:`<span>${s.b?`<em>${s.b}</em> `:""}${s.a}</span>`}</div><div class="nm" data-c="${s.p+k}" style="left:${k*30+1}px">${k+1}</div>`).join("")}</div>`}).join("");
- const fil=E.map(e=>{const i=ENT.indexOf(e);return `<div class="gf${e.c<3?" an":""}" data-i="${i}" style="height:${e.c*30}px"><b>${e.d}</b><u class="tg" style="${e.id==="a128"?`background:linear-gradient(0deg,${tono(i)} 50%,${tono(i,1)} 50%)`:`background:${tono(i)}`}">${e.t||""}</u>${Array.from({length:e.c},(_,k)=>`<div class="ff" data-r="${e.p+k}" style="top:${k*30+1}px;--k:${tono(i,k)}"><i data-m="${i},${k}"></i>${k<2&&e.s?`<span class="no">${nomFila(i,k)}</span>`:`<span>${e.a}</span><em>${e.b}</em>`}</div><div class="fn" data-r="${e.p+k}" style="top:${k*30+7}px">${k+1}</div>`).join("")}</div>`}).join("");
+ const col=S.map(s=>{const o=SAL.indexOf(s);return `<div class="gp${s.c<3?" an":""}" data-o="${o}" style="width:${s.c*30}px"><b>${s.d}</b><u class="tg">${s.t||""}</u>${Array.from({length:s.c},(_,k)=>`<div class="cc" data-c="${s.p+k}" style="left:${k*30+1}px"><i data-m="${o},${k}"></i>${k<2&&!/^Salida virtual/.test(s.nom)?`<span class="no">${corto(s.nom)}</span>`:`<span>${s.b?`<em>${s.b}</em> `:""}${s.a}</span>`}</div><div class="nm" data-c="${s.p+k}" style="left:${k*30+1}px">${LD(k,!/^Salida virtual/.test(s.nom))}</div>`).join("")}</div>`}).join("");
+ const fil=E.map(e=>{const i=ENT.indexOf(e);return `<div class="gf${e.c<3?" an":""}" data-i="${i}" style="height:${e.c*30}px"><b>${e.d}</b><u class="tg" style="${e.id==="a128"?`background:linear-gradient(0deg,${tono(i)} 50%,${tono(i,1)} 50%)`:`background:${tono(i)}`}">${e.t||""}</u>${Array.from({length:e.c},(_,k)=>`<div class="ff" data-r="${e.p+k}" style="top:${k*30+1}px;--k:${tono(i,k)}"><i data-m="${i},${k}"></i>${k<2&&e.s?`<span class="no">${nomFila(i,k)}</span>`:`<span>${e.a}</span><em>${e.b}</em>`}</div><div class="fn" data-r="${e.p+k}" style="top:${k*30+7}px">${LD(k,e.s&&e.id!=="a128")}</div>`).join("")}</div>`}).join("");
  let ce="";for(const e of E)for(let a=0;a<e.c;a++)for(const s of S)for(let b=0;b<s.c;b++)ce+=`<div class="${a>1||b>1?"nu":""}${b?"":" ini"}${a?"":" inf"}" data-r="${e.p+a}" data-c="${s.p+b}" data-i="${ENT.indexOf(e)}" data-o="${SAL.indexOf(s)}" style="left:${(s.v+b)*30+2}px;top:${(e.v+a)*30+2}px;--k:${tono(ENT.indexOf(e),a)}"></div>`;
  $("#g").innerHTML=`<div class="eq"><div class="mp"><u>${NCV} Outputs</u><s>${NFV} Inputs</s><canvas width="168" height="149"></canvas></div><div class="to">Target / Output</div><div class="so">Source / Input</div></div><div class="co">${col}</div><div class="fi2">${fil}</div><div class="ce" style="width:${NCV*30}px;height:${NFV*30}px">${ce}<svg class="gu" aria-hidden="true"></svg><span class="av"></span></div>`;
  CEL=[...document.querySelectorAll(".ce [data-r]")];enfocaG(null)}
 $("#pr").innerHTML=Array.from({length:20},(_,n)=>`<div>${String(n+1).padStart(2,"0")} - Empty Preset</div>`).join("");
 function pinta(){pintaDev();pintaG();ajusta();pintaMis()}
 function pintaG(){
+ const sb=!TV.on&&sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]),SB=sb?bloque(sb).join("|").split("|"):[];CEL.forEach(t=>t.classList.toggle("blo",SB.includes(t.dataset.r+","+t.dataset.c)));
  CEL.forEach(t=>{const r=+t.dataset.r,c=+t.dataset.c,i=+t.dataset.i,o=+t.dataset.o,v=on[r][c],x=v?fmt(gain[i][o]):"";t.classList.toggle("on",!!v);t.classList.toggle("sel",!!sel&&sel[0]===r&&sel[1]===c);if(t.textContent!==x)t.textContent=x});
  document.querySelectorAll(".gf").forEach(e=>e.classList.toggle("bad",badD.has(ENT[e.dataset.i].id)));document.querySelectorAll(".gp").forEach(e=>e.classList.toggle("bad",badD.has(SAL[e.dataset.o].id)));
  document.querySelectorAll(".ff,.cc").forEach(e=>e.classList.toggle("mira2",!!sel&&(e.dataset.r?+e.dataset.r===sel[0]:+e.dataset.c===sel[1])));document.querySelectorAll(".fn,.nm").forEach(e=>e.classList.toggle("num2",!!sel&&(e.dataset.r?+e.dataset.r===sel[0]:+e.dataset.c===sel[1])));
@@ -290,7 +298,7 @@ $("#dev").addEventListener("click",e=>{const b=e.target.closest(".bg.v"),c=b&&b.
 /* ---- explicación de lo que hay debajo del mouse ---- */
 const que=t=>{$("#que span").innerHTML=t};
 function explica(e){const t=e.target;let m;
- if(m=t.closest(".ce [data-r]")){const i=ENT[m.dataset.i],o=SAL[m.dataset.o],r=+m.dataset.r-i.p,c=+m.dataset.c-o.p,v=on[m.dataset.r][m.dataset.c];return `<b>${v?"Conectado":"Sin conectar"}.</b> Entrada: ${i.q} (canal ${r+1}). Salida: ${o.q}${o.c===2?`, lado ${c?"derecho":"izquierdo"}`:` (canal ${c+1})`}. Clic para ${v?"cortar":"conectar"}${v?", Ctrl + rueda para el volumen":""}.`}
+ if(m=t.closest(".ce [data-r]")){const i=ENT[m.dataset.i],o=SAL[m.dataset.o],v=on[m.dataset.r][m.dataset.c],to=bloque(m).every(q=>on[q[0]][q[1]]);return `<b>${v?"Conectado":"Sin conectar"}.</b> Entrada: ${i.q}. Salida: ${o.q}. Un clic ${to?"corta":"conecta"} los cuatro cuadritos juntos${v?", y Ctrl + rueda cambia el volumen":""}.`}
  if(m=t.closest(".gf"))return `<b>${ENT[m.dataset.i].d}, una entrada.</b> Por acá llega ${ENT[m.dataset.i].q}.`;
  if(m=t.closest(".gp"))return `<b>${SAL[m.dataset.o].d}, una salida.</b> Lo que se conecte en esta columna va a ${SAL[m.dataset.o].q}.`;
  if(t.closest(".mp"))return "<b>Vista general.</b> Es la grilla entera en chiquito: cada marca es una conexión.";
@@ -312,10 +320,10 @@ $("#dev").addEventListener("pointerleave",()=>{if(estado)return;const x=$("#esta
 $("#esc").addEventListener("pointerover",e=>{if(TV.on)return;const t=explica(e);if(t)que(t);const c=e.target.closest(".ce [data-r]");if(c&&(!sel||sel[0]!==+c.dataset.r||sel[1]!==+c.dataset.c)){sel=[+c.dataset.r,+c.dataset.c];pintaG()}});
 function cambia(i,o,d){gain[i][o]=Math.max(-60,Math.min(12,gain[i][o]+d));pinta()}
 $("#g").addEventListener("click",e=>{if(TV.on)return;const t=e.target.closest(".ce [data-r]");let m;
- if(!t){if(m=e.target.closest(".gf")){const x=ENT[m.dataset.i],d=destinos(+m.dataset.i);enfocaG({i:+m.dataset.i});ficha(`<i class="pu" style="--k:${tono(+m.dataset.i)}"></i>Fila ${x.d}: ${minu(x.nom)}`,`Las <b>filas son las entradas</b>. Por acá llega ${x.q}. ${d.length?"Va a: "+lis(d.map(o=>minu(SAL[o].nom)))+".":"No está conectada con nada."}`,[["Hacerlo sonar",()=>{resalta(x.s);if(!AU||!AU.on)prende()},"go"],TODA])}
-  else if(m=e.target.closest(".gp")){const x=SAL[m.dataset.o],d=conectadas(+m.dataset.o);enfocaG({o:+m.dataset.o});ficha(`Columna ${x.d}: ${minu(x.nom)}`,`Las <b>columnas son las salidas</b>. Lo que se conecte acá va a ${x.q}. ${d.length?"Ahora le llega: "+lis(d.map(i=>minu(ENT[i].nom)))+".":"Ahora no le llega nada."}`,[["Escuchar esta salida",()=>{escucha(x.id);if(!AU||!AU.on)prende()},"go"],TODA])}
+ if(!t){if(m=e.target.closest(".gf")){const x=ENT[m.dataset.i],d=destinos(+m.dataset.i);enfocaG({i:+m.dataset.i});ficha(`<i class="pu" style="--k:${tono(+m.dataset.i)}"></i>Fila ${x.d}: ${minu(x.nom)}`,`Las <b>filas son las entradas</b>. Por acá llega ${x.q}. ${x.id==="a128"?"Son dos filas porque entran dos cosas distintas. ":x.s?"Son dos por lo mismo que las salidas: <b>I</b> es la izquierda y <b>D</b>, la derecha. ":""}${d.length?"Va a: "+lis(d.map(o=>minu(SAL[o].nom)))+".":"No está conectada con nada."}`,[["Hacerlo sonar",()=>{resalta(x.s);if(!AU||!AU.on)prende()},"go"],TODA])}
+  else if(m=e.target.closest(".gp")){const x=SAL[m.dataset.o],d=conectadas(+m.dataset.o);enfocaG({o:+m.dataset.o});ficha(`Columna ${x.d}: ${minu(x.nom)}`,`Las <b>columnas son las salidas</b>. Lo que se conecte acá va a ${x.q}. ${/^Salida virtual/.test(x.nom)?"":"Son dos porque el sonido sale por dos lados: <b>I</b> es la izquierda y <b>D</b>, la derecha. "}${d.length?"Ahora le llega: "+lis(d.map(i=>minu(ENT[i].nom)))+".":"Ahora no le llega nada."}`,[["Escuchar esta salida",()=>{escucha(x.id);if(!AU||!AU.on)prende()},"go"],TODA])}
   else if(e.target.closest(".mp"))ficha("Vista general","Es la grilla entera en chiquito. Cada marca es una conexión.");return}
- const r=+t.dataset.r,c=+t.dataset.c;enfocaG(null);on[r][c]^=1;sel=[r,c];pinta();if(on[r][c])oirCruce(+t.dataset.i,+t.dataset.o);que(explica(e));fichaCruce(r,c)});
+ const r=+t.dataset.r,c=+t.dataset.c;enfocaG(null);{const B=bloque(t),v=B.every(q=>on[q[0]][q[1]])?0:1;for(const q of B)on[q[0]][q[1]]=v}sel=[r,c];pinta();if(on[r][c])oirCruce(+t.dataset.i,+t.dataset.o);que(explica(e));fichaCruce(r,c)});
 $("#pr").addEventListener("click",e=>{const d=e.target.closest("#pr div");if(d&&!TV.on)fichaPreset([...$("#pr").children].indexOf(d))});
 $("#gs").addEventListener("scroll",()=>guia(),{passive:true});
 $("#g").addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();const t=e.target.closest(".ce [data-r]");if(t&&!TV.on&&on[t.dataset.r][t.dataset.c]){cambia(+t.dataset.i,+t.dataset.o,e.deltaY<0?1:-1);fichaCruce(+t.dataset.r,+t.dataset.c)}},{passive:false});
@@ -335,7 +343,7 @@ let lt=0;$("#dev").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"
 $("#dev").addEventListener("click",e=>{const c=e.target.closest(".sl");if(c&&e.ctrlKey&&!TV.on&&dW(c.dataset.d))selector(c.dataset.d,e.clientX,e.clientY)});
 $("#sel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;const id=$("#sel").dataset.i;if(b.dataset.ctx){const r=$("#sel").getBoundingClientRect();return selector(id,r.left,r.top)}$("#sel").classList.remove("on");if(b.dataset.d==="x")saca(id);else if(b.dataset.d)elige(id,+b.dataset.d);else ficha(b.textContent.replace("›","").trim(),({"Open Windows Sound Dialog Box...":"Abre la ventana de sonido de Windows, donde se ven todos los micrófonos y parlantes de la PC.","Device Master":"Pone a este dispositivo como el que marca el ritmo. Los demás lo siguen.","Change Color":"Cambia el color del casillero para reconocerlo más rápido."})[b.textContent.replace("›","").trim()]||"")});
 const abreGrid=()=>{$("#gridwin").classList.add("on");$("#gs").scrollTo(0,0);acomoda();enfocaG(null);if(TV.on)return;pintaMis();fichaGri()};
-const fichaGri=()=>ficha("Cada sonido tiene su color","Seguilo por su <b>fila</b>: donde hay un cuadrito pintado, le llega a la <b>columna</b> de arriba. Tocá un cuadrito para conectar o cortar, o el nombre de una fila o una columna para verla sola. En el programa real es todo gris y verde, pero se usa igual.");
+const fichaGri=()=>ficha("Cada sonido tiene su color","Seguilo por su <b>fila</b>: donde hay un cuadrito pintado, le llega a la <b>columna</b> de arriba. Un clic conecta o corta los cuatro cuadritos juntos. Tocá el nombre de una fila o una columna para verla sola. En el programa real son grises y verdes, y se tocan de a uno.");
 $("#gx").onclick=()=>$("#gridwin").classList.remove("on");
 $("#bLogo").onclick=()=>{if(!TV.on)abreGrid()};
 $("#bBurger").onclick=()=>$("#menu").classList.toggle("on");
@@ -395,18 +403,18 @@ const REC=[
    ve(()=>tarj("w1in"),"Ya está agregado y el medidor se mueve: le llega sonido. Pero todavía no se escucha en ningún lado."),
    ...ABRE.map(x=>({...x,t:"Falta conectarlo. Tocá el logo para abrir la grilla."})),
    ve(()=>fila("w1in"),"Esta es su fila nueva."),
-   cl(()=>cru("w1in","w2out"),"Prendé los cuatro cuadritos donde se cruza con los auriculares del productor.",()=>{cruce(EI.w1in,SI.w2out,1);marcaC("w1in",0,"w2out",0);pinta()}),
+   cl(()=>cru("w1in","w2out"),"Prendé los cuatro cuadritos donde se cruza con los auriculares del productor. Acá alcanza con un clic; en el programa real se tocan de a uno.",()=>{cruce(EI.w1in,SI.w2out,1);marcaC("w1in",0,"w2out",0);pinta()}),
    ve(()=>cru("w1in","w2out"),"Ahora sí: mirá abajo cómo se mueven los dos oídos del productor.")]},
  {id:"un-lado",oye:"a128",solo:["loc"],t:"Que los conductores se escuchen solo de un lado",
   k:"un solo lado;un lado;oido;oreja;izquierdo;derecho;solo por un lado;escucharse;canal;auriculares conductor",
   r:"Cada cruce son cuatro cuadritos: dos van al oído izquierdo y dos al derecho. Apagando los de un lado, el sonido sale solo por el otro.",g:"03-2-4/-/s1",
   a:()=>{base();pinta()},
   p:()=>[...ABRE,
-   ve(()=>fila("a128"),"Las filas son las entradas. Esta es la Focusrite, con su etiqueta roja de ASIO: por acá llegan las voces."),
+   ve(()=>fila("a128"),"Las filas son las entradas. Esta es la Focusrite: por acá llegan las voces."),
    ve(()=>colh("a128"),"Las columnas son las salidas. Esta es la vuelta a la Focusrite, o sea los auriculares de los conductores."),
    ve(()=>cru("a128","a128"),"Donde se cruzan está la conexión. Son cuatro cuadritos prendidos."),
-   ve(()=>lado("a128","a128",0),"La columna 1 es el oído izquierdo."),
-   ve(()=>lado("a128","a128",1),"La columna 2 es el oído derecho."),
+   ve(()=>lado("a128","a128",0),"La columna con la I es el oído izquierdo."),
+   ve(()=>lado("a128","a128",1),"La columna con la D es el oído derecho."),
    cl(()=>cel("a128",0,"a128",1),"Tocá este cuadrito del lado derecho para apagarlo.",()=>{on[ENT[EI.a128].p][SAL[SI.a128].p+1]=0;marcaC("a128",0,"a128",1);pinta()}),
    cl(()=>cel("a128",1,"a128",1),"Y este también.",()=>{on[ENT[EI.a128].p+1][SAL[SI.a128].p+1]=0;marcaC("a128",1,"a128",1);pinta()}),
    ve(()=>cru("a128","a128"),"Listo: las voces se escuchan solo por el oído izquierdo. Para volver a los dos lados, prendé de nuevo los cuadritos.")]},
@@ -539,6 +547,6 @@ if(location.hash==="#grilla")abreGrid();
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261226g" data-p="matrix"></script>
+<script src="primera.js?v=20261226h" data-p="matrix"></script>
 </body>
 </html>

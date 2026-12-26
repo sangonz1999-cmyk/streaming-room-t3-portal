@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="conexiones.css?v=20261226a">
 <link rel="stylesheet" href="conexiones-caminos.css?v=20261224a">
 <script>const PVH=location.hash</script>
-<link rel="stylesheet" href="primera.css?v=20261226g">
+<link rel="stylesheet" href="primera.css?v=20261226h">
 </head>
 <body>
 <section id="mapa" class="carga" aria-label="Mapa de conexiones"><i class="giro" role="status" aria-label="Cargando"></i><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>
@@ -48,6 +48,6 @@ q("#igual").onclick=ya;if(document.fullscreenEnabled&&screen.orientation&&screen
 <script src="conexiones.js?v=20261226b"></script>
 <script>/* Volver: a la página desde donde se abrió; si se abrió suelto, al portal */
 document.getElementById("volver").addEventListener("click",e=>{let m=false;try{m=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(m&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261226g" data-p="conexiones"></script>
+<script src="primera.js?v=20261226h" data-p="conexiones"></script>
 </body>
 </html>

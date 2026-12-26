@@ -219,7 +219,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>const PVH=location.hash</script>
-<link rel="stylesheet" href="primera.css?v=20261226g">
+<link rel="stylesheet" href="primera.css?v=20261226h">
 </head>
 <body>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div><p id="hint"></p><button class="aj" data-w="plugins">Plugins</button><button class="aj" id="goSet">Ajustes</button></div>
@@ -632,6 +632,6 @@ function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").m
 <script src="obs-animado.js"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="primera.js?v=20261226g" data-p="obs"></script>
+<script src="primera.js?v=20261226h" data-p="obs"></script>
 </body>
 </html>
