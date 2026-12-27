@@ -196,7 +196,7 @@ function sello(eq,n,col,boca){const [,,,tp,ar]=F3[eq][n],k=[eq,tp,ar,col,boca].j
 const LUGF=TRES?PLUG.map(p=>lugarF(...p)):[];
 /* cual: 0 las que apuntan para acá (van debajo del cable) · 1 las que se ven de costado (tapan la punta del cable) */
 function plugs3(x,D,cual){
- PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq];if(!!v.plana!==!!cual)return;const sf=ARMAR.ficha(cb,eq);if(sf===null)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
+ PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq],sf=ARMAR.ficha(cb,eq);if(sf===null||(!!v.plana||!ARMAR.on&&sf>0)!==!!cual)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
   const o=sello(eq,n,c.c[0],boca);if(!o)return;const w=o.an*r,Y=Y0-v.lado*sf*r,px=w*D*cam.k;
   let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";const mano=eq==="mprod"||eq==="mcha";if(mano)enMango(x,X,EQ.find(q=>q.id===eq).y+133);x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r);
   if(mano){const y=EQ.find(q=>q.id===eq).y+132.5,G=x.createLinearGradient(0,y,0,y+3.4);G.addColorStop(0,"#000b");G.addColorStop(1,"#0000");x.fillStyle=G;if(sf<.5)x.fillRect(X-r*.985,y,r*1.97,3.4);x.restore()}});
@@ -310,7 +310,7 @@ function dibujaMapa(t){
  const base=X=>{if(TRES)plugs3(X,D,0);cables(X,listo,g)};
  if(!CEL)base(x);
  else{zonaL+=((hayFoco?.42:1)-zonaL)*sig;
-  const clave=[cam.x,cam.y,cam.k,luzc.width,luzc.height,nFoto,zonaL.toFixed(2),...EQ.map(e=>LUZEQ[e.id].toFixed(2)),...CAB.map(c=>c.al.toFixed(2)),cre,ARMAR.on?ARMAR.HE.size:-1].join(),igual=clave===claveA&&!Object.keys(TIT).length&&!moviendo;claveA=clave;
+  const clave=[cam.x,cam.y,cam.k,luzc.width,luzc.height,nFoto,zonaL.toFixed(2),...EQ.map(e=>LUZEQ[e.id].toFixed(2)),...CAB.map(c=>c.al.toFixed(2)),cre,modo+Object.keys(S.sin).filter(k=>S.sin[k]),ARMAR.on?ARMAR.HE.size:-1].join(),igual=clave===claveA&&!Object.keys(TIT).length&&!moviendo;claveA=clave;
   if(!igual){fondo(x,D,t);base(x)}
   else{if(claveH!==clave){claveH=clave;hecho.width=luzc.width;hecho.height=luzc.height;hx.setTransform(D*cam.k,0,0,D*cam.k,D*cam.x,D*cam.y);fondo(hx,D,t);base(hx)}
    x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(hecho,0,0);x.restore()}}
@@ -631,7 +631,7 @@ placa:{t:"Focusrite",pf:0,n:"Focusrite",f:"placa",c:"La interfaz de audio",e:["p
    return [["Directo apagado: las voces van a la PC y vuelven por Matrix.",""],["Directo en mono: lo que entra va derecho a los auriculares, a los dos oídos."+(S.eng?" Como Matrix también lo manda, se escucha doble.":""),S.eng?"":"bien"],["Directo en estéreo: los conductores van al oído izquierdo y el sonidista, al derecho."+(S.eng?" Con Matrix caído se nota más.":""),""]][S.dm]};
   dice(r,()=>ult&&g0===po()?cuentaT(ult):S.inst[0]||S.inst[1]?cuentaT(["inst",S.inst[0]?0:1]):roto()?["La entrada 1 está pasada: el aro rojo avisa que la voz se rompe.","mal"]:S.g1<.15?["La entrada 1 está cerrada: no entra ningún conductor.","mal"]:S.g2<.15?["La entrada 2 está cerrada: no entra el sonidista.","mal"]:S.mon<.1?["La perilla grande está en cero: los conductores quedan mudos.","mal"]:["Aros en verde: el sonido entra bien.","bien"])}},
 amps:{t:"Auriculares y amplificador",pf:0,n:"Amplificador y auriculares",f:"amp8",c:"Reparte el sonido a los cinco conductores",e:["amp0","a0","a1","a2","a3","a4","placa"],s:["amp0"],co:["ida","o0","o1","o2","o3","o4"],o:0,
- h:`<p>El sonido sale de la Focusrite por un solo cable. El amplificador lo reparte, y cada perilla es el volumen de un conductor.</p><div class="mesa nuevo"><div class="foto"><img src="${IM("amp8-b")}" alt="Amplificador de auriculares"></div><div class="quien" style="padding:0 5% 0 9.8%">${Lo.map((_,i)=>`<span>Cond. ${i+1}</span>`).join("")}<span>Libre</span><span>Libre</span><span>Libre</span></div></div><p class="nota">Tiene ocho salidas. Acá se usan cinco, una por conductor.</p><div class="dice"></div>`+barras(Lo.map(x=>[x])),
+ h:`<p>El sonido sale de la Focusrite por un solo cable. El amplificador lo reparte, y cada perilla es el volumen de un conductor.</p><div class="mesa nuevo am"><div class="foto"><img src="${IM("amp8-b")}" alt="Amplificador de auriculares"></div><div class="quien" style="padding:0 5% 0 9.8%">${Lo.map((_,i)=>`<span>Cond. ${i+1}</span>`).join("")}<span>Libre</span><span>Libre</span><span>Libre</span></div></div><p class="nota">Tiene ocho salidas. Acá se usan cinco, una por conductor.</p><div class="dice"></div>`+barras(Lo.map(x=>[x])),
  i(r){let libre=0;for(let i=0;i<8;i++)perilla($(".foto",r),"amp8-p",(283.1+i*200.4)/18.8,472/6,96/18.8,i<5?"Volumen del conductor "+(i+1):"Volumen de la salida libre "+(i+1),()=>S.amp[i],v=>{S.amp[i]=v;libre=i<5?0:i+1},0);
   mueve(r,Lo.map((_,i)=>["",()=>suma(mezcla(i),OI.amp0)]));let cu=0;ALEL=n=>{const k=(/(\d)$/.exec(n)?.[1]||1)-1;libre=k<5?0:k+1;HAY.get($(".dice",r))?.();if(k>4)return;cu=k;if(modo!=="fal"){OIDO=cu;ajusta();HAY.get("oy")?.()}};
   salida(r,()=>{/* una salida libre suena igual que la del conductor 1, con su propia perilla */if(libre){const con=v=>{const b=S.amp[0];S.amp[0]=v;const n=suma(mezcla(0),OI.amp0);S.amp[0]=b;return n};return {e:con(.6),s:con(S.amp[libre-1]),q:deQuien(mezcla(0),OI.amp0)}}const a=S.amp[cu],s=suma(mezcla(cu),OI.amp0);S.amp[cu]=.6;const e=suma(mezcla(cu),OI.amp0);S.amp[cu]=a;return {e,s,q:deQuien(mezcla(cu),OI.amp0)}});
@@ -749,8 +749,8 @@ function molde(f){if(MOLDE[f])return MOLDE[f].ok?MOLDE[f]:null;const m=MOLDE[f]=
 const RGB={},rgbDe=c=>RGB[c]||(RGB[c]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
 /* pinta cada cable con el color de la voz que lleva, y unos pulsos corren para donde va el sonido */
 /* las fichas de un equipo, para dibujarlas en 3D. prob: en Probarlo se pueden sacar */
-function lista3(eq,prob){const L=PLUG.filter(p=>p[1]===eq).map(([k,,n])=>{const c=CO[k],entra=LLEGO[k]===eq;return {k,eq,n,col:c.c[0],entra,trabo:()=>prob&&TRABA[k]?.(),afuera:()=>prob&&!!(VAN[k]??S.sin[k]),luz:t=>{const s=entra?c.len:0,v=Math.min(1,enCable(c,t,s)),q=deCable(c,t,s);return [(q>=0?.92:v>=.05?Math.min(.92,.25+v):0)*(prob&&!entra&&(S.sin[k]||eq==="amp0"&&S.sin.ida)?0:1),q>=0||v>=.05?luzDe(c,q):null]}}});
- if(eq==="placa"&&prob)L.push({k:"jack",eq,pos:[795,208,30,"plug",2],col:VIO,afuera:()=>!S.jack,luz:t=>{const v=enCable(AUR,t,0),q=deCable(AUR,t,0);return [S.jack&&(q>=0||v>.05)?.92:0,q>=0||v>=.05?luzDe(AUR,q):null]}});return L}
+function lista3(eq,prob,jack=prob){const L=PLUG.filter(p=>p[1]===eq).map(([k,,n])=>{const c=CO[k],entra=LLEGO[k]===eq;return {k,eq,n,col:c.c[0],entra,trabo:()=>prob&&TRABA[k]?.(),afuera:()=>prob&&!!(VAN[k]??S.sin[k]),luz:t=>{const s=entra?c.len:0,v=Math.min(1,enCable(c,t,s)),q=deCable(c,t,s);return [(q>=0?.92:v>=.05?Math.min(.92,.25+v):0)*(prob&&!entra&&(S.sin[k]||eq==="amp0"&&S.sin.ida)?0:1),q>=0||v>=.05?luzDe(c,q):null]}}});
+ if(eq==="placa"&&jack)L.push({k:"jack",eq,pos:[795,208,30,"plug",2],col:VIO,afuera:()=>!S.jack,luz:t=>{const v=enCable(AUR,t,0),q=deCable(AUR,t,0);return [S.jack&&(q>=0||v>.05)?.92:0,q>=0||v>=.05?luzDe(AUR,q):null]}});return L}
 function pasaPor(caja,id){$$("img",caja).forEach((im,n)=>{const [cb]=PLUG.find(p=>p[1]===id&&p[2]===n)||[],c=CO[cb],[,,r,f]=ENCH[id][n];if(c)fluye(caja,im,c,r,f,LLEGO[cb]===id)})}
 function fluye(caja,im,c,r,f,entra){
   const cv=document.createElement("canvas"),LARGO=11*r,x=cv.getContext("2d");cv.style.cssText=im.style.cssText;caja.append(cv);let limpio=true,I,T,S;
@@ -860,12 +860,12 @@ function abre(g,de,id,zona){
  pone(`${fal?'<div id="fal"></div>'+VOL("Elegir otro equipo"):""}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}${g==="pc"&&!fal?'<div id="comp"></div>':""}${g==="mics"?CRED:""}<p class="nota" id="oy"></p>`+(fal?"":`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar")+'<a href="matrix.html">Matrix interactivo</a>':guia("03-2-3","Ver en la guía")+guia("03-2-4","Preguntas frecuentes")}</p>`));
  actual=g;if(!fal){S=nuevoEstado();hash(cual)}OIDO=fal&&falla?falla.o:e.o;
  if(fal)$(".vol",pan).onclick=panelFalla;if(g==="pc"&&!fal)componentes($("#comp",pan));LUGAR=DONDE[g]??null;ponMenu(fal?"abre":"lleno",true);nomMenu(e.n);
- $("#prb").innerHTML=fal?"":`<i></i>Probando<span> · ${e.n}</span>`;pan.classList.toggle("fijo",!fal&&(BANCO.includes(g)||g==="lap"));noExplica();$("#qes").hidden=fal;$("#qes").classList.remove("on");$("#qes").setAttribute("aria-pressed",false);
+ $("#prb").innerHTML=fal?"":`<i></i>Probando<span> · ${e.n}</span>`;pan.classList.toggle("busca",fal);pan.classList.toggle("fijo",!fal&&(BANCO.includes(g)||g==="lap"));noExplica();$("#qes").hidden=fal;$("#qes").classList.remove("on");$("#qes").setAttribute("aria-pressed",false);
  if(!fal&&g==="lap"){MANDOS=[];ELEG=null;ALEL=null;consola();explicable(g);HAY.set("oy",()=>$("#oy",pan).textContent=AU&&AU.on?"Estás escuchando "+OYE[OIDO]+".":"");HAY.get("oy")();ajusta();return $("#ocu").focus({preventScroll:true})}
  if(!fal&&BANCO.includes(g))banco(g);
  HAY.set("oy",()=>$("#oy",pan).textContent=AU&&AU.on?"Estás escuchando "+OYE[OIDO]+".":"");HAY.get("oy")();
  if(de)vuela(de,$(".pf,.foto",pan));
- {const k={placa:"placa",mixer:"mixer",prod:"mc4u",amps:"amp0"}[g],f=k&&$(".foto",pan),a=k&&AY[AYID[k]];if(f)$("img",f).insertAdjacentHTML("afterend",enchufes(k,a.W,a.H));if(f&&TRES)pon3(f,$(".esc",pan)||pan,a.W,a.H,lista3(k,!fal));if(f&&!fal)fichas(f,k,a.W,a.H)}
+ {const k={placa:"placa",mixer:"mixer",prod:"mc4u",amps:"amp0"}[g],f=k&&$(".foto",pan),a=k&&AY[AYID[k]];if(f)$("img",f).insertAdjacentHTML("afterend",enchufes(k,a.W,a.H));if(f&&TRES)pon3(f,$(".esc",pan)||pan,a.W,a.H,lista3(k,true,!fal));if(f)fichas(f,k,a.W,a.H)}
  MANDOS=[];ELEG=null;ALEL=null;ZK=1;e.i(pan);if(!fal&&BANCO.includes(g)){const k={placa:"placa",mixer:"mixer",prod:"mc4u",amps:"amp0"}[g];armaBanco(zona,k&&AY[AYID[k]]);HAY.set("rst",()=>$("#rst").hidden=!(MANDOS.some(corrido)||Object.values(S.sin).some(Boolean)||g==="placa"&&(S.v48||S.jack||[...S.inst,...S.air].some(Boolean))));HAY.get("rst")()}if(!fal&&/^a\d$/.test(cual)&&MANDOS[+cual[1]])elige(MANDOS[+cual[1]]);if(!fal&&BANCO.includes(g))explicable(g);if(AY[g])$$(".foto",pan).forEach(f=>ayudita(f,AY[g]));
  ajusta();if(fal){luz(e.e,e.co);marca(e.s);mira(e.e,56);cartel()}else $("#ocu").focus({preventScroll:true})}
 
@@ -973,7 +973,7 @@ function menuProb(){falla=null;limpia();S=nuevoEstado();OIDO="aire";
 function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
 function panelFalla(){
  pone(lista?`<h2>La encontraste</h2><p class="logro">${falla.f}</p><p>Llevás ${ganadas} ${ganadas===1?"falla arreglada":"fallas arregladas"}.</p><button class="bot" id="otra">Otra falla</button>`
- :`<h2>Algo anda mal en la sala</h2><p class="sint">${falla.t}</p><p>Mirá por qué cables no pasa el sonido, elegí el equipo que te parezca y arreglalo.</p><div><button class="bot g" id="pis">Dame una pista</button><button class="bot g" id="otra">Cambiar de falla</button></div><p id="pt" hidden></p>${botones()}`);
+ :`<h2>Algo anda mal en la sala</h2><p class="sint">${falla.t}</p><p>Mirá por qué cables no pasa el sonido, elegí el equipo que te parezca y arreglalo. Puede ser una perilla, un botón o un cable suelto.</p><div><button class="bot g" id="pis">Dame una pista</button><button class="bot g" id="otra">Cambiar de falla</button></div><p id="pt" hidden></p>${botones()}`);
  actual=null;OIDO=falla.o;ajusta();ponMenu("abre",true);nomMenu("La falla");luz(null);marca([]);mira([]);hash("falla");
  $("#otra",pan).onclick=nueva;const b=$("#pis",pan);if(b)b.onclick=()=>{$("#pt",pan).hidden=false;$("#pt",pan).textContent=falla.p;b.hidden=true};engancha()}
 function cartel(){const f=$("#fal",pan);if(!f||f.dataset.l===String(lista))return;f.dataset.l=lista;f.className=lista?"ok":"";

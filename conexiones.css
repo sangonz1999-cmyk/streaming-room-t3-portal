@@ -106,7 +106,7 @@ body:not([data-menu=no]) #riel{transform:translateY(120%);opacity:0}
 /* mesa de prueba */
 .mesa{position:relative;background:radial-gradient(110% 100% at 50% 0,#66749f,#3a4569 78%);border-radius:16px;padding:18px;margin:16px 0 14px;color:#fff}
 .foto{position:relative;margin:0 auto;user-select:none}.foto>img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 14px 12px #0009)}
-.ench{position:absolute;inset:0;pointer-events:none}.ench img,.ench canvas{position:absolute;height:auto;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;filter:none}.foto .ench{clip-path:inset(-18px 0)}.jack{position:absolute;inset:0}
+.ench{position:absolute;inset:0;pointer-events:none}.ench img,.ench canvas{position:absolute;height:auto;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;filter:none}.foto .ench{clip-path:inset(-18px 0)}.busca .am .foto .ench{clip-path:none}.busca .mesa.am{padding-top:25%;overflow:hidden}.jack{position:absolute;inset:0}
 .ench .c3{height:auto;pointer-events:none;border-radius:0}
 /* fichas que se sacan y se ponen, en Probarlo */
 .ficha{position:absolute;inset:0;transition:translate .5s cubic-bezier(.3,1.35,.5,1),rotate .5s cubic-bezier(.3,1.2,.5,1)}.ficha.fuera{translate:var(--x) var(--y);rotate:var(--g);animation:flota 3.2s ease-in-out .5s infinite}

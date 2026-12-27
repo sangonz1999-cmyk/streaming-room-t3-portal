@@ -34,7 +34,8 @@ function une(a,b){const p=PARES.find(p=>p[1]===a&&p[2]===b||p[1]===b&&p[2]===a);
 function termina(k){const c=CO[k];c.P=trazo(c.d).P;delete CR[k];if(!G.on)return;S.sin[k]=0;titila(LLEGO[k]);navigator.vibrate?.(14);sucio=true}
 function crece(t){let r="";for(const k in CR){const q=CR[k],c=CO[k],u=lim((t-q.t)/q.ms),f=u*u*(3-2*u);if(u>=1){termina(k);continue}const n=c.pts.length,m=Math.max(1,Math.ceil(f*(n-1))),L=q.rev?[...c.pts].reverse():c.pts,P=curva(L,Math.min(m,n-1));c.P=P;r+=k+m}return r}
 /* las fichas: cuánto le falta a cada una para entrar (0 puesta, null no está) */
-function ficha(k,eq){if(!G.on)return 0;if(!HE.has(k))return null;const q=CR[k];if(!q)return 0;const u=(performance.now()-q.t)/q.ms,s=(LLEGO[k]===eq)!==q.rev?(u-.72)/.28:u/.25;return s<=0?null:Math.pow(1-lim(s),2)*5}
+/* buscando la falla, la ficha de un cable suelto también se ve afuera en el mapa */
+function ficha(k,eq){if(!G.on)return modo==="fal"&&falla&&S.sin[k]&&!/^m[\dp]/.test(eq)?2.6:0;if(!HE.has(k))return null;const q=CR[k];if(!q)return 0;const u=(performance.now()-q.t)/q.ms,s=(LLEGO[k]===eq)!==q.rev?(u-.72)/.28:u/.25;return s<=0?null:Math.pow(1-lim(s),2)*5}
 /* el cable que se lleva con el dedo o el mouse */
 function dibuja(x,g){const o=G.tira;if(!o||!o.p)return;const e=EQ.find(q=>q.id===o.id),X=e.x+e.w/2,Y=e.y+e.w*ALTO[e.f]/2,[a,b]=[(o.p[0]-cam.x)/cam.k,(o.p[1]-cam.y)/cam.k],P=new Path2D;P.moveTo(X,Y);P.quadraticCurveTo((X+a)/2,Math.max(Y,b)+Math.hypot(a-X,b-Y)*.16,a,b);
  x.lineCap="round";x.globalAlpha=1;x.strokeStyle="#0a0e1c";x.lineWidth=8*g;x.stroke(P);x.strokeStyle="#dfe6ff";x.lineWidth=5*g;x.stroke(P);x.fillStyle="#fff";x.beginPath();x.arc(a,b,8*g,0,7);x.fill();x.lineCap="butt"}

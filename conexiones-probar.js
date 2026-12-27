@@ -39,6 +39,7 @@ const FICHA=(k,eq)=>/^v/.test(k)?["el cable del micrófono del conductor "+numF(
  :k==="n2"?eq==="mc4u"?["el cable de MAIN OUT","Sacaste el cable de MAIN OUT: de este mixer no sale nada hacia la Focusrite.","El mixer volvió a mandarle el sonido a la Focusrite."]:["el cable de la entrada 2","Sin el cable de la entrada 2, el sonidista no llega ni a la PC ni al vivo. Los conductores siguen igual.","La entrada 2 volvió a recibir al sonidista."]
  :k==="n1"?["el cable del micrófono del sonidista","Sacaste el micrófono del sonidista: por el canal 1 no entra nada.","El micrófono del sonidista volvió a entrar por el canal 1."]
  :["el cable que viene de la Focusrite","Sin este cable no le llega nada al amplificador: ningún conductor escucha.","El amplificador volvió a recibir el sonido de la Focusrite."];
+const NOTA=(k,eq)=>k==="ida"?"Al amplificador no le está llegando sonido.":k==="mix"?eq==="mixer"?"El mixer anda, pero lo que sale no llega a la Focusrite.":"Por la entrada 1 no entra sonido.":k==="n2"?eq==="mc4u"?"El mixer anda, pero lo que sale no llega a la Focusrite.":"Por la entrada 2 no entra sonido.":k==="n1"?"Por el canal 1 no entra sonido.":/^v/.test(k)?`Por el canal ${numF(k)} no entra sonido.`:`Al conductor ${numF(k)} no le llega sonido.`;
 /* fichas en camino a enchufarse, y qué hacer cuando encajan */
 const VAN={},TRABA={};
 let fichaEq=null,fotoIni="";
@@ -46,6 +47,8 @@ let fichaEq=null,fotoIni="";
 function avisoFicha(fn){
  if(S.cu&&S.cu[1]===fotoS()){const k=S.cu[0],t=FICHA(k,fichaEq);return S.sin[k]?[t[1],"mal"]:[t[2],"bien"]}
  const r=fn(),f=Object.keys(S.sin).find(k=>S.sin[k]);
+ /* en Problemas se cuenta lo que se nota, no cuál es el cable */
+ if(modo==="fal")return f&&PLUG.some(p=>p[0]===f&&p[1]===fichaEq)?[NOTA(f,fichaEq),"mal"]:r;
  /* la primera vez se avisa que las fichas se pueden sacar */
  if(!sabeFicha&&!f&&fotoS()===fotoIni&&r[1]==="bien"&&$(".tf",pan))return["Tocá la ficha de un cable para sacarla y fijate qué cambia.",""];
  return f&&r[1]!=="mal"?[FICHA(f,fichaEq)[1],"mal"]:r}
