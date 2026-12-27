@@ -21,6 +21,12 @@ let FINO=1; /* 1 = para verlo de cerca · .5 = con la mitad de lados, para cuand
 const finDe=(tipo,boca)=>tipo==="plug"?7.62:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
+ /* la salida del cable de los auriculares: tapa de plástico apoyada en la copa y goma con anillos que se afina hasta el cable */
+ goma(_,boca){const M=nuevo(),B=boca?boca*1.22:.7;
+  torno(M,5,[[-.5,.3],[-.5,.9,.2],[-.1,1.12,.12],[.32,1.12,.12],[.42,.9]],{b:.06,n:96,paso:.08,ao:z=>mz(.45,1,ss(-.4,.1,z))});
+  torno(M,0,[[.38,.7],[.38,1.0,.04],[.56,1.0,.04],[.56,.7]],{b:.03,n:96});
+  torno(M,2,[[.54,.6],[.54,.93],...anillos(.7,2.5,.95,B+.05,5,.09),[2.62,B],[2.62,B*.6]],{b:.035,n:96,ao:z=>mz(.55,1,ss(.54,.8,z))});
+  return {M,fin:2.5,rc:.5,nariz:.5}},
  /* plug de 6,35 mm: aros = 1 (mono) o 2 (estéreo, el de los auriculares) */
  plug(aros,boca){const M=nuevo(),B=boca?boca*1.22:.42,F=boca?finDe("plug",boca):7.62,r=.455,L=4.35,t=.46;
   /* punta: cabeza, cuello y cono */
@@ -83,7 +89,7 @@ function dibujante(cv){
  const prog=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);const u={};for(let i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}const at={};return {p,u,a:n=>at[n]??(at[n]=g.getAttribLocation(p,n))}};
  const A=prog(VS,FS),AT=prog(VST,FS),B=prog(VSS,FSS),buf=(d,t=g.ARRAY_BUFFER,u=g.STATIC_DRAW)=>{const b=g.createBuffer();g.bindBuffer(t,b);g.bufferData(t,d,u);return b},malla={};
  const cuad=buf(new Float32Array([0,0,1,0,0,1,1,1]));
- const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="plug"?HECHO.plug(ar||2,bo):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
+ const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="goma"?HECHO.goma(0,bo):tipo==="plug"?HECHO.plug(ar||2,bo):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
  const liga=(b,l,n)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,0,0)};
  /* tubo del cable: los puntos quedan fijos en la placa de video y ella misma los dobla; acá solo se calculan los 4 puntos de la curva */
  const NS=40,NL=12,TT=[],TI=[];for(let i=0;i<NS;i++)for(let j=0;j<=NL;j++)TT.push(Math.pow(i/(NS-1),1.5),cos(j/NL*2*PI),sin(j/NL*2*PI));for(let i=0;i<NS-1;i++)for(let j=0;j<NL;j++){const a=i*(NL+1)+j,b=a+NL+1;TI.push(a,b,a+1,b,b+1,a+1)}
@@ -116,6 +122,8 @@ for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,1
 /* cómo se ve cada equipo: hacia dónde sale el cable. La Focusrite se mira desde arriba, los mixers desde abajo y el amplificador tiene los agujeros en la tapa */
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
 for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
+/* la salida del cable de los auriculares no es una ficha: va fija en la copa izquierda */
+F3.goma=[[0,0,4.7,"goma"]];V3.goma={eje:[0,-.95,.31],lado:-1,plana:1,abajo:1};
 /* desenchufada: se da vuelta y muestra la punta */
 function sueltaF(eq,tipo){const {lado:s,plana}=V3[eq],p=tipo==="plug";
  return plana?{eje:[.3,.85,-.36],corre:[.5,5,1.2],giro:.55}:p?{eje:[.24,.72*s,-.42],corre:[.5,4.5*s,4.5],giro:.55}:{eje:[.24,.6*s,-.6],corre:[.45,2.55*s,4.2],giro:.2}}

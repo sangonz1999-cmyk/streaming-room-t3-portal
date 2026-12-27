@@ -73,7 +73,7 @@ if(!CEL)for(const e of EQ)EL[e.id].addEventListener("pointerenter",()=>pide(IM(e
 const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp8:300/940,placa:279/866,"hugel-m":1338/1300,lap:571/760};
 
 /* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
-capa.innerHTML=EQ.map(e=>`<span class="nom" data-n="${e.id}" style="left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
+capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?32:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
 const caj=$("#caj"),riel=$("#riel"),mos=$("#mos");let menu="no"; /* no: solo el mapa · abre · oculto */
 const tar=$("#tar"),acostado=()=>innerHeight<=500&&innerWidth>innerHeight;
 const parado=()=>innerWidth<=820&&innerHeight>innerWidth;
@@ -192,7 +192,10 @@ function plugs3(x,D,cual){
  x.globalAlpha=1}
 /* la gomita por donde sale el cable de los auriculares, en la copa izquierda */
 const GOMA=[...XL.map((X,i)=>[X-11,156.6,"a"+i,"o"+i]),[1362,899.4,"aprod","az2"],[1058,899.4,"ason","as"]];
-function gomas(x){for(const [X,Y,eq,cb] of GOMA){if(!ve(X-8,Y-4,16,20))continue;const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
+function gomas(x,D){for(const [X,Y,eq,cb] of GOMA){if(!ve(X-8,Y-4,16,20))continue;
+  const r=F3.goma[0][2],o=TRES&&sello("goma",0,"#20242e",+(GC/2/r).toFixed(3));if(o){const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y+.6-o.arr*r,w,o.alto*r);continue}
+  /* sin placa de video */
+  const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
   x.beginPath();x.moveTo(X-4.6,Y);x.lineTo(X+4.6,Y);x.lineTo(X+3.5,Y+h);x.quadraticCurveTo(X,Y+h+1.2,X-3.5,Y+h);x.closePath();x.fill();x.strokeStyle="#0009";x.lineWidth=.8;for(let j=1;j<4;j++){const y=Y+j*2.7,a=4.6-1.1*(y-Y)/h;x.beginPath();x.moveTo(X-a,y);x.quadraticCurveTo(X,y+1,X+a,y);x.stroke()}}x.globalAlpha=1}
 function plugs(x,t,D){ /* sin placa de video: las fichas ya dibujadas */
  for(const [cb,eq,n] of PLUG){if(!ENCH[eq]||ARMAR.ficha(cb,eq)===null)continue;const c=CO[cb];const [ex,ey,r0,f0]=ENCH[eq][n],f=f0.replace(/^f/,"m"),l=punta(f);if(!l)continue;
@@ -310,7 +313,7 @@ function dibujaMapa(t){
  /* lo que sale de atrás de la Focusrite: la foto tapa el comienzo del cable */
  {const e=EQ.find(q=>q.id==="placa"),h=e.w*ALTO.placa;x.save();x.beginPath();x.rect(730,540,44,26);x.rect(776,566,24,32);x.clip();if(CEL)ponFoto(x,e,D,t);else{const i=EL.placa.firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,h)}x.restore();x.globalAlpha=1}
  pantallaViva(x,EQ.find(q=>q.id==="lap"),t);
- if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x);
+ if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D);
  /* al pie de cada micrófono, el color de esa voz (en 3D ya lo muestran la ficha y el cable) */
  if(!TRES)for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
  luces(x,t);ARMAR.dibuja(x,g)}

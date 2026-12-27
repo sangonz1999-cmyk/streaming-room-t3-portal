@@ -383,3 +383,5 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 @media(max-height:500px) and (orientation:landscape){.armando .top>:not(.iz):not(.tabs){display:none}#tar.arm{max-height:none}}
 /* de cerca, la ayuda de los gestos se va: taparía los nombres de los equipos */
 .gestos{transition:opacity .25s}.decerca .gestos{opacity:0}
+/* de cerca, el nombre de los auriculares se corre para no tapar por dónde sale el cable */
+.decerca .nom.au{left:calc(var(--c) + 9px)!important;transform:none}
