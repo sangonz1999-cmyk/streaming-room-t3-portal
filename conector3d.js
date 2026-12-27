@@ -22,9 +22,9 @@ const finDe=(tipo,boca)=>tipo==="plug"?7.62:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
  /* la salida del cable de los auriculares: una gomita fina, apenas más ancha que el cable, que nace de la copa */
- goma(_,boca){const M=nuevo(),B=boca?boca*1.2:.95;
-  torno(M,8,[[-.6,.4],[-.6,1.34,.2],[-.05,1.3,.25],[.3,1.12,.2],...anillos(.55,2.95,1.12,B+.03,5,.07),[3.1,B,.05],[3.1,B*.6]],{b:.05,n:96,paso:.1,ao:z=>mz(.4,1,ss(-.5,.5,z))});
-  return {M,fin:3,rc:.5,nariz:.5}},
+ goma(_,boca){const M=nuevo(),B=boca?boca*1.42:1.05;
+  torno(M,8,[[-.6,.6],[-.6,1.2,.1],[.75,1.2,.1],...anillos(.85,2.7,1.2,B+.04,4,.09),[2.85,B,.08],[2.85,B*.6]],{b:.05,n:96,paso:.1,ao:z=>mz(.35,1,ss(-.2,1.1,z))});
+  return {M,fin:2.8,rc:.5,nariz:.5}},
  /* plug de 6,35 mm: aros = 1 (mono) o 2 (estéreo, el de los auriculares) */
  plug(aros,boca){const M=nuevo(),B=boca?boca*1.22:.42,F=boca?finDe("plug",boca):7.62,r=.455,L=4.35,t=.46;
   /* punta: cabeza, cuello y cono */
@@ -121,7 +121,7 @@ for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,1
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
 for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
 /* la salida del cable de los auriculares no es una ficha: va fija abajo de la copa */
-F3.goma=[[0,0,2.5,"goma"]];V3.goma={eje:[-.27,-.95,.12],lado:-1,plana:1,abajo:1};
+F3.goma=[[0,0,2.6,"goma"]];V3.goma={eje:[-.12,-.985,.1],lado:-1,plana:1,abajo:1};
 /* desenchufada: se da vuelta y muestra la punta */
 function sueltaF(eq,tipo){const {lado:s,plana}=V3[eq],p=tipo==="plug";
  return plana?{eje:[.3,.85,-.36],corre:[.5,5,1.2],giro:.55}:p?{eje:[.24,.72*s,-.42],corre:[.5,4.5*s,4.5],giro:.55}:{eje:[.24,.6*s,-.6],corre:[.45,2.55*s,4.2],giro:.2}}

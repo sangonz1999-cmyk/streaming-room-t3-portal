@@ -73,7 +73,7 @@ if(!CEL)for(const e of EQ)EL[e.id].addEventListener("pointerenter",()=>pide(IM(e
 const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp8:300/940,placa:279/866,"hugel-m":1338/1300,lap:571/760};
 
 /* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
-capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?33:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
+capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?29:26)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
 const caj=$("#caj"),riel=$("#riel"),mos=$("#mos");let menu="no"; /* no: solo el mapa · abre · oculto */
 const tar=$("#tar"),acostado=()=>innerHeight<=500&&innerWidth>innerHeight;
 const parado=()=>innerWidth<=820&&innerHeight>innerWidth;
@@ -174,10 +174,10 @@ if(TRES)for(const c of CA){for(const [cb,eq,n] of PLUG){if(cb!==c[0])continue;co
   else{const q=Math.abs(p.s[0])>.05,X=q?p.x+p.s[0]*26:p.x;N[0]=`M${t(X)} ${t(p.y)}`;if(q)c.p=p}
   c[2]=N.join("")}
  if(c.p)PTA[c[2]]=c.p}
-/* los auriculares: dónde nace la gomita, abajo de la copa abierta, hacia su lado derecho, como en los auriculares de verdad. El cable llega en una sola curva, con la inclinación de la goma */
-const GOMA=[...XL.map((X,i)=>[X-9.4,157,"a"+i,"o"+i]),[1364.6,899.9,"aprod","az2"],[1060.6,899.9,"ason","as"]],PTB={};
-{const v=V3.goma.eje,l=Math.hypot(...v),r=F3.goma[0][2],s=[v[0]/l,-v[1]/l];for(const [X,Y,,cb] of GOMA){const c=CA.find(c=>c[0]===cb),x=X+s[0]*2.6*r,y=Y+s[1]*2.6*r;c[2]=c[2].replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}V${y.toFixed(1)}`);PTB[c[2]]={x,y,s}}}
-const mide=d=>{let [o,p]=recto(d);const f=PTB[d];if(f){const [A,B]=[p.at(-3),p.at(-2)],sg=Math.sign(A[0]-B[0]),h=B[1]-f.y,R=Math.min(30,h*.9+8),x=f.x+sg*R;o=recto(d.replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}`))[0]+`C${x-sg*R*.75},${B[1]} ${f.x+f.s[0]*h*.55},${f.y+f.s[1]*h*.55} ${f.x},${f.y}`}
+/* los auriculares: dónde nace la gomita, abajo de la carcasa de la copa abierta, metida por detrás, como en los auriculares de verdad. El cable llega en una sola curva, con la inclinación de la goma */
+const GOMA=[...XL.map((X,i)=>[X-14.8,156.4,"a"+i,"o"+i]),[1358.8,899.2,"aprod","az2"],[1054.8,899.2,"ason","as"]],PTB={};
+{const v=V3.goma.eje,l=Math.hypot(...v),r=F3.goma[0][2],s=[v[0]/l,-v[1]/l];for(const [X,Y,,cb] of GOMA){const c=CA.find(c=>c[0]===cb),x=X+s[0]*2.5*r,y=Y+s[1]*2.5*r;c[2]=c[2].replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}V${y.toFixed(1)}`);PTB[c[2]]={x,y,s,X,Y}}}
+const mide=d=>{let [o,p]=recto(d);const f=PTB[d];if(f){const [A,B]=[p.at(-3),p.at(-2)],sg=Math.sign(A[0]-B[0]),h=B[1]-f.y,R=Math.min(30,h*.9+8),x=f.x+sg*R;o=recto(d.replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}`))[0]+`C${x-sg*R*.75},${B[1]} ${f.x+f.s[0]*h*.55},${f.y+f.s[1]*h*.55} ${f.x},${f.y}L${f.X},${f.Y}`}
  /* si la ficha está inclinada, el cable arranca inclinado y se endereza */const q=PTA[d];if(q)o=o.replace(/^M[^L]+/,`M${q.x},${q.y}C${q.x+q.s[0]*18},${q.y+q.s[1]*18} ${p[0][0]},${q.y+22} ${p[0][0]},${q.y+46}`);
  const s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/(CEL?6:5)),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}return {o,p,len,n,pts}};
 /* un pedacito del cable alrededor del punto i, en curva: así de cerca no se le ven los quiebres */
@@ -196,10 +196,12 @@ function plugs3(x,D,cual){
   let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r)});
  x.globalAlpha=1}
 /* la gomita por donde sale el cable de los auriculares */
+/* la copa va por delante de la goma: se vuelve a poner ese pedacito de la foto */
+function tapaCopa(x,X,Y,eq,D){if(cam.k<.9)return;const e=EQ.find(q=>q.id===eq),h=e.w*ALTO.auris;x.save();x.beginPath();x.rect(X-9,Y-9,20,16);x.clip();if(CEL)ponFoto(x,e,D,0);else{const i=EL[eq].firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)x.drawImage(i,e.x,e.y,e.w,h)}x.restore()}
 function gomas(x,D){for(const [X,Y,eq,cb] of GOMA){if(!ve(X-8,Y-4,16,20))continue;
-  const r=F3.goma[0][2],o=TRES&&sello("goma",0,"#20242e",+(gc(cb)/2/r).toFixed(3));if(o){const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y+.6-o.arr*r,w,o.alto*r);continue}
+  const r=F3.goma[0][2],o=TRES&&sello("goma",0,"#20242e",+(gc(cb)/2/r).toFixed(3));if(o){const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r);tapaCopa(x,X,Y,eq,D);continue}
   /* sin placa de video */
-  x.save();x.translate(X,Y);x.rotate(.27);x.scale(.62,.62);x.translate(-X,-Y);  const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
+  x.save();x.translate(X,Y);x.rotate(.12);x.scale(.7,.7);x.translate(-X,-Y);  const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
   x.beginPath();x.moveTo(X-4.6,Y);x.lineTo(X+4.6,Y);x.lineTo(X+3.5,Y+h);x.quadraticCurveTo(X,Y+h+1.2,X-3.5,Y+h);x.closePath();x.fill();x.strokeStyle="#0009";x.lineWidth=.8;for(let j=1;j<4;j++){const y=Y+j*2.7,a=4.6-1.1*(y-Y)/h;x.beginPath();x.moveTo(X-a,y);x.quadraticCurveTo(X,y+1,X+a,y);x.stroke()}x.restore()}x.globalAlpha=1}
 function plugs(x,t,D){ /* sin placa de video: las fichas ya dibujadas */
  for(const [cb,eq,n] of PLUG){if(!ENCH[eq]||ARMAR.ficha(cb,eq)===null)continue;const c=CO[cb];const [ex,ey,r0,f0]=ENCH[eq][n],f=f0.replace(/^f/,"m"),l=punta(f);if(!l)continue;
