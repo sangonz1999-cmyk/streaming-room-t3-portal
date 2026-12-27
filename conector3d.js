@@ -108,9 +108,12 @@ return {dibujante,HECHO}})();
 
 /* ---------- las fichas de cada equipo ----------
    Por cada cable: [x, y] del agujero en la foto, radio del cuerpo, modelo y aros. En el mismo orden que ENCH */
-const F3={placa:[[92,185,50,"xlrm"],[336,185,50,"xlrm"]],mixer:[...[0,1,2,3,4].map(i=>[98+i*123.2,110,31,"xlrm"]),[808,73,22,"plug",1]],mc4u:[[220,222,64,"xlrm"],[890,222,64,"xlrh"]],amp0:[...[135.5,225.3,314,403.3,494.3,855.3].map(x=>[x,14,25,"plug",2])]};
+const F3={placa:[[92,185,50,"xlrm"],[336,185,50,"xlrm"]],mixer:[...[0,1,2,3,4].map(i=>[96.4+i*123.6,105,31,"xlrm"]),[810.6,63.2,22,"plug",1]],mc4u:[[222.7,219.6,64,"xlrm"],[903,219.6,64,"xlrh"]],amp0:[...[135.5,225.3,314,403.3,494.3,855.3].map(x=>[x,14,25,"plug",2])]};
+/* los micrófonos, en puntos del mapa: el de mesa tiene la entrada atrás, abajo del cuerpo, y el de mano en la punta */
+for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,132,7.7,"xlrh"]];
 /* cómo se ve cada equipo: hacia dónde sale el cable. La Focusrite se mira desde arriba, los mixers desde abajo y el amplificador tiene los agujeros en la tapa */
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
+for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
 /* desenchufada: se da vuelta y muestra la punta */
 function sueltaF(eq,tipo){const {lado:s,plana}=V3[eq],p=tipo==="plug";
  return plana?{eje:[.3,.85,-.36],corre:[.5,5,1.2],giro:.55}:p?{eje:[.24,.72*s,-.42],corre:[.5,4.5*s,4.5],giro:.55}:{eje:[.24,.6*s,-.6],corre:[.45,2.55*s,4.2],giro:.2}}
@@ -168,6 +171,6 @@ function chasquido(si){navigator.vibrate?.(si?[16,26,10]:9);if(!AU||!AU.on)retur
 /* la ficha quieta, sin cable, para el mapa. Devuelve el lienzo y sus medidas en radios */
 let c3m=null;function sello3(eq,n,col,pr){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
- const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=5.2,arr=pl?9.2:v.lado>0?3.6:1.8,aba=pl?.8:v.lado>0?1.8:3.6,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
- c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,cable:0,col}],w,h,1);
+ const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=5.2,arr=v.abajo?1:pl?9.2:v.lado>0?3.6:1.8,aba=v.abajo?5.4:pl?.8:v.lado>0?1.8:3.6,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
+ c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,sombra:v.abajo?0:1,cable:0,col}],w,h,1);
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(c3m.cv,0,0);/* cuando el mapa ya tiene todas, se suelta la memoria de video */clearTimeout(c3m.t);c3m.t=setTimeout(()=>{c3m?.d?.g.getExtension('WEBGL_lose_context')?.loseContext();c3m=null},3000);return {c,arr,alto:arr+aba,an}}catch(e){return null}}

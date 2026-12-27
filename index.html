@@ -925,19 +925,16 @@ let fanR;const FANV=matchMedia("(min-width:900px)");FANV.addEventListener("chang
    una sola posición (p) mueve todo: tarjetas, luz, textos y botón. Así cambian juntos, sin saltos */
 function startFan(){cancelAnimationFrame(fanR);fanR=0;const S=$("#fan");if(!S)return;
  const ab=S.querySelector(".fan-ab"),B=[...ab.children],F=[...S.querySelector(".fan-luz").children],T=[...S.querySelectorAll(".fan-no>div")],bt=S.querySelector(".fan-bt"),L=[...bt.children],N=B.length,
-  PASO=1700,PAUSA=2300,ESPERA=4500,quieto=()=>document.documentElement.classList.contains("quieto"),
+  PASO=1700,PAUSA=2300,ESPERA=6000,quieto=()=>document.documentElement.classList.contains("quieto"),
   mod=n=>(n%N+N)%N,suave=t=>t*t*t*(t*(6*t-15)+10),W=[],
   /* celular: sin desenfoques y con el botón de ancho fijo, así cada cuadro solo mueve cosas ya dibujadas */
   CEL=matchMedia("(max-width:820px),(pointer:coarse)").matches,O=B.map(b=>b.appendChild(document.createElement("i"))),/* compu: gira de arriba a abajo, a la derecha; el texto va a la izquierda */
   VER=!CEL&&FANV.matches,eje=e=>VER?e.clientY:e.clientX;S.classList.toggle("cel",CEL);S.classList.toggle("ver",VER);let p=0,de=0,a=0,t0=0,dur=0,prox=0,x0=null,p0=0,mv=0,ve=false,enc=false,act=-1;
- /* física: V es la velocidad del giro (tarjetas por milisegundo) y ROCE, cuánto tarda en frenar. Cuando ya va lento elige en qué
-    tarjeta para (meta) y frena parejo durante tf milisegundos hasta quedar justo ahí, sin ningún tirón */
- const ROCE=430,TOPE=.06,paso=()=>B[0].offsetWidth*.75;let V=0,tf=0,tp=0,pm=0,meta=0,ta=0,H=[];
+ /* el dedo mueve las tarjetas uno a uno. Al soltar pasa una sola (o las que se arrastraron) y frena parejo, siguiendo la velocidad que traía (vi) */
+ const paso=()=>B[0].offsetWidth*1.05,QUIETO=6;let vi=0,ta=0,H=[];
  /* luz de fondo: sigue a la tarjeta de adelante con retraso, así al girar rápido los colores se funden en vez de parpadear */
  const Z=B.map(()=>0),G=B.map(()=>-1),luz=dt=>{const k=dt<0?1:1-Math.exp(-dt/320);for(let i=0;i<N;i++){const g=Math.abs(Z[i]-G[i])<.004?Z[i]:G[i]+(Z[i]-G[i])*k;if(g===G[i])continue;G[i]=g;F[i].style.opacity=g.toFixed(3);F[i].style.visibility=g?"":"hidden"}};
- const /* un barrido rápido empuja más que en proporción: hasta 2,4 veces. Uno suave queda como es */
- lanza=v=>{v*=1+Math.min(1.4,Math.max(0,Math.abs(v)-.006)*90);V=Math.max(-TOPE,Math.min(TOPE,v));tf=0;dur=0},
- /* velocidad del mouse o el dedo en los últimos 90 ms, en píxeles por milisegundo. Si se quedó quieto antes de soltar, da cero */
+ const /* velocidad del mouse o el dedo en los últimos 90 ms, en píxeles por milisegundo. Si se quedó quieto antes de soltar, da cero */
  rapidez=t=>{const b=H.at(-1);if(!b||t-b[0]>150)return 0;const u=H.at(-2);H=H.filter(h=>b[0]-h[0]<90);if(H.length<2&&u&&b[0]-u[0]<200)H.unshift(u);const a=H[0];return (b[1]-a[1])/Math.max(16,b[0]-a[0])};
  const mide=()=>{if(CEL)return;L.forEach((l,i)=>W[i]=l.offsetWidth)},
  pinta=()=>{const c=mod(Math.round(p));let w=0;
@@ -949,24 +946,22 @@ function startFan(){cancelAnimationFrame(fanR);fanR=0;const S=$("#fan");if(!S)re
    T[i].style.transform=VER?`translateY(${(d*34).toFixed(1)}px)`:`translateX(${(d*46).toFixed(1)}px)`;w+=Math.max(0,1-m)*W[i]}
   if(!CEL)bt.style.width=w.toFixed(1)+"px";
   if(c!==act){act=c;bt.href="#programa/"+FAN[c][0];bt.setAttribute("aria-label",L[c].textContent);B.forEach((b,i)=>b.setAttribute("aria-current",i===c))}},
- va=(n,ms,esp)=>{V=0;de=p;a=n;t0=performance.now();dur=quieto()?1:ms;prox=t0+dur+esp;if(quieto()){p=mod(n);a=p;dur=0;pinta()}},
+ va=(n,ms,esp,v=0)=>{de=p;a=n;/* nunca más rápido de lo que hace falta: así no se pasa ni vuelve */{const m=2.6*(n-p)/ms;vi=v*m>0?Math.sign(m)*Math.min(Math.abs(v),Math.abs(m))*ms:0}t0=performance.now();dur=quieto()?1:ms;prox=t0+dur+esp;if(quieto()){p=mod(n);a=p;dur=0;pinta()}},
  cerca=i=>p+(mod(i-p+N/2)-N/2),
  cuadro=t=>{if(!document.body.contains(S))return;if(!ve){fanR=0;return}fanR=requestAnimationFrame(cuadro);const dt=Math.min(50,Math.max(0,t-ta));ta=t;luz(quieto()?-1:dt);if(x0!==null)return;
-  if(V){if(tf){tp+=dt;if(tp>=tf){p=mod(meta);V=0;prox=t+ESPERA}else p=pm+V*(tp-tp*tp/(2*tf))}
-   else{const k=Math.exp(-dt/ROCE);p+=V*ROCE*(1-k);V*=k;if(Math.abs(V)*ROCE<1){meta=Math.round(p+V*ROCE);if((meta-p)/V<ROCE*.45)meta+=Math.sign(V);tf=2*(meta-p)/V;tp=0;pm=p}}
-   return pinta()}
-  if(dur){const k=Math.min(1,(t-t0)/dur);p=de+(a-de)*suave(Math.max(0,k));if(k===1){dur=0;p=mod(Math.round(a))}pinta()}
+  if(dur){const k=Math.min(1,(t-t0)/dur);{const s=Math.max(0,k);p=vi?de+vi*s*(1-s)*(1-s)+(a-de)*s*s*(3-2*s):de+(a-de)*suave(s)}if(k===1){dur=0;p=mod(Math.round(a))}pinta()}
   else if(quieto()||enc)prox=Math.max(prox,t+900);else if(t>prox)va(p+1,PASO,PAUSA)};
  ab.onclick=e=>{const b=e.target.closest("button");if(b&&Math.abs(mv)<8)va(cerca(+b.dataset.i),1100,ESPERA)};
- ab.onpointerdown=e=>{if(e.button)return;x0=eje(e);p0=p;mv=0;dur=0;V=0;H=[[e.timeStamp,x0]];
-  const m=e=>{mv=eje(e)-x0;H.push([e.timeStamp,eje(e)]);p=p0-mv/paso();pinta()},u=e=>{removeEventListener("pointermove",m);removeEventListener("pointerup",u);removeEventListener("pointercancel",u);x0=null;setTimeout(()=>mv=0,60);
-   if(e.type==="pointerup"&&eje(e)!==H.at(-1)[1])H.push([e.timeStamp,eje(e)]);const v=e.type==="pointerup"&&Math.abs(mv)>12&&!quieto()?-rapidez(e.timeStamp)/Math.min(paso(),160):0;H=[];if(Math.abs(v)*ROCE>=1)return lanza(v);
-   const n=Math.abs(mv)>36?(mv<0?Math.max(Math.round(p),Math.floor(p0)+1):Math.min(Math.round(p),Math.ceil(p0)-1)):Math.round(p);va(n,700,ESPERA)};addEventListener("pointermove",m);addEventListener("pointerup",u);addEventListener("pointercancel",u)};
- /* ruedita: cada muesca da un envión y sigue resbalando. Solo si moviste el mouse sobre los programas; si venías bajando por la página, la página sigue bajando */
- let rq=0,rm=0,rs=false;ab.addEventListener("pointermove",()=>rm=1);ab.addEventListener("pointerleave",()=>rm=0);
- ab.addEventListener("wheel",e=>{if(!VER||e.ctrlKey||quieto())return;const n=e.timeStamp;if(n-rq>260)rs=!!rm;rq=n;if(!rs){rm=0;return}e.preventDefault();
-  const d=(e.deltaMode?e.deltaY*33:e.deltaY)/100,v=V?(tf?V*Math.max(0,1-tp/tf):V):0;lanza((v*d<0?0:v)+Math.max(-2,Math.min(2,d))*.0027)},{passive:false});
- ab.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();va(Math.round(dur?a:V&&tf?meta:p)+d,900,ESPERA)}};
+ ab.onpointerdown=e=>{if(e.button)return;x0=eje(e);p0=p;mv=0;dur=0;H=[[e.timeStamp,x0]];
+  const m=e=>{mv=eje(e)-x0;H.push([e.timeStamp,eje(e)]);p=p0-Math.sign(mv)*Math.max(0,Math.abs(mv)-QUIETO)/paso();pinta()},u=e=>{removeEventListener("pointermove",m);removeEventListener("pointerup",u);removeEventListener("pointercancel",u);x0=null;setTimeout(()=>mv=0,60);
+   if(e.type==="pointerup"&&eje(e)!==H.at(-1)[1])H.push([e.timeStamp,eje(e)]);const v=e.type==="pointerup"?-rapidez(e.timeStamp):0;H=[];
+   /* pasa si se arrastró un tercio de tarjeta o si fue un barrido claro; si no, vuelve */
+   const c=Math.round(p0),w=paso(),s=mv<0?1:-1,pasa=Math.abs(mv)>w*.33||Math.abs(mv)>28&&v*s>.35;let n=Math.round(p);if(pasa&&(n-c)*s<1)n=c+s;va(n,720,ESPERA,v/w)};addEventListener("pointermove",m);addEventListener("pointerup",u);addEventListener("pointercancel",u)};
+ /* ruedita: una muesca, una tarjeta. Solo si moviste el mouse sobre los programas; si venías bajando por la página, la página sigue bajando */
+ let rq=0,rm=0,rs=false,rd=0,ru=0;ab.addEventListener("pointermove",()=>rm=1);ab.addEventListener("pointerleave",()=>rm=0);
+ ab.addEventListener("wheel",e=>{if(!VER||e.ctrlKey||quieto())return;const n=e.timeStamp;if(n-rq>260){rs=!!rm;rd=0}rq=n;if(!rs){rm=0;return}e.preventDefault();
+  rd+=(e.deltaMode?e.deltaY*33:e.deltaY)/100;if(Math.abs(rd)<.6||n-ru<520)return;ru=n;const s=Math.sign(rd);rd=0;va(Math.round(dur?a:p)+s,800,ESPERA)},{passive:false});
+ ab.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();va(Math.round(dur?a:p)+d,900,ESPERA)}};
  bt.onpointerenter=e=>enc=e.pointerType==="mouse";bt.onpointerleave=()=>enc=false;/* con el mouse sobre el botón espera, para no cambiarlo justo al hacer clic */
  mide();pinta();luz(-1);document.fonts&&document.fonts.ready.then(()=>{mide();pinta()});
  new IntersectionObserver(([e])=>{ve=e.isIntersecting;if(ve){mide();pinta();prox=Math.max(prox,performance.now()+1600);if(!fanR&&S.isConnected)fanR=requestAnimationFrame(cuadro)}},{threshold:.15}).observe(ab)}
@@ -974,8 +969,8 @@ function startFan(){cancelAnimationFrame(fanR);fanR=0;const S=$("#fan");if(!S)re
 const EQUI=[[["m0","mic","Micrófonos","Cinco para los conductores y uno para el sonidista"],["mixer","mixer","Mixers","Uno junta a los conductores y otro es del sonidista"],["placa","placa","Focusrite","La interfaz de audio"],["pc","pc","PC del stream","Matrix, Sonar y OBS"]],
  [["amp0","amp8","Amplificador","Reparte el sonido"],["a0","auris","Auriculares","Uno por conductor"],["lap","lap","Notebook","Efectos por Wi-Fi"]]];
 /* en compu, la notebook va arriba y la Focusrite abajo; en el celular quedan en el orden de la lista */
-const eqGrupos=()=>{const G=EQUI.map(g=>[...g]);if(!DOSC.matches)[G[0][2],G[1][2]]=[G[1][2],G[0][2]];return G.map(g=>`<div class="eqg rv">${g.map(([h,i,n,d])=>`<a href="#equipo/${h}"><div><img src="img/equipos/ini-${i}.webp?v=8" alt="" loading="lazy"></div><h3>${n}</h3><p>${d}</p></a>`).join("")}</div>`).join("")};
-const vEqui=()=>`<section class="eqs"><div class="eqc rv"><h2 class="t">El equipo del <span class="grad">estudio</span></h2><a href="conexiones.html">Ver todo conectado</a></div><a class="eqj rv" id="eqj" href="#equipo"><img src="img/equipos/ini-todo.webp?v=9" width="1200" height="1000" alt="Micrófono, PC, mixer, auriculares y placa Focusrite del estudio"><span>Más detalles</span></a><div class="eqd" id="eqd"><div>${eqGrupos()}</div></div></section>`;
+const eqGrupos=()=>{const G=EQUI.map(g=>[...g]);if(!DOSC.matches)[G[0][2],G[1][2]]=[G[1][2],G[0][2]];return G.map(g=>`<div class="eqg rv">${g.map(([h,i,n,d])=>`<a href="#equipo/${h}"><div><img src="img/equipos/ini-${i}.webp?v=9" alt="" loading="lazy"></div><h3>${n}</h3><p>${d}</p></a>`).join("")}</div>`).join("")};
+const vEqui=()=>`<section class="eqs"><div class="eqc rv"><h2 class="t">El equipo del <span class="grad">estudio</span></h2><a href="conexiones.html">Ver todo conectado</a></div><a class="eqj rv" id="eqj" href="#equipo"><img src="img/equipos/ini-todo.webp?v=10" width="1200" height="1000" alt="Micrófono, PC, mixer, auriculares y placa Focusrite del estudio"><span>Más detalles</span></a><div class="eqd" id="eqd"><div>${eqGrupos()}</div></div></section>`;
 /* en el celular el inicio muestra el conjunto; la tarjeta lleva a la página con cada equipo */
 /* página del equipo: [pieza, imagen, cuántos hay, nombre, qué hace, cada uno por separado [pieza del mapa, imagen, nombre, detalle], alto de la foto] */
 const EQDET=[
@@ -989,7 +984,7 @@ const EQDET=[
 /* #equipo: las tarjetas. #equipo/pieza: solo ese equipo, con todo explicado */
 const eqVol=`<div class="nv eqv"><button onclick="volverEq()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Volver</button></div>`;
 function vEquipo(b){const E=EQDET.find(e=>e[0]===b);if(!E)return `<div class="view nvw eqp"><section class="nv nt">${nvT("h1",'El equipo del <span class="grad">estudio</span>')}${rP("Tocá un equipo para ver cuántos hay y para qué sirve.",3)}</section><div class="nv eql" id="eqd"><div>${eqGrupos()}</div></div>${eqVol}</div>`;
- const [h,i,q,n,d,l]=E;return `<div class="view nvw eqp"><section class="nv eqx"><div class="fo rv"><img src="img/equipos/ini-${i}.webp?v=8" alt=""></div><div>${nvT("h1",n)}<p class="ct rv">Hay <b>${q}</b></p>${rP(d)}${l.length?`<ul class="rv">${l.map(([k,f,t,x])=>`<li>${f?`<img src="img/equipos/${f}-s.webp" alt="" loading="lazy">`:""}<div><b>${k[0]==="#"?`<a href="${k}">${t}</a>`:t}</b><span>${x}</span></div></li>`).join("")}</ul>`:""}${nvB("conexiones.html#"+h,"Verlo en el mapa")}</div></section>${eqVol}</div>`}
+ const [h,i,q,n,d,l]=E;return `<div class="view nvw eqp"><section class="nv eqx"><div class="fo rv"><img src="img/equipos/ini-${i}.webp?v=9" alt=""></div><div>${nvT("h1",n)}<p class="ct rv">Hay <b>${q}</b></p>${rP(d)}${l.length?`<ul class="rv">${l.map(([k,f,t,x])=>`<li>${f?`<img src="img/equipos/${f}-s.webp" alt="" loading="lazy">`:""}<div><b>${k[0]==="#"?`<a href="${k}">${t}</a>`:t}</b><span>${x}</span></div></li>`).join("")}</ul>`:""}${nvB("conexiones.html#"+h,"Verlo en el mapa")}</div></section>${eqVol}</div>`}
 /* vuelve a donde tocaste; si entraste directo, sube un nivel */
 let previaV=null;function volverEq(){if(previaV===""||previaV==="equipo"&&rutaV!=="equipo")history.back();else go(rutaV==="equipo"?"":"equipo")}
 /* en el celular no hay mouse: las fotos van lado a lado y manda una sola, según dos líneas: el medio de las fotos y el medio de la pantalla.
@@ -1039,7 +1034,7 @@ function vProyecto(){
 /* ================= INTERACTIVOS ================= */
 /* [recorrido, color, cuándo sale, cuánto tarda], en segundos. Las medidas son las del mapa de conexiones.js (1500 x 1030) */
 function mapaVivo(){const T=5.2,R="#ff86cf",XS=[100,215,330,445,560],TV=["#ffd23f","#ff86cf","#b4f25c","#ff9248","#5ccfff"],
- L=[...XS.map((x,i)=>[`M${x} 412V${[446,446,460,474,488][i]}H${[79,121,163,207,250][i]}V532`,TV[i],.2+i*.1,.7]),
+ L=[...XS.map((x,i)=>[`M${x-14.8} 385V${[446,446,460,474,488][i]}H${[79,121,163,207,250][i]}V532`,TV[i],.2+i*.1,.7]),
  ["M325 524V507H470V690H568V632",R,1.150,.85],["M800 582H944",R,2.050,.35],["M752 547V392H958V206H915V238",R,2.050,.8],["M1060 430V140H1234",R,2.500,.8],["M1148 640H1442V944H1375V903",R,2.500,1.050],["M940 690H900V776",R,2.500,.4],["M1000 944H1071V903",R,3,.45],
  ...[[704,212],[730,202],[756,192],[782,182],[809,172]].map(([d,y],i)=>[`M${d} 236V${y}H${XS[i]}V162`,R,2.900,.95])],
  redondo=d=>{const p=[];let x=0,y=0;for(const [,c,a] of d.matchAll(/([MHV])([\d. ]+)/g)){const n=a.trim().split(" ").map(Number);if(c==="M")[x,y]=n;else if(c==="H")x=n[0];else y=n[0];p.push([x,y])}
@@ -1051,7 +1046,7 @@ function mapaVivo(){const T=5.2,R="#ff86cf",XS=[100,215,330,445,560],TV=["#ffd23
   css+=`@keyframes c${i}{0%,${pc(t)}{stroke-dashoffset:${z};opacity:0}${pc(t+.05)}{opacity:1}${pc(t+u-.05)}{opacity:1}${pc(t+u)},100%{stroke-dashoffset:${-l};opacity:0}}`;
   for(const [k,w,op] of [[c,22,.28],[c,10,1],["#fff",4,.9]])g+=`<path d="${o}" stroke="${k}" stroke-width="${w}" stroke-opacity="${op}" stroke-dasharray="${z} 4000" style="animation:c${i} ${T}s linear infinite"/>`});
  POP.forEach(([x,y,r,t],i)=>{css+=`@keyframes p${i}{0%,${pc(t-.05)}{opacity:0;transform:scale(.6)}${pc(t+.15)}{opacity:.75;transform:none}${pc(t+1)},100%{opacity:0;transform:scale(1.15)}}`;g+=`<circle class="pop" cx="${x}" cy="${y}" r="${r}" fill="url(#luzm)" style="animation:p${i} ${T}s ease-out infinite"/>`});
- return `<div class="map3"><img src="img/mapa-mini.webp" alt=""><svg viewBox="0 0 1500 1030"><style>${css}</style><defs><radialGradient id="luzm"><stop offset="0" stop-color="#ffb3e2" stop-opacity=".75"/><stop offset="1" stop-color="#ff86cf" stop-opacity="0"/></radialGradient></defs>${g}<rect x="1236" y="56" width="234" height="164" rx="20" fill="#0c1030" stroke="#ff86cf" stroke-width="3"/><circle class="late" cx="1266" cy="94" r="9" fill="#ff3b45"/><text x="1286" y="103" fill="#fff" font-size="28" font-weight="800">En vivo</text>${[...Array(15)].map((_,i)=>`<rect class="ond" style="--t:${-(i*37%90)/100}s" x="${1258+i*13}" y="128" width="8" height="70" rx="4" fill="#ff9ad6"/>`).join("")}</svg></div>`}
+ return `<div class="map3"><img src="img/mapa-mini.webp?v=2" alt=""><svg viewBox="0 0 1500 1030"><style>${css}</style><defs><radialGradient id="luzm"><stop offset="0" stop-color="#ffb3e2" stop-opacity=".75"/><stop offset="1" stop-color="#ff86cf" stop-opacity="0"/></radialGradient></defs>${g}<rect x="1236" y="56" width="234" height="164" rx="20" fill="#0c1030" stroke="#ff86cf" stroke-width="3"/><circle class="late" cx="1266" cy="94" r="9" fill="#ff3b45"/><text x="1286" y="103" fill="#fff" font-size="28" font-weight="800">En vivo</text>${[...Array(15)].map((_,i)=>`<rect class="ond" style="--t:${-(i*37%90)/100}s" x="${1258+i*13}" y="128" width="8" height="70" rx="4" fill="#ff9ad6"/>`).join("")}</svg></div>`}
 const PADS=[["👏",55.8,29.6],["👍",65.3,29.6],["🥁",55.8,47.8],["😂",74.8,67.3],["❌",55.8,86]];/* efecto y dónde está en la captura, en % */
 function vInteractivos(){
  const E=(h,c,t,p,l,esc,x="")=>`<a class="jue nj" style="--c:${c}" href="${h}"><div class="esc ${x}" aria-hidden="true">${esc}</div><div class="tx">${nvT("h2",t)}${rP(p)}<ul class="rv" style="--i:2">${l.map(x=>`<li>${x}</li>`).join("")}</ul><div class="rv salta" style="--i:3"><span class="pp-bt">Probar</span></div></div></a>`,

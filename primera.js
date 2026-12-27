@@ -66,7 +66,7 @@ document.body.insertAdjacentHTML("beforeend",`<section id="pv" role="dialog" ari
 <div id="pvr" role="dialog" aria-live="polite"><div class="l"></div><div class="c"><h3></h3><p></p><div class="pvbt"><i></i><button class="s" data-a="no">Salir</button><button class="n" data-a="sig">Siguiente</button></div></div></div>
 <aside id="pva" aria-label="Aprender"><div class="p"><header><h2>Aprender</h2><button data-a="cie" aria-label="Cerrar">✕</button></header><input type="search" placeholder="¿Qué querés aprender?" aria-label="Buscar qué aprender" autocomplete="off"><div class="pvli"></div></div></aside>`);
 const pv=D("#pv"),pvr=D("#pvr"),pva=D("#pva"),foto=D("#pv .f");
-function saluda(){limpia();para();pva.classList.remove("on");if(!foto.firstChild)foto.innerHTML=`<img src="${C.im}-m.webp" srcset="${C.im}-m.webp 1000w,${C.im}.webp 1900w" sizes="90vw" alt="">`;pv.classList.add("on");pv.scrollTop=0;D("#pvh").focus({preventScroll:true})}
+function saluda(){limpia();para();pva.classList.remove("on");if(!foto.firstChild)foto.innerHTML=`<img src="${C.im}-m.webp?v=2" srcset="${C.im}-m.webp?v=2 1000w,${C.im}.webp?v=2 1900w" sizes="90vw" alt="">`;pv.classList.add("on");pv.scrollTop=0;D("#pvh").focus({preventScroll:true})}
 function chau(){pv.classList.remove("on");anota()}
 pv.addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="gira")return gira();chau();if(a==="ver")arranca();else if(a==="apr")aprende()});
 
