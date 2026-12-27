@@ -31,11 +31,11 @@ const VIVO_C=new Map([[C.ve,"#38e594"],[C.ce,"#4fc3ff"],[C.ro,"#ff5f66"],[C.ne,"
 const CA=[
  ...[78.1,120.9,163.8,206.6,249.5].map((d,i)=>["v"+i,C.ve,`M${XL[i]-14.8} 361V${[446,446,460,474,488][i]}H${d}V558`,1,0,.35+i*.07]),
  ["mix",C.ce,"M325 545V507H470V690H567.6V601",1,0,.9],
- ["n1",C.na,"M479.2 930V950H526V760H573.1V805",1,0,.6],["n2",C.na,"M655.5 805V696H640.9V600",1,0,.95],
+ ["n1",C.na,"M479.2 899V950H526V760H573.1V805",1,0,.6],["n2",C.na,"M655.5 805V696H640.9V600",1,0,.95],
  ["usb",C.ne,"M788 582H1010",0,0,1.3],
  ["ida",C.ro,"M752 556V420H966V212H915.1V288",1,0,1.4],
  ...[[703.8,221],[730.2,211.5],[756.2,202],[782.4,192.5],[809.1,183]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
- ["az1",C.az,"M1233.2 930V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
+ ["az1",C.az,"M1233.2 899V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
  ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
  ["as",C.na,"M900 944H1058V903",0,0,2],
  ["aire",C.gr,"M1060 520V140H1234",0,1,1.8]];
@@ -193,8 +193,11 @@ const LUGF=TRES?PLUG.map(p=>lugarF(...p)):[];
 function plugs3(x,D,cual){
  PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq];if(!!v.plana!==!!cual)return;const sf=ARMAR.ficha(cb,eq);if(sf===null)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
   const o=sello(eq,n,c.c[0],boca);if(!o)return;const w=o.an*r,Y=Y0-v.lado*sf*r,px=w*D*cam.k;
-  let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r)});
+  let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";const mano=eq==="mprod"||eq==="mcha";if(mano)enMango(x,X,EQ.find(q=>q.id===eq).y+133);x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r);
+  if(mano){const y=EQ.find(q=>q.id===eq).y+132.5,G=x.createLinearGradient(0,y,0,y+3.4);G.addColorStop(0,"#000b");G.addColorStop(1,"#0000");x.fillStyle=G;if(sf<.5)x.fillRect(X-r*.985,y,r*1.97,3.4);x.restore()}});
  x.globalAlpha=1}
+/* en los micrófonos de mano la ficha entra en el mango: solo se dibuja lo que queda por debajo del borde */
+function enMango(x,X,y){x.save();x.beginPath();x.moveTo(X-11,y-.8);x.quadraticCurveTo(X,y+.7,X+11,y-.8);x.lineTo(X+30,y+90);x.lineTo(X-30,y+90);x.closePath();x.clip()}
 /* la gomita por donde sale el cable de los auriculares */
 /* la copa va por delante de la goma: se vuelve a poner ese pedacito de la foto */
 function tapaCopa(x,X,Y,eq,D){if(cam.k<.9)return;const e=EQ.find(q=>q.id===eq),h=e.w*ALTO.auris;x.save();x.beginPath();x.rect(X-9,Y-9,20,16);x.clip();if(CEL)ponFoto(x,e,D,0);else{const i=EL[eq].firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)x.drawImage(i,e.x,e.y,e.w,h)}x.restore()}

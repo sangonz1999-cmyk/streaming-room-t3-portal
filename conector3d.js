@@ -116,7 +116,7 @@ return {dibujante,HECHO,finDe}})();
    Por cada cable: [x, y] del agujero en la foto, radio del cuerpo, modelo y aros. En el mismo orden que ENCH */
 const F3={placa:[[92,185,50,"xlrm"],[336,185,50,"xlrm"]],mixer:[...[0,1,2,3,4].map(i=>[96.4+i*123.6,105,31,"xlrm"]),[810.6,63.2,22,"plug",1]],mc4u:[[222.7,219.6,64,"xlrm"],[903,219.6,64,"xlrh"]],amp0:[...[135.5,225.3,314,403.3,494.3,855.3].map(x=>[x,14,25,"plug",2])]};
 /* los micrófonos, en puntos del mapa: el de mesa tiene la entrada atrás, abajo del cuerpo, y el de mano en la punta */
-for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,132,7.7,"xlrh"]];
+for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21,128.3,5.9,"xlrh"]];
 /* cómo se ve cada equipo: hacia dónde sale el cable. La Focusrite se mira desde arriba, los mixers desde abajo y el amplificador tiene los agujeros en la tapa */
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
 for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
