@@ -43,4 +43,4 @@ function suelta2(b){const o=G.tira;G.tira=null;sucio=true;if(!o||!o.p)return;if(
 const pasa=k=>!G.on||!S.sin[k]&&(!ANTES[k]||ANTES[k].some(pasa));
 const clic=e=>{if(!G.on)return;const a=e.target.closest("[data-a]")?.dataset.a;if(a==="pista"){const p=PARES.find(p=>!HE.has(p[0]));elige2(null);marca([p[1],p[2]]);titila(p[1]);titila(p[2]);pist++;dice(`Probá unir estos dos: <b>${nomE(p[1])}</b> y <b>${nomE(p[2])}</b>.`)}
  else if(a==="sale"){para();menuProb()}else if(a==="otra")entra();else if(a==="falla"){para();nueva()}};
-return Object.assign(G,{clic,PARES,HE,entra,para,toca,une,crece,ficha,dibuja,suelta:suelta2,pasa,empieza(id){elige2(id);G.tira={id,p:null}}})})();
+return Object.assign(G,{creciendo:id=>id in CR,clic,PARES,HE,entra,para,toca,une,crece,ficha,dibuja,suelta:suelta2,pasa,empieza(id){elige2(id);G.tira={id,p:null}}})})();

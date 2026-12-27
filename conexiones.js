@@ -34,7 +34,7 @@ const CA=[
  ["n1",C.na,"M479.2 930V950H526V760H573.1V805",1,0,.6],["n2",C.na,"M655.5 805V696H640.9V600",1,0,.95],
  ["usb",C.ne,"M788 582H1010",0,0,1.3],
  ["ida",C.ro,"M752 556V420H966V212H915.1V288",1,0,1.4],
- ...[[703.8,219],[730.2,209],[756.2,199],[782.4,189],[809.1,179]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
+ ...[[703.8,221],[730.2,211.5],[756.2,202],[782.4,192.5],[809.1,183]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
  ["az1",C.az,"M1233.2 930V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
  ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
  ["as",C.na,"M900 944H1058V903",0,0,2],
@@ -73,7 +73,7 @@ if(!CEL)for(const e of EQ)EL[e.id].addEventListener("pointerenter",()=>pide(IM(e
 const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp8:300/940,placa:279/866,"hugel-m":1338/1300,lap:571/760};
 
 /* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
-capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?32:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
+capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?33:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("");
 const caj=$("#caj"),riel=$("#riel"),mos=$("#mos");let menu="no"; /* no: solo el mapa · abre · oculto */
 const tar=$("#tar"),acostado=()=>innerHeight<=500&&innerWidth>innerHeight;
 const parado=()=>innerWidth<=820&&innerHeight>innerWidth;
@@ -131,8 +131,9 @@ const VEL=1500,NH=160,TIC=1000/30; /* unidades por segundo; memoria de cada cabl
 /* los cables enchufados en la foto, hechos en 3D: [x, y, radio, imagen]. En ENI: alto sobre ancho, altura donde entra al equipo, ancho en radios y dónde está el centro */
 const ENI={"c_arj":[7.0043,0.9417,5.875,0.2702],"f_aur":[5.253,0.075,5.5867,0.2852],"f_ab1":[5.253,0.075,5.5867,0.2852],"f_ab2":[4.9504,0.0752,5.9133,0.3247],"m_ab1":[1.4615,0.2895,5.2,0.5],"m_ab2":[1.4615,0.2895,5.2,0.5],"n_ar1":[5.3879,0.9243,5.8818,0.2705],"n_ar2":[5.3864,0.9242,5.8818,0.2705],"v_ar1":[7.068,0.9423,5.8818,0.2705],"v_ar2":[7.085,0.9424,5.8818,0.2705],"v_ar3":[7.0835,0.9424,5.8818,0.2705],"c_pa1":[8.8696,0.9699,5.6222,0.3182],"c_pa2":[8.8698,0.97,5.6333,0.3176],"c_pa3":[8.8735,0.9699,5.6222,0.3182],"c_pa4":[8.4642,0.9699,5.8889,0.3491],"c_pa5":[8.8834,0.97,5.6222,0.3182],"r_pa1":[8.854,0.9699,5.6333,0.3176]};
 const ENCH={placa:[[92,185,50,"f_ab1"],[336,185,50,"f_ab2"]],mixer:[...["v_ar1","v_ar2","v_ar3","v_ar2","v_ar1"].map((f,i)=>[96.4+i*123.6,105,29,f]),[810.6,63.2,17,"c_arj"]],mc4u:[[222.7,219.6,62,"n_ar1"],[903,219.6,62,"n_ar2"]],amp0:[...[135.5,225.3,314,403.3,494.3].map((x,i)=>[x,12.4,21.5,"c_pa"+(i+1)]),[855.3,11.4,21.5,"r_pa1"]]};
-/* el grosor del cable, igual en toda la sala */
-const GC=5.6,TRES=!!gl3(),CHICA={amp0:.82,mix:.8},FOT={placa:866,mixer:1035,mc4u:1300,amp0:940,mprod:42,mcha:42,m0:58,m1:58,m2:58,m3:58,m4:58};
+/* el grosor del cable */
+/* los cables de auriculares son más finos que los de micrófono */
+const GC=5.6,gc=id=>/^(o\d|az2|as)$/.test(id)?3.9:GC,TRES=!!gl3(),CHICA={amp0:.82,mix:.8},FOT={placa:866,mixer:1035,mc4u:1300,amp0:940,mprod:42,mcha:42,m0:58,m1:58,m2:58,m3:58,m4:58};
 /* las mismas fichas 3D, en el mapa: [cable, equipo, cuál de ENCH]. Se recorta la punta, sin su cable: entra el del mapa.
    Las de la Focusrite (m_ab) ya vienen sin cable: en ese lugar traen solo el relieve, que se pierde hacia abajo.
    PUN: hacia dónde sale (1 abajo, -1 arriba), dónde nace el cable y su grosor, en radios */
@@ -162,7 +163,7 @@ const PUNTA={};function punta(f){if(PUNTA[f])return PUNTA[f].l;const i=new Image
 /* se cargan al arrancar, sin esperar al primer dibujo */
 if(C3G.mal||!gl3())Object.keys(ENI).filter(f=>f[0]!=="f").forEach(punta);
 /* dónde está cada ficha en el mapa y por dónde le sale el cable. El agujero de la goma se modela a la medida del cable (boca, en radios) */
-function lugarF(cb,eq,n){const [ex,ey,r0,tp]=F3[eq][n],e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k*(CHICA[eq]||(eq==="mixer"&&CHICA[cb])||1),X=e.x+ex*k,Y=e.y+ey*k,v=V3[eq],l=Math.hypot(...v.eje),boca=+(GC/2/r).toFixed(3),
+function lugarF(cb,eq,n){const [ex,ey,r0,tp]=F3[eq][n],e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k*(CHICA[eq]||(eq==="mixer"&&CHICA[cb])||1),X=e.x+ex*k,Y=e.y+ey*k,v=V3[eq],l=Math.hypot(...v.eje),boca=+(gc(cb)/2/r).toFixed(3),
   /* las que se ven de costado tapan la punta del cable; en las que apuntan para acá, el cable sale por delante */
   z=C3.finDe(tp,boca)-(v.plana?.5:.1),f=1/(1-v.eje[2]/l*z/34);
  return {X,Y,r,boca,x:X+v.eje[0]/l*z*f*r,y:Y-v.eje[1]/l*z*f*r,s:[v.eje[0]/l,-v.eje[1]/l]}}
@@ -173,7 +174,11 @@ if(TRES)for(const c of CA){for(const [cb,eq,n] of PLUG){if(cb!==c[0])continue;co
   else{const q=Math.abs(p.s[0])>.05,X=q?p.x+p.s[0]*26:p.x;N[0]=`M${t(X)} ${t(p.y)}`;if(q)c.p=p}
   c[2]=N.join("")}
  if(c.p)PTA[c[2]]=c.p}
-const mide=d=>{let [o,p]=recto(d);/* si la ficha está inclinada, el cable arranca inclinado y se endereza */const q=PTA[d];if(q)o=o.replace(/^M[^L]+/,`M${q.x},${q.y}C${q.x+q.s[0]*18},${q.y+q.s[1]*18} ${p[0][0]},${q.y+22} ${p[0][0]},${q.y+46}`);
+/* los auriculares: dónde nace la gomita, abajo de la copa abierta, hacia su lado derecho, como en los auriculares de verdad. El cable llega en una sola curva, con la inclinación de la goma */
+const GOMA=[...XL.map((X,i)=>[X-9.4,157,"a"+i,"o"+i]),[1364.6,899.9,"aprod","az2"],[1060.6,899.9,"ason","as"]],PTB={};
+{const v=V3.goma.eje,l=Math.hypot(...v),r=F3.goma[0][2],s=[v[0]/l,-v[1]/l];for(const [X,Y,,cb] of GOMA){const c=CA.find(c=>c[0]===cb),x=X+s[0]*2.6*r,y=Y+s[1]*2.6*r;c[2]=c[2].replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}V${y.toFixed(1)}`);PTB[c[2]]={x,y,s}}}
+const mide=d=>{let [o,p]=recto(d);const f=PTB[d];if(f){const [A,B]=[p.at(-3),p.at(-2)],sg=Math.sign(A[0]-B[0]),h=B[1]-f.y,R=Math.min(30,h*.9+8),x=f.x+sg*R;o=recto(d.replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}`))[0]+`C${x-sg*R*.75},${B[1]} ${f.x+f.s[0]*h*.55},${f.y+f.s[1]*h*.55} ${f.x},${f.y}`}
+ /* si la ficha está inclinada, el cable arranca inclinado y se endereza */const q=PTA[d];if(q)o=o.replace(/^M[^L]+/,`M${q.x},${q.y}C${q.x+q.s[0]*18},${q.y+q.s[1]*18} ${p[0][0]},${q.y+22} ${p[0][0]},${q.y+46}`);
  const s=document.createElementNS("http://www.w3.org/2000/svg","path");s.setAttribute("d",o);const len=s.getTotalLength(),n=Math.ceil(len/(CEL?6:5)),pts=[];for(let i=0;i<=n;i++){const q=s.getPointAtLength(len*i/n);pts.push([q.x,q.y])}return {o,p,len,n,pts}};
 /* un pedacito del cable alrededor del punto i, en curva: así de cerca no se le ven los quiebres */
 const medio=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -190,13 +195,12 @@ function plugs3(x,D,cual){
   const o=sello(eq,n,c.c[0],boca);if(!o)return;const w=o.an*r,Y=Y0-v.lado*sf*r,px=w*D*cam.k;
   let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r)});
  x.globalAlpha=1}
-/* la gomita por donde sale el cable de los auriculares, en la copa izquierda */
-const GOMA=[...XL.map((X,i)=>[X-11,156.6,"a"+i,"o"+i]),[1362,899.4,"aprod","az2"],[1058,899.4,"ason","as"]];
+/* la gomita por donde sale el cable de los auriculares */
 function gomas(x,D){for(const [X,Y,eq,cb] of GOMA){if(!ve(X-8,Y-4,16,20))continue;
-  const r=F3.goma[0][2],o=TRES&&sello("goma",0,"#20242e",+(GC/2/r).toFixed(3));if(o){const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y+.6-o.arr*r,w,o.alto*r);continue}
+  const r=F3.goma[0][2],o=TRES&&sello("goma",0,"#20242e",+(gc(cb)/2/r).toFixed(3));if(o){const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";x.drawImage(o.l[m],X-w/2,Y+.6-o.arr*r,w,o.alto*r);continue}
   /* sin placa de video */
-  const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
-  x.beginPath();x.moveTo(X-4.6,Y);x.lineTo(X+4.6,Y);x.lineTo(X+3.5,Y+h);x.quadraticCurveTo(X,Y+h+1.2,X-3.5,Y+h);x.closePath();x.fill();x.strokeStyle="#0009";x.lineWidth=.8;for(let j=1;j<4;j++){const y=Y+j*2.7,a=4.6-1.1*(y-Y)/h;x.beginPath();x.moveTo(X-a,y);x.quadraticCurveTo(X,y+1,X+a,y);x.stroke()}}x.globalAlpha=1}
+  x.save();x.translate(X,Y);x.rotate(.27);x.scale(.62,.62);x.translate(-X,-Y);  const h=11,G=x.createLinearGradient(X-4.6,0,X+4.6,0);G.addColorStop(0,"#0b0d12");G.addColorStop(.3,"#5a6072");G.addColorStop(.55,"#23262f");G.addColorStop(1,"#07080c");x.globalAlpha=LUZEQ[eq];x.fillStyle=G;
+  x.beginPath();x.moveTo(X-4.6,Y);x.lineTo(X+4.6,Y);x.lineTo(X+3.5,Y+h);x.quadraticCurveTo(X,Y+h+1.2,X-3.5,Y+h);x.closePath();x.fill();x.strokeStyle="#0009";x.lineWidth=.8;for(let j=1;j<4;j++){const y=Y+j*2.7,a=4.6-1.1*(y-Y)/h;x.beginPath();x.moveTo(X-a,y);x.quadraticCurveTo(X,y+1,X+a,y);x.stroke()}x.restore()}x.globalAlpha=1}
 function plugs(x,t,D){ /* sin placa de video: las fichas ya dibujadas */
  for(const [cb,eq,n] of PLUG){if(!ENCH[eq]||ARMAR.ficha(cb,eq)===null)continue;const c=CO[cb];const [ex,ey,r0,f0]=ENCH[eq][n],f=f0.replace(/^f/,"m"),l=punta(f);if(!l)continue;
   const e=EQ.find(q=>q.id===eq),k=e.w/FOT[eq],r=r0*k,X=e.x+ex*k,Y=e.y+ey*k,[,,nr,ax]=ENI[f],o=PUNTA[f],w=nr*r,[d,ini,gr]=PUN(f),px=w*D*cam.k;
@@ -266,15 +270,23 @@ function cables(x,listo,g){x.lineJoin="round";for(const c of listo){if(CEL&&!ve(
   x.setLineDash([]);x.lineCap="round";
   /* el cable apagado es opaco y más oscuro: si fuera transparente se vería lo de atrás. Solo se va cuando se mira otro camino */
   const a=x.globalAlpha=Math.min(1,c.al/.6);
-  x.save();x.translate(1.4,3);x.strokeStyle="#05081a";const pa=cam.k>1.6?6:2;x.globalAlpha=a*.36/pa;for(let i=0;i<pa;i++){x.lineWidth=(GC+4.6-5*(i+.5)/pa)*g;x.stroke(c.P)}x.restore();
-  x.strokeStyle=c.c===C.ne?"#8f9dc6":"#0a0e1c";x.lineWidth=GC*g+1.5*Math.max(g*.9,.8);x.stroke(c.P);
-  x.strokeStyle=apaga(c.c[0],c.al);x.lineWidth=GC*g;x.stroke(c.P);x.lineCap="butt"}}
+  x.save();x.translate(1.4,3);x.strokeStyle="#05081a";const pa=cam.k>1.6?6:2;x.globalAlpha=a*.36/pa;for(let i=0;i<pa;i++){x.lineWidth=(gc(c.id)+4.6-5*(i+.5)/pa)*g;x.stroke(c.P)}x.restore();
+  x.strokeStyle=c.c===C.ne?"#8f9dc6":"#0a0e1c";x.lineWidth=gc(c.id)*g+1.5*Math.max(g*.9,.8);x.stroke(c.P);
+  x.strokeStyle=apaga(c.c[0],c.al);x.lineWidth=gc(c.id)*g;x.stroke(c.P);x.lineCap="butt"}}
 const APA={};function apaga(c,al){const n=Math.round(lim((al-.6)/.4)*8),k=c+n;return APA[k]||(APA[k]="rgb("+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(.78+.22*n/8))).join()+")")}
 /* la luz y la sombra de un caño redondo: de cerca, en pasos finos para que no se vean franjas */
-function bulto(x,h,tr,a){const n=cam.k>1.6?5:1,al=v=>1-Math.pow(1-v,1/n);x.save();x.strokeStyle="#05071a";x.globalAlpha=a*al(n>1?.4:.26);for(let i=0;i<n;i++){const d=h*(n>1?.36-i*.045:.27);x.save();x.translate(d,d);tr(h*(n>1?.1+i*.07:.3));x.restore()}
+/* el lado oscuro del cable: una franja pegada al borde que se afina sola cuando el cable va a favor de la luz */
+const SOMB=new WeakMap;function sombraDe(p,GC){let S=SOMB.get(p);if(S)return S;const N=p.length,h=GC*.5+.2,q=p.map((_,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return [n,n[0]+n[1]]});
+ const linea=(P,l,sig)=>{sig?P.lineTo(...l[0]):P.moveTo(...l[0]);for(let i=1;i<l.length-1;i++)P.quadraticCurveTo(...l[i],...medio(l[i],l[i+1]));P.lineTo(...l.at(-1))};
+ S=[.16,.27,.38,.5,.62].map(w=>{const P=new Path2D;let A=[],B=[],sg=0;const cierra=()=>{if(A.length>1){linea(P,A);linea(P,B.reverse(),true);P.closePath()}A=[];B=[]};
+  for(let i=0;i<N;i++){const [n,k]=q[i],z=Math.sign(k)||1;if(z!==sg){/* cambia de lado: termina y empieza en punta */const pu=z=>{const m=medio(p[i-1],p[i]),o=[m[0]+n[0]*z*h,m[1]+n[1]*z*h];A.push(o);B.push(o)};if(sg)pu(sg);cierra();if(sg)pu(z);sg=z}const T=GC*w*Math.min(1,Math.abs(k)),e=(d)=>[p[i][0]+n[0]*z*d,p[i][1]+n[1]*z*d];/* en las dos puntas sigue la forma redondeada */
+   const tapa=(L,f)=>{for(const t of L){const o=Math.sqrt(1-t*t)*h,u=[n[1]*f*t*h,-n[0]*f*t*h],su=v=>[v[0]+u[0],v[1]+u[1]];A.push(su(e(o)));B.push(su(e(Math.min(o,h-T))))}};
+   if(!i)tapa([1,.95,.8,.55,.3],-1);A.push(e(h));B.push(e(h-T));if(i===N-1)tapa([.3,.55,.8,.95,1],1)}cierra();return P});SOMB.set(p,S);return S}
+function bulto(x,h,tr,a,p,gr){const S=p&&cam.k>1.6&&gr===1&&sombraDe(p,h);const n=cam.k>1.6?5:1,al=v=>1-Math.pow(1-v,1/n);x.save();x.strokeStyle="#05071a";x.globalAlpha=a*al(n>1?.4:.26);if(S){x.fillStyle="#05071a";x.globalAlpha=a*.13;for(const P of S)x.fill(P)}else for(let i=0;i<n;i++){const d=h*(n>1?.36-i*.045:.27);x.save();x.translate(d,d);tr(h*(n>1?.1+i*.07:.3));x.restore()}
  x.translate(-h*.19,-h*.19);x.strokeStyle="#fff";x.globalAlpha=a*al(n>1?.5:.42);for(let i=0;i<n;i++)tr(h*(n>1?.07+i*.075:.17));x.restore()}
+const CR0=id=>ARMAR.creciendo(id);
 /* el relieve va al final, encima del color de la voz: brillo arriba a la izquierda y sombra del otro lado */
-function relieve(x,listo,g){x.lineCap="round";for(const c of listo){if(c.wi||CEL&&!ve(...c.bb))continue;const a=Math.min(1,c.al/.6);bulto(x,GC*g,w=>{x.lineWidth=w;x.stroke(c.P)},a)}x.lineCap="butt"}
+function relieve(x,listo,g){x.lineCap="round";for(const c of listo){if(c.wi||CEL&&!ve(...c.bb))continue;const a=Math.min(1,c.al/.6);bulto(x,gc(c.id)*g,w=>{x.lineWidth=w;x.stroke(c.P)},a,CR0(c.id)?null:c.pts,g)}x.lineCap="butt"}
 function dibujaMapa(t){
  const W=mapa.clientWidth,H=mapa.clientHeight,D=Math.min(CEL?NIT[nit]:1.75,devicePixelRatio||1),x=lx;mapaW=W;mapaH=H;
  if(luzc.width!==Math.round(W*D)||luzc.height!==Math.round(H*D)){luzc.width=Math.round(W*D);luzc.height=Math.round(H*D)}
@@ -296,15 +308,15 @@ function dibujaMapa(t){
  if(FL)pintaFL(x,t,g);
  else for(const c of listo){if(c.wi)continue;const N=c.pts.length,L=[];let u=-1;
   for(let i=0;i<N;i++){const q=deCable(c,t,i*c.paso);if(q<0){u=-1;continue}const P=L[q]||(L[q]=new Path2D);trozo(P,c.pts,i,u!==q);u=q}
-  L.forEach((P,q)=>{x.globalAlpha=c.av*(c.solo?.5:1);x.strokeStyle=TV[q];x.lineWidth=(GC+.4)*g;x.lineCap="round";x.stroke(P)})}
+  L.forEach((P,q)=>{x.globalAlpha=c.av*(c.solo?.5:1);x.strokeStyle=TV[q];x.lineWidth=(gc(c.id)+.4)*g;x.lineCap="round";x.stroke(P)})}
  const gl=lim(1.3/cam.k,.2,1); /* de cerca el resplandor se angosta */
  /* la luz: un trazo ancho y tenue más uno fino y brillante, agrupados por intensidad */
  x.lineCap="butt";
  if(!FL)for(const c of listo){if(CEL&&!ve(...c.bb))continue;
   const N=c.pts.length,V=[];let hay=false;for(let i=0;i<N;i++){V[i]=enCable(c,t,i*c.paso);if(c.wi&&deCable(c,t,i*c.paso)>=0)V[i]=Math.max(V[i],c.solo?.12:.45);if(V[i]>.04)hay=true}if(!hay)continue;
   const B=[];let u=-1;for(let i=0;i<N;i++){const v=V[i]*.5+(V[i-1]??V[i])*.25+(V[i+1]??V[i])*.25,q=v<.04?-1:(deCable(c,t,i*c.paso)+1)*12+Math.min(11,Math.floor(v*11));if(q<0){u=-1;continue}const P=B[q]||(B[q]=new Path2D);trozo(P,c.pts,i,u!==q);u=q}
-  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=(GC+(w-GC)*gl)*g;x.stroke(P)}
-   if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=3.8*g;x.stroke(P)}});
+  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=(gc(c.id)+(w-gc(c.id))*gl)*g;x.stroke(P)}
+   if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=gc(c.id)*.68*g;x.stroke(P)}});
   if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=luzDe(c,deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
 }
  relieve(x,listo,g);
@@ -390,7 +402,7 @@ function pintaFL(x,t,g){const s=(t-FL.t0)/1000;x.lineJoin="round";
   x.save();if(l.rev)x.translate(0,10); /* la vuelta va por al lado de la ida */
   x.strokeStyle=l.col;const tr=(w,al)=>{x.globalAlpha=al;x.lineWidth=w*g;x.stroke(P)};
   if(l.wi){x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);tr(13,.16);tr(5.4,1)}
-  else{const z=lim(1.3/cam.k,.2,1);x.lineCap="butt";tr(6+14*z,.1);tr(6+6*z,.2);x.lineCap="round";tr(l.rev?4.4:GC+.4,1);if(!l.rev)bulto(x,GC*g,w=>{x.lineWidth=w;x.stroke(P)},1);
+  else{const z=lim(1.3/cam.k,.2,1);x.lineCap="butt";tr(6+14*z,.1);tr(6+6*z,.2);x.lineCap="round";const G=gc(cb(l.key));tr(l.rev?4.4:G+.4,1);if(!l.rev)bulto(x,G*g,w=>{x.lineWidth=w;x.stroke(P)},1,f>=1?l.m.pts:null,g);
    if(f>=1){x.lineCap="round";x.setLineDash([12,58]);x.lineDashOffset=-t*.11;x.strokeStyle="#fff";tr(2,.75)}}
   x.setLineDash([]);
   if(f<1){x.fillStyle=l.col;for(const [r,al] of [[24,.16],[14,.35]]){x.globalAlpha=al;x.beginPath();x.arc(px,py,r*Math.sqrt(g),0,7);x.fill()}x.globalAlpha=1;x.fillStyle="#fff";x.beginPath();x.arc(px,py,5.6*Math.sqrt(g),0,7);x.fill()}

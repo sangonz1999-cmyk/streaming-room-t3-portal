@@ -21,12 +21,10 @@ let FINO=1; /* 1 = para verlo de cerca · .5 = con la mitad de lados, para cuand
 const finDe=(tipo,boca)=>tipo==="plug"?7.62:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
- /* la salida del cable de los auriculares: tapa de plástico apoyada en la copa y goma con anillos que se afina hasta el cable */
- goma(_,boca){const M=nuevo(),B=boca?boca*1.22:.7;
-  torno(M,5,[[-.5,.3],[-.5,.9,.2],[-.1,1.12,.12],[.32,1.12,.12],[.42,.9]],{b:.06,n:96,paso:.08,ao:z=>mz(.45,1,ss(-.4,.1,z))});
-  torno(M,0,[[.38,.7],[.38,1.0,.04],[.56,1.0,.04],[.56,.7]],{b:.03,n:96});
-  torno(M,2,[[.54,.6],[.54,.93],...anillos(.7,2.5,.95,B+.05,5,.09),[2.62,B],[2.62,B*.6]],{b:.035,n:96,ao:z=>mz(.55,1,ss(.54,.8,z))});
-  return {M,fin:2.5,rc:.5,nariz:.5}},
+ /* la salida del cable de los auriculares: una gomita fina, apenas más ancha que el cable, que nace de la copa */
+ goma(_,boca){const M=nuevo(),B=boca?boca*1.2:.95;
+  torno(M,8,[[-.6,.4],[-.6,1.34,.2],[-.05,1.3,.25],[.3,1.12,.2],...anillos(.55,2.95,1.12,B+.03,5,.07),[3.1,B,.05],[3.1,B*.6]],{b:.05,n:96,paso:.1,ao:z=>mz(.4,1,ss(-.5,.5,z))});
+  return {M,fin:3,rc:.5,nariz:.5}},
  /* plug de 6,35 mm: aros = 1 (mono) o 2 (estéreo, el de los auriculares) */
  plug(aros,boca){const M=nuevo(),B=boca?boca*1.22:.42,F=boca?finDe("plug",boca):7.62,r=.455,L=4.35,t=.46;
   /* punta: cabeza, cuello y cono */
@@ -72,12 +70,12 @@ vec3 cielo(vec3 d,float ro){float b=.03+ro*.62;vec3 c=vec3(.03,.033,.042)+vec3(.
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){if(corte>.5&&dot(W,pl)<0.)discard;vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;if(n.z<0.)n=normalize(vec3(n.xy,.02));float m=floor(Q.x+.5),ao=m>2.5&&m<3.5?mix(.35,1.,smoothstep(0.,.9,Q.y)):Q.y;vec3 v=vec3(0.,0.,1.),b=vec3(.7);float me=1.,ro=.3;
  if(m<.5){b=vec3(.56,.545,.52);ro=.3;vec2 g=vec2(atan(O.y,O.x)*42.,O.z*26.);n=normalize(n+(vec3(hs(floor(g)),hs(floor(g)+7.),hs(floor(g)+3.))-.5)*.035);}
- else if(m<1.5){b=vec3(.86,.845,.82);ro=.07;}else if(m<2.5){b=vec3(.02,.021,.024);me=0.;ro=.5;}else if(m<3.5){b=col;me=0.;ro=.3;}else if(m<4.5){b=vec3(.95,.74,.36);ro=.16;}else if(m<5.5){b=vec3(.014);me=0.;ro=.28;}else if(m<6.5){b=col*.85;me=0.;ro=.22;}else{gl_FragColor=vec4(vec3(.008)*op,op);return;}
+ else if(m<1.5){b=vec3(.86,.845,.82);ro=.07;}else if(m<2.5){b=vec3(.02,.021,.024);me=0.;ro=.5;}else if(m<3.5){b=col;me=0.;ro=.3;}else if(m<4.5){b=vec3(.95,.74,.36);ro=.16;}else if(m<5.5){b=vec3(.014);me=0.;ro=.28;}else if(m<6.5){b=col*.85;me=0.;ro=.22;}else if(m>7.5){b=vec3(.017,.017,.019);me=0.;ro=.85;}else{gl_FragColor=vec4(vec3(.008)*op,op);return;}
  vec3 L=normalize(vec3(-.55,.75,.75)),h=normalize(L+v);float nv=max(n.z,.03),nl=max(dot(n,L),0.),nh=max(dot(n,h),0.),a2=pow(ro,4.),D=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));
  vec3 r=reflect(-v,n);vec3 f0=mix(vec3(.042),b,me),F=f0+(1.-f0)*pow(1.-nv,5.)*mix(.5,1.,me);
  vec3 E=cielo(r,ro)*mix(ao,1.,.15);vec3 dif=b*(1.-me)*((.30+.22*n.y+.22*n.z)*ao+1.75*nl*mix(ao,1.,.4));
  if(m>2.5&&m<3.5&&pul.w>0.){float k=mod(Q.y+pul.x,5.2);k=min(k,5.2-k);dif=mix(dif,luzC*(.26+.5*nl+.18*n.z)*mix(ao,1.,.5),pul.w)+(luzC*.6+.16)*exp(-k*k*2.2)*pul.w*pul.y;}
- vec3 c=dif+E*F+min(D*.25*nl/(nv*.8+.2),10.)*f0*ao*1.2;
+ if(m>7.5){E*=.4;D*=.3;}vec3 c=dif+E*F+min(D*.25*nl/(nv*.8+.2),10.)*f0*ao*1.2;
  if(m<1.5)c+=vec3(1.,.96,.88)*pul.z*exp(-O.z*O.z*1.1)*(.25+.75*nl);
  c*=.95;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));gl_FragColor=vec4(c*op,op);}`;
 /* sombra blanda sobre el equipo: la de una barra que se despega de a poco */
@@ -122,8 +120,8 @@ for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,1
 /* cómo se ve cada equipo: hacia dónde sale el cable. La Focusrite se mira desde arriba, los mixers desde abajo y el amplificador tiene los agujeros en la tapa */
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
 for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
-/* la salida del cable de los auriculares no es una ficha: va fija en la copa izquierda */
-F3.goma=[[0,0,4.7,"goma"]];V3.goma={eje:[0,-.95,.31],lado:-1,plana:1,abajo:1};
+/* la salida del cable de los auriculares no es una ficha: va fija abajo de la copa */
+F3.goma=[[0,0,2.5,"goma"]];V3.goma={eje:[-.27,-.95,.12],lado:-1,plana:1,abajo:1};
 /* desenchufada: se da vuelta y muestra la punta */
 function sueltaF(eq,tipo){const {lado:s,plana}=V3[eq],p=tipo==="plug";
  return plana?{eje:[.3,.85,-.36],corre:[.5,5,1.2],giro:.55}:p?{eje:[.24,.72*s,-.42],corre:[.5,4.5*s,4.5],giro:.55}:{eje:[.24,.6*s,-.6],corre:[.45,2.55*s,4.2],giro:.2}}
