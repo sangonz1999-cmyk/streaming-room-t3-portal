@@ -709,7 +709,7 @@ function onda(c){const p=[];let R=S.nc?0:1;vivos.push(()=>{const w=OI.pc;p.push(
 /* ---------- menú emergente: aparece al elegir algo y se puede ocultar ---------- */
 function ponMenu(m,quedate){menu=m;document.body.dataset.menu=m;caj.inert=m!=="abre"&&m!=="lleno";foco.inert=m!=="foco";$(".top").inert=mapa.inert=m==="foco"||m==="lleno";if(m==="matriz"||m==="caminos")mapa.inert=true;if(MX.v)MX.v.inert=m!=="matriz";if(CAM.MX.v)CAM.MX.v.inert=m!=="caminos";$("span",$("#ocu")).textContent=m==="lleno"?"Mapa":"Ocultar menú";mos.hidden=m!=="oculto";riel.inert=m!=="no";if(m!=="abre")sinTip();if(!quedate)ult(via.ya?0:520)}
 const abreMenu=()=>ponMenu("abre"),nomMenu=t=>$("span",mos).textContent=t;
-function cierra(){const f=[caj,foco,tar].some(x=>x.contains(document.activeElement));pon("ver");if(f||document.activeElement===document.body)$("button",riel).focus({preventScroll:true})}
+function cierra(){if(modo==="fal"&&falla&&actual)return panelFalla();const f=[caj,foco,tar].some(x=>x.contains(document.activeElement));pon("ver");if(f||document.activeElement===document.body)$("button",riel).focus({preventScroll:true})}
 $("#ocu").onclick=()=>{if(menu==="lleno")return cierra();ponMenu("oculto");mos.focus({preventScroll:true})};mos.onclick=()=>{abreMenu();$("#ocu").focus({preventScroll:true})};$("#cer").onclick=cierra;$("#rst").onclick=vuelveTodo;$("#son2").onclick=()=>$("#son").click();
 addEventListener("keydown",e=>{if(e.key!=="Escape"||menu==="no")return;const x=$(".x",tar);if(!tar.hidden&&x)x.click();else if(!EXPL.hidden)noExplica();else if($(".banco.viendo",pan))cuadritos(false);else cierra()});
 /* en el celular la barra se arrastra: abajo oculta, arriba agranda */
@@ -832,15 +832,13 @@ $("#fv").onclick=()=>cierra();
 addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&guiaM(d))return e.preventDefault();if(!fo||!d)return;e.preventDefault();if(fo.i>=0)paso(fo.i+d);else if(d>0)paso(0)});
 
 /* ---------- pantallas del panel ---------- */
-let modo="ver",actual=null,falla=null,lista=false,ganadas=0,ruta=null;
+let modo="ver",actual=null,falla=null,lista=false,ruta=null;
 const VOL=t=>`<button class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
-const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;volando.splice(0).forEach(f=>f());vivos=[];cada=[];MUEVE3=false;VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
+const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;tar.className="";rojo();volando.splice(0).forEach(f=>f());vivos=[];cada=[];MUEVE3=false;VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
 function pone(h){limpia();pan.innerHTML=h;espera(caj,[]);
  /* cuando el menú terminó de armarse, se esperan todas sus fotos */
  if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=3")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
 const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
-const LUG=[["Lo que une todo",["placa","pc"]],["Mesa de los conductores",["mics","mixer","amps"]],["Puesto del sonidista",["prod","lap"]],["Puesto del productor",["charla","aurip"]]];
-const botones=()=>LUG.map(([t,l])=>`<h3 class="lug">${t}</h3><div class="est">${l.map(k=>`<button data-g="${k}"><span><img src="${IM(G[k].f)}" alt=""></span>${G[k].t}</button>`).join("")}</div>`).join("");
 $("#emp").onclick=()=>pon("ver","placa",EL.placa,"placa");
 function verCamino(id){const r=camino(id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)}
 if(matchMedia("(pointer:coarse)").matches){const p=$("p",riel);p.className="gestos";p.innerHTML=`<span><i></i>Un toque: abrir su menú</span><span><i class="ma"></i>Mantené apretado: probarlo</span>`}
@@ -854,10 +852,10 @@ function inicio(){
 const CRED=`<p class="nota">Voces: personas de Argentina, del corpus <a href="https://www.openslr.org/61/" target="_blank" rel="noopener">SLR61 de Google</a>, recortadas (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>). Música: <a href="https://opengameart.org/content/lofi-hip-hop-loop" target="_blank" rel="noopener">omfgdude</a> (CC0).</p>`;
 let cual=null;
 const BANCO=["mics","mixer","placa","amps","prod"];
-function abre(g,de,id,zona){if(modo==="fal"&&falla&&G[g])VISTOS.add(g);if(g==="pc"&&modo==="fal"&&falla)return fallaM();
+function abre(g,de,id,zona){if(g==="pc"&&modo==="fal"&&falla)return fallaM();
  const e=G[g];if(!e)return modo==="fal"?panelFalla():inicio();
  const fal=modo==="fal";if(!fal&&SOLO.test(id||INI[g]||g))return solo(id||INI[g]||g);const tit=`<h2>${e.n}</h2><p class="sub">${e.c}</p>`;cual=id||INI[g]||g;
- pone(`${fal?'<div id="fal"></div>'+VOL("Elegir otro equipo"):""}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}${g==="pc"&&!fal?'<div id="comp"></div>':""}${g==="mics"?CRED:""}<p class="nota" id="oy"></p>`+(fal?"":`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar")+'<a href="matrix.html">Matrix interactivo</a>':guia("03-2-3","Ver en la guía")+guia("03-2-4","Preguntas frecuentes")}</p>`));
+ pone(`${fal?'<div id="fal"></div>'+VOL("Volver al mapa"):""}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}${g==="pc"&&!fal?'<div id="comp"></div>':""}${g==="mics"?CRED:""}<p class="nota" id="oy"></p>`+(fal?"":`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar")+'<a href="matrix.html">Matrix interactivo</a>':guia("03-2-3","Ver en la guía")+guia("03-2-4","Preguntas frecuentes")}</p>`));
  actual=g;if(!fal){S=nuevoEstado();hash(cual)}OIDO=fal&&falla?falla.o:e.o;
  if(fal)$(".vol",pan).onclick=panelFalla;if(g==="pc"&&!fal)componentes($("#comp",pan));LUGAR=DONDE[g]??null;ponMenu(fal?"abre":"lleno",true);nomMenu(e.n);
  $("#prb").innerHTML=fal?"":`<i></i>Probando<span> · ${e.n}</span>`;pan.classList.toggle("busca",fal);pan.classList.toggle("fijo",!fal&&(BANCO.includes(g)||g==="lap"));noExplica();$("#qes").hidden=fal;$("#qes").classList.remove("on");$("#qes").setAttribute("aria-pressed",false);
@@ -951,63 +949,73 @@ addEventListener("keyup",e=>{if(ruta&&e.key===" "&&!e.target.closest("button,a")
 
 /* ---------- encontrá la falla ---------- */
 const FA=[
-{t:"Al conductor 3 no se lo escucha. A los otros cuatro, sí.",g:"mixer",q:2,o:"aire",r:s=>s.fad[2]=0,ok:s=>s.fad[2]>.45,p:"Si es uno solo, buscá donde cada conductor tiene su propio volumen.",f:"La palanca del canal 3 estaba abajo."},
-{t:"No se escucha a ningún conductor, pero al sonidista sí.",g:"mixer",o:"aire",r:s=>s.main=0,ok:s=>s.main>.45,p:"El sonidista usa otro mixer. Buscá lo que comparten los cinco conductores.",f:"La palanca roja del mixer estaba abajo."},
-{t:"Las voces de los conductores suenan rotas.",g:"placa",o:"aire",r:s=>s.g1=1,ok:s=>!roto()&&s.g1>.25,p:"Hay algo demasiado fuerte. Buscá un aro rojo.",f:"La ganancia de la entrada 1 estaba al máximo."},
-{t:"Los cinco conductores tienen los auriculares mudos, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.mon=0,ok:s=>s.mon>.3,p:"Son los cinco a la vez: mirá el equipo que está antes del amplificador.",f:"La perilla grande de la Focusrite estaba en cero."},
-{t:"El conductor 5 no escucha nada en sus auriculares.",g:"amps",o:4,r:s=>s.amp[4]=0,ok:s=>s.amp[4]>.25,p:"Seguí el cable de sus auriculares hasta donde termina.",f:"Su perilla del amplificador estaba en cero."},
-{t:"El sonidista habla al aire y no sale.",g:"prod",q:5,o:"aire",r:s=>s.mc=0,ok:s=>s.mc>.45,p:"El sonidista tiene su propio mixer.",f:"La palanca del canal 1 de su mixer estaba abajo."},
-{t:"En el vivo se escucha un soplido de fondo todo el tiempo.",g:"pc",o:"aire",r:s=>s.nc=0,ok:s=>s.nc,p:"Hay un programa que se ocupa de limpiar la voz.",f:"La cancelación de ruido de Sonar estaba apagada."},
-{t:"El sonidista no escucha nada en sus auriculares.",g:"pc",o:"son",r:s=>s.cx[4][3]=0,ok:s=>s.cx[4][3],p:"Tiene que escuchar lo mismo que sale al vivo, y eso es la fila de OBS.",f:"En Matrix, faltaba el cruce de OBS con el sonidista."},
-{t:"Los conductores escuchan los avisos de Windows de la PC.",g:"pc",o:0,r:s=>s.cx[5][0]=1,ok:s=>!s.cx[5][0],p:"Los avisos de Windows tienen su propia fila. ¿A quién le tienen que llegar?",f:"En Matrix, Windows estaba conectado a los conductores."},
-{t:"De golpe no se escucha nada, ni en el vivo ni en los auriculares. Los equipos están prendidos.",g:"pc",o:0,r:s=>s.eng=0,ok:s=>s.eng,p:"Prendé el botón directo de la Focusrite. Si por ahí se escucha, el problema está en Matrix.",f:"Matrix se había trabado y Restart Audio Engine lo destrabó."},
+{d:"m2",t:"Al conductor 3 no se lo escucha. A los otros cuatro, sí.",g:"mixer",q:2,o:"aire",r:s=>s.fad[2]=0,ok:s=>s.fad[2]>.45,p:"Si es uno solo, buscá donde cada conductor tiene su propio volumen.",f:"La palanca del canal 3 estaba abajo."},
+{d:"m",t:"No se escucha a ningún conductor, pero al sonidista sí.",g:"mixer",o:"aire",r:s=>s.main=0,ok:s=>s.main>.45,p:"El sonidista usa otro mixer. Buscá lo que comparten los cinco conductores.",f:"La palanca roja del mixer estaba abajo."},
+{d:"m",t:"Las voces de los conductores suenan rotas.",g:"placa",o:"aire",r:s=>s.g1=1,ok:s=>!roto()&&s.g1>.25,p:"Hay algo demasiado fuerte. Buscá un aro rojo.",f:"La ganancia de la entrada 1 estaba al máximo."},
+{d:"a",t:"Los cinco conductores tienen los auriculares mudos, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.mon=0,ok:s=>s.mon>.3,p:"Son los cinco a la vez: mirá el equipo que está antes del amplificador.",f:"La perilla grande de la Focusrite estaba en cero."},
+{d:"a4",t:"El conductor 5 no escucha nada en sus auriculares.",g:"amps",o:4,r:s=>s.amp[4]=0,ok:s=>s.amp[4]>.25,p:"Seguí el cable de sus auriculares hasta donde termina.",f:"Su perilla del amplificador estaba en cero."},
+{d:"mprod",t:"El sonidista habla al aire y no sale.",g:"prod",q:5,o:"aire",r:s=>s.mc=0,ok:s=>s.mc>.45,p:"El sonidista tiene su propio mixer.",f:"La palanca del canal 1 de su mixer estaba abajo."},
+{d:"aire",t:"En el vivo se escucha un soplido de fondo todo el tiempo.",g:"pc",o:"aire",r:s=>s.nc=0,ok:s=>s.nc,p:"Hay un programa que se ocupa de limpiar la voz.",f:"La cancelación de ruido de Sonar estaba apagada."},
+{d:"ason",t:"El sonidista no escucha nada en sus auriculares.",g:"pc",o:"son",r:s=>s.cx[4][3]=0,ok:s=>s.cx[4][3],p:"Tiene que escuchar lo mismo que sale al vivo, y eso es la fila de OBS.",f:"En Matrix, faltaba el cruce de OBS con el sonidista."},
+{d:"a",t:"Los conductores escuchan los avisos de Windows de la PC.",g:"pc",o:0,r:s=>s.cx[5][0]=1,ok:s=>!s.cx[5][0],p:"Los avisos de Windows tienen su propia fila. ¿A quién le tienen que llegar?",f:"En Matrix, Windows estaba conectado a los conductores."},
+{d:"a+aire",t:"De golpe no se escucha nada, ni en el vivo ni en los auriculares. Los equipos están prendidos.",g:"pc",o:0,r:s=>s.eng=0,ok:s=>s.eng,p:"Prendé el botón directo de la Focusrite. Si por ahí se escucha, el problema está en Matrix.",f:"Matrix se había trabado y Restart Audio Engine lo destrabó."},
 /* un cable suelto: se arregla en Probarlo, tocando la ficha */
-{t:"Al conductor 2 no se lo escucha, y su palanca está bien.",g:"mixer",q:1,o:"aire",r:s=>{s.sin.v1=1;s.cu=["v1",""]},ok:s=>!s.sin.v1,p:"Si el volumen está bien, fijate si el sonido entra. Mirá las fichas del mixer.",f:"El cable de su micrófono estaba suelto."},
-{t:"Los conductores no escuchan nada, y la Focusrite está bien.",g:"amps",o:0,r:s=>{s.sin.ida=1;s.cu=["ida",""]},ok:s=>!s.sin.ida,p:"Entre la Focusrite y los auriculares hay un equipo más. Mirá sus fichas.",f:"Estaba suelto el cable que va de la Focusrite al amplificador."},
-{t:"El mixer del sonidista marca sonido, pero su voz no llega al vivo.",g:"prod",q:5,o:"aire",r:s=>{s.sin.n2=1;s.cu=["n2",""]},ok:s=>!s.sin.n2,p:"El sonido entra a su mixer, pero no llega a la Focusrite. ¿Qué hay entre los dos?",f:"El cable entre su mixer y la Focusrite estaba suelto."},
-{t:"Ningún conductor sale al vivo, pero su mixer marca sonido.",g:"mixer",o:"aire",r:s=>{s.sin.mix=1;s.cu=["mix",""]},ok:s=>!s.sin.mix,p:"El mixer anda. Seguí el cable que sale de MAIN OUT.",f:"Estaba suelto el cable que va del mixer a la Focusrite."},
-{t:"El conductor 4 no escucha nada, y su perilla del amplificador está bien.",g:"amps",o:3,r:s=>{s.sin.o3=1;s.cu=["o3",""]},ok:s=>!s.sin.o3,p:"Le pasa a uno solo. Seguí el cable de sus auriculares.",f:"Sus auriculares estaban desenchufados del amplificador."},
-{t:"El sonidista habla y su mixer no marca nada.",g:"prod",q:5,o:"aire",r:s=>{s.sin.n1=1;s.cu=["n1",""]},ok:s=>!s.sin.n1,p:"Si el mixer no marca, el sonido no está entrando. Empezá por el micrófono.",f:"El cable de su micrófono estaba suelto."},
+{d:"m1",t:"Al conductor 2 no se lo escucha, y su palanca está bien.",g:"mixer",q:1,o:"aire",r:s=>{s.sin.v1=1;s.cu=["v1",""]},ok:s=>!s.sin.v1,p:"Si el volumen está bien, fijate si el sonido entra. Mirá las fichas del mixer.",f:"El cable de su micrófono estaba suelto."},
+{d:"a",t:"Los conductores no escuchan nada, y la Focusrite está bien.",g:"amps",o:0,r:s=>{s.sin.ida=1;s.cu=["ida",""]},ok:s=>!s.sin.ida,p:"Entre la Focusrite y los auriculares hay un equipo más. Mirá sus fichas.",f:"Estaba suelto el cable que va de la Focusrite al amplificador."},
+{d:"mprod",t:"El mixer del sonidista marca sonido, pero su voz no llega al vivo.",g:"prod",q:5,o:"aire",r:s=>{s.sin.n2=1;s.cu=["n2",""]},ok:s=>!s.sin.n2,p:"El sonido entra a su mixer, pero no llega a la Focusrite. ¿Qué hay entre los dos?",f:"El cable entre su mixer y la Focusrite estaba suelto."},
+{d:"m",t:"Ningún conductor sale al vivo, pero su mixer marca sonido.",g:"mixer",o:"aire",r:s=>{s.sin.mix=1;s.cu=["mix",""]},ok:s=>!s.sin.mix,p:"El mixer anda. Seguí el cable que sale de MAIN OUT.",f:"Estaba suelto el cable que va del mixer a la Focusrite."},
+{d:"a3",t:"El conductor 4 no escucha nada, y su perilla del amplificador está bien.",g:"amps",o:3,r:s=>{s.sin.o3=1;s.cu=["o3",""]},ok:s=>!s.sin.o3,p:"Le pasa a uno solo. Seguí el cable de sus auriculares.",f:"Sus auriculares estaban desenchufados del amplificador."},
+{d:"mprod",t:"El sonidista habla y su mixer no marca nada.",g:"prod",q:5,o:"aire",r:s=>{s.sin.n1=1;s.cu=["n1",""]},ok:s=>!s.sin.n1,p:"Si el mixer no marca, el sonido no está entrando. Empezá por el micrófono.",f:"El cable de su micrófono estaba suelto."},
 /* perillas y palancas */
-{t:"Al conductor 1 se lo escucha muy bajito, y su palanca está igual que las demás.",g:"mixer",q:0,o:"aire",r:s=>s.k.gain[0]=.1,ok:s=>s.k.gain[0]>.38&&s.k.gain[0]<.65,p:"Antes de la palanca hay otra perilla que decide con cuánta fuerza entra su voz.",f:"La perilla GAIN del canal 1 estaba casi en cero."},
-{t:"El conductor 4 suena mucho más fuerte que los demás y se le prende la luz roja.",g:"mixer",q:3,o:"aire",r:s=>s.k.gain[3]=.95,ok:s=>s.k.gain[3]<.62&&s.k.gain[3]>.3,p:"La luz roja avisa que la voz entra demasiado fuerte. Bajar la palanca no alcanza: mirá más arriba.",f:"La perilla GAIN del canal 4 estaba casi al máximo."},
-{t:"El conductor 2 tapa a todos los demás, y su GAIN está bien.",g:"mixer",q:1,o:"aire",r:s=>s.fad[1]=1,ok:s=>s.fad[1]<.85&&s.fad[1]>.45,p:"Compará su canal con los de al lado.",f:"La palanca del canal 2 estaba arriba de todo."},
-{t:"Los cinco conductores salen bajito al vivo.",g:"mixer",o:"aire",r:s=>s.main=.3,ok:s=>s.main>.6&&s.main<.92,p:"Son todos por igual: buscá el volumen que comparten.",f:"La palanca roja del mixer estaba muy baja."},
-{t:"La voz del conductor 3 sale con eco.",g:"mixer",q:2,o:"aire",r:s=>s.k.eff[2]=.85,ok:s=>s.k.eff[2]<.1,p:"El eco es un efecto del mixer, y cada canal tiene su perilla para usarlo.",f:"La perilla EFF del canal 3 estaba abierta."},
-{t:"Al conductor 1 se lo escucha lejos, y en el mixer está todo bien.",g:"mics",q:0,o:"aire",r:s=>s.dist[0]=.08,ok:s=>s.dist[0]>=.34&&s.dist[0]<=.78,p:"Si los equipos están bien, fijate en la persona y su micrófono.",f:"Estaba hablando muy lejos del micrófono."},
-{t:"El conductor 2 escucha muy bajito en sus auriculares. Los demás, bien.",g:"amps",o:1,r:s=>s.amp[1]=.1,ok:s=>s.amp[1]>.38,p:"Cada conductor tiene su propio volumen para escuchar.",f:"Su perilla del amplificador estaba muy baja."},
-{t:"El sonidista se escucha mucho más bajo que la mesa, y sus palancas están bien.",g:"prod",q:5,o:"aire",r:s=>s.u.gain[0]=.1,ok:s=>s.u.gain[0]>.38&&s.u.gain[0]<.65,p:"Mirá la perilla que decide con cuánta fuerza entra su voz.",f:"La perilla GAIN del canal 1 de su mixer estaba casi en cero."},
-{t:"El sonidista no sale, y la palanca de su canal está bien.",g:"prod",q:5,o:"aire",r:s=>s.mm=0,ok:s=>s.mm>.45,p:"Su voz pasa por dos palancas antes de salir del mixer.",f:"La palanca roja de su mixer estaba abajo."},
+{d:"m0",t:"Al conductor 1 se lo escucha muy bajito, y su palanca está igual que las demás.",g:"mixer",q:0,o:"aire",r:s=>s.k.gain[0]=.1,ok:s=>s.k.gain[0]>.38&&s.k.gain[0]<.65,p:"Antes de la palanca hay otra perilla que decide con cuánta fuerza entra su voz.",f:"La perilla GAIN del canal 1 estaba casi en cero."},
+{d:"m3",t:"El conductor 4 suena mucho más fuerte que los demás y se le prende la luz roja.",g:"mixer",q:3,o:"aire",r:s=>s.k.gain[3]=.95,ok:s=>s.k.gain[3]<.62&&s.k.gain[3]>.3,p:"La luz roja avisa que la voz entra demasiado fuerte. Bajar la palanca no alcanza: mirá más arriba.",f:"La perilla GAIN del canal 4 estaba casi al máximo."},
+{d:"m1",t:"El conductor 2 tapa a todos los demás, y su GAIN está bien.",g:"mixer",q:1,o:"aire",r:s=>s.fad[1]=1,ok:s=>s.fad[1]<.85&&s.fad[1]>.45,p:"Compará su canal con los de al lado.",f:"La palanca del canal 2 estaba arriba de todo."},
+{d:"m",t:"Los cinco conductores salen bajito al vivo.",g:"mixer",o:"aire",r:s=>s.main=.3,ok:s=>s.main>.6&&s.main<.92,p:"Son todos por igual: buscá el volumen que comparten.",f:"La palanca roja del mixer estaba muy baja."},
+{d:"m2",t:"La voz del conductor 3 sale con eco.",g:"mixer",q:2,o:"aire",r:s=>s.k.eff[2]=.85,ok:s=>s.k.eff[2]<.1,p:"El eco es un efecto del mixer, y cada canal tiene su perilla para usarlo.",f:"La perilla EFF del canal 3 estaba abierta."},
+{d:"m0",t:"Al conductor 1 se lo escucha lejos, y en el mixer está todo bien.",g:"mics",q:0,o:"aire",r:s=>s.dist[0]=.08,ok:s=>s.dist[0]>=.34&&s.dist[0]<=.78,p:"Si los equipos están bien, fijate en la persona y su micrófono.",f:"Estaba hablando muy lejos del micrófono."},
+{d:"a1",t:"El conductor 2 escucha muy bajito en sus auriculares. Los demás, bien.",g:"amps",o:1,r:s=>s.amp[1]=.1,ok:s=>s.amp[1]>.38,p:"Cada conductor tiene su propio volumen para escuchar.",f:"Su perilla del amplificador estaba muy baja."},
+{d:"mprod",t:"El sonidista se escucha mucho más bajo que la mesa, y sus palancas están bien.",g:"prod",q:5,o:"aire",r:s=>s.u.gain[0]=.1,ok:s=>s.u.gain[0]>.38&&s.u.gain[0]<.65,p:"Mirá la perilla que decide con cuánta fuerza entra su voz.",f:"La perilla GAIN del canal 1 de su mixer estaba casi en cero."},
+{d:"mprod",t:"El sonidista no sale, y la palanca de su canal está bien.",g:"prod",q:5,o:"aire",r:s=>s.mm=0,ok:s=>s.mm>.45,p:"Su voz pasa por dos palancas antes de salir del mixer.",f:"La palanca roja de su mixer estaba abajo."},
 /* la Focusrite */
-{t:"El sonidista no sale al vivo. Su mixer marca sonido y los cables están puestos.",g:"placa",q:5,o:"aire",r:s=>s.g2=0,ok:s=>s.g2>.25&&s.g2<.85,p:"Él entra por la entrada 2 de la Focusrite.",f:"La ganancia de la entrada 2 estaba en cero."},
-{t:"Los conductores suenan rotos y con ruido, y la ganancia de la Focusrite está normal.",g:"placa",o:"aire",r:s=>s.inst[0]=1,ok:s=>!s.inst[0],p:"Hay un botón que es para enchufar una guitarra, no un mixer.",f:"El botón INST de la entrada 1 estaba prendido."},
-{t:"Los conductores se escuchan dobles en sus auriculares, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.dm=1,ok:s=>!s.dm,p:"Les llega la voz por la PC y también por otro camino. ¿Qué botón la manda derecho?",f:"El botón directo de la Focusrite estaba prendido."},
+{d:"mprod",t:"El sonidista no sale al vivo. Su mixer marca sonido y los cables están puestos.",g:"placa",q:5,o:"aire",r:s=>s.g2=0,ok:s=>s.g2>.25&&s.g2<.85,p:"Él entra por la entrada 2 de la Focusrite.",f:"La ganancia de la entrada 2 estaba en cero."},
+{d:"m",t:"Los conductores suenan rotos y con ruido, y la ganancia de la Focusrite está normal.",g:"placa",o:"aire",r:s=>s.inst[0]=1,ok:s=>!s.inst[0],p:"Hay un botón que es para enchufar una guitarra, no un mixer.",f:"El botón INST de la entrada 1 estaba prendido."},
+{d:"a",t:"Los conductores se escuchan dobles en sus auriculares, pero el vivo sale bien.",g:"placa",o:0,r:s=>s.dm=1,ok:s=>!s.dm,p:"Les llega la voz por la PC y también por otro camino. ¿Qué botón la manda derecho?",f:"El botón directo de la Focusrite estaba prendido."},
 /* Matrix */
-{t:"El productor escucha la música, pero no a los conductores.",g:"pc",o:"prod",r:s=>s.cx[4][2]=0,ok:s=>s.cx[4][2],p:"Las voces le llegan junto con todo lo que sale al vivo: es la fila de OBS.",f:"En Matrix, faltaba el cruce de OBS con el productor."},
-{t:"Los conductores se escuchan entre ellos, pero no oyen la música ni los efectos.",g:"pc",o:0,r:s=>s.cx[2][0]=s.cx[3][0]=0,ok:s=>s.cx[2][0]&&s.cx[3][0],p:"Son dos sonidos distintos, y cada uno tiene su fila.",f:"En Matrix, la música y los efectos no estaban conectados a los conductores."},
-{t:"Los conductores se escuchan dobles, y el botón directo está apagado.",g:"pc",o:0,r:s=>s.cx[4][0]=1,ok:s=>!s.cx[4][0],p:"Su voz les vuelve dos veces desde la PC. Mirá qué filas llegan a los conductores.",f:"En Matrix, OBS también estaba conectado a los conductores."},
-{t:"El público escucha lo que el productor les dice en privado a los conductores.",g:"pc",o:"aire",r:s=>s.cx[1][1]=1,ok:s=>!s.cx[1][1],p:"El micrófono del productor tiene que llegarle a un solo grupo.",f:"En Matrix, el micrófono del productor estaba conectado al público."},
-{t:"El productor les habla a los conductores y no lo escuchan.",g:"pc",o:0,r:s=>s.cx[1][0]=0,ok:s=>s.cx[1][0],p:"Su micrófono va derecho a la PC. Fijate a quién le llega desde ahí.",f:"En Matrix, faltaba el cruce del productor con los conductores."},
-{t:"Cada vez que llega un mensaje a la PC, el ruidito sale en el vivo.",g:"pc",o:"aire",r:s=>s.cx[5][1]=1,ok:s=>!s.cx[5][1],p:"Ese ruidito es de Windows. ¿Quién lo tiene que escuchar?",f:"En Matrix, Windows estaba conectado al público."},
-{t:"En el vivo no se escucha hablar a nadie, pero los conductores se oyen bien entre ellos.",g:"pc",o:"aire",r:s=>s.cx[0][1]=0,ok:s=>s.cx[0][1],p:"Si ellos se oyen, las voces llegan bien a la PC. Lo que falta es que lleguen al público.",f:"En Matrix, faltaba el cruce de las voces con el público."},
-{t:"Los efectos del sonidista los escuchan los conductores, pero el público no.",g:"pc",o:"aire",r:s=>s.cx[3][1]=0,ok:s=>s.cx[3][1],p:"Los efectos llegan a la PC. Seguí su fila hasta el público.",f:"En Matrix, faltaba el cruce de los efectos con el público."},
+{d:"aprod",t:"El productor escucha la música, pero no a los conductores.",g:"pc",o:"prod",r:s=>s.cx[4][2]=0,ok:s=>s.cx[4][2],p:"Las voces le llegan junto con todo lo que sale al vivo: es la fila de OBS.",f:"En Matrix, faltaba el cruce de OBS con el productor."},
+{d:"a",t:"Los conductores se escuchan entre ellos, pero no oyen la música ni los efectos.",g:"pc",o:0,r:s=>s.cx[2][0]=s.cx[3][0]=0,ok:s=>s.cx[2][0]&&s.cx[3][0],p:"Son dos sonidos distintos, y cada uno tiene su fila.",f:"En Matrix, la música y los efectos no estaban conectados a los conductores."},
+{d:"a",t:"Los conductores se escuchan dobles, y el botón directo está apagado.",g:"pc",o:0,r:s=>s.cx[4][0]=1,ok:s=>!s.cx[4][0],p:"Su voz les vuelve dos veces desde la PC. Mirá qué filas llegan a los conductores.",f:"En Matrix, OBS también estaba conectado a los conductores."},
+{d:"aire",t:"El público escucha lo que el productor les dice en privado a los conductores.",g:"pc",o:"aire",r:s=>s.cx[1][1]=1,ok:s=>!s.cx[1][1],p:"El micrófono del productor tiene que llegarle a un solo grupo.",f:"En Matrix, el micrófono del productor estaba conectado al público."},
+{d:"a",t:"El productor les habla a los conductores y no lo escuchan.",g:"pc",o:0,r:s=>s.cx[1][0]=0,ok:s=>s.cx[1][0],p:"Su micrófono va derecho a la PC. Fijate a quién le llega desde ahí.",f:"En Matrix, faltaba el cruce del productor con los conductores."},
+{d:"aire",t:"Cada vez que llega un mensaje a la PC, el ruidito sale en el vivo.",g:"pc",o:"aire",r:s=>s.cx[5][1]=1,ok:s=>!s.cx[5][1],p:"Ese ruidito es de Windows. ¿Quién lo tiene que escuchar?",f:"En Matrix, Windows estaba conectado al público."},
+{d:"aire",t:"En el vivo no se escucha hablar a nadie, pero los conductores se oyen bien entre ellos.",g:"pc",o:"aire",r:s=>s.cx[0][1]=0,ok:s=>s.cx[0][1],p:"Si ellos se oyen, las voces llegan bien a la PC. Lo que falta es que lleguen al público.",f:"En Matrix, faltaba el cruce de las voces con el público."},
+{d:"aire",t:"Los efectos del sonidista los escuchan los conductores, pero el público no.",g:"pc",o:"aire",r:s=>s.cx[3][1]=0,ok:s=>s.cx[3][1],p:"Los efectos llegan a la PC. Seguí su fila hasta el público.",f:"En Matrix, faltaba el cruce de los efectos con el público."},
 /* más de una cosa a la vez */
-{t:"Al conductor 2 no se lo escucha, y esta vez hay dos cosas mal.",g:"mixer",q:1,o:"aire",r:s=>{s.sin.v1=1;s.fad[1]=0;s.cu=["v1",""]},ok:s=>!s.sin.v1&&s.fad[1]>.45,p:"Seguí el camino en orden: primero que el sonido entre, después el volumen.",f:"El cable de su micrófono estaba suelto y su palanca, abajo."}];
+{d:"m1",t:"Al conductor 2 no se lo escucha, y esta vez hay dos cosas mal.",g:"mixer",q:1,o:"aire",r:s=>{s.sin.v1=1;s.fad[1]=0;s.cu=["v1",""]},ok:s=>!s.sin.v1&&s.fad[1]>.45,p:"Seguí el camino en orden: primero que el sonido entre, después el volumen.",f:"El cable de su micrófono estaba suelto y su palanca, abajo."}];
 let cola=[];
 /* la pestaña Problemas: armar la sala entera o buscar qué falla */
 function menuProb(){falla=null;limpia();S=nuevoEstado();OIDO="aire";
  pone(`<h2>Resolvé el problema</h2><p>Dos maneras de practicar con la sala.</p><div class="cam"><button data-j="0"><span class="f"><img src="${IM("mixer-m")}" alt=""></span><span><b>Conectar todos los cables</b><small>La sala está desarmada: uní cada equipo con el suyo.</small></span></button><button data-j="1"><span class="f"><img src="${IM("auris")}" alt=""></span><span><b>Encontrar qué falla</b><small>Algo no se escucha. Buscá el equipo y arreglalo.</small></span></button></div>`);
  actual=null;ajusta();ponMenu("abre",true);nomMenu("Problemas");luz(null);marca([]);mira([]);hash("problemas");$$("[data-j]",pan).forEach(b=>b.onclick=()=>b.dataset.j==="1"?nueva():ARMAR.entra())}
-function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;VISTOS.clear();S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
-const VISTOS=new Set();
+function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;pistas=0;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
+/* sin menú: el mapa entero, un cartel con lo que pasa y, en rojo, dónde se nota */
+let pistas=0;
+const dondeF=d=>d.split("+").flatMap(x=>/^[am]$/.test(x)?[0,1,2,3,4].map(i=>x+i):[x]);
+const EQUIS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function rojo(){const L=modo==="fal"&&falla&&!lista&&!ARMAR.on?pistas>1?G[falla.g].s:dondeF(falla.d):[];
+ /* las marcas van en la capa de los nombres: así los cables no las tapan */
+ const ya=$$(".mal",capa);if(ya.map(e=>e.dataset.f).join()===L.join())return;ya.forEach(e=>capa.removeChild(e));
+ for(const id of L){const e=id==="aire"?$("#aire"):EL[id];capa.insertAdjacentHTML("beforeend",`<i class="mal" data-f="${id}" style="left:${e.offsetLeft-9}px;top:${e.offsetTop-9}px;width:${e.offsetWidth+18}px;height:${e.offsetHeight+18}px"><b>${EQUIS}</b></i>`)}}
 function panelFalla(){
- pone(lista?`<h2>La encontraste</h2><p class="logro">${falla.f}</p><p>Llevás ${ganadas} ${ganadas===1?"problema resuelto":"problemas resueltos"}.</p><button class="bot" id="otra">Otro problema</button>`
- :`<h2>Hay un problema en la sala</h2><p class="sint"><small>Esto es lo que pasa</small>${falla.t}</p><p>La causa está en uno solo de los equipos de abajo. Entrá a los que te parezcan y buscá qué quedó mal: una perilla, un botón o un cable suelto. Los demás andan bien.</p><div><button class="bot g" id="pis">Dame una pista</button><button class="bot g" id="otra">Otro problema</button></div><p id="pt" hidden></p><h3 class="preg">¿En qué equipo está la causa?</h3>${botones()}`);if(!lista)$$(".est [data-g]",pan).forEach(b=>{if(VISTOS.has(b.dataset.g)){b.classList.add("visto");b.insertAdjacentHTML("beforeend","<small>Ya lo miraste</small>")}});
- actual=null;OIDO=falla.o;S.charla=0;ajusta();ponMenu("abre",true);nomMenu("El problema");luz(null);marca([]);mira([]);hash("falla");
- $("#otra",pan).onclick=nueva;const b=$("#pis",pan);if(b)b.onclick=()=>{const p=$("#pt",pan);if(p.hidden){p.hidden=false;p.textContent=falla.p+(falla.g==="pc"?" Tocá la PC del stream y se abre Matrix.":"");b.textContent="Ver la solución"}else{p.innerHTML=`<b>${falla.f}</b> Se arregla en: ${G[falla.g].t}.`;b.hidden=true;marca(G[falla.g].s)}};engancha()}
+ pone("");actual=null;OIDO=falla.o;S.charla=0;ajusta();luz(null);marca([]);hash("falla");
+ tar.className="prob"+(lista?" ok":"");
+ tar.innerHTML=`<button class="x" aria-label="Cerrar">${EQUIS}</button>`+(lista?`<h3>¡Arreglado!</h3><p>${falla.f}</p>`
+  :`<h3>${falla.t}</h3><p>${pistas>1?`<b>${falla.f}</b> Tocá lo que titila y arreglalo.`:pistas?falla.p+(falla.g==="pc"?" Tocá la PC del stream y se abre Matrix.":""):"Lo rojo es donde se nota. Tocá el equipo que creas que lo causa."}</p>`)
+  +`<div class="nv">${lista||pistas>1?"":`<button class="bot" id="pis">${pistas?"Ver la solución":"Dame una pista"}</button>`}<button class="bot${lista?"":" g"}" id="otra">Otro problema</button></div>`;
+ tar.hidden=false;tar.scrollTop=0;rojo();ponMenu("ruta",true);mira([]);
+ $(".x",tar).onclick=menuProb;$("#otra",tar).onclick=nueva;const b=$("#pis",tar);if(b)b.onclick=()=>{pistas++;panelFalla()}}
 function cartel(){const f=$("#fal",pan);if(!f||f.dataset.l===String(lista))return;f.dataset.l=lista;f.className=lista?"ok":"";
  f.innerHTML=lista?`<b>Arreglado</b>${falla.f}<div><button class="bot">Otro problema</button></div>`:`<small>El problema que buscás</small><b>${falla.t}</b>`;if(lista){$("button",f).onclick=nueva;pan.scrollTo({top:0,behavior:quieto?"auto":"smooth"})}}
-function revisa(){if(modo!=="fal"||!falla||lista||!falla.ok(S)||falla.g==="pc"&&otraM())return;lista=true;ganadas++;cartel();destello(CAB.map(c=>c.id),true)}
+function revisa(){if(modo!=="fal"||!falla||lista||!falla.ok(S)||falla.g==="pc"&&otraM())return;lista=true;rojo();cartel();destello(CAB.map(c=>c.id),true)}
 
 const ind=$("#ind");addEventListener("load",()=>indica());document.fonts?.ready.then(()=>indica());
 function indica(){const b=$(".tabs .on");if(b){ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`}}

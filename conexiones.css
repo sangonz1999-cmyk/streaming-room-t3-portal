@@ -37,6 +37,10 @@ a{color:var(--ac);text-underline-offset:3px}
 .eq.sel::after{content:"";position:absolute;inset:-14px;border:2.5px solid #c5d3ff;border-radius:20px;animation:marca .5s var(--ease)}
 @keyframes marca{from{opacity:0;inset:-34px}}
 #eti{position:absolute;background:#0d1122;color:#fff;border-radius:7px;padding:.28em .7em;font-size:calc(13px/var(--k));font-weight:500;line-height:1.35;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+/* lo que falla: titila en rojo con una X */
+.mal{position:absolute;border-radius:14px;border:calc(2.5px/var(--k,1)) solid #ff3650;background:#ff2b4a42;box-shadow:0 0 calc(16px/var(--k,1)) #ff2b4ab0;pointer-events:none;z-index:2;animation:titF 1.1s ease-in-out infinite}
+.mal b{position:absolute;right:0;top:0;transform:translate(38%,-38%);width:calc(24px/var(--k,1));height:calc(24px/var(--k,1));border-radius:50%;background:#ff2b4a;display:grid;place-items:center}.mal svg{width:62%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}@keyframes titF{50%{opacity:.22}}
+#tar.prob{padding:15px 18px;border:0;box-shadow:0 0 0 1.5px #ff3650b0,0 24px 60px #050815c9}#tar.prob h3{font-size:19.5px;line-height:1.3}#tar.prob p{font-size:15.5px;margin-top:5px}#tar.prob .nv{margin-top:12px;justify-content:flex-start}#tar.prob.ok{background:#14553cf7;box-shadow:0 0 0 1px #ffffff24,0 24px 60px #050815c9}
 .foco .eq:not(.luz){opacity:.16}.foco .zona{opacity:.42}
 #aire{position:absolute;left:1236px;top:56px;width:234px;height:164px;border-radius:16px;background:#0d1122;box-shadow:0 0 0 1.5px #ffffff24,0 26px 40px -14px #070a17b3;padding:15px 18px;transition:opacity .5s var(--foco)}
 #aire b{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:600;line-height:1.15}#aire b i{width:12px;height:12px;border-radius:50%;background:#ff4b60;flex:none}
@@ -157,7 +161,7 @@ td button{display:grid;place-items:center;width:100%;height:44px;border-radius:9
 
 /* fallas */
 #pan .sint{font-size:21px;line-height:1.38;margin:16px 0;color:#fff;padding-left:16px;box-shadow:inset 3px 0 0 var(--no)}
-#pan .sint small,#fal small,.pie2 .sf small{display:block;font-size:13.5px;line-height:1.3;font-weight:500;color:#ffb9c4;margin-bottom:3px}#pan h3.preg{font-size:20px;margin:26px 0 0;color:#fff}#pan h3.preg+.lug{margin-top:12px}.est .visto span{opacity:.5}.est .visto small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}#pan .logro{color:#fff;font-size:19px}
+#fal small,.pie2 .sf small{display:block;font-size:13.5px;line-height:1.3;font-weight:500;color:#ffb9c4;margin-bottom:3px}#pan .logro{color:#fff;font-size:19px}
 #fal{margin:-20px -26px 20px;padding:14px 26px;background:#4a1f33;font-size:15.5px;line-height:1.4;transition:background .4s}#fal.ok{background:#1b5740}#fal b{display:block;font-weight:600;font-size:17px}#fal .bot{margin-top:10px;background:#fff;color:#123c2b}
 
 /* la PC por dentro */
