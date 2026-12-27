@@ -384,4 +384,5 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 /* de cerca, la ayuda de los gestos se va: taparía los nombres de los equipos */
 .gestos{transition:opacity .25s}.decerca .gestos{opacity:0}
 /* de cerca, el nombre de los auriculares se corre para no tapar por dónde sale el cable */
-.decerca .nom.au{left:calc(var(--c) + 9px)!important;transform:none}
+.decerca .nom.au{left:calc(var(--c) - 9px)!important;transform:translateX(-100%)}
+.decerca .nom.au.der{left:calc(var(--c) + 9px)!important;transform:none}

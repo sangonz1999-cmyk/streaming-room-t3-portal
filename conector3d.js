@@ -121,7 +121,7 @@ for(let i=0;i<5;i++)F3["m"+i]=[[19.4,88.6,5.4,"xlrh"]];F3.mprod=F3.mcha=[[21.2,1
 const V3={placa:{eje:[0,-.389,.921],lado:-1},mixer:{eje:[0,.352,.936],lado:1},mc4u:{eje:[0,.352,.936],lado:1},amp0:{eje:[0,.96,.28],lado:1,plana:1}};
 for(let i=0;i<5;i++)V3["m"+i]={eje:[-.2,-.95,.24],lado:-1,plana:1,abajo:1};V3.mprod=V3.mcha={eje:[0,-.985,.17],lado:-1,plana:1,abajo:1};
 /* la salida del cable de los auriculares no es una ficha: va fija abajo de la copa */
-F3.goma=[[0,0,2.6,"goma"]];V3.goma={eje:[-.12,-.985,.1],lado:-1,plana:1,abajo:1};
+F3.goma=[[0,0,2.6,"goma"]];V3.goma={eje:[.165,-.98,.1],lado:-1,plana:1,abajo:1};
 /* desenchufada: se da vuelta y muestra la punta */
 function sueltaF(eq,tipo){const {lado:s,plana}=V3[eq],p=tipo==="plug";
  return plana?{eje:[.3,.85,-.36],corre:[.5,5,1.2],giro:.55}:p?{eje:[.24,.72*s,-.42],corre:[.5,4.5*s,4.5],giro:.55}:{eje:[.24,.6*s,-.6],corre:[.45,2.55*s,4.2],giro:.2}}
