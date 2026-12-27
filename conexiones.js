@@ -324,7 +324,7 @@ function dibujaMapa(t){
    if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=gc(c.id)*.68*g;x.stroke(P)}});
   if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=luzDe(c,deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
 }
- relieve(x,listo,g);
+ const CH=[];if(!FL)energias(x,listo,t,g,CH);relieve(x,listo,g);for(const q of CH)chispa(x,...q);
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
  if(CEL){for(const e of EQ)if(e.id==="pc"||e.id==="lap")ponFoto(x,e,D,t)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
  /* lo que sale de atrás de la Focusrite: la foto tapa el comienzo del cable */
@@ -400,6 +400,24 @@ function llena(pasos,k,q,todo){
  const esp=via.ya?0:todo?CEL?750:150:800;FL={t0:performance.now()+esp,L,fin,lleno:{}};
  const ya={};for(const [e,t] of av)ya[e]=Math.max(ya[e]||0,t*z);for(const e in ya)FLT.push(setTimeout(()=>titila(e),esp+ya[e]*1000));
  return esp+fin*1000}
+/* la energía: por dentro del caño corren pulsos con el centro casi blanco y alrededor queda un resplandor del color de la voz.
+   Cada pulso son rayas de distinto largo, una encima de la otra y centradas: así se apaga suave en las puntas a cualquier zoom. */
+const pulso=(n,f0,f1,w0,w1,al,b)=>Array.from({length:n},(_,i)=>{const u=n>1?i/(n-1):0;return [f0+(f1-f0)*u,w0+(w1-w0)*u,al/n,b]});
+const PULSO={cerca:[...pulso(6,1.05,.15,.86,.6,.95,0),...pulso(9,.95,.06,.44,.26,1.5,1)],lejos:[...pulso(2,.95,.5,.84,.7,.7,0),...pulso(4,.9,.12,.5,.36,1.4,1)]};
+const CLAE={},tinteE=(c,k,f)=>CLAE[c+k]||(CLAE[c+k]="rgb("+[1,3,5].map(i=>Math.round(f(parseInt(c.slice(i,i+2),16)/255)*255)).join()+")"),claroE=(c,n)=>tinteE(c,n,v=>v+(1-v)*n),vivoE=c=>tinteE(c,"v",v=>Math.pow(v,1.9));
+function energia(x,P,G,g,col,s0,t,a){if(a<.03)return;const cerca=cam.k>1.6,L=cerca?62:92,v=quieto?0:t*.11,la=quieto?1:.88+.12*Math.sin(t/310);
+ x.save();x.lineCap="round";x.lineJoin="round";x.globalCompositeOperation="lighter";x.strokeStyle=vivoE(col);x.setLineDash([]);
+ const n=cerca?10:3,h=cerca?10:7/Math.sqrt(g);for(let i=0;i<n;i++){const u=(i+.5)/n;x.globalAlpha=a*la*(cerca?.62:.42)*(1-u*.8)/n;x.lineWidth=(G+h*u)*g;x.stroke(P)}
+ /* el caño se repinta encima del resplandor: así cada voz conserva su color */x.globalCompositeOperation="source-over";x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=(G+.4)*g;x.stroke(P);
+ for(const [f,w,al,b] of PULSO[cerca?"cerca":"lejos"]){const l=Math.max(.1,L*f*.8-G*w*g*.5);x.setLineDash([l,L-l]);x.lineDashOffset=l/2+s0-v;x.strokeStyle=claroE(col,b?.86:.45);x.globalAlpha=a*al;x.lineWidth=G*w*g;x.stroke(P)}
+ x.restore()}
+/* el filo de luz de cada pulso, por encima del relieve */
+function chispa(x,P,G,g,s0,t,a){const cerca=cam.k>1.6;if(a<.03)return;const L=cerca?62:92,v=quieto?0:t*.11,n=cerca?6:2;x.save();x.lineCap="round";x.strokeStyle="#fff";
+ for(let i=0;i<n;i++){const u=i/(n-1),w=G*(.3-.14*u),l=Math.max(.1,L*(.56-.5*u)-w*g*.5);x.setLineDash([l,L-l]);x.lineDashOffset=l/2+s0-v;x.globalAlpha=a*.95/n;x.lineWidth=w*g;x.stroke(P)}x.restore()}
+/* por dónde va pasando sonido ahora, en tramos de una misma voz */
+function energias(x,listo,t,g,CH){for(const c of listo){if(c.wi||!ve(...c.bb))continue;const N=c.pts.length;let i0=0,q0=-2;
+ for(let i=0;i<=N;i++){let q=-2;if(i<N){q=deCable(c,t,i*c.paso);if(q<0)q=enCable(c,t,i*c.paso)>.06?-1:-2}
+  if(q!==q0||i===N){if(q0>-2&&i-i0>1){let P=c.P;if(i0||i<N){P=new Path2D;for(let j=i0;j<i;j++)trozo(P,c.pts,j,j===i0)}const a=c.av*(c.solo?.55:1);energia(x,P,gc(c.id),g,luzDe(c,q0),i0*c.paso,t,a);CH.push([P,gc(c.id),g,i0*c.paso,t,a])}i0=i;q0=q}}}}
 function pintaFL(x,t,g){const s=(t-FL.t0)/1000;x.lineJoin="round";
  for(const l of FL.L){const f=l.f0+(l.f1-l.f0)*lim((s-l.ini)/l.dur);if(f<=0)continue;if(f>=1)FL.lleno[l.key]=l.col;
   const {pts}=l.m,n=f*(pts.length-1),j=Math.floor(n),a=pts[j],b=pts[Math.min(j+1,pts.length-1)],px=a[0]+(b[0]-a[0])*(n-j),py=a[1]+(b[1]-a[1])*(n-j);
@@ -407,8 +425,7 @@ function pintaFL(x,t,g){const s=(t-FL.t0)/1000;x.lineJoin="round";
   x.save();if(l.rev)x.translate(0,10); /* la vuelta va por al lado de la ida */
   x.strokeStyle=l.col;const tr=(w,al)=>{x.globalAlpha=al;x.lineWidth=w*g;x.stroke(P)};
   if(l.wi){x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);tr(13,.16);tr(5.4,1)}
-  else{const z=lim(1.3/cam.k,.2,1)*lim((4.2-cam.k)/2,0,1),G=gc(cb(l.key));x.lineCap="butt";tr(G+(20-G)*z,.1);tr(G+(12-G)*z,.2);x.lineCap="round";tr(l.rev?4.4:G+.4,1);if(!l.rev)bulto(x,G*g,w=>{x.lineWidth=w;x.stroke(P)},1,f>=1?l.m.pts:null,g);
-   if(f>=1){x.lineCap="round";x.setLineDash([12,58]);x.lineDashOffset=-t*.11;x.strokeStyle="#fff";tr(2,.75)}}
+  else{const z=lim(1.3/cam.k,.2,1)*lim((4.2-cam.k)/2,0,1),G=gc(cb(l.key));x.lineCap="butt";tr(G+(20-G)*z,.1);tr(G+(12-G)*z,.2);x.lineCap="round";tr(l.rev?4.4:G+.4,1);energia(x,P,l.rev?4.4:G,g,l.col,0,t,1);if(!l.rev)bulto(x,G*g,w=>{x.lineWidth=w;x.stroke(P)},1,f>=1?l.m.pts:null,g);chispa(x,P,l.rev?4.4:G,g,0,t,1);}
   x.setLineDash([]);
   if(f<1){x.fillStyle=l.col;for(const [r,al] of [[24,.16],[14,.35]]){x.globalAlpha=al;x.beginPath();x.arc(px,py,r*Math.sqrt(g),0,7);x.fill()}x.globalAlpha=1;x.fillStyle="#fff";x.beginPath();x.arc(px,py,5.6*Math.sqrt(g),0,7);x.fill()}
   x.restore()}x.globalAlpha=1}

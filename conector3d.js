@@ -74,7 +74,7 @@ void main(){if(corte>.5&&dot(W,pl)<0.)discard;vec3 n=normalize(N);if(!gl_FrontFa
  vec3 L=normalize(vec3(-.55,.75,.75)),h=normalize(L+v);float nv=max(n.z,.03),nl=max(dot(n,L),0.),nh=max(dot(n,h),0.),a2=pow(ro,4.),D=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));
  vec3 r=reflect(-v,n);vec3 f0=mix(vec3(.042),b,me),F=f0+(1.-f0)*pow(1.-nv,5.)*mix(.5,1.,me);
  vec3 E=cielo(r,ro)*mix(ao,1.,.15);vec3 dif=b*(1.-me)*((.30+.22*n.y+.22*n.z)*ao+1.75*nl*mix(ao,1.,.4));
- if(m>2.5&&m<3.5&&pul.w>0.){float k=mod(Q.y+pul.x,5.2);k=min(k,5.2-k);dif=mix(dif,luzC*(.26+.5*nl+.18*n.z)*mix(ao,1.,.5),pul.w)+(luzC*.6+.16)*exp(-k*k*2.2)*pul.w*pul.y;}
+ if(m>2.5&&m<3.5&&pul.w>0.){float k=mod(Q.y+pul.x,5.2);k=min(k,5.2-k);float z=n.z*n.z,p=exp(-k*k*.8)*pul.y;dif=mix(dif,luzC*(.4+.6*nl+.45*z)*mix(ao,1.,.5),pul.w)+(luzC*(.5+1.3*z)+vec3(1.5)*z*z*z)*p*pul.w;}
  if(m>7.5){E*=.4;D*=.3;}vec3 c=dif+E*F+min(D*.25*nl/(nv*.8+.2),10.)*f0*ao*1.2;
  if(m<1.5)c+=vec3(1.,.96,.88)*pul.z*exp(-O.z*O.z*1.1)*(.25+.75*nl);
  c*=.95;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));gl_FragColor=vec4(c*op,op);}`;
