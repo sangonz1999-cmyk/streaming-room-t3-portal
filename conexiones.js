@@ -26,18 +26,20 @@ const ZO=[["Mesa de los conductores",30,44,606,372,0],["Puesto del sonidista",42
 const C={ve:["#1c9a60","#8dffc4"],ce:["#2b93cf","#a6e4ff"],ro:["#d63c40","#ffb9ad"],ne:["#0b0e18","#d5e2ff"],na:["#e07b22","#ffd7a0"],az:["#2549bd","#a9c3ff"],gr:["#8390b8","#e0e8ff"]};
 /* cada voz tiene su color (conductores 1 a 5, sonidista y productor) y lo lleva por todos los cables; lo que no es de una sola voz va con el color de su cable */
 const TV=["#ffd23f","#ff86cf","#b4f25c","#ff9248","#5ccfff","#b79bff","#2ee6bd"],BL="#eef2ff",tono=q=>q<0?BL:TV[q];
-const VIVO_C=new Map([[C.ve,"#38e594"],[C.ce,"#4fc3ff"],[C.ro,"#ff5f66"],[C.ne,"#93a6e0"],[C.na,"#ff9d3c"],[C.az,"#6b8dff"],[C.gr,"#b9c6ee"]]),luzDe=(c,q)=>q==null||q<0?VIVO_C.get(c.c):TV[q];
+/* el cable de cada micrófono es del color de su voz: vivo en el aro de la ficha y, sin sonido, el mismo color pero oscuro */
+const CV=["#8a6508","#8c2c66","#4a7a1a","#97400c","#176a96","#5a3dab","#0c7a63"].map((o,i)=>[TV[i],"#fff",o]);
+const VIVO_C=new Map([[C.ve,"#38e594"],[C.ce,"#4fc3ff"],[C.ro,"#ff5f66"],[C.ne,"#93a6e0"],[C.na,"#ff9d3c"],[C.az,"#6b8dff"],[C.gr,"#b9c6ee"]]),luzDe=(c,q)=>q==null||q<0?VIVO_C.get(c.c)||c.c[0]:TV[q];
 /* cables: dibujados en el sentido en que viaja el sonido. Al final: ficha, sin cable, cuándo se enchufa */
 const CA=[
- ...[78.1,120.9,163.8,206.6,249.5].map((d,i)=>["v"+i,C.ve,`M${XL[i]-14.8} 361V${[446,446,460,474,488][i]}H${d}V558`,1,0,.35+i*.07]),
+ ...[78.1,120.9,163.8,206.6,249.5].map((d,i)=>["v"+i,CV[i],`M${XL[i]-14.8} 361V${[446,446,460,474,488][i]}H${d}V558`,1,0,.35+i*.07]),
  ["mix",C.ce,"M325 545V507H470V690H567.6V601",1,0,.9],
- ["n1",C.na,"M479.2 899V950H526V760H573.1V805",1,0,.6],["n2",C.na,"M655.5 805V696H640.9V600",1,0,.95],
+ ["n1",CV[5],"M479.2 899V950H526V760H573.1V805",1,0,.6],["n2",CV[5],"M655.5 805V696H640.9V600",1,0,.95],
  ["usb",C.ne,"M788 582H1010",0,0,1.3],
  ["ida",C.ro,"M752 556V420H966V212H915.1V288",1,0,1.4],
  ...[[703.8,221],[730.2,211.5],[756.2,202],[782.4,192.5],[809.1,183]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
- ["az1",C.az,"M1233.2 899V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
+ ["az1",CV[6],"M1233.2 899V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
  ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
- ["as",C.na,"M900 944H1058V903",0,0,2],
+ ["as",C.az,"M900 944H1058V903",0,0,2],
  ["aire",C.gr,"M1060 520V140H1234",0,1,1.8]];
 
 const recto=d=>{ /* esquinas redondeadas */
@@ -83,7 +85,9 @@ const arriba=()=>parseFloat(getComputedStyle(raiz).getPropertyValue("--cab"))||0
 let sucio=true,letraK=0,tQuieta=0,moviendo=false;const bTodo=$("#todo");
 /* cambiar el tamaño de los carteles obliga a acomodar todo de nuevo: en el celular se hace de a saltos y al frenar */
 function letras(){const k=lim(cam.k,.42,1.4);if(k===letraK)return;letraK=k;mundo.style.setProperty("--k",k);capa.style.setProperty("--k",k)}
-function pinta(){if(bTodo.hidden!==cam.todo){bTodo.hidden=cam.todo;document.body.classList.toggle("decerca",!cam.todo)}mundo.style.transform=capa.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+/* mover el mapa solo se anota: fotos, carteles y cables se acomodan juntos en el mismo cuadro, si no los cables quedan uno atrás */
+let camCambia=false;function pinta(){camCambia=sucio=true;if(via.ya)acomodaMapa()}
+function acomodaMapa(){if(!camCambia)return;camCambia=false;if(bTodo.hidden!==cam.todo){bTodo.hidden=cam.todo;document.body.classList.toggle("decerca",!cam.todo)}mundo.style.transform=capa.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
  if(!CEL){letras();afina()}else{if(Math.abs(Math.log(lim(cam.k,.42,1.4)/(letraK||1e-9)))>.16)letras();moviendo=true;clearTimeout(tQuieta);tQuieta=setTimeout(()=>{moviendo=false;letras();sucio=true},180)}
  capa.classList.toggle("lejos",cam.k<.47);sucio=true}
 function centro(){const l=libre();return [l.W/2,l.t+l.H/2]}
@@ -100,6 +104,7 @@ let ult=ms=>encuadra(TODO,1.5,ms);
 const caja=(ids,m)=>{const e=EQ.filter(q=>ids.includes(q.id));return [Math.min(...e.map(q=>q.x))-m,Math.min(...e.map(q=>q.y))-m,Math.max(...e.map(q=>q.x+q.w))+m,Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]))+m]};
 function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):TODO,1.5,ms);ult()}
 new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");ult(0);indica();if(fo)encaja(0)}).observe(mapa);
+let pasoRueda=()=>{};
 {const ps=new Map();let mov=0,ini=null,dedo=false,tm=0,largo=false;
  const zoom=(f,cx,cy)=>{via.on=false;cam.todo=false;const k=lim(cam.k*f,.15,7);cam.x=cx-(cx-cam.x)*k/cam.k;cam.y=cy-(cy-cam.y)*k/cam.k;cam.k=k;pinta()};
  mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#zum"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}
@@ -115,8 +120,8 @@ new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");
   ps.set(e.pointerId,b)});
  const fin=e=>{if(ARMAR.tira&&ps.has(e.pointerId)){if(ARMAR.tira.p){const q=document.elementFromPoint(e.clientX,e.clientY),b=e.type==="pointerup"&&(q?.closest(".eq")||cerca(e));ARMAR.suelta(b&&b.dataset.id)}else{const id=ARMAR.tira.id;ARMAR.tira=null;if(e.type==="pointerup")ARMAR.toca(id)}}clearTimeout(tm);noAprieta();ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
  /* la rueda acerca de a poco, sin saltos */
- let rz=0,rx=0,ry=0;const gira=()=>{if(Math.abs(rz)<.004){rz=0;return}zoom(Math.exp(rz*.22),rx,ry);rz*=.78;requestAnimationFrame(gira)};
- mapa.addEventListener("wheel",e=>{e.preventDefault();const r=mapa.getBoundingClientRect(),q=rz===0;rx=e.clientX-r.left;ry=e.clientY-r.top;rz=lim(rz-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)/500),-.6,.6);if(q)requestAnimationFrame(gira)},{passive:false});
+ let rz=0,rx=0,ry=0;pasoRueda=dt=>{if(!rz)return;const p=Math.abs(rz)<.004?rz:rz*(1-Math.pow(.78,dt/16.7));rz-=p;zoom(Math.exp(p),rx,ry)};
+ mapa.addEventListener("wheel",e=>{e.preventDefault();const r=mapa.getBoundingClientRect();rx=e.clientX-r.left;ry=e.clientY-r.top;rz=lim(rz-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)/500),-.6,.6)},{passive:false});
  mapa.addEventListener("click",e=>{if(e.target.closest("#zum"))return;if(largo){largo=false;return}if(mov&&e.detail){mov=0;return}if(ruta){const o=ruta.r.solo&&e.target.closest(".eq");if(o&&o.dataset.id!==ruta.r.solo&&SOLO.test(o.dataset.id))solo(o.dataset.id);else avanza(1);return}
   const b=e.target.closest(".eq")||cerca(e);if(ARMAR.on){/* el toque ya se atendió al soltar; acá entra solo el teclado */if(b&&!e.detail)ARMAR.toca(b.dataset.id);return}if(modo==="fal"){if(b&&falla)tocan(b.dataset.g,$("img",b),b.dataset.id);return}
   if(b){pon("ver",b.dataset.g,b,b.dataset.id);if(fo)fo.t=performance.now()}});
@@ -277,8 +282,8 @@ function cables(x,listo,g){x.lineJoin="round";for(const c of listo){if(CEL&&!ve(
   const a=x.globalAlpha=Math.min(1,c.al/.6);
   x.save();x.translate(gc(c.id)<GC?-1.7:1.4,3);x.strokeStyle="#05081a";const pa=cam.k>2.4?12:cam.k>1.6?6:2;x.globalAlpha=a*.36/pa;for(let i=0;i<pa;i++){x.lineWidth=(gc(c.id)+(gc(c.id)<GC?3.6:4.6)-5*(i+.5)/pa)*g;x.stroke(c.P)}x.restore();
   x.globalAlpha=a*lim(2.4/cam.k,.72,1);x.strokeStyle=c.c===C.ne?"#8f9dc6":"#0a0e1c";x.lineWidth=gc(c.id)*g+1.5*Math.max(g*.9,.8)*lim(2.2/cam.k,.66,1);x.stroke(c.P);
-  x.globalAlpha=a;x.strokeStyle=apaga(c.c[0],c.al);x.lineWidth=gc(c.id)*g;x.stroke(c.P);x.lineCap="butt"}}
-const APA={};function apaga(c,al){const n=Math.round(lim((al-.6)/.4)*8),k=c+n;return APA[k]||(APA[k]="rgb("+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(.78+.22*n/8))).join()+")")}
+  x.globalAlpha=a;x.strokeStyle=apaga(c.c[2]||c.c[0],c.al,c.c[2]?.88:.66);x.lineWidth=gc(c.id)*g;x.stroke(c.P);x.lineCap="butt"}}
+const APA={};function apaga(c,al,b){const n=Math.round(lim((al-.6)/.4)*8),k=c+n;return APA[k]||(APA[k]="rgb("+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(b+.12*n/8))).join()+")")}
 /* la luz y la sombra de un caño redondo: de cerca, en pasos finos para que no se vean franjas */
 /* el lado oscuro del cable: una franja pegada al borde que se afina sola cuando el cable va a favor de la luz */
 const SOMB=new WeakMap;function sombraDe(p,GC){let S=SOMB.get(p);if(S)return S;const N=p.length,h=GC*.5+.2,q=p.map((_,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l,(b[0]-a[0])/l];return [n,n[0]+n[1]]});
@@ -404,11 +409,11 @@ function llena(pasos,k,q,todo){
    Cada pulso son rayas de distinto largo, una encima de la otra y centradas: así se apaga suave en las puntas a cualquier zoom. */
 const pulso=(n,f0,f1,w0,w1,al,b)=>Array.from({length:n},(_,i)=>{const u=n>1?i/(n-1):0;return [f0+(f1-f0)*u,w0+(w1-w0)*u,al/n,b]});
 const PULSO={cerca:[...pulso(6,1.05,.15,.86,.6,.95,0),...pulso(9,.95,.06,.44,.26,1.5,1)],lejos:[...pulso(2,.95,.5,.84,.7,.7,0),...pulso(4,.9,.12,.5,.36,1.4,1)]};
-const CLAE={},tinteE=(c,k,f)=>CLAE[c+k]||(CLAE[c+k]="rgb("+[1,3,5].map(i=>Math.round(f(parseInt(c.slice(i,i+2),16)/255)*255)).join()+")"),claroE=(c,n)=>tinteE(c,n,v=>v+(1-v)*n),vivoE=c=>tinteE(c,"v",v=>Math.pow(v,1.9));
+const CLAE={},tinteE=(c,k,f)=>CLAE[c+k]||(CLAE[c+k]="rgb("+[1,3,5].map(i=>Math.round(f(parseInt(c.slice(i,i+2),16)/255)*255)).join()+")"),claroE=(c,n)=>tinteE(c,n,v=>v+(1-v)*n),vivoE=c=>tinteE(c,"v",v=>Math.pow(v,2.4));
 function energia(x,P,G,g,col,s0,t,a){if(a<.03)return;const cerca=cam.k>1.6,L=cerca?62:92,v=quieto?0:t*.11,la=quieto?1:.88+.12*Math.sin(t/310);
  x.save();x.lineCap="round";x.lineJoin="round";x.globalCompositeOperation="lighter";x.strokeStyle=vivoE(col);x.setLineDash([]);
- const n=cerca?10:3,h=cerca?10:7/Math.sqrt(g);for(let i=0;i<n;i++){const u=(i+.5)/n;x.globalAlpha=a*la*(cerca?.62:.42)*(1-u*.8)/n;x.lineWidth=(G+h*u)*g;x.stroke(P)}
- /* el caño se repinta encima del resplandor: así cada voz conserva su color */x.globalCompositeOperation="source-over";x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=(G+.4)*g;x.stroke(P);
+ const n=cam.k>2.4?26:cerca?18:cam.k>.8?12:5,h=cerca?19:15/Math.sqrt(g);for(let i=0;i<n;i++){const u=(i+.5)/n;x.globalAlpha=a*la*2.3*(1-u)*(1-u)/n;x.lineWidth=(G+h*u)*g;x.stroke(P)}
+ /* el caño se repinta encima del resplandor: así cada voz conserva su color */x.globalCompositeOperation="source-over";x.globalAlpha=a;x.strokeStyle=claroE(col,.12);x.lineWidth=(G+.3)*g;x.stroke(P);
  for(const [f,w,al,b] of PULSO[cerca?"cerca":"lejos"]){const l=Math.max(.1,L*f*.8-G*w*g*.5);x.setLineDash([l,L-l]);x.lineDashOffset=l/2+s0-v;x.strokeStyle=claroE(col,b?.86:.45);x.globalAlpha=a*al;x.lineWidth=G*w*g;x.stroke(P)}
  x.restore()}
 /* el filo de luz de cada pulso, por encima del relieve */
@@ -1010,7 +1015,7 @@ function niveles(t){
 let tCua=0,tAnt=0;
 function cuadro(t){requestAnimationFrame(cuadro);
  if(t-tkT>250)tkT=t-TIC; /* volvió de otra pestaña: sigue desde acá, sin ponerse al día de golpe */
- const n=t-tkT>=TIC;while(t-tkT>=TIC)niveles(tkT+TIC);viaja(t);
+ const n=t-tkT>=TIC;while(t-tkT>=TIC)niveles(tkT+TIC);pasoRueda(lim(t-tAnt,1,50));viaja(t);acomodaMapa();
  /* quieto, en el celular alcanza con redibujar cuando cambian los niveles */
  mideRitmo(t-tAnt);tAnt=t;
  const map=!CEL||n||sucio||FL&&nit<2;if(map||MUEVE3){if(map)sucio=false;if(map&&menu!=="foco"&&menu!=="lleno"&&menu!=="matriz"&&menu!=="caminos")dibujaMapa(t);const dt=lim(t-tCua,0,100);tCua=t;for(const f of cada)f(t,dt)}}

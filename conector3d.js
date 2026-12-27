@@ -70,7 +70,7 @@ vec3 cielo(vec3 d,float ro){float b=.03+ro*.62;vec3 c=vec3(.03,.033,.042)+vec3(.
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){if(corte>.5&&dot(W,pl)<0.)discard;vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;if(n.z<0.)n=normalize(vec3(n.xy,.02));float m=floor(Q.x+.5),ao=m>2.5&&m<3.5?mix(.35,1.,smoothstep(0.,.9,Q.y)):Q.y;vec3 v=vec3(0.,0.,1.),b=vec3(.7);float me=1.,ro=.3;
  if(m<.5){b=vec3(.56,.545,.52);ro=.3;vec2 g=vec2(atan(O.y,O.x)*42.,O.z*26.);n=normalize(n+(vec3(hs(floor(g)),hs(floor(g)+7.),hs(floor(g)+3.))-.5)*.035);}
- else if(m<1.5){b=vec3(.86,.845,.82);ro=.07;}else if(m<2.5){b=vec3(.02,.021,.024);me=0.;ro=.5;}else if(m<3.5){b=col;me=0.;ro=.3;}else if(m<4.5){b=vec3(.95,.74,.36);ro=.16;}else if(m<5.5){b=vec3(.014);me=0.;ro=.28;}else if(m<6.5){b=col*.85;me=0.;ro=.22;}else if(m>7.5){b=vec3(.017,.017,.019);me=0.;ro=.85;}else{gl_FragColor=vec4(vec3(.008)*op,op);return;}
+ else if(m<1.5){b=vec3(.86,.845,.82);ro=.07;}else if(m<2.5){b=vec3(.02,.021,.024);me=0.;ro=.5;}else if(m<3.5){b=col*.3;me=0.;ro=.3;}else if(m<4.5){b=vec3(.95,.74,.36);ro=.16;}else if(m<5.5){b=vec3(.014);me=0.;ro=.28;}else if(m<6.5){b=col*.85;me=0.;ro=.22;}else if(m>7.5){b=vec3(.017,.017,.019);me=0.;ro=.85;}else{gl_FragColor=vec4(vec3(.008)*op,op);return;}
  vec3 L=normalize(vec3(-.55,.75,.75)),h=normalize(L+v);float nv=max(n.z,.03),nl=max(dot(n,L),0.),nh=max(dot(n,h),0.),a2=pow(ro,4.),D=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));
  vec3 r=reflect(-v,n);vec3 f0=mix(vec3(.042),b,me),F=f0+(1.-f0)*pow(1.-nv,5.)*mix(.5,1.,me);
  vec3 E=cielo(r,ro)*mix(ao,1.,.15);vec3 dif=b*(1.-me)*((.30+.22*n.y+.22*n.z)*ao+1.75*nl*mix(ao,1.,.4));
