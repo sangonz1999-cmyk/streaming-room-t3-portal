@@ -17,10 +17,12 @@ function torno(M,mat,p,o={}){const q=redondo(p,o.b??.05),L=[];for(let i=0;i<q.le
  for(let i=0;i<L.length-1;i++)for(let j=0;j<N;j++){const a=base+i*(N+1)+j,b=a+N+1;M.i.push(a,a+1,b,b,a+1,b+1)}}
 const anillos=(z0,z1,r0,r1,n,h)=>{const p=[];for(let i=0;i<n;i++){const a=i/n,b=(i+.6)/n,c=(i+.68)/n,d=(i+.93)/n,R=t=>mz(r0,r1,Math.pow(t,.85));p.push([mz(z0,z1,a),R(a)],[mz(z0,z1,b),R(b)],[mz(z0,z1,c),R(c)-h],[mz(z0,z1,d),R(d)-h])}return p};
 let FINO=1; /* 1 = para verlo de cerca · .5 = con la mitad de lados, para cuando se ve chico */
+/* cuánto mide la ficha hasta la punta de la goma: si el cable es fino, la goma se estira para llegar a su medida */
+const finDe=(tipo,boca)=>tipo==="plug"?7.62:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
  /* plug de 6,35 mm: aros = 1 (mono) o 2 (estéreo, el de los auriculares) */
- plug(aros){const M=nuevo(),r=.455,L=4.35,t=.46;
+ plug(aros,boca){const M=nuevo(),B=boca?boca*1.22:.42,F=boca?finDe("plug",boca):7.62,r=.455,L=4.35,t=.46;
   /* punta: cabeza, cuello y cono */
   torno(M,1,[[-L,0],[-L+.02,.1],[-L+.42,.37,.09],[-L+.62,.37,.1],[-L+.86,.235,.12],[-L+1.0,r,.05],[-L+1.0+t*.35,r],[-L+1.0+t*.35,.2]],{b:.04,ao:(z,q)=>mz(.62,1,ss(.22,.4,q+(z<-L+.6?1:0)))});
   let z=-L+1.0+t*.35;const neg=.13,aro=.36;
@@ -33,10 +35,10 @@ const HECHO={
   torno(M,0,[[4.1,.7],[4.1,.9],[4.2,.9],[4.2,.7]],{b:.02,ao:()=>.35});
   torno(M,0,[[4.2,.7],[4.2,.99,.05],[5.35,.99,.05],[5.35,.6]],{b:.04,n:190,fijo:114,paso:.12,f:(z,a,q)=>{const e=ss(4.22,4.32,z)*(1-ss(5.22,5.33,z)),v=cos(a*38);return q-.055*e*(q>.8?(1-(v>0?Math.sqrt(v):0)):0)},ao:(z,q)=>mz(.5,1,ss(.8,.95,q))});
   /* goma con anillos */
-  torno(M,2,[[5.33,.4],[5.33,.72],...anillos(5.45,7.5,.7,.44,7,.075),[7.62,.42],[7.62,.25]],{b:.03,ao:(z,q)=>mz(.55,1,ss(5.35,5.75,z))});
-  return {M,fin:7.5,rc:.3,nariz:L}},
+  torno(M,2,[[5.33,.4],[5.33,.72],...anillos(5.45,F-.12,Math.max(.7,B+.1),B+.02,7,.075),[F,B],[F,B*.6]],{b:.03,ao:(z,q)=>mz(.55,1,ss(5.35,5.75,z))});
+  return {M,fin:F-.12,rc:.3,nariz:L}},
  /* XLR. hembra: la que entra en una salida con patas */
- xlr(hembra){const M=nuevo(),L=hembra?1.35:1.75;
+ xlr(hembra,boca){const M=nuevo(),B=boca?boca*1.22:.47,F=boca?finDe("xlr",boca):4.85,L=hembra?1.35:1.75;
   if(hembra){
    torno(M,0,[[-L+.2,.6],[-L,.8],[-L,.95,.05],[.02,.95]],{b:.03,ao:z=>mz(.5,1,ss(.02,-.3,z))});
    torno(M,5,[[-L+.09,0],[-L+.09,.86],[-L+.3,.86]],{b:.03,n:96});
@@ -49,8 +51,8 @@ const HECHO={
   }
   torno(M,0,[[0,.7],[0,1.0,.07],[.55,1.0],[.6,.965],[.72,.965],[.77,1],[2.25,1,.05],[2.25,.7]],{b:.025,n:144,paso:.07,f:(z,a,q)=>{if(z<.95||z>2.2||q<.9)return q;const h=mz(1.01,.93,ss(.95,1.15,z)*(1-ss(2.0,2.2,z)));return min(q,h/max(abs(cos(a-PI/2)),.2))},ao:(z,q)=>mz(.55,1,ss(.7,.95,q))*(z>.56&&z<.76?.7:1)});
   torno(M,6,[[2.25,.7],[2.25,.985,.05],[2.62,.985,.05],[2.62,.7]],{b:.03,n:96});
-  torno(M,2,[[2.62,.7],[2.62,.95],[3.0,.9],...anillos(3.1,4.75,.84,.5,6,.06),[4.85,.47],[4.85,.25]],{b:.03,n:96,ao:z=>mz(.6,1,ss(2.62,2.85,z))});
-  return {M,fin:4.72,rc:.33,nariz:L}}};
+  torno(M,2,[[2.62,.7],[2.62,.95],[3.0,.9],...anillos(3.1,F-.1,.84,B+.03,boca&&F>5.2?8:6,.06),[F,B],[F,B*.6]],{b:.03,n:96,ao:z=>mz(.6,1,ss(2.62,2.85,z))});
+  return {M,fin:F-.13,rc:.33,nariz:L}}};
 const VS=`attribute vec3 p,n;attribute vec2 q;uniform mat3 R;uniform vec3 C;uniform vec4 V;uniform vec2 K;uniform float s;varying vec3 N,W;varying vec2 Q;varying vec3 O;
 void main(){vec3 w=R*p*s+C;O=p;W=w;N=R*n;Q=q;float f=1./(1.-w.z/K.y);vec2 a=(w.xy*f)*V.xy+V.zw;gl_Position=vec4(a,-w.z/K.x,1.);}`;
 /* el cable: q = [lugar en la curva, coseno, seno]; T0 a T3 la curva; la el largo recorrido en 9 puntos */
@@ -81,7 +83,7 @@ function dibujante(cv){
  const prog=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);const u={};for(let i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}const at={};return {p,u,a:n=>at[n]??(at[n]=g.getAttribLocation(p,n))}};
  const A=prog(VS,FS),AT=prog(VST,FS),B=prog(VSS,FSS),buf=(d,t=g.ARRAY_BUFFER,u=g.STATIC_DRAW)=>{const b=g.createBuffer();g.bindBuffer(t,b);g.bufferData(t,d,u);return b},malla={};
  const cuad=buf(new Float32Array([0,0,1,0,0,1,1,1]));
- const pieza=(tipo,ar,fi=1)=>{const k=tipo+ar+fi;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="plug"?HECHO.plug(ar||2):HECHO.xlr(tipo==="xlrh");const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
+ const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="plug"?HECHO.plug(ar||2,bo):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
  const liga=(b,l,n)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,0,0)};
  /* tubo del cable: los puntos quedan fijos en la placa de video y ella misma los dobla; acá solo se calculan los 4 puntos de la curva */
  const NS=40,NL=12,TT=[],TI=[];for(let i=0;i<NS;i++)for(let j=0;j<=NL;j++)TT.push(Math.pow(i/(NS-1),1.5),cos(j/NL*2*PI),sin(j/NL*2*PI));for(let i=0;i<NS-1;i++)for(let j=0;j<NL;j++){const a=i*(NL+1)+j,b=a+NL+1;TI.push(a,b,a+1,b,b+1,a+1)}
@@ -90,7 +92,7 @@ function dibujante(cv){
  const lin={};const tono=c=>lin[c]||(lin[c]=[1,3,5].map(i=>Math.pow(parseInt(c.slice(i,i+2),16)/255,2.2)));
  /* L: lista de fichas {tipo, aros, x, y (en px del lienzo), r, eje:[x,y,z] hacia el cable, giro, corre:[x,y,z] en radios, hoja: normal del equipo, sale: adónde va el cable, col, luz, cable} */
  return {g,pinta(L,W,H,D){const w=Math.round(W*D),h=Math.round(H*D);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  for(const o of L){const r=o.r,V=[2/W,2/H,2*o.x/W-1,1-2*o.y/H],m=pieza(o.tipo,o.aros||0,r*D<34?.5:1),z=nor(o.eje);let x=nor(cruz(abs(z[1])>.95?[0,0,1]:[0,1,0],z));let y=cruz(z,x);const c=cos(o.giro||0),s=sin(o.giro||0);[x,y]=[sum(x.map(v=>v*c),y,s),sum(y.map(v=>v*c),x,-s)];
+  for(const o of L){const r=o.r,V=[2/W,2/H,2*o.x/W-1,1-2*o.y/H],m=pieza(o.tipo,o.aros||0,r*D<34?.5:1,o.boca||0),z=nor(o.eje);let x=nor(cruz(abs(z[1])>.95?[0,0,1]:[0,1,0],z));let y=cruz(z,x);const c=cos(o.giro||0),s=sin(o.giro||0);[x,y]=[sum(x.map(v=>v*c),y,s),sum(y.map(v=>v*c),x,-s)];
    const Ce=(o.corre||[0,0,0]).map(v=>v*r),R=[...x,...y,...z],hoja=nor(o.hoja||z),pt=q=>sum(Ce,z,q*r);
    /* sombra */
    if(o.sombra!==0){g.useProgram(B.p);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.disable(g.DEPTH_TEST);const cae=q=>{const p=pt(q),a=max(0,(p[0]*hoja[0]+p[1]*hoja[1]+p[2]*hoja[2]));return [p[0]-hoja[0]*a+a*.42,p[1]-hoja[1]*a-a*.4,a]},a=cae(Ce.some(abs)?-m.nariz*.6:0),b=cae(m.fin*.8),l=r*3;
@@ -104,7 +106,7 @@ function dibujante(cv){
    const U=comun(A),lp=A.a("p"),ln=A.a("n"),lq=A.a("q");g.uniform3f(U.pl,...hoja);g.uniform1f(U.corte,1);
    g.uniformMatrix3fv(U.R,false,R);g.uniform3f(U.C,...Ce);g.uniform1f(U.s,r);liga(m.p,lp,3);liga(m.n,ln,3);liga(m.q,lq,2);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,m.i);g.drawElements(g.TRIANGLES,m.c,g.UNSIGNED_SHORT,0)}},
   prepara(tipo,ar,D){for(const f of D)pieza(tipo,ar||0,f)}}}
-return {dibujante,HECHO}})();
+return {dibujante,HECHO,finDe}})();
 
 /* ---------- las fichas de cada equipo ----------
    Por cada cable: [x, y] del agujero en la foto, radio del cuerpo, modelo y aros. En el mismo orden que ENCH */
@@ -169,8 +171,11 @@ function chasquido(si){navigator.vibrate?.(si?[16,26,10]:9);if(!AU||!AU.on)retur
 {const L=[["xlrm",0],["plug",2],["plug",1],["xlrh",0]],cu=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,200);
  const sigue=()=>{const x=L.shift(),d=x&&gl3();if(!d)return;d.prepara(x[0],x[1],CEL&&innerWidth<620?[.5]:[.5,1]);cu(sigue)};setTimeout(()=>cu(sigue),1500)}
 /* la ficha quieta, sin cable, para el mapa. Devuelve el lienzo y sus medidas en radios */
-let c3m=null;function sello3(eq,n,col,pr){
+let c3m=null;function sello3(eq,n,col,pr,boca){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
- const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=5.2,arr=v.abajo?1:pl?9.2:v.lado>0?3.6:1.8,aba=v.abajo?5.4:pl?.8:v.lado>0?1.8:3.6,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
- c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,sombra:v.abajo?0:1,cable:0,col}],w,h,1);
- const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(c3m.cv,0,0);/* cuando el mapa ya tiene todas, se suelta la memoria de video */clearTimeout(c3m.t);c3m.t=setTimeout(()=>{c3m?.d?.g.getExtension('WEBGL_lose_context')?.loseContext();c3m=null},3000);return {c,arr,alto:arr+aba,an}}catch(e){return null}}
+ const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,arr=v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg,aba=v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
+ c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,sombra:v.abajo?0:1,cable:0,boca,col}],w,h,1);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const cx=c.getContext("2d");cx.drawImage(c3m.cv,0,0);
+ /* la sombra se va apagando antes del borde de la imagen, así no se ve cortada */
+ if(!v.abajo){cx.globalCompositeOperation="destination-in";const des=(x1,y1,f)=>{const G=cx.createLinearGradient(0,0,x1,y1);G.addColorStop(0,"#0000");G.addColorStop(f,"#000");G.addColorStop(1-f,"#000");G.addColorStop(1,"#0000");cx.fillStyle=G;cx.fillRect(0,0,w,h)};des(w,0,2/an);if(mg)des(0,h,mg/(arr+aba))}
+ /* cuando el mapa ya tiene todas, se suelta la memoria de video */clearTimeout(c3m.t);c3m.t=setTimeout(()=>{c3m?.d?.g.getExtension('WEBGL_lose_context')?.loseContext();c3m=null},3000);return {c,arr,alto:arr+aba,an}}catch(e){return null}}

@@ -32,7 +32,7 @@ function une(a,b){const p=PARES.find(p=>p[1]===a&&p[2]===b||p[1]===b&&p[2]===a);
  dice(t,"bien");setTimeout(()=>{if(G.on&&HE.size===PARES.length){pinta2();destello(CAB.map(c=>c.id),true)}},quieto?60:1300)}
 /* el cable se va tendiendo de un equipo al otro. Recién cuando se enchufa pasa el sonido */
 function termina(k){const c=CO[k];c.P=trazo(c.d).P;delete CR[k];if(!G.on)return;S.sin[k]=0;titila(LLEGO[k]);navigator.vibrate?.(14);sucio=true}
-function crece(t){let r="";for(const k in CR){const q=CR[k],c=CO[k],u=lim((t-q.t)/q.ms),f=u*u*(3-2*u);if(u>=1){termina(k);continue}const n=c.pts.length,m=Math.max(1,Math.ceil(f*(n-1))),P=new Path2D;for(let i=0;i<=m;i++){const a=c.pts[q.rev?n-1-i:i];i?P.lineTo(...a):P.moveTo(...a)}c.P=P;r+=k+m}return r}
+function crece(t){let r="";for(const k in CR){const q=CR[k],c=CO[k],u=lim((t-q.t)/q.ms),f=u*u*(3-2*u);if(u>=1){termina(k);continue}const n=c.pts.length,m=Math.max(1,Math.ceil(f*(n-1))),L=q.rev?[...c.pts].reverse():c.pts,P=curva(L,Math.min(m,n-1));c.P=P;r+=k+m}return r}
 /* las fichas: cuánto le falta a cada una para entrar (0 puesta, null no está) */
 function ficha(k,eq){if(!G.on)return 0;if(!HE.has(k))return null;const q=CR[k];if(!q)return 0;const u=(performance.now()-q.t)/q.ms,s=(LLEGO[k]===eq)!==q.rev?(u-.72)/.28:u/.25;return s<=0?null:Math.pow(1-lim(s),2)*5}
 /* el cable que se lleva con el dedo o el mouse */
