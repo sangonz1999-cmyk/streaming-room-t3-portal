@@ -8,7 +8,7 @@ let on1=false,paso=0,P=[],auto=false,raf=0,reloj=0,lista=false,turno=0,C={x:0,y:
 /* por la Focusrite entran dos voces distintas: cada una tiene su camino */
 const partes=i=>ENT[i].id==="a128"?[[0],[1]]:[[0,1]];
 const prendidos=(i,as,o)=>CEL.filter(q=>+q.dataset.i===i&&+q.dataset.o===o&&as.includes(q.dataset.r-ENT[i].p)&&q.dataset.c-SAL[o].p<2&&on[q.dataset.r][q.dataset.c]);
-const cuadros=r=>{const q=prendidos(r.i,r.as,r.o);return q.length?q:CEL.filter(c=>+c.dataset.r===ENT[r.i].p+r.as[0]&&+c.dataset.o===r.o&&c.dataset.c-SAL[r.o].p<2)};
+const cuadros=r=>{const q=prendidos(r.i,r.as,r.o);return q.length?q:CEL.filter(c=>r.as.includes(c.dataset.r-ENT[r.i].p)&&+c.dataset.o===r.o&&c.dataset.c-SAL[r.o].p<2)};
 const rutasDe=i=>viva(ENT[i])?partes(i).flatMap(as=>SAL.map((s,o)=>({i,as,o})).filter(r=>sale(SAL[r.o])&&prendidos(i,as,r.o).length)).sort((a,b)=>a.as[0]-b.as[0]||SAL[a.o].v-SAL[b.o].v):[];
 const llegan=o=>ORD(ENT).flatMap(e=>rutasDe(ENT.indexOf(e))).filter(r=>r.o===o);
 const buscar=p=>p.i==null&&p.o==null?[]:p.i!=null?rutasDe(p.i).filter(r=>p.o==null||!p.x||r.o===p.o):llegan(p.o);
@@ -24,9 +24,6 @@ function detalle(r){const e=NOMS(ENT[r.i].id),s=NOMS(SAL[r.o].id),f=ENT[r.i].id=
 function pasosDe(p){const l=buscar(p);if(!l.length)return p.x?detalle({i:p.i,as:[0],o:p.o,no:1}):[];
  if(p.i!=null||l.length===1)return[...detalle(l[0]),...l.slice(1).map((r,n)=>{const otro=r.as[0]!==l[n].as[0];return{r,e:otro?['a','f','x','c','b']:['x','c','b'],n:otro?`Por la otra fila, ${que1(r)}`:`También va ${para(r.o)}`,t:otro?`Entra por el mismo casillero, pero en la fila 2. Va ${para(r.o)}.`:`Corre por la misma fila hasta otro cuadrito prendido, y sube a ${NOMS(SAL[r.o].id)}.`}})];
  return l.map(r=>({r,e:['a','f','x','c'],n:`${Lle(que1(r))} ${que1(r)}`,t:`Entra por ${NOMS(ENT[r.i].id)}, corre por su fila y sube a ${NOMS(SAL[r.o].id)}.`}))}
-const hayP=p=>buscar(p).length>0;
-function tarjeta(){const p=P[paso],u=paso===P.length-1,v=$("#via");v.style.setProperty("--k",tono(p.r.i,p.r.as[0]));
- v.innerHTML=`<button class="x" data-v="x" aria-label="Cerrar">✕</button><div class="tx"><small>${P.map((_,n)=>`<i class="${n<paso?"ya":n===paso?"es":""}"></i>`).join("")}</small><h3>${p.n}</h3><p aria-live="polite">${p.t}</p></div><div class="bo">${u?"":`<button data-v="a">${auto?"Pausar":"Automático"}</button>`}${paso?'<button data-v="-1">Anterior</button>':""}${u?'<button data-v="0">Verlo otra vez</button><button class="go" data-v="x">Listo</button>':`<button class="go${lista?" sigue":""}" data-v="1">Siguiente</button>`}</div>`}
 
 /* ---- la cámara ---- */
 /* qué se mira en cada parte: a, casillero de entrada · f, fila · x, cuadrito · c, columna · b, casillero de salida */
@@ -49,13 +46,13 @@ function viaja(D,listo){cancelAnimationFrame(raf);const g=$("#gs"),w=$("#pa"),W=
 
 /* ---- lo que se enciende ---- */
 const PRE=new Set;/* lo que ya recorrió este camino */
-function apaga(){document.querySelectorAll(".lleg,.va1").forEach(e=>e.classList.remove("lleg","va1"));document.querySelectorAll(".gp.oye").forEach(e=>e.classList.remove("oye"));document.querySelectorAll("#dev .sl.pasa").forEach(e=>e.classList.remove("pasa"));PRE.clear()}
+function apaga(){document.querySelectorAll(".lleg,.va1").forEach(e=>e.classList.remove("lleg","va1"));document.querySelectorAll(".aqui").forEach(e=>e.classList.remove("aqui"));document.querySelectorAll(".gp.oye").forEach(e=>e.classList.remove("oye"));document.querySelectorAll("#dev .sl.pasa").forEach(e=>e.classList.remove("pasa"));PRE.clear()}
 const golpe=(l,s=1.05)=>l.forEach(e=>e.animate([{scale:1},{scale:s},{scale:1}],{duration:460,easing:"ease-out"}));
 /* prende una parte; los cuadritos del camino se encienden de a uno, en orden */
 function prende1(e,r,ya){const k=tono(r.i,r.as[0]),q=cuadros(r);
  if(e==="a"||e==="b"){const c=cas(e==="a"?ENT[r.i].id:SAL[r.o].id);c.style.setProperty("--pa",k);c.classList.add("pasa");if(!ya)golpe([c],1.03);return 0}
  if(e==="f"){filas(r).forEach(f=>f.classList.add("lleg"));if(!ya)golpe(filas(r),1.02);return 0}
- if(e==="x"){const c0=Math.min(...q.map(x=>x.offsetLeft)),l=CEL.filter(x=>r.as.includes(x.dataset.r-ENT[r.i].p)&&+x.dataset.i===r.i&&x.offsetLeft<c0).sort((a,b)=>a.offsetLeft-b.offsetLeft);return onda(l,x=>x.offsetLeft,ya,()=>{if(r.no)return;q.forEach(x=>x.classList.add("lleg"));if(!ya)golpe(q,1.16)})}
+ if(e==="x"){const c0=Math.min(...q.map(x=>x.offsetLeft)),l=CEL.filter(x=>r.as.includes(x.dataset.r-ENT[r.i].p)&&+x.dataset.i===r.i&&x.offsetLeft<c0).sort((a,b)=>a.offsetLeft-b.offsetLeft);return onda(l,x=>x.offsetLeft,ya,()=>{if(P[paso]?.b)q.forEach(x=>x.classList.add("aqui"));if(r.no)return;q.forEach(x=>x.classList.add("lleg"));if(!ya)golpe(q,1.16)})}
  const y0=Math.min(...q.map(x=>x.offsetTop)),cs=new Set(q.map(x=>x.dataset.c)),l=CEL.filter(x=>cs.has(x.dataset.c)&&x.offsetTop<y0).sort((a,b)=>b.offsetTop-a.offsetTop);
  return onda(l,x=>-x.offsetTop,ya,()=>{const g=$(`.gp[data-o="${r.o}"]`);g.style.setProperty("--q",k);g.classList.add("oye","lleg");cols(r).forEach(c=>{c.style.setProperty("--k",k);c.classList.add("lleg")});if(!ya)golpe(cols(r),1.02)},k)}
 function onda(l,de,ya,fin,k){const g=[...new Set(l.map(de))],ms=Math.min(75,620/Math.max(1,g.length)),n=turno;l.forEach(x=>{const f=()=>{if(n!==turno)return;if(k)x.style.setProperty("--v",k);else x.style.removeProperty("--v");x.classList.add("va1")};ya?f():setTimeout(f,g.indexOf(de(x))*ms)});const T=ya?0:g.length*ms;ya?fin():setTimeout(()=>{if(n===turno)fin()},T);return T}
@@ -65,19 +62,21 @@ const sueno=r=>{const s=ENT[r.i].s;if((s==="efe"||s==="win")&&!r.no)dispara(s)};
 
 /* ---- la tarjeta y los pasos ---- */
 function tarjeta(){const p=P[paso],u=paso===P.length-1,v=$("#via");v.style.setProperty("--k",tono(p.r.i,p.r.as[0]));
- v.innerHTML=`<button class="x" data-v="x" aria-label="Cerrar">✕</button><div class="tx"><small>${P.map((_,n)=>`<i class="${n<paso?"ya":n===paso?"es":""}"></i>`).join("")}</small><h3>${p.n}</h3><p aria-live="polite">${p.t}</p></div><div class="bo">${u?"":`<button data-v="a">${auto?"Pausar":"Automático"}</button>`}${paso?'<button data-v="-1">Anterior</button>':""}${u?'<button data-v="0">Verlo otra vez</button><button class="go" data-v="x">Listo</button>':`<button class="go${lista?" sigue":""}" data-v="1">Siguiente</button>`}</div>`}
+ v.innerHTML=`<button class="x" data-v="x" aria-label="Cerrar">✕</button><div class="tx"><small>${P.map((_,n)=>`<i class="${n<paso?"ya":n===paso?"es":""}"></i>`).join("")}</small><h3>${p.n}</h3><${p.b?"div class=\"cua\"":"p"} aria-live="polite">${p.t}</${p.b?"div":"p"}></div><div class="bo">${p.b?p.b.map((b,n)=>`<button data-m="${n}" class="${b[2]||""}">${b[0]}</button>`).join("")+"<!--":""}${u?"":`<button data-v="a">${auto?"Pausar":"Automático"}</button>`}${paso?'<button data-v="-1">Anterior</button>':""}${u?'<button data-v="0">Verlo otra vez</button><button class="go" data-v="x">Listo</button>':`<button class="go${lista?" sigue":""}" data-v="1">Siguiente</button>`}${p.b?"-->":""}</div>`;v.classList.toggle("uno",!!p.b)}
 const TODAS=["a","f","x","c","b"];
 function muestra(){const p=P[paso],r=p.r,n=++turno,t0=performance.now();clearTimeout(reloj);lista=false;enfocaG({i:r.i,o:r.o});apaga();sincruz();
  /* lo que el sonido ya recorrió queda encendido */
  for(const e of TODAS.slice(0,TODAS.indexOf(p.e[0])))prende1(e,r,1);if(p.e[0]==="a")sueno(r);
  const sig=m=>{if(n!==turno)return;const e=p.e[m];if(!e){lista=true;document.querySelector("#via .go")?.classList.add("sigue");if(auto&&paso<P.length-1)reloj=setTimeout(()=>va(1),Math.max(700,1200+P[paso].t.split(" ").length*300-(performance.now()-t0)));else if(auto){auto=false;tarjeta()}return}
-  viaja(encuadre(e,r),()=>{if(n!==turno)return;const T=prende1(e,r);if(r.no&&e==="x")setTimeout(()=>{if(n===turno)cruz(r)},T);reloj=setTimeout(()=>sig(m+1),T+(p.e.length>1?650:350))})};sig(0)}
+  viaja(encuadre(e,r),()=>{if(n!==turno)return;const T=prende1(e,r);if(r.no&&e==="x"&&!p.b)setTimeout(()=>{if(n===turno)cruz(r)},T);reloj=setTimeout(()=>sig(m+1),T+(p.e.length>1?650:350))})};sig(0)}
 function va(d){const n=d===0?0:paso+d;if(n<0||n>=P.length)return;if(d===0)auto=true;paso=n;lista=false;tarjeta();muestra()}
-function pasos(p){const l=pasosDe(p);if(!l.length||TV.on)return;puente(null);if(!$("#gridwin").classList.contains("on"))abreGrid();GLO.cierra();sel=null;pintaG();P=l;on1=true;auto=true;paso=0;lista=false;$("#via").classList.add("on");document.body.classList.add("viaja");marca(null);tarjeta();turno++;const n=turno;setTimeout(()=>{if(n===turno)muestra()},90)}
+/* un solo cuadrito, con su explicación y sus botones (matrix-mapa.js) */
+const mira=(r,n,t,b)=>pasos(null,[{r,e:["x"],n,t,b}]);
+function pasos(p,l=pasosDe(p)){if(!l.length||TV.on)return;puente(null);if(!$("#gridwin").classList.contains("on"))abreGrid();GLO.cierra();sel=null;pintaG();P=l;on1=true;auto=true;paso=0;lista=false;$("#via").classList.add("on");document.body.classList.add("viaja");marca(null);tarjeta();turno++;const n=turno;setTimeout(()=>{if(n===turno)muestra()},90)}
 function cierra(ya){if(!on1)return;on1=false;auto=false;turno++;clearTimeout(reloj);apaga();sincruz();$("#via").classList.remove("on");enfocaG(null);const fin=()=>{C={x:0,y:0,k:1};pone();document.body.classList.remove("viaja")};if(ya){cancelAnimationFrame(raf);fin()}else viaja({x:0,y:0,k:1},fin)}
 document.body.insertAdjacentHTML("beforeend",'<div id="via" role="dialog" aria-label="Recorrido del sonido"></div>');CU.before($("#via"));
-$("#via").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v==="x")return cierra();if(v==="a"){auto=!auto;clearTimeout(reloj);if(auto&&lista)return va(1);if(!auto&&!lista){tarjeta();return}return tarjeta()}if(v!=="0")auto=auto&&v==="1";va(+v)});
+$("#via").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m)return P[paso].b[b.dataset.m][1]();const v=b.dataset.v;if(v==="x")return cierra();if(v==="a"){auto=!auto;clearTimeout(reloj);if(auto&&lista)return va(1);if(!auto&&!lista){tarjeta();return}return tarjeta()}if(v!=="0")auto=auto&&v==="1";va(+v)});
 addEventListener("keydown",e=>{if(!on1||e.ctrlKey||e.target.closest("input"))return;if(e.key==="Escape")return cierra();const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();va(d)}});
 /* si se gira el celular o cambia la ventana, se vuelve a encuadrar */
 let gira=0;addEventListener("resize",()=>{if(!on1)return;clearTimeout(gira);gira=setTimeout(()=>{if(on1)muestra()},220)});
-return{pasos,cierra,get on(){return on1},get modo(){return on1?"pasos":""},boton:p=>buscar(p).length||p.x?[["Seguir el recorrido",()=>setTimeout(()=>pasos(p)),"go rec"]]:[]}})();
+return{pasos,mira,cierra,partes,prendidos,que1,get on(){return on1},get modo(){return on1?"pasos":""},boton:p=>buscar(p).length||p.x?[["Seguir el recorrido",()=>setTimeout(()=>pasos(p)),"go rec"]]:[]}})();
