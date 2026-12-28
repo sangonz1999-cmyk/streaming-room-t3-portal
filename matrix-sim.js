@@ -111,7 +111,7 @@ const pasan=(i,as)=>CEL.filter(q=>{if(+q.dataset.i!==i)return 0;const r=+q.datas
 function turnos(y0,y1){const l=[];for(const e of ORD(ENT)){const i=ENT.indexOf(e);if(!viva(e)||!FG&&!SUE[e.s])continue;
  /* por la Focusrite entran dos cosas distintas: cada una va en su turno */
  for(const as of e.id!=="a128"?[[0,1]]:TV.on?[[0]]:[[0],[1]]){const y=(e.v+as[0])*PASO;if(y>y0&&y<y1&&pasan(i,as).length)l.push({i,as,n:e.v+as[0]})}}return l}
-function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;const ya=new Set;on.forEach((f,r)=>f.forEach((v,c)=>{if(v)ya.add(r+","+c)}));
+function estela(t){const ce=$("#g .ce"),g=$("#gs");if(!ce)return;if(typeof VIA!=="undefined"&&VIA.on){if(TUR)cortaT();return}const ya=new Set;on.forEach((f,r)=>f.forEach((v,c)=>{if(v)ya.add(r+","+c)}));
  /* si se conectó o se cortó algo, el próximo turno es de esa fila */
  if(ANTES){const m=[...ya].filter(x=>!ANTES.has(x)).concat([...ANTES].filter(x=>!ya.has(x)));if(m.length){const r=+m[0].split(",")[0];desdeCero();if(m.length<5)PEND=ENT.findIndex(e=>r>=e.p&&r<e.p+e.c)}}ANTES=ya;
  if(TUR&&t>TUR.fin){cortaT();LIB=t+.4}if(TUR||t<LIB)return;
@@ -132,7 +132,7 @@ function frena(t,sx,x1){const {i,o}=FG,q=CEL.find(q=>+q.dataset.r===(sel&&sel[0]
  const k=tono(i,a),d=SALE+tarda(l);TUR={i,as:[a],t,k,an:[],ce:new Map,co:new Map,fin:t+d+1.9};moja(document.querySelector(`.ff[data-r="${ENT[i].p+a}"]`),26,11,170,0,k,1.12,2);tira(ce,"h",sx,y,l,SALE,k,0);gota(ce,x+PASO/2,y+PASO/2,46,d,"#ff4d4d",1.3,.9);
  const b=document.createElement("b");b.className="stop";b.textContent="✕";b.style.cssText=`left:${x}px;top:${y}px`;ce.append(b);anima(b,[{opacity:0,transform:"scale(.2)"},{offset:.12,opacity:1,transform:"scale(1.15)"},{offset:.2,transform:"scale(1)"},{offset:.8,opacity:1},{opacity:0}],{duration:1.7,delay:d-.05})}
 /* qué fila y qué columnas están encendidas en este momento */
-function medidas(t){const d=TUR?t-TUR.t:-1;
+function medidas(t){if(typeof VIA!=="undefined"&&VIA.on)return;const d=TUR?t-TUR.t:-1;
  /* con algo elegido, también se encienden los casilleros: primero el que manda y después cada uno que recibe */
  if(TUR&&FG||PASA){const p=new Set;if(TUR&&FG){if(d<1)p.add(ENT[TUR.i].id);for(const s of SAL){const u=TUR.co.get(s.p)??TUR.co.get(s.p+1)??(TUR.co.size&&FG.o==null&&sale(s)&&TUR.as.some(a=>on[ENT[TUR.i].p+a][s.p]||on[ENT[TUR.i].p+a][s.p+1])?Math.max(...TUR.co.values()):null);if(u!=null&&d>=u&&d<u+1.1)p.add(s.id==="vbanO"?"vban1":s.id)}}PASA=p.size;
   document.querySelectorAll("#dev .sl").forEach(e=>{const v=p.has(e.dataset.d);if(v)e.style.setProperty("--pa",TUR.k);e.classList.toggle("pasa",v)})}
@@ -186,7 +186,7 @@ function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c)
  if(e.s==="obs"&&(L||R)&&s.id!=="vaio1")p+=" Por acá se oye lo que recibe OBS, o sea lo que está conectado a la salida VAIO1.";
  p=ren(SIRVE,`Une una entrada con una salida. Acá decide si ${s.nom in LLEGA?aQ(s):"esa salida"} ${/^los/.test(aQ(s))?"reciben":"recibe"} ${e.id==="a128"?a?"la voz del sonidista":"las voces de los conductores":VIENE[e.s][1]}.`)+ren("Ahora:",p);
  const tod=x=>()=>{cruce(i,o,x);if(!x)for(let q=0;q<e.c;q++)for(let w=0;w<s.c;w++)on[e.p+q][s.p+w]=0;pinta();if(x)oirCruce(i,o);fichaCruce(r,c)};
- ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos lados",tod(1),"go"]]),...(L||R?[["Cortar todo",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])],L&&R?"bajar-app":L||R?"un-lado":"conectar")}
+ ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos lados",tod(1),"go"]]),...VIA.boton({i,o,x:1}),...(L||R?[["Cortar todo",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])],L&&R?"bajar-app":L||R?"un-lado":"conectar")}
 function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);if(!AU||!AU.on)prende();ajusta()}
 
 /* ---- líneas punteadas de la grilla: de la entrada al cuadrito y del cuadrito a la salida ---- */
@@ -255,12 +255,12 @@ function fichaGru(n){const [c,re]=GRU[n],D=$("#dev"),ve=id=>()=>{GLO.ancla(docum
  D.classList.add("gsel");D.querySelectorAll(".sl").forEach(e=>e.classList.toggle("gon",re.test(e.dataset.d)))}
 const sinGru=()=>$("#dev").classList.remove("gsel");
 function fichaCas(id,pz){const i=EI[id],o=SI[id==="vban1"?"vbanO":id],e=i!=null&&hay(ENT[i])?ENT[i]:null,s=o!=null&&hay(SAL[o])?SAL[o]:null,sl=SLO.find(x=>x[0]===id),W=dW(id),en=/in$/.test(id);marca(id);puente({i:e?i:null,o:s&&(!e||conectadas(o).length)?o:null});let t,p,b=[];
- if(e||s){const u=usoDe(id,e||s);t=`${sl[1]}: ${u[0]}`;p=ren(SIRVE,u[1])+(e?txE(i):"")+(s?txS(o):"");
+ if(e||s){b.push(...VIA.boton(e&&destinos(i).length?{i}:{o}));const u=usoDe(id,e||s);t=`${sl[1]}: ${u[0]}`;p=ren(SIRVE,u[1])+(e?txE(i):"")+(s?txS(o):"");
   if(badD.has(id))p=ren("Está en rojo:","Matrix no reconoce el dispositivo, así que no pasa sonido. Elegilo de nuevo o reiniciá el motor de audio.")+p;
   if(e&&e.s)b.push(["Escuchar solo esto",()=>{for(const k in SUE)SUE[k]=k===e.s||k==="obs"?1:0;const d=destinos(i);if(d.length)escucha(SAL[d[0]].id);if(e.s==="obs")for(const k in SUE)SUE[k]=1;resalta(e.s);pintaSue();if(!AU||!AU.on)prende();que(d.length?`<b>Suena solo ${minu(e.nom)}.</b> Para volver a oír el resto, prendelos en “Qué está sonando”.`:"<b>No se escucha porque no está conectado con ninguna salida.</b> Conectalo en la grilla.")}]);
   if(s&&!e)b.push(["Escuchar lo que sale",()=>{escucha(s.id);if(!AU||!AU.on)prende()}]);
   if(e&&s&&conectadas(o).length)b.push(["Ver la salida",()=>{GLO.ya=1;puente({o})}]);
-  b.push(["Ver en la grilla",()=>verGrilla(e?id:s.id),"go"]);if(W)b.push(["Cambiar",()=>abreSel(id)],["Sacar",()=>saca(id)]);
+  b.push(["Ver en la grilla",()=>verGrilla(e?id:s.id)]);if(W)b.push(["Cambiar",()=>abreSel(id)],["Sacar",()=>saca(id)]);
   if(id==="vban1")b.push(["Apagar",()=>{vb1=0;pinta();ajusta();fichaCas(id)}]);if(id==="vban1"&&!(vbanOn&&vb1)){p=ren(SIRVE,USO.vban1[1])+ren("Está apagado:","El sonidista no escucha nada y sus efectos no llegan a la PC.");b=[["Prender",()=>{vbanOn=vb1=1;pinta();ajusta();fichaCas(id)},"go"]]}}
  else{t=W?`${sl[1]}: libre`:id==="clk"?"El reloj":id==="vaio4"?"VAIO4: vacío":`${sl[1]}: sin usar`;p=W?(en?ren(SIRVE,"Para agregar un micrófono. Ahora está libre.")+ren("Entrada:","Va a recibir el sonido del micrófono que elijas.","en"):ren(SIRVE,"Para agregar auriculares, parlantes o una tele. Ahora está libre.")+ren("Salida:","Va a enviar sonido al equipo que elijas.","sa")):ren(SIRVE,EXP[id]||(id[0]==="a"?EXP.a128:id.startsWith("vaio")?EXP.va:id.startsWith("vban")?EXP.vb:EXP.vs));if(W)b=[["Agregar dispositivo",()=>abreSel(id),"go"]]}
  if(pz&&PZ[pz])p=ren(PZ[pz][0]+":",PZ[pz][1])+p;ficha(t,p,b,badD.has(id)?"reiniciar":!e&&!s?(W?"agregar":""):{vban1:"laptop-wifi",vaio1:"bajar-app",vaio2:"sonidista",a128:"un-lado"}[id]||"conectar")}

@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 #pa,#pb{flex:1 1 50%;min-width:0;min-height:0;position:relative}#pa{overflow:auto;scrollbar-width:thin;scrollbar-color:#40506f transparent}#pb{overflow:hidden}#pvv,#lin{display:none!important}#que{padding-left:16px}
 #cerr{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px dashed #ffffff3d;border-radius:14px;color:#c9d0f2;font:500 16px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px}#cerr b{font-size:21px;color:#fff}#cerr span{max-width:320px}#pb:has(#gridwin.on) #cerr{visibility:hidden}
 @media(orientation:portrait) and (max-width:1000px){#esc{flex-direction:column}#pa{flex:0 0 47%;border-bottom:3px solid #0a0e1d}}
-#pte{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}#pte path{fill:none;stroke:var(--q);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 10;animation:pasa .6s linear infinite}#pte .ps path{animation-direction:reverse}#pte path.b{stroke:#060a18;stroke-width:9;stroke-dasharray:none;opacity:.65}#pte circle{fill:var(--q);stroke:#060a18;stroke-width:2}.tour #pte{display:none}@keyframes pasa{to{stroke-dashoffset:-11}}
+
 .pe{--q:#5dff9b!important}.ps{--q:#ff8ad8!important}.sl:is(.pe,.ps){outline:3px solid var(--q)!important;outline-offset:1px}.sl.pe.ps{outline-color:#5dff9b!important;box-shadow:0 0 0 7px #ff8ad8}:is(.gf,.gp):is(.pe,.ps){box-shadow:inset 0 0 0 3px var(--q)}:is(.gf,.gp):is(.pe,.ps)::after{content:"";position:absolute;inset:0;border:3px solid var(--q);pointer-events:none;z-index:4}
 #glo #inf{min-height:0}body:has(#glo.on) .av{display:none!important}
 
@@ -214,6 +214,15 @@ html.cel:not(.pcok) #enpc{display:flex}
 .foc .ce [data-r]:not(.fo){opacity:.13}.foc .gf:not(.fo),.foc .gp:not(.fo){opacity:.2}.ce [data-r],.gf,.gp{transition:opacity .35s}
 #dev .sl,.sc>button,#mx .cb,.gm,#pr,.eq{transition:filter .35s,box-shadow .3s}#dev.foc .sl:not(.fo){filter:brightness(.38) saturate(.5)}.mira .sc>button{filter:brightness(.5) saturate(.6)}.mira :is(#mx .cb,.gm,#pr,.eq){filter:brightness(.45)}
 .sl :is(.bg,.b2),.tg{cursor:help}.sl :is(.bg,.b2){transition:box-shadow .15s,filter .15s}.sl :is(.bg,.b2):hover{filter:brightness(1.2);box-shadow:0 0 0 2px #fff}.sl .b2::before{content:"";position:absolute;inset:-4px -8px -5px 0}.sl .bg::before{content:"";position:absolute;inset:-4px 0 -5px -4px}
+/* el recorrido del sonido, con su color */
+.viaja #cuer{overflow:hidden}.viaja .fq{visibility:hidden}.viaja #dev .sl.fo:not(.pasa){filter:brightness(.38) saturate(.5)}.viaja .gp.fo:not(.lleg){opacity:.3}.viaja .av,.viaja .gu{display:none!important}.viaja #esc{transform-origin:0 0;pointer-events:none}
+.ff.lleg{border-color:var(--k)!important;background-color:color-mix(in srgb,var(--k) 30%,#000)!important}.cc.lleg{border-color:var(--k)!important;background-color:color-mix(in srgb,var(--k) 26%,#000)!important}
+.ce [data-r].va1{opacity:1!important;background:color-mix(in srgb,var(--v,var(--k)) 34%,#05070d);border-color:color-mix(in srgb,var(--v,var(--k)) 55%,#000)}.ce [data-r].lleg{opacity:1!important;box-shadow:0 0 0 2px #fff,0 0 18px var(--k);z-index:2}
+.ce .corte{position:absolute;width:30px;height:30px;z-index:4;display:grid;place-items:center;color:#fff;font:800 19px/1 Arial;background:#e5383b;border-radius:50%;box-shadow:0 0 18px #ff4d4d}
+.viaja .pe,.viaja .ps{outline:0!important}.viaja #dev .sl.pasa{outline:0;box-shadow:0 0 0 3px var(--pa),0 0 26px color-mix(in srgb,var(--pa) 75%,transparent)!important}#via{display:none}#via.on{display:block;position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:56;width:min(560px,calc(100vw - 32px));padding:14px 18px 15px;background:#1d2350;border:2px solid var(--k);border-radius:14px;box-shadow:0 18px 50px #000c;font:500 16px/1.42 "Segoe UI",system-ui,sans-serif;color:#dbe1f7}
+#via small{display:flex;gap:5px;margin:0 38px 8px 0}#via small i{height:4px;flex:1;max-width:34px;border-radius:3px;background:#ffffff2e}#via small .ya{background:color-mix(in srgb,var(--k) 55%,#1d2350)}#via small .es{background:var(--k)}#via h3{margin:0 34px 3px 0;font-size:20px;line-height:1.22;color:#fff}#via p{margin:0;min-height:2.84em}#via .bo{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}#via .bo button{background:#ffffff1f;border-radius:8px;padding:8px 13px;font-weight:600;font-size:15px}#via .bo button:hover{background:#ffffff33}#via .bo .go{background:#2f4cff;margin-left:auto}#via .bo .go.sigue{box-shadow:0 0 0 3px #9fb0ff}#via .x{position:absolute;right:6px;top:4px;width:36px;height:36px;border-radius:50%;text-align:center;font-size:16px}
+@media(orientation:portrait) and (max-width:1000px),(max-height:500px) and (orientation:landscape){.viaja :is(.top,.fq,.chips){display:none!important}#via.on{position:relative;left:0;bottom:0;translate:none;width:auto;flex:none;border-width:0 0 3px;border-radius:0;box-shadow:none;padding:10px 14px 11px;font-size:15px}#via h3{font-size:18px}#via .bo{margin-top:8px}}
+@media(max-height:500px) and (orientation:landscape){#via.on{display:flex;align-items:center;gap:14px;padding:6px 46px 7px 14px;font-size:13.5px;line-height:1.3}#via .tx{flex:1;min-width:0}#via small{margin:0 0 4px}#via h3{font-size:15.5px;margin:0}#via p{min-height:2.6em}#via .bo{margin:0;flex-wrap:nowrap}#via .bo button{padding:7px 10px;font-size:13.5px}}
 /* el casillero por donde está pasando el sonido en este momento */
 #dev .sl.pasa{box-shadow:0 0 0 2px var(--pa),0 0 26px color-mix(in srgb,var(--pa) 75%,transparent)}
 .stop{position:absolute;width:30px;height:30px;z-index:3;pointer-events:none;display:grid;place-items:center;color:#fff;font:800 19px/1 Arial;background:#e5383b;border-radius:50%;box-shadow:0 0 18px #ff4d4d}.gf,.gp{cursor:pointer}.gf:hover .ff,.gp:hover .cc{border-color:#58636a}
@@ -244,12 +253,12 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 </div></div><div id="pb"><button id="cerr"><b>La grilla está cerrada</b><span>Es la otra ventana de Matrix, donde se conecta todo. Se abre tocando el logo.</span></button>
  <div class="vt" id="gridwin"><div class="wt"><i></i><span>VB-Audio Matrix Routing Grid</span><button tabindex="-1" aria-hidden="true">─</button><button tabindex="-1" aria-hidden="true">☐</button><button class="cx" id="gx" aria-label="Cerrar la grilla">✕</button></div><div class="gm"><span>File</span><span>Source</span><span>Target</span><span>Options</span></div><div class="gz"><div class="gs" id="gs"><div class="g" id="g"></div></div><div class="pr" id="pr"></div></div></div>
 </div></div>
-<svg id="pte" aria-hidden="true"></svg>
+
 <aside id="pan" aria-label="Sonido y práctica"><button id="pcx" aria-label="Cerrar">✕</button><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
 <div id="glo" role="dialog" aria-label="Qué es"><button class="gx" aria-label="Cerrar">✕</button><div id="inf" aria-live="polite"></div></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261231h"></script>
+<script src="matrix-sim.js?v=20270101a"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
@@ -368,8 +377,8 @@ $("#esc").addEventListener("pointerover",e=>{if(TV.on)return;const t=explica(e);
 function cambia(i,o,d){gain[i][o]=Math.max(-60,Math.min(12,gain[i][o]+d));pinta()}
 $("#g").addEventListener("click",e=>{if(TV.on)return;const t=e.target.closest(".ce [data-r]");let m;
  const eq=e.target.closest(".tg");if(!t&&eq&&ETI[eq.textContent.trim()]){const p=eq.closest(".gf,.gp"),x=p.matches(".gf")?ENT[p.dataset.i]:SAL[p.dataset.o];puente(null);return fichaEti(x.id,"",eq.textContent.trim())}
- if(!t){if(m=e.target.closest(".gf")){const x=ENT[m.dataset.i],d=destinos(+m.dataset.i);puente({i:+m.dataset.i});ficha(`<i class="pu" style="--k:${tono(+m.dataset.i)}"></i>Fila ${x.d}: ${minu(x.nom)}`,ren(SIRVE,"Cada fila es un sonido que entra a Matrix.")+txE(+m.dataset.i)+(x.id==="a128"?ren("1 y 2:","La fila 1 es de los conductores y la 2, del sonidista."):ren("I y D:","Son el lado izquierdo y el derecho del mismo sonido.")),[["Hacerlo sonar",()=>{resalta(x.s);if(!AU||!AU.on)prende()},"go"],TODA])}
-  else if(m=e.target.closest(".gp")){const x=SAL[m.dataset.o],d=conectadas(+m.dataset.o);puente({o:+m.dataset.o});ficha(`Columna ${x.d}: ${minu(x.nom)}`,ren(SIRVE,"Cada columna es un lugar al que se puede enviar sonido.")+txS(+m.dataset.o)+(LLEGA[x.nom]?ren("I y D:","Son el lado izquierdo y el derecho. Para escuchar de los dos, se conectan las dos columnas."):""),[["Escuchar esta salida",()=>{escucha(x.id);if(!AU||!AU.on)prende()},"go"],TODA])}
+ if(!t){if(m=e.target.closest(".gf")){const x=ENT[m.dataset.i],d=destinos(+m.dataset.i);puente({i:+m.dataset.i});ficha(`<i class="pu" style="--k:${tono(+m.dataset.i)}"></i>Fila ${x.d}: ${minu(x.nom)}`,ren(SIRVE,"Cada fila es un sonido que entra a Matrix.")+txE(+m.dataset.i)+(x.id==="a128"?ren("1 y 2:","La fila 1 es de los conductores y la 2, del sonidista."):ren("I y D:","Son el lado izquierdo y el derecho del mismo sonido.")),[...VIA.boton({i:+m.dataset.i}),["Hacerlo sonar",()=>{resalta(x.s);if(!AU||!AU.on)prende()}],TODA])}
+  else if(m=e.target.closest(".gp")){const x=SAL[m.dataset.o],d=conectadas(+m.dataset.o);puente({o:+m.dataset.o});ficha(`Columna ${x.d}: ${minu(x.nom)}`,ren(SIRVE,"Cada columna es un lugar al que se puede enviar sonido.")+txS(+m.dataset.o)+(LLEGA[x.nom]?ren("I y D:","Son el lado izquierdo y el derecho. Para escuchar de los dos, se conectan las dos columnas."):""),[...VIA.boton({o:+m.dataset.o}),["Escuchar esta salida",()=>{escucha(x.id);if(!AU||!AU.on)prende()}],TODA])}
   else if(e.target.closest(".mp"))ficha("Vista general",ren(SIRVE,"Muestra la grilla entera en chiquito. Cada marca es una conexión."));return}
  const r=+t.dataset.r,c=+t.dataset.c;on[r][c]^=1;sel=[r,c];pinta();if(on[r][c])oirCruce(+t.dataset.i,+t.dataset.o);que(explica(e));fichaCruce(r,c);puente({i:+t.dataset.i,o:+t.dataset.o,x:1})});
 $("#pr").addEventListener("click",e=>{const d=e.target.closest("#pr div");if(d&&!TV.on)fichaPreset([...$("#pr").children].indexOf(d))});
@@ -393,7 +402,7 @@ $("#dev").addEventListener("click",e=>{const c=e.target.closest(".sl");if(c&&e.c
 $("#sel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;const id=$("#sel").dataset.i;if(b.dataset.ctx){const r=$("#sel").getBoundingClientRect();return selector(id,r.left,r.top)}$("#sel").classList.remove("on");if(b.dataset.d==="x")saca(id);else if(b.dataset.d)elige(id,+b.dataset.d);else ficha(b.textContent.replace("›","").trim(),({"Open Windows Sound Dialog Box...":"Abre la ventana de sonido de Windows, donde se ven todos los micrófonos y parlantes de la PC.","Device Master":"Pone a este dispositivo como el que marca el ritmo. Los demás lo siguen.","Change Color":"Cambia el color del casillero para reconocerlo más rápido."})[b.textContent.replace("›","").trim()]||"")});
 const abreGrid=()=>{$("#gridwin").classList.add("on");$("#gs").scrollTo(0,0);acomoda();enfocaG(null);if(TV.on)return;fichaGri()};
 const fichaGri=()=>{GLO.ancla($(".gf"));ficha("Cada sonido tiene su color",ren(SIRVE,"En la grilla se decide qué escucha cada uno. Un cuadrito pintado une una entrada con una salida.")+ren("Entrada:","Cada fila es un sonido que entra.","en")+ren("Salida:","Cada columna es alguien que escucha.","sa")+ren("Para probar:","Tocá un cuadrito para conectarlo o cortarlo."))};
-$("#gx").onclick=()=>{$("#gridwin").classList.remove("on");puente(null)};
+$("#gx").onclick=()=>{$("#gridwin").classList.remove("on");VIA.cierra(1);puente(null)};
 $("#bLogo").onclick=()=>{if(!TV.on)abreGrid()};
 $("#bBurger").onclick=()=>$("#menu").classList.toggle("on");
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;$("#menu").classList.remove("on");({rest:reinicia,grid:abreGrid,vban:abreVban})[b.dataset.m]?.();if(!b.dataset.m){const n=b.firstElementChild.textContent,q=MENX[n];if(q)ficha(n,ren(SIRVE,q),n.startsWith("Reset Grid")?[["Cortar todo",()=>{on.forEach(f=>f.fill(0));pinta();que("<b>Se cortaron todas las conexiones.</b> No se escucha nada en ningún lado hasta que conectes algo.")}]]:n.startsWith("Reset Set")?[["Volver al principio",()=>{base();pinta();pintaSue();pintaOir();que("<b>Listo.</b> La sala volvió a como estaba al principio.")},"go"]]:[],n.startsWith("Restart")?"reiniciar":"")}});
@@ -425,26 +434,19 @@ function talla(v,e,x,y){const z=innerWidth>1000;v.style.zoom=z?e:"";v.style.tran
 function ventG(){const E=$("#pb"),W=E.clientWidth,H=E.clientHeight;MINI=innerHeight<=500&&innerWidth>innerHeight;GX=MINI?148:231;GY=MINI?184:229;const g=$("#gridwin"),e=MINI?.74:innerWidth<=1000?.76:1,gw=Math.min(1256,(W-(innerWidth<=1000?6:20))/e),gh=Math.min(871,(H-(innerWidth<=1000?6:20))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${Math.round((W-gw*e)/2)}px;top:${Math.round((H-gh*e)/2)}px`;g.classList.toggle("mini",MINI);$(".gz").style.gridTemplateColumns=MINI?"minmax(0,1fr) 34px":gw<760?"minmax(0,1fr)":gw<1000?"minmax(0,1fr) 168px":"";$("#pr").hidden=!MINI&&gw<760;}
 /* el puente: une cada casillero con su fila (lo que entra) y su columna (lo que sale) en la grilla */
 let PTE=null;
-function puente(p){enfocaG(p?p.x?{i:p.i,o:p.o}:p.i!=null?{i:p.i}:p.o!=null?{o:p.o}:null:null);PTE=p&&(p.i!=null||p.o!=null)&&$("#gridwin").classList.contains("on")?p:null;
- document.querySelectorAll(".pe,.ps").forEach(e=>e.classList.remove("pe","ps"));if(!PTE)return dibPte();
+function puente(p){if(typeof VIA!=="undefined"&&VIA.on){if(!p)return;VIA.cierra(1)}enfocaG(p?p.x?{i:p.i,o:p.o}:p.i!=null?{i:p.i}:p.o!=null?{o:p.o}:null:null);PTE=p&&(p.i!=null||p.o!=null)&&$("#gridwin").classList.contains("on")?p:null;
+ document.querySelectorAll(".pe,.ps").forEach(e=>e.classList.remove("pe","ps"));if(!PTE)return;
  const {i,o}=PTE,g=$("#gs"),t=CEL.find(x=>+x.dataset.r===ENT[i??0].p&&+x.dataset.c===SAL[o??0].p);
  if(t){const an=g.clientWidth-GX,al=g.clientHeight-GY,q={},fu=(x,m)=>{if(x<g.scrollLeft||x+60>g.scrollLeft+an)q.left=Math.max(0,x-m)};
   /* si hay fila, manda la fila: la grilla se corre hasta sus conexiones y no hasta la columna */
   if(i==null)fu(t.offsetLeft,an*.4);else{const co=CEL.filter(x=>+x.dataset.i===i&&x.classList.contains("on")).map(x=>x.offsetLeft);fu(co.length?Math.min(...co):0,30)}if(i!=null){const hf=Math.min(ENT[i].c*30,al);if(t.offsetTop<g.scrollTop||t.offsetTop+hf>g.scrollTop+al)q.top=Math.max(0,t.offsetTop-(al-hf)/2)}if("left" in q||"top" in q)g.scrollTo(q)}
  const c=id=>$(`.sl[data-d="${id==="vbanO"?"vban1":id}"]`),pa=$("#pa"),w=pa.getBoundingClientRect(),cs=[i!=null&&c(ENT[i].id),o!=null&&c(SAL[o].id)].filter(Boolean).map(x=>x.getBoundingClientRect());if(cs.length){const A=Math.min(...cs.map(x=>x.top)),B=Math.max(...cs.map(x=>x.bottom));if(A<w.top||B>w.bottom)pa.scrollTop+=B-A>w.height?B-w.bottom+8:(A+B-w.top-w.bottom)/2}
- if(i!=null){c(ENT[i].id)?.classList.add("pe");$(`.gf[data-i="${i}"]`)?.classList.add("pe")}if(o!=null){c(SAL[o].id)?.classList.add("ps");$(`.gp[data-o="${o}"]`)?.classList.add("ps")}dibPte()}
-function dibPte(){const v=$("#pte");if(!PTE)return v.innerHTML="";const A=$("#pa").getBoundingClientRect(),G=$("#gs").getBoundingClientRect(),col=$("#pb").getBoundingClientRect().top>A.top+40;
- v.innerHTML=[["pe",".gf.pe"],["ps",".gp.ps"]].map(([k,q],n)=>{const a=$("#dev .sl."+k),b=$(q);if(!a||!b)return"";const r=a.getBoundingClientRect(),z=b.getBoundingClientRect();
-  if(r.bottom<A.top+4||r.top>A.bottom-4||z.bottom<G.top+4||z.top>G.bottom-6||z.left>G.right-10||n&&z.right<G.left+GX+10)return"";
-  const x=col?r.left+r.width*(n?.7:.3):r.right,y=col?Math.min(r.bottom,A.bottom):r.top+r.height*(n?.3:.7),X=n?Math.min(z.left+z.width/2,G.right-14):z.left,Y=n?z.top:Math.min(z.top+z.height/2,G.bottom-12);
-  const d=n?`M${x} ${y}C${col?x:(x+X)/2} ${col?(y+Y)/2:y} ${X} ${Y-60} ${X} ${Y}`:col?`M${x} ${y}C${x} ${y+40} ${X-16} ${Y-60} ${X} ${Y}`:`M${x} ${y}C${x+50} ${y} ${X-60} ${Y} ${X} ${Y}`;
-  return `<g class="${k}"><path class="b" d="${d}"/><path d="${d}"/><circle cx="${x}" cy="${y}" r="5"/><circle cx="${X}" cy="${Y}" r="5"/></g>`}).join("")}
-document.addEventListener("scroll",()=>dibPte(),true);
+ if(i!=null){c(ENT[i].id)?.classList.add("pe");$(`.gf[data-i="${i}"]`)?.classList.add("pe")}if(o!=null){c(SAL[o].id)?.classList.add("ps");$(`.gp[data-o="${o}"]`)?.classList.add("ps")}}
 function acomoda(){forma();const E=$("#pa"),W=E.clientWidth,H=E.clientHeight,AN=FOR.w,AL=FOR.h;ESC=FOR===ANGOSTA?Math.min(1.1,(W-10)/AN):Math.max(.5,Math.min(1.2,(W-20)/AN,(H-20)/AL));const m=$("#mx");talla(m,ESC,Math.max(4,(W-AN*ESC)/2),Math.max(4,(H-AL*ESC)/2));
  ventG();
  talla($("#vban"),ESC,POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20),POS.vban?.[1]??Math.max(8,(H-663*ESC)/2));
  $("#lon").style.cssText=`width:${Math.max(W-1,AN*ESC+8)}px;height:${Math.max(H-1,AL*ESC+8)}px`}
-{const o=new ResizeObserver(()=>{acomoda();dibPte()});o.observe($("#pa"));o.observe($("#pb"))}
+{const o=new ResizeObserver(()=>{acomoda()});o.observe($("#pa"));o.observe($("#pb"))}
 $("#cerr").onclick=()=>{const l=$("#bLogo");l.animate([{scale:1},{scale:1.25},{scale:1}],{duration:500,iterations:2})};
 /* las ventanas se mueven desde la barra de título */
 for(const id of ["vban"]){let q=null;const v=$("#"+id);v.addEventListener("pointerdown",e=>{if(TV.on||!e.target.closest(".wt")||e.target.closest("button"))return;{const a=v.getBoundingClientRect(),b=$("#lon").getBoundingClientRect();q=[e.clientX-a.left+b.left,e.clientY-a.top+b.top]}v.setPointerCapture(e.pointerId)});v.addEventListener("pointermove",e=>{if(!q)return;POS[id]=[e.clientX-q[0],Math.max(0,e.clientY-q[1])];{const z=+v.style.zoom||1;v.style.left=POS[id][0]/z+"px";v.style.top=POS[id][1]/z+"px"}});v.addEventListener("pointerup",()=>q=null);v.addEventListener("pointercancel",()=>q=null)}
@@ -675,6 +677,7 @@ const h0=location.hash.match(/^#ver-(.+)$/);if(h0)setTimeout(()=>abre(h0[1]),300
 </script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
+<script src="matrix-viaje.js?v=20270101a"></script>
 <script src="practica.js?v=20261230a"></script>
 <script src="matrix-practica.js?v=20261231a"></script>
 <script src="primera.js?v=20261231b" data-p="matrix"></script>
