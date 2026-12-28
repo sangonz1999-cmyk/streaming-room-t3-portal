@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 .scr{position:relative;background:#000;aspect-ratio:16/9;width:min(100cqw,177.77cqh);overflow:hidden;container-type:inline-size}
 .bx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:700;font-size:clamp(10px,1.25vw,17px);border:1px solid #ffffff40;padding:4px}
 .bx small{font-weight:400;font-size:.78em;color:#e3e6ff}
-.cA{background:linear-gradient(140deg,#24407c,#152345)}.cB{background:linear-gradient(140deg,#6b2147,#34112a)}.cC{background:linear-gradient(140deg,#1d5c4d,#0f2f2a)}.cV{background:linear-gradient(140deg,#4b3a86,#251d49)}.cT{background:#000b;border-color:#fff6}.cK{background:#0a1030e0;border-color:#fff6}.cX{background:#0b0b24}
+.cA,.cB,.cC{background:#0b1420 url(img/web/sala-obs.webp) 50% 60%/cover no-repeat border-box;justify-content:flex-start;gap:0;text-shadow:0 1px 3px #000,0 0 8px #000}.cB{background-image:url(img/web/sala-obs-der.webp)}.cC{background-image:url(img/web/sala-obs-izq.webp)}.cA.zoo{background-size:140%;background-position:50% 72%}.cV{background:linear-gradient(140deg,#4b3a86,#251d49)}.cT{background:#000b;border-color:#fff6}.cK{background:#0a1030e0;border-color:#fff6}.cX{background:#0b0b24}
 .esq{position:absolute;right:6px;top:5px;font-size:10px;background:#000a;padding:1px 6px;border-radius:4px;color:#ddd;z-index:3}
 /* mezclador */
 .mix{display:flex;height:100%;min-width:max-content}
@@ -516,7 +516,7 @@ $("#obs").innerHTML=`
 function scene(i){
  const e=ESC[i];if(!e.sep)cur=i;const c=ESC[cur];MUT=new Set(c.m||[]);
  $("#escs").innerHTML=ESC.map((s,j)=>B("e"+j,`<span class="n">${s.n}</span>`,"li"+(j===cur?" on":""),`data-e="${j}"`)).join("");
- $("#scr").innerHTML=`<span class="esq">esquema</span>`+c.b.map(b=>`<div class="bx ${b[0]}" style="left:${b[3]}%;top:${b[4]}%;width:${b[5]}%;height:${b[6]}%">${b[1]}${b[2]?`<small>${b[2]}</small>`:""}</div>`).join("");
+ $("#scr").innerHTML=`<span class="esq">ejemplo</span>`+c.b.map(b=>`<div class="bx ${b[0]}${b[2]==="acercada"?" zoo":""}" style="left:${b[3]}%;top:${b[4]}%;width:${b[5]}%;height:${b[6]}%">${{cA:"Cámara BRIO",cB:"Cámara C920e",cC:"Cámara C922"}[b[0]]||b[1]}${b[2]?`<small>${b[2]}</small>`:""}</div>`).join("");
  $("#fues").innerHTML=c.f.map(f=>`<div class="li" data-k="f_${f}" tabindex="0">${I(F[f].i)}<span class="n">${F[f].n}</span>${IB("ojo","ojo")}${IB("candado","lock")}</div>`).join("");
  if(c.f[0])pick(c.f[0]);
  const au=c.f.filter(f=>["foc","ent","mus","sfx","app"].includes(f));
