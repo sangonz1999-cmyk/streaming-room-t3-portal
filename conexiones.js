@@ -38,7 +38,7 @@ const CA=[
  ["ida",C.ro,"M752 556V420H966V212H915.1V288",1,0,1.4],
  ...[[703.8,221],[730.2,211.5],[756.2,202],[782.4,192.5],[809.1,183]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
  ["az1",CV[6],"M1233.2 899V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
- ["w1",C.na,"M1010 690H900V840",0,1,1.7],["w2",C.na,"M845 840V640H1010",0,1,1.7],
+ ["w1",C.na,"M1010 665H872V840",0,1,1.7],["w2",C.na,"M872 840V665H1010",0,1,1.7],
  ["as",C.az,"M900 944H1058V903",0,0,2],
  ["aire",C.gr,"M1060 520V140H1234",0,1,1.8]];
 
@@ -222,6 +222,10 @@ function plugs(x,t,D){ /* sin placa de video: las fichas ya dibujadas */
 const CAB=CA.map(([id,c,d,ficha,wi,ini])=>{const {o,p,len,n,pts}=mide(d);
  return {id,d,c,wi,ficha,ini,len,paso:len/n,pts,P:new Path2D(o),pl:TRES,bb:(()=>{const X=pts.map(q=>q[0]),Y=pts.map(q=>q[1]),x=Math.min(...X),y=Math.min(...Y);return [x,y,Math.max(...X)-x,Math.max(...Y)-y]})(),fin:p.at(-1),de:p.at(-2),h:new Float32Array(NH),q:new Int8Array(NH).fill(-1),tin:-1,al:1,meta:1,cometa:0,sal:0,vuelta:1,vc:760,rev:false,solo:false,una:false}});
 const CO=Object.fromEntries(CAB.map(c=>[c.id,c]));
+/* el Wi-Fi no es un cable: son ondas que avanzan. La ida y la vuelta van por el mismo lugar, corridas media onda */
+function ondasWifi(pts,vuelta,hasta,pinta){const paso=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])||1,k=Math.max(1,Math.round(27/paso));
+ for(let i=vuelta?k+(k>>1):k;i<Math.min(hasta,pts.length-1);i+=k)pinta(i,pts[i],Math.atan2(pts[i+1][1]-pts[i-1][1],pts[i+1][0]-pts[i-1][0]))}
+function arcoWifi(x,p,a,r){x.beginPath();x.arc(p[0]-r*Math.cos(a),p[1]-r*Math.sin(a),r,a-.85,a+.85);x.stroke()}
 let TK=0,tkT=0;
 /* Un solo reloj para todo. Cada voz sale del micrófono y tarda lo que mide el camino: acá está
    cuánto tarda cada fuente (conductores 0 a 4, sonidista, efecto, aviso, charla, música) en llegar a cada lugar.
@@ -276,7 +280,8 @@ function mideRitmo(d){if(!CEL||d>200||nit>=NIT.length-1)return;lentos=Math.max(0
 const hecho=document.createElement("canvas"),hx=hecho.getContext("2d");let claveH="",claveA="";
 function cables(x,listo,g){x.lineJoin="round";for(const c of listo){if(CEL&&!ve(...c.bb))continue;
   x.globalAlpha=c.al;
-  if(c.wi){x.globalAlpha=c.al*.75;x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);x.lineWidth=3.2*g;x.strokeStyle=c.c[0];x.stroke(c.P);x.setLineDash([]);continue}
+  if(c.wi){const otro=CO[c.id==="w1"?"w2":"w1"];if(c.id!=="aire"&&(c.al<otro.al||c.id==="w1"&&c.al===otro.al))continue;const r=Math.sqrt(g);
+   x.globalAlpha=c.al*.42;x.setLineDash([]);x.lineCap="round";x.lineWidth=3*r;x.strokeStyle="#c3cdf0";ondasWifi(c.pts,false,1e9,(i,p,a)=>arcoWifi(x,p,a,13*r));continue}
   x.setLineDash([]);x.lineCap="round";
   /* el cable apagado es opaco y más oscuro: si fuera transparente se vería lo de atrás. Solo se va cuando se mira otro camino */
   const a=x.globalAlpha=Math.min(1,c.al/.6);
@@ -325,9 +330,10 @@ function dibujaMapa(t){
  if(!FL)for(const c of listo){if(CEL&&!ve(...c.bb))continue;
   const N=c.pts.length,V=[];let hay=false;for(let i=0;i<N;i++){V[i]=enCable(c,t,i*c.paso);if(c.wi&&deCable(c,t,i*c.paso)>=0)V[i]=Math.max(V[i],c.solo?.12:.45);if(V[i]>.04)hay=true}if(!hay)continue;
   const B=[];let u=-1;for(let i=0;i<N;i++){const v=V[i]*.5+(V[i-1]??V[i])*.25+(V[i+1]??V[i])*.25,q=v<.04?-1:(deCable(c,t,i*c.paso)+1)*12+Math.min(11,Math.floor(v*11));if(q<0){u=-1;continue}const P=B[q]||(B[q]=new Path2D);trozo(P,c.pts,i,u!==q);u=q}
-  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=(gc(c.id)+(w-gc(c.id))*gl)*g;x.stroke(P)}
+  B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);if(!c.wi)for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=(gc(c.id)+(w-gc(c.id))*gl)*g;x.stroke(P)}
    if(!c.wi){x.globalAlpha=c.av*Math.min(1,.3+v);x.lineWidth=gc(c.id)*.68*g;x.stroke(P)}});
-  if(c.wi){const r=Math.sqrt(g);for(let i=0;i<N;i++)if(V[i]>.05){x.fillStyle=luzDe(c,deCable(c,t,i*c.paso));x.globalAlpha=c.av*Math.min(1,.35+V[i]);x.beginPath();x.arc(c.pts[i][0],c.pts[i][1],(1.5+3*V[i])*r,0,7);x.fill()}}
+  if(c.wi){const r=Math.sqrt(g);x.lineCap="round";ondasWifi(c.pts,c.id==="w1",1e9,(i,p,a)=>{if(V[i]<=.05)return;x.strokeStyle=luzDe(c,deCable(c,t,i*c.paso));
+   x.globalAlpha=c.av*Math.min(1,.4+V[i])*.22;x.lineWidth=(9+4*V[i])*r;arcoWifi(x,p,a,(13+3*V[i])*r);x.globalAlpha=c.av*Math.min(1,.4+V[i]);x.lineWidth=(3+2*V[i])*r;arcoWifi(x,p,a,(13+3*V[i])*r)})}
 }
  const CH=[];if(!FL)energias(x,listo,t,g,CH);relieve(x,listo,g);for(const q of CH)chispa(x,...q);
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
@@ -355,8 +361,10 @@ function aroLuz(k,c){const n=k+c,i=AROI[k];if(ARO[n]||!i.complete||!i.naturalWid
 function luces(x,t){
  {const n=enCable(CO.mix,t,0);x.globalAlpha=LUZEQ.mixer;for(const X of [838,893])[[378,.12,"#46f08c"],[363,.3,"#46f08c"],[347,.5,"#46f08c"],[331,.85,"#ffd95a"],[316,1.05,"#ff5b52"]].forEach(([Y,u,c])=>{if(n>u){const a=44+X*.3478,b=520+Y*.3478;x.fillStyle=c;x.fillRect(a-2.6,b-1.9,5.2,3.8);x.save();x.globalAlpha*=.35;x.beginPath();x.arc(a,b,6,0,7);x.fill();x.restore()}})}
  [[enCable(CO.mix,t,CO.mix.len)*peri(S.g1,.5),roto()],[enCable(CO.n2,t,CO.n2.len)*peri(S.g2,.5),false]].forEach(([v,r],k)=>{const a=v<.06?null:aroLuz(k,r&&v>.2?"#ff5b52":"#46f08c");if(!a)return;const q=.3002/3,[X,Y,W,H]=AROS[k];x.globalAlpha=LUZEQ.placa;x.drawImage(a,540+X*q,546+Y*q,W*q,H*q)});
- {x.globalAlpha=Math.max(CO.w1.al,CO.w2.al);x.fillStyle="#131a33";x.beginPath();x.arc(872,700,31,0,7);x.fill();x.lineWidth=2;x.strokeStyle="#ffffff40";x.stroke();
-  const v=Math.max(enCable(CO.w1,t,55),enCable(CO.w2,t,90));x.strokeStyle="#ffb45e";x.fillStyle="#ffb45e";x.lineCap="round";x.lineWidth=4.4;[[8,0],[15.5,.25],[23,.5]].forEach(([r,u])=>{x.save();x.globalAlpha*=v>u+.05?1:.38;x.beginPath();x.arc(872,713,r,Math.PI*1.25,Math.PI*1.75);x.stroke();x.restore()});x.beginPath();x.arc(872,713,3.2,0,7);x.fill()}
+ /* la etiqueta del Wi-Fi: se prende con lo que viaja */
+ {x.globalAlpha=Math.max(CO.w1.al,CO.w2.al);x.fillStyle="#131a33";x.beginPath();x.roundRect(734,729,116,40,20);x.fill();x.lineWidth=2;x.strokeStyle="#ffffff40";x.stroke();
+  const v=Math.max(enCable(CO.w1,t,55),enCable(CO.w2,t,90));x.strokeStyle=x.fillStyle="#ffb45e";x.lineCap="round";x.lineWidth=3.2;[[6,0],[11.5,.25],[17,.5]].forEach(([r,u])=>{x.save();x.globalAlpha*=v>u+.05?1:.45;x.beginPath();x.arc(762,757,r,Math.PI*1.25,Math.PI*1.75);x.stroke();x.restore()});x.beginPath();x.arc(762,757,2.6,0,7);x.fill()
+  x.fillStyle="#fff";x.font="700 19px system-ui,sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText("Wi-Fi",784,750)}
  {const c=CO.aire,bw=4,a=1254,w=198,m=178;x.globalAlpha=luzAire;
   /* cada barra son dos latidos ya guardados: se corre suave y no cambia de alto en el camino */
   const P=(TK+(t-tkT)/TIC-c.len/VEL*1000/TIC-1)/2,B=Math.floor(P);x.save();x.beginPath();x.rect(a,m-26,w,52);x.clip();const G=[];
@@ -429,7 +437,7 @@ function pintaFL(x,t,g){const s=(t-FL.t0)/1000;x.lineJoin="round";
   let P=l.m.P;if(f<1)P=curva(pts,j-1,[px,py]);
   x.save();if(l.rev)x.translate(0,10); /* la vuelta va por al lado de la ida */
   x.strokeStyle=l.col;const tr=(w,al)=>{x.globalAlpha=al;x.lineWidth=w*g;x.stroke(P)};
-  if(l.wi){x.lineCap="round";x.setLineDash([.1,9*Math.sqrt(g)]);tr(13,.16);tr(5.4,1)}
+  if(l.wi){const r=Math.sqrt(g);x.lineCap="round";ondasWifi(l.m.pts,l.rev,f<1?j:1e9,(i,p,a)=>{x.globalAlpha=.22;x.lineWidth=13*r;arcoWifi(x,p,a,15*r);x.globalAlpha=1;x.lineWidth=4.6*r;arcoWifi(x,p,a,15*r)})}
   else{const z=lim(1.3/cam.k,.2,1)*lim((4.2-cam.k)/2,0,1),G=gc(cb(l.key));x.lineCap="butt";tr(G+(20-G)*z,.1);tr(G+(12-G)*z,.2);x.lineCap="round";tr(l.rev?4.4:G+.4,1);energia(x,P,l.rev?4.4:G,g,l.col,0,t,1);if(!l.rev)bulto(x,G*g,w=>{x.lineWidth=w;x.stroke(P)},1,f>=1?l.m.pts:null,g);chispa(x,P,l.rev?4.4:G,g,0,t,1);}
   x.setLineDash([]);
   if(f<1){x.fillStyle=l.col;for(const [r,al] of [[24,.16],[14,.35]]){x.globalAlpha=al;x.beginPath();x.arc(px,py,r*Math.sqrt(g),0,7);x.fill()}x.globalAlpha=1;x.fillStyle="#fff";x.beginPath();x.arc(px,py,5.6*Math.sqrt(g),0,7);x.fill()}
