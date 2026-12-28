@@ -71,11 +71,11 @@ const golpea=()=>document.querySelectorAll(".aqui").forEach(e=>e.animate([{scale
 /* ---- deshacer ---- */
 let HIS=[],ULT=foto(),INI=ULT,solo=0;const H=document.documentElement;
 const boton=()=>{$('#pvp [data-v="des"]').hidden=!HIS.length},p0=pinta;
-pinta=function(){p0();if(TV.on||document.querySelector("#pvr.on")||solo)return;const f=foto();if(H.classList.contains("enreto")){HIS=[];ULT=f}else if(f!==ULT){HIS.push(ULT);if(HIS.length>40)HIS.shift();ULT=f}boton();dibuja();if(ex)franja()};
+pinta=function(){p0();if(TV.on||document.querySelector("#pvr.on")||solo)return;const f=foto();if(H.classList.contains("enreto")||H.classList.contains("enreal")){HIS=[];ULT=f}else if(f!==ULT){HIS.push(ULT);if(HIS.length>40)HIS.shift();ULT=f}boton();dibuja();if(ex)franja()};
 function deshace(){if(!HIS.length||TV.on)return;if(VIA.on)VIA.cierra(1);GLO.cierra();solo=1;ULT=HIS.pop();repone(ULT);solo=0;boton();dibuja();if(ex){dice1="<b>Listo.</b> Volvió a como estaba.";franja();golpea()}else que("<b>Listo.</b> Volvió a como estaba.")}
 function inicio(){solo=1;repone(INI);solo=0;HIS.push(ULT);ULT=foto();boton();dibuja();if(ex){dice1="<b>Listo.</b> Todo quedó como al principio.";franja()}}
 /* ---- abrir y cerrar ---- */
-const marcaB=()=>{const m=M.classList.contains("on");$('#pvp [data-v="map"]').setAttribute("aria-pressed",m);$('#pvp [data-v="mat"]').setAttribute("aria-pressed",!m)};
+const marcaB=()=>{const m=M.classList.contains("on");$('#pvp [data-v="mat"]').setAttribute("aria-pressed",!m)};
 function abre_(){if(TV.on)return;sale1();if(VIA.on)VIA.cierra(1);GLO.cierra();vePan("");M.classList.add("on");dibuja();marcaB()}
 function cierra(){M.classList.remove("on");marcaB()}
 /* en Matrix, sin nada elegido, es el programa como siempre */
@@ -85,5 +85,5 @@ addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e.key==="E
 /* al terminar el recorrido de la primera vez o un tutorial, se queda en Matrix */
 new MutationObserver(()=>{if(H.classList.contains("tour")||H.classList.contains("enreto")){cierra();sale1()}}).observe(H,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",()=>{if(document.querySelector("#pvr.on")){cierra();sale1()}});
-if(!location.hash)abre_();else marcaB();
+marcaB();
 return{abre:abre_,cierra,deshace,toco,get on(){return M.classList.contains("on")}}})();

@@ -16,20 +16,9 @@ const C={
 matrix:{n:"Matrix",im:"img/web/por-grilla",
  q:"El programa que reparte el sonido de la sala. Acá se decide qué escucha cada uno: los conductores, el productor, el sonidista y el público.",
  d:"Un color por fila, y las últimas paradas las hacés vos",
- v:[[()=>COL.flatMap(c=>c[0]()),"Cada fila, un color","Por acá entra y sale todo el sonido de la sala. Cada fila es un tipo de conexión y se comporta igual de punta a punta. Vamos de a una.",()=>{cierraG();D("#pa").scrollTo(0,0)},{m:COL}],
-  [COL[0][0],"La Focusrite","La placa de sonido. “In” es lo que entra: los micrófonos de la sala. “Out” es lo que sale para los auriculares de los conductores.",()=>cierraG(),{k:COL[0][1],f:1}],
-  [COL[1][0],"Lo que entra por Windows","Toda esta fila es para micrófonos enchufados directo a la PC. Si dice “CTL+Click here”, ese lugar está libre.",()=>cierraG(),{k:COL[1][1],f:1}],
-  [COL[2][0],"Lo que sale por Windows","Toda esta fila manda sonido afuera de la PC, como a la tele o a los auriculares del productor.",()=>cierraG(),{k:COL[2][1],f:1}],
-  [COL[3][0],"Los cables virtuales","Toda esta fila lleva sonido de un programa a otro, adentro de la PC. Por acá pasan la música y lo que recibe OBS.",()=>cierraG(),{k:COL[3][1],f:1}],
-  [COL[4][0],"Lo que viaja por Wi-Fi","Toda esta fila trae y lleva sonido de otra computadora. Acá llega la notebook del sonidista.",()=>cierraG(),{k:COL[4][1],f:1}],
-  [()=>T('.sl[data-d="w2out"] .me'),"Las barritas","Si se mueven, hay sonido. Si están quietas, por ahí no está pasando nada.",()=>cierraG()],
-  [()=>T("#bLogo"),"Ahora te toca a vos","Tocá el logo que titila. Abre la grilla, que es donde se conecta todo.",()=>cierraG(),{k:"#ffc93c",f:1,t:"Tocá el logo"}],
-  [()=>[...COLP[0][0](),...COLP[1][0](),...COLP[2][0]()],"Las dos van juntas","Cada casillero de una está en la otra. VAIO1, por ejemplo, entra por una fila y sale por una columna.",()=>{abreG();D("#gs").scrollTo(0,0)},{m:COLP,ab:1}],
-  [()=>T(".ff").slice(0,4),"Las filas son lo que entra","Cada fila es un sonido y tiene su color: amarillo los conductores, violeta el sonidista, azul la música.",()=>{abreG();D("#gs").scrollTo(0,0)},{k:"#ffd23f",f:1}],
-  [()=>T(".cc").slice(0,6),"Las columnas son a dónde va","Cada salida es alguien que escucha. Son dos columnas porque I es el lado izquierdo y D, el derecho.",()=>{abreG();D("#gs").scrollTo(0,0)},{k:"#5dff9b",f:2}],
-  [()=>cruT(),"Donde se cruzan, se conectan","Este cuadrito une la música con la tele. Tocalo para cortarlo.",()=>{abreG();CORTE.usa(1)},{k:"#ffc93c",f:1,t:"Tocá el cuadrito"}],
-  [()=>cruT(),"Se apagó","La música ya no llega a ese lado de la tele. Tocalo otra vez y vuelve.",()=>{abreG();CORTE.usa(0)},{k:"#ffc93c",f:1,t:"Tocalo otra vez"}],
-  [()=>T("#pvp"),"Ya sabés leer Matrix","Tocá cualquier parte y ahí mismo te explica qué es. Con Escuchar oís cada salida y en Practicar hay problemas para resolver.",()=>{abreG();CORTE.usa(1)}]],
+ v:[[()=>[D('.sl[data-d="w1in"]')],"Acá se agregan los equipos","Es el mismo lugar que llenaste en la guía. En Matrix se hace con Ctrl y clic.",()=>{abreG();D("#pa").scrollTo(0,0)}],
+  [()=>[D("#gridwin")],"Acá se conectan","Filas, lo que suena. Columnas, quien escucha. Cada equipo ocupa dos, una por cada lado.",()=>{abreG();D("#gs").scrollTo(0,0)}],
+  [()=>T("#pvp"),"Cuando quieras seguir","En Guía volvés a la explicación y en Practicar tenés problemas para resolver. Si tocás cualquier parte, te dice qué es.",()=>abreG()]],
  fin:()=>{CORTE.deja();D("#vban").classList.remove("on");D("#gridwin").classList.add("on");acomoda();fichaIni()},
  l:()=>[{g:PRI,t:"Resolver un problema",k:"practicar falla arreglar juego ejercicio desafio",f:()=>RETO()},...primero(["conectar","bajar-app","laptop-wifi","sonidista","agregar","un-lado"],TODO.map(h=>({id:h.id,g:h.p?"Cuando algo falla":"Otras dudas",t:h.t,k:h.k+" "+h.r,r:!h.p,f:()=>abre(h.id)})))]},
 obs:{n:"OBS Studio",im:"img/web/por-obs",
@@ -130,13 +119,13 @@ const giB=document.createElement("button");giB.className="pvb pvgi";giB.innerHTM
 /* ---- botones de siempre ---- */
 const top=D(".top"),bot=(t,c,f)=>{const b=document.createElement("button");b.className="pvb "+c;b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};return b};
 if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(giB,bot("Ayuda","",saluda),s)}
-else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),bot("Ayuda","",saluda))}
+else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),...P==="matrix"?[]:[bot("Ayuda","",saluda)])}
 if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes</button><button data-v="pe">Efectos</button><button data-v="la">Practicar</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");D("#bPrac").onclick=()=>panel(D("#cuer").dataset.v==="la"?"pf":"la");
  /* en los tutoriales se pasa solo a la mitad que hace falta */
  const l0=lleva;lleva=function(){const e=bl()[0],s=e&&e.closest&&e.closest("#pf,#pe");if(s)panel(s.id);l0()}}
 /* el logo de Matrix titila mientras la grilla está cerrada: es el paso que nadie encuentra solo */
 if(P==="matrix"){const g=D("#gridwin"),l=D("#bLogo"),m=()=>{l.classList.toggle("titila",!g.classList.contains("on"))},ob=new MutationObserver(m);ob.observe(g,{attributes:true,attributeFilter:["class"]});m()}
 if(P==="consola"&&PVH==="#practicar")panel("la");
-if(!vio()&&!PVH)saluda();
+if(!vio()&&!PVH&&P!=="matrix")saluda();
 window.PRIMERA={panel,saluda,arranca,aprende,va,C};
 })();
