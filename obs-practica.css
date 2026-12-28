@@ -9,3 +9,4 @@
 /* practicando, el panel ocupa el lugar del chat: así OBS no se achica */
 @media(min-width:821px) and (min-height:501px){.practica .grid{grid-template-columns:minmax(150px,17%) minmax(140px,1.1fr) minmax(190px,1.9fr) minmax(150px,1fr) minmax(170px,1.25fr);grid-template-areas:"esc pre pre pre pre" "esc bar bar bar bar" "con fue mez mid ctl"}.practica .a-cht{display:none}}
 @media(min-width:1101px){.practica .top .pre{flex:1;max-width:none}}
+.practica #fues .li{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.practica #fues .li.lleva{cursor:grabbing;outline:2px solid #ffc83d;outline-offset:-2px;box-shadow:0 6px 16px #000a;position:relative;z-index:3}

@@ -2,9 +2,10 @@
 const mCr=(e,s)=>{const [L,R]=oidos(EI[e],SI[s]);return L&&R},mHay=(e,s)=>!!cruza(EI[e],SI[s]),mGr=()=>$("#gridwin").classList.contains("on"),mDonde=l=>()=>mGr()?l():[$("#bLogo")];
 /* el micrófono del productor no viene puesto en el ejemplo: estos problemas lo necesitan */
 const conProd=()=>{pone("w1in",DEVI[0]);armaGrid();cruce(EI.w1in,SI.a128)};
+let LOGO=0;$("#bLogo").addEventListener("click",()=>LOGO=1);
 const PRM=PRACTICA({caja:$("#mis"),
  tareas:[
- {t:"Abrí la grilla tocando el logo",v:"conectar",d:()=>[$("#bLogo")],s:()=>mGr()},
+ {t:"Abrí la grilla tocando el logo",v:"conectar",d:()=>[$("#bLogo")],s:()=>LOGO},
  {t:"Agregá el micrófono del productor y conectalo con los conductores",v:"mic-productor",d:()=>tarj("w1in"),s:()=>ENT.some((e,i)=>e.s==="prod"&&hay(e)&&cruza(i,SI.a128))},
  {t:"Sacales la música a los conductores",v:"conectar",d:mDonde(()=>cru("vaio1","a128")),s:()=>!mHay("vaio1","a128")},
  {t:"Agregá el micrófono de la cámara y conectalo con el productor",v:"agregar",d:()=>tarj("w2in"),s:()=>{const o=SAL.findIndex(s=>s.nom==="Auriculares del productor");return o>=0&&ENT.some((e,i)=>e.s==="cam"&&hay(e)&&cruza(i,o))}}],
@@ -20,10 +21,10 @@ const PRM=PRACTICA({caja:$("#mis"),
  {t:"Los conductores casi no escuchan la música.",v:"bajar-app",r:()=>{gain[EI.vaio1][SI.a128]=-30},ok:()=>mHay("vaio1","a128")&&gain[EI.vaio1][SI.a128]>=-9,p:["Está conectada. Si se escucha bajito, es el volumen de esa conexión.","En la grilla, tocá el cruce de VAIO1 con ASIO128: en la explicación aparecen los botones para subirlo."],f:"Esa conexión estaba a −30 dB. Cada cruce de la grilla tiene su propio volumen."},
  {t:"Los conductores se escuchan entre ellos, pero en el vivo no hay voces.",v:"conectar",r:()=>cruce(EI.a128,SI.vaio1,0),ok:()=>mCr("a128","vaio1"),p:["Los micrófonos llegan bien a Matrix. Falta que vayan a OBS.","En la grilla, cruzá la fila ASIO128 con la salida VAIO1."],f:"Faltaba mandar los micrófonos a VAIO1, que es lo que recibe OBS."}]
  .map(h=>({...h,r:m=>{h.r(m);pinta()}})),
- limpia:()=>{$("#sel").classList.remove("on");$("#menu").classList.remove("on");base();pintaSue();pinta()},
+ limpia:()=>{LOGO=0;$("#sel").classList.remove("on");$("#menu").classList.remove("on");base();pintaSue();pinta()},
  mueve:()=>acomoda(),
  tapado:()=>TV.on||!!document.querySelector("#pv.on"),abre,
- empieza:()=>{fichaIni();vePan("inf");$("#pan").scrollTop=0},fin:()=>vePan("mis")});
-/* en la compu va arriba del panel; en el celular, arriba de todo, para no taparle el lugar a la explicación */
-const poneR=()=>{const c=innerWidth<=1000||innerHeight<=500,d=c?$("#cuer").parentNode:$("#pan");if(PRM.nodo.parentNode!==d)c?$("#cuer").before(PRM.nodo):d.prepend(PRM.nodo)};poneR();addEventListener("resize",poneR);
+ empieza:()=>{fichaIni();vePan("")},fin:()=>vePan("mis")});
+/* va arriba de todo, a la vista mientras se busca la solución */
+$("#cuer").before(PRM.nodo);
 window.RETO=()=>PRM.empieza();if(location.hash==="#practicar")vePan("mis");

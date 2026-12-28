@@ -286,7 +286,7 @@ html.cel .eq::before,.lz .eq::before{display:block;pointer-events:auto;backgroun
 
 /* ---------- la notebook del sonidista, con la Consola OBS adentro ---------- */
 #pan .b-lap{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) clamp(320px,31vw,460px)}.b-lap .esc{container-type:size;overflow:hidden;display:grid;place-items:center}
-.compu{--W:min(96cqw,142cqh);position:relative;width:var(--W);aspect-ratio:760/571;background:url(img/equipos/lap.webp?v=2) center/100% 100%;filter:drop-shadow(0 26px 34px #0007)}
+.compu{--W:min(96cqw,142cqh);position:relative;width:var(--W);aspect-ratio:760/571;background:url(img/equipos/lap.webp?v=4) center/100% 100%;filter:drop-shadow(0 26px 34px #0007)}
 /* la pantalla de la foto se angosta hacia arriba: la consola se inclina igual para calzar con el marco */
 .pant{position:absolute;left:13.05%;top:.07%;width:74.05%;height:60.04%;transform:perspective(calc(var(--W)*2.534)) rotateX(10deg);transform-origin:50% 100%;border-radius:.65%/1.05%;background:#05070b;overflow:hidden;container:pant/size;box-shadow:0 0 0 1px #05070b}
 .cobs{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.12fr) minmax(0,1fr);height:100%;background:#12171f;color:#f1f4fa}#pan .cobs h3{margin:0;padding:5px 11px;font-size:12px;font-weight:600;background:#1a212c;box-shadow:inset 3px 0 0 #2f7bff,inset 0 -2px 0 #2f7bff}

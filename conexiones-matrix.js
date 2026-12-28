@@ -2,10 +2,10 @@
    La grilla del programa dibujada con cables: cada fila es un sonido que entra y cada columna, alguien que escucha.
    Donde se cruzan se conecta o se corta. Usa el estado S.cx y los niveles de conexiones-sim.js. */
 const MXI=[ /* lo que entra: nombre, de dónde, dibujo, color, cómo se llama en el programa */
- {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco conductores y el sonidista. Llegan juntos por el cable USB de la Focusrite."},
- {n:"Productor",d:"Su micrófono",k:"mi",im:"img/equipos/mano.webp",c:"#2ee6bd",p:"WIN1.IN",f:"La voz del productor",q:"El micrófono que va enchufado atrás de la PC. Sirve para hablarles a los conductores en privado."},
+ {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp?v=4",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco conductores y el sonidista. Llegan juntos por el cable USB de la Focusrite."},
+ {n:"Productor",d:"Su micrófono",k:"mi",im:"img/equipos/mano.webp?v=4",c:"#2ee6bd",p:"WIN1.IN",f:"La voz del productor",q:"El micrófono que va enchufado atrás de la PC. Sirve para hablarles a los conductores en privado."},
  {n:"Música",d:"Y videos",x:"disco",c:"#6d95ff",p:"VAIO1",f:"La música",q:"La música y los videos que se ponen en la PC."},
- {n:"Efectos",d:"Del sonidista",k:"an",im:"img/equipos/lap.webp",c:"#ff5f4a",p:"VBAN1",f:"Los efectos",pl:1,q:"Lo que dispara el sonidista desde su notebook. Viaja por Wi-Fi."},
+ {n:"Efectos",d:"Del sonidista",k:"an",im:"img/equipos/lap.webp?v=4",c:"#ff5f4a",p:"VBAN1",f:"Los efectos",pl:1,q:"Lo que dispara el sonidista desde su notebook. Viaja por Wi-Fi."},
  {n:"OBS",d:"Sale al vivo",im:"img/obs.png",c:"#e8edff",p:"VAIO2",f:"El sonido de OBS",q:"Todo lo que recibe OBS vuelve a entrar acá. Así se puede escuchar lo mismo que el público."},
  {n:"Windows",d:"Avisos de la PC",x:"aviso",c:"#9be15d",p:"VAIO3",f:"Los avisos de Windows",pl:1,q:"Los ruiditos de la computadora, como el de un mensaje nuevo."}];
 const MXO=[

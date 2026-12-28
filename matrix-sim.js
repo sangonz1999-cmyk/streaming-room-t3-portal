@@ -137,7 +137,20 @@ function medidas(t){const d=TUR?t-TUR.t:-1;
 let BT=[],FOCO=null;
 /* t: título, p: explicación, b: botones [texto, qué hace, clase] */
 /* g: el tutorial animado que muestra lo mismo, si existe */
-function ficha(t,p,b=[],g){const h=g&&typeof REC==="object"&&!TV.on&&REC.find(r=>r.id===g);if(h)b=[...b,[h.t,()=>abre(g),"gv"]];BT=b;if(typeof vePan==="function")vePan("inf");$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#pan").scrollTop=0;const x=$("#inf");x.getAnimations().forEach(a=>a.cancel());x.animate([{backgroundColor:"#4a3bd0",transform:"translateX(14px)",opacity:.3},{backgroundColor:"#3a35a8",transform:"none",opacity:1,offset:.35},{}],{duration:700,easing:"ease-out"})}
+function ficha(t,p,b=[],g){const h=g&&typeof REC==="object"&&!TV.on&&REC.find(r=>r.id===g);if(h)b=[...b,[h.t,()=>abre(g),"gv"]];BT=b;$("#inf").innerHTML=`<h3>${t}</h3><p>${p}</p>${b.length?`<div class="ab">${b.map((x,n)=>`<button data-b="${n}" class="${x[2]||""}">${x[0]}</button>`).join("")}</div>`:""}`;$("#inf").scrollTop=0;GLO.abre()}
+/* el globo: la explicación sale pegada a lo que se tocó. El ancla se busca cada vez, porque la pantalla se vuelve a dibujar */
+const GLO={de:null,ya:0,
+ ancla(el){if(!el)return;const c=el.closest(".sl,.gf,.gp,.sc,#pr div,.ce [data-r]")||el,d=c.dataset;
+  this.de=c.matches(".sl")?()=>$(`.sl[data-d="${d.d}"]`):c.matches(".ce [data-r]")?()=>CEL.find(x=>x.dataset.r===d.r&&x.dataset.c===d.c):c.matches(".gf")?()=>$(`.gf[data-i="${d.i}"]`):c.matches(".gp")?()=>$(`.gp[data-o="${d.o}"]`):()=>c},
+ /* solo si alguien tocó algo: lo que cambia por su cuenta no abre nada */
+ abre(){if(TV.on||!this.de||document.querySelector("#pvr.on"))return;this.ya=1;const g=$("#glo"),n=!g.classList.contains("on");g.classList.add("on");this.ubica();if(n)g.animate([{opacity:0,scale:.86},{opacity:1,scale:1.02,offset:.7},{scale:1}],{duration:240,easing:"ease-out"})},
+ cierra(){$("#glo").classList.remove("on");puente(null)},
+ ubica(){const g=$("#glo");if(!g.classList.contains("on"))return;const el=this.de&&this.de();if(!el||!el.isConnected)return this.cierra();
+  const v=(el.closest("#pa,#pb")||$("#esc")).getBoundingClientRect(),q=el.getBoundingClientRect(),W=innerWidth,H=innerHeight,m=8,w=g.offsetWidth,h=g.offsetHeight,sep=el.dataset.r?30:14;
+  const r={l:Math.max(q.left,v.left),t:Math.max(q.top,v.top),r:Math.min(q.right,v.right),b:Math.min(q.bottom,v.bottom)};if(r.r<=r.l||r.b<=r.t)return this.cierra();
+  const L=(a,b,c)=>Math.max(b,Math.min(c,a)),cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,x0=L(cx-w/2,m,W-w-m),y0=L(cy-h/2,m,H-h-m);
+  const op=[["ab",x0,r.b+sep],["ar",x0,r.t-h-sep],["de",r.r+sep,y0],["iz",r.l-w-sep,y0]],[lado,x,y]=op.find(([,x,y])=>x>=m&&y>=m&&x+w<=W-m&&y+h<=H-m)||["no",x0,cy<H/2?H-h-m:m];
+  g.dataset.l=lado;g.style.left=x+"px";g.style.top=y+"px";g.style.setProperty("--fx",L(cx-x,20,w-20)+"px");g.style.setProperty("--fy",L(cy-y,20,h-20)+"px");g.style.transformOrigin=`${L(cx-x,0,w)}px ${L(cy-y,0,h)}px`}};
 const lis=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const minu=n=>/^(Focusrite|OBS|VBAN)/.test(n)?n:n[0].toLowerCase()+n.slice(1);
 function pintaOir(){const op=SAL.filter(hay);if(!op.some(s=>s.id===OYE))OYE=(op[0]||SAL[0]).id;const s=AU&&AU.on;
@@ -147,7 +160,11 @@ const LR='<div class="lr"><span>Oído izq.</span><u><i data-b="0"></i></u><span>
 function pintaSue(){const v=new Set,f=ENT.filter(e=>hay(e)&&e.s&&!v.has(e.s)&&v.add(e.s));$("#sue").innerHTML="<h4>Qué está sonando</h4><p>Tocá uno para apagarlo o prenderlo.</p>"+f.map(e=>`<button data-k="${e.s}" aria-pressed="${!!SUE[e.s]}" style="--k:${TONO[e.s]}"><b></b><span>${e.nom}</span><em>${SUE[e.s]?"suena":"apagado"}</em></button>`).join("")}
 function escucha(id){OYE=id;pintaOir();ajusta()}
 function armaPanel(){
- $("#pan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;if(b.dataset.b)BT[b.dataset.b][1](e);else if(b.id==="bSon")AU&&AU.on?calla():prende();else if(b.dataset.k){const k=b.dataset.k;SUE[k]=SUE[k]?0:1;if(SUE[k])resalta(k);else if(HAB===k)HAB=null;pintaSue();ajusta()}});
+ $("#glo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;if(!b.dataset.b)return GLO.cierra();GLO.ya=0;BT[b.dataset.b][1](e);if(!GLO.ya)GLO.cierra()});
+ addEventListener("pointerdown",e=>{if(!e.target.closest("#glo,#esc"))GLO.cierra()},true);
+ $("#esc").addEventListener("click",e=>{if(TV.on||!e.isTrusted&&document.querySelector("#pvr.on"))return;GLO.ya=0;GLO.ancla(e.target)},true);$("#esc").addEventListener("click",()=>{if(!GLO.ya)GLO.cierra()});
+ addEventListener("keydown",e=>{if(e.key==="Escape")GLO.cierra()});addEventListener("resize",()=>GLO.ubica());document.addEventListener("scroll",e=>{if(e.target.id!=="inf")GLO.ubica()},true);
+ $("#pan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;if(b.id==="bSon")AU&&AU.on?calla():prende();else if(b.dataset.k){const k=b.dataset.k;SUE[k]=SUE[k]?0:1;if(SUE[k])resalta(k);else if(HAB===k)HAB=null;pintaSue();ajusta()}});
  $("#pan").addEventListener("change",e=>{if(e.target.id==="osel"){escucha(e.target.value);if(!AU||!AU.on)prende()}});
  setInterval(late,50)}
 
@@ -156,7 +173,7 @@ function oidos(i,o){const e=ENT[i],s=SAL[o];return[0,1].map(b=>canales(e).some(a
 function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c);if(!t)return;const i=+t.dataset.i,o=+t.dataset.o,e=ENT[i],s=SAL[o],a=r-e.p,b=c-s.p,v=on[r][c],[L,R]=oidos(i,o);
  let p="";
  if(a>1||b>1)p="En la sala solo se usan los canales 1 y 2. Por los demás no viaja sonido, así que este cuadrito no cambia nada.";
- else p+=L&&R?"Está conectado y se escucha de los dos lados.":L?"Se escucha solo del lado izquierdo. Para el otro lado, prendé la columna D.":R?"Se escucha solo del lado derecho. Para el otro lado, prendé la columna I.":"No están conectados, así que no se escucha. Prendé los cuadritos donde se cruzan.";
+ else p+=!v&&L&&R?"Este cuadrito quedó cortado, pero se sigue escuchando de los dos lados por el otro canal. Para que no llegue nada, tocá Cortar todo.":L&&R?"Está conectado y se escucha de los dos lados.":L?"Se escucha solo del lado izquierdo. Para el otro lado, prendé la columna D.":R?"Se escucha solo del lado derecho. Para el otro lado, prendé la columna I.":"No están conectados, así que no se escucha. Prendé los cuadritos donde se cruzan.";
  if(e.s==="obs"&&s.id==="vaio1"&&(L||R))p="<b>Cuidado:</b> le estás mandando a OBS su propio sonido. En la realidad eso hace un acople. Conviene cortarlo.";
  if((L||R)&&gain[i][o])p+=` Está a ${gain[i][o]>0?"+":""}${gain[i][o]} dB.`;
  if(e.s==="obs"&&(L||R)&&s.id!=="vaio1")p+=" Por acá se oye lo que recibe OBS, o sea lo que está conectado a la salida VAIO1.";
@@ -184,8 +201,8 @@ function elige(id,n){const [L,D,X]=lado0(id),d=D[n],e=L[X[id]],nuevo=!hay(e);pon
  const en=L===ENT;ficha(`Agregaste: ${minu(d.nom)}`,`Quedó en ${e.d}. ${nuevo?`Ya aparece ${en?"una fila nueva":"una columna nueva"} en la grilla, pero todavía no está conectad${en?"a":"a"} con nada: por eso ${en?"no se escucha":"no le llega sonido"}.`:"Tomó el lugar del anterior y quedó con las mismas conexiones."}`,[["Conectarlo en la grilla",()=>verGrilla(id),"go"],["Sacarlo",()=>saca(id)]],"agregar");if(en)resalta(d.s)}
 function saca(id){const [L,,X]=lado0(id),e=L[X[id]],n=e.nom,en=L===ENT;limpiaCruces(id);pone(id);badD.delete(id);sel=null;armaGrid();pinta();pintaSue();pintaOir();ajusta();marca(id);
  ficha(`Sacaste: ${minu(n)}`,`${e.d} quedó libre. ${en?"Su fila":"Su columna"} ya no está en la grilla y se cortaron sus conexiones.`,[["Agregar otro",ev=>abreSel(id),"go"]])}
-function abreSel(id){const r=document.querySelector(`.sl[data-d="${id}"]`).getBoundingClientRect();for(const v of ["#gridwin","#vban"])$(v).classList.remove("on");selector(id,r.left+20,r.top+r.height*.75);que(`<b>Elegí ${/out/.test(id)?"una salida":"un micrófono o una entrada"} de la lista.</b> Es la misma lista que muestra el programa con Ctrl + clic.`)}
-function verGrilla(id){abreGrid();const i=EI[id],o=SI[id];if(i!=null&&hay(ENT[i]))sel=[ENT[i].p,SAL[SI[i===EI.a128?"a128":"w2out"]].p];else if(o!=null)sel=[ENT[EI.a128].p,SAL[o].p];pintaG();const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(t){$("#gs").scrollTo({left:Math.max(0,t.offsetLeft-200),top:Math.max(0,t.offsetTop-120)});guia();fichaCruce(...sel)}}
+function abreSel(id){const r=document.querySelector(`.sl[data-d="${id}"]`).getBoundingClientRect();$("#vban").classList.remove("on");selector(id,r.left+20,r.top+r.height*.75);que(`<b>Elegí ${/out/.test(id)?"una salida":"un micrófono o una entrada"} de la lista.</b> Es la misma lista que muestra el programa con Ctrl + clic.`)}
+function verGrilla(id){abreGrid();const i=EI[id],o=SI[id];if(i!=null&&hay(ENT[i]))sel=[ENT[i].p,SAL[SI[i===EI.a128?"a128":"w2out"]].p];else if(o!=null)sel=[ENT[EI.a128].p,SAL[o].p];pintaG();const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(t){GLO.ancla(t);$("#gs").scrollTo({left:Math.max(0,t.offsetLeft-200),top:Math.max(0,t.offsetTop-120)});guia();fichaCruce(...sel);puente({i:+t.dataset.i,o:+t.dataset.o})}}
 
 /* ============ FICHAS DE LA VENTANA PRINCIPAL ============ */
 const PZ={
@@ -198,10 +215,10 @@ const PZ={
  ".me":["Medidor","Se mueve cuando hay sonido. Verde está bien, amarillo es fuerte y rojo es demasiado. Si no se mueve, no está llegando nada."],
  ".st":["Stream1","Un envío de sonido por la red. Arriba, lo que llega de la notebook del sonidista. Abajo, lo que se le manda."]};
 const SECX={"ASIO Devices":"Lugar para placas de sonido que usan ASIO, la conexión con menos retraso. Acá está la <b>Focusrite</b>, en ASIO128: por ahí entran las voces y sale lo que escuchan los conductores.","Windows Devices":"Los dispositivos que reconoce Windows. Se divide en dos: arriba las <b>entradas</b> (IN), donde van los micrófonos, y abajo las <b>salidas</b> (OUT), donde van la tele y los auriculares.","VAIO":"Cables virtuales: existen solo adentro de la PC. Sirven para llevar sonido de un programa a otro, por ejemplo de Matrix a OBS.","VBAN Streams":"Sonido que viaja por la red entre dos computadoras. En la sala une la PC con la notebook del sonidista.","Virtual ASIO":"Conexiones virtuales para programas de música. En la sala no se usan."};
-function fichaCas(id,pz){const i=EI[id],o=SI[id==="vban1"?"vbanO":id],e=i!=null&&hay(ENT[i])?ENT[i]:null,s=o!=null&&hay(SAL[o])?SAL[o]:null,sl=SLO.find(x=>x[0]===id),W=dW(id),en=/in$/.test(id);marca(id);let t,p,b=[];
+function fichaCas(id,pz){const i=EI[id],o=SI[id==="vban1"?"vbanO":id],e=i!=null&&hay(ENT[i])?ENT[i]:null,s=o!=null&&hay(SAL[o])?SAL[o]:null,sl=SLO.find(x=>x[0]===id),W=dW(id),en=/in$/.test(id);marca(id);puente({i:e?i:null,o:s?o:null});let t,p,b=[];
  if(e||s){t=`${sl[1]}: ${e&&s?minu(e.nom)+" y "+minu(s.nom):(e||s).nom}`;p="";
-  if(e){const d=destinos(i);p+=`<b>Entrada.</b> Por acá llega ${e.q}. ${d.length?"Va a: "+lis(d.map(x=>minu(SAL[x].nom)))+".":"Todavía no está conectada con ninguna salida."} `}
-  if(s){const c=conectadas(o);p+=`<b>Salida.</b> Va hacia ${s.q}. ${c.length?"Le llega: "+lis(c.map(x=>minu(ENT[x].nom)))+".":"No le llega nada todavía."}`}
+  if(e){const d=destinos(i);p+=`<b class="en">Entrada.</b> Por acá llega ${e.q}. ${d.length?"Va a: "+lis(d.map(x=>minu(SAL[x].nom)))+".":"Todavía no está conectada con ninguna salida."} `}
+  if(s){const c=conectadas(o);p+=`<b class="sa">Salida.</b> Va hacia ${s.q}. ${c.length?"Le llega: "+lis(c.map(x=>minu(ENT[x].nom)))+".":"No le llega nada todavía."}`}
   if(badD.has(id))p="<b>Está en rojo: Matrix no reconoce el dispositivo.</b> Elegilo de nuevo o reiniciá el motor de audio.";
   if(e&&e.s)b.push(["Escuchar solo esto",()=>{for(const k in SUE)SUE[k]=k===e.s||k==="obs"?1:0;const d=destinos(i);if(d.length)escucha(SAL[d[0]].id);if(e.s==="obs")for(const k in SUE)SUE[k]=1;resalta(e.s);pintaSue();if(!AU||!AU.on)prende();que(d.length?`<b>Suena solo ${minu(e.nom)}.</b> Para volver a oír el resto, prendelos en “Qué está sonando”.`:"<b>No se escucha porque no está conectado con ninguna salida.</b> Conectalo en la grilla.")}]);
   if(s&&!e)b.push(["Escuchar lo que sale",()=>{escucha(s.id);if(!AU||!AU.on)prende()}]);

@@ -1,6 +1,6 @@
 /* ============ EL MAPA, LOS PANELES, LOS RECORRIDOS Y EL JUEGO DE FALLAS ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":""}`;
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":/^(mic|mano|pc|placa|amp8|lap)/.test(n)?"?v=4":""}`;
 /* quieto: Windows o el celular tienen apagadas las animaciones. Se sacan los adornos, pero el sonido viaja igual: es lo que explica el mapa */
 /* las animaciones se quitan con el botón del pie de la página, no por el ajuste de Windows */
 const quieto=(()=>{try{return localStorage.quieto==="1"}catch(e){return false}})();
@@ -848,7 +848,7 @@ const VOL=t=>`<button class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><p
 const limpia=()=>{sinFL();noExplica();$("#rst").hidden=true;LUGAR=null;fo=null;tar.hidden=true;tar.className="";rojo();volando.splice(0).forEach(f=>f());vivos=[];cada=[];MUEVE3=false;VIVO.fijo=null;VIVO.pref=modo==="fal"&&falla?falla.q??null:null;HAY.clear();ruta=null;for(const k in EL)EL[k].classList.remove("mira")};
 function pone(h){limpia();pan.innerHTML=h;espera(caj,[]);
  /* cuando el menú terminó de armarse, se esperan todas sus fotos */
- if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=3")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
+ if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=4")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
 const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
 $("#emp").onclick=()=>pon("ver","placa",EL.placa,"placa");
 function verCamino(id){const r=camino(id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)}
