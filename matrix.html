@@ -248,7 +248,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <div id="glo" role="dialog" aria-label="Qué es"><button class="gx" aria-label="Cerrar">✕</button><div id="inf" aria-live="polite"></div></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
-<script src="matrix-sim.js?v=20261231f"></script>
+<script src="matrix-sim.js?v=20261231g"></script>
 <script>
 const $=s=>document.querySelector(s);
 const MARCO=0;
@@ -281,11 +281,11 @@ const VAC="CTL+Click here to select Device",OFF="VBAN Service is OFF",ENA="CTL+C
 let SEC=[["ASIO Devices",50,159],["WIN IN",210,79],["WIN OUT",290,83],["VAIO",374,83],["VBAN Streams",458,162],["Virtual ASIO",621,160]];
 let SLO=[["clk","CLOCK",40,55,176,"m","Sync by Internal Clock"],["a128","ASIO128",228,55,761,"m",VAC],["a64a","ASIO64A",40,133,469,"m",VAC],["a64b","ASIO64B",519,133,470,"m",VAC],
  ...["w1in","w2in","w3in","w4in"].map((d,i)=>[d,"WIN"+(i+1)+".IN",X4[i],216,231,"m",VAC]),...["w1out","w2out","w3out","w4out"].map((d,i)=>[d,"WIN"+(i+1)+".OUT",X4[i],294,231,"m",VAC]),
- ...[1,2,3].map((n,i)=>["vaio"+n,"VAIO"+n,40+320*i,379,309,"v","Matrix VAIO is Offline"]),...[1,2,3,4].map((n,i)=>["vban"+n,"VBAN"+n,X4[i],463,231,"v",OFF]),["vban64","VBAN64",40,541,949,"v",OFF],
+ ...[1,2,3,4].map((n,i)=>["vaio"+n,"VAIO"+n,X4[i],379,231,"v",n===4?"Vacío":"Matrix VAIO is Offline"]),...[1,2,3,4].map((n,i)=>["vban"+n,"VBAN"+n,X4[i],463,231,"v",OFF]),["vban64","VBAN64",40,541,949,"v",OFF],
  ["vs8","VASIO8",40,627,231,"v",VOF],["vs128","VASIO128",280,627,709,"v",VOF],["vs64a","VASIO64A",40,704,469,"v",VOF],["vs64b","VASIO64B",519,704,470,"v",VOF]];
-const EXP={clk:"Marca la velocidad a la que trabaja todo el sonido. Se deja como está.",a128:"Para conectar otra placa de sonido. Está libre, porque la Focusrite usa ASIO128.",w:"Para agregar un micrófono. Se elige con Ctrl + clic.",wo:"Para agregar auriculares, parlantes o una tele. Se elige con Ctrl + clic.",va:"Lleva el sonido de un programa a otro adentro de la PC.",vb:"Para conectar otra computadora a través de la red. Se prende con Ctrl + clic en Online.",vs:"Conecta Matrix con programas para hacer música. En la sala no se usa."};
+const EXP={vaio4:"Es un cable virtual más, para llevar el sonido de un programa a otro. Está vacío, porque en la sala alcanza con los otros tres.",clk:"Marca la velocidad a la que trabaja todo el sonido. Se deja como está.",a128:"Para conectar otra placa de sonido. Está libre, porque la Focusrite usa ASIO128.",w:"Para agregar un micrófono. Se elige con Ctrl + clic.",wo:"Para agregar auriculares, parlantes o una tele. Se elige con Ctrl + clic.",va:"Lleva el sonido de un programa a otro adentro de la PC.",vb:"Para conectar otra computadora a través de la red. Se prende con Ctrl + clic en Online.",vs:"Conecta Matrix con programas para hacer música. En la sala no se usa."};
 /* celular parado: los mismos casilleros, de a dos por fila, para que se lean sin correr la pantalla de costado */
-const ANCHA={SEC,SLO,w:1006,h:785},ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
+const ANCHA={SEC,SLO,w:1006,h:785},ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3","vaio4"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
  return{SEC:[["ASIO Devices",50,159],["WIN IN",210,157],["WIN OUT",368,161],["VAIO",530,160],["VBAN Streams",691,238],["Virtual ASIO",930,160]],SLO:SLO.map(s=>[s[0],s[1],...r[s[0]],231,s[5],s[6]]),w:523,h:1096}})();let FOR=ANCHA;
 function forma(){const f=$("#pa").clientWidth<560?ANGOSTA:ANCHA;if(f===FOR)return;FOR=f;({SEC,SLO}=f);$("#mx").classList.toggle("an",f===ANGOSTA);$("#mx").style.width=f.w+"px";$("#mx").style.height=f.h+"px";pintaDev()}
 let on,gain,badD,sel,estado,vbanOn,vb1,vbS; /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
