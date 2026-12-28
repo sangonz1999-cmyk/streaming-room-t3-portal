@@ -22,13 +22,15 @@ const mult=(i,o)=>Math.pow(10,gain[i][o]/20);
 /* canales con sonido de cada entrada: por la Focusrite los conductores entran por el 1 */
 const canales=e=>e.s==="loc"?[0]:[0,1];
 /* cuánto llega de la fuente k al oído b de la salida o. Lo que sale por VAIO1 le llega a OBS, y OBS vuelve a entrar por VAIO2 */
+/* la música ya suena en OBS, sin pasar por Matrix: vuelve a entrar con el resto por VAIO2 */
+const enObs=(k,a)=>Math.max(k==="mus"&&SUE.mus?1:0,llega(SI.vaio1,k,a,1));
 function llega(o,k,b,sinObs){if(!sale(SAL[o]))return 0;let g=0;
  ENT.forEach((e,i)=>{if(!viva(e))return;
   if(e.s===k&&SUE[k])for(const a of canales(e))if(on[e.p+a][SAL[o].p+b])g=Math.max(g,mult(i,o));
-  if(e.s==="obs"&&SUE.obs&&!sinObs&&SAL[o].id!=="vaio1")for(let a=0;a<2;a++)if(on[e.p+a][SAL[o].p+b])g=Math.max(g,mult(i,o)*llega(SI.vaio1,k,a,1))});
+  if(e.s==="obs"&&SUE.obs&&!sinObs&&SAL[o].id!=="vaio1")for(let a=0;a<2;a++)if(on[e.p+a][SAL[o].p+b])g=Math.max(g,mult(i,o)*enObs(k,a))});
  return Math.min(g,1.8)}
 const nivOut=(o,b)=>Math.min(1,Math.max(...Object.keys(LV).map(k=>LV[k]?LV[k]*llega(o,k,b):0)));
-const nivIn=(i,a)=>{const e=ent(i);if(!viva(e)||a>1)return 0;if(e.s==="obs")return SUE.obs?nivOut(SI.vaio1,a):0;return SUE[e.s]&&canales(e).includes(a)?LV[e.s]:0};
+const nivIn=(i,a)=>{const e=ent(i);if(!viva(e)||a>1)return 0;if(e.s==="obs")return SUE.obs?Math.min(1,Math.max(...Object.keys(LV).map(k=>LV[k]?LV[k]*enObs(k,a):0))):0;return SUE[e.s]&&canales(e).includes(a)?LV[e.s]:0};
 
 /* ---- sonido de verdad: se baja recién cuando se activa ---- */
 let AU=null;
@@ -51,7 +53,10 @@ function ruido(t,d,v,f){const s=AU.c.createBufferSource(),b=AU.c.createBiquadFil
 const EFES=[t=>{for(let i=0;i<70;i++)ruido(t+Math.random()*1.5,.05,.5*(1-i/110),1300+Math.random()*1300)},t=>{for(const [f,v] of [[1318,.3],[2637,.14],[3520,.07]])nota(f,t,1.6,"sine",v,"efe")},t=>{for(const f of [311,370,466])nota(f,t,.9,"sawtooth",.13,"efe")}];
 function dispara(k){EV[k].t=SEG();if(!suena())return;const t=AU.c.currentTime+.02;if(k==="efe")EFES[nEfe++%EFES.length](t);else{nota(880,t,.35,"sine",.3,"win");nota(1175,t+.12,.5,"sine",.3,"win")}}
 const VOL={prod:1,loc:1,cam:1,mus:.34,efe:.6,win:.6};
-function ajusta(){if(!AU)return;const t=AU.c.currentTime,o=SI[OYE];for(const k in LV)for(const b of [0,1])AU.oi[k][b].gain.setTargetAtTime(VOL[k]*llega(o,k,b),t,.03);AU.sal.gain.setTargetAtTime(AU.on?.95:0,t,.03)}
+/* lleva un volumen a su valor. Los avisos y efectos cambian de golpe: mientras no suenan el navegador no actualiza su volumen,
+   y si bajara de a poco se colaría el comienzo en un lugar desconectado */
+const volumenA=(p,v,t,ya)=>{if(p.va===v)return;const x=p.va||0;p.va=v;p.cancelScheduledValues(t);if(ya)p.setValueAtTime(v,t);else{p.setValueAtTime(x,t);p.setTargetAtTime(v,t,.03)}};
+function ajusta(){if(!AU)return;const t=AU.c.currentTime,o=SI[OYE];for(const k in LV)for(const b of [0,1])volumenA(AU.oi[k][b].gain,VOL[k]*llega(o,k,b),t,k==="efe"||k==="win");volumenA(AU.sal.gain,AU.on?.95:0,t)}
 /* el turno de hablar: se van alternando los micrófonos que están conectados y sonando */
 const micros=()=>[...new Set(ENT.filter(e=>viva(e)&&DEQ[e.s]&&SUE[e.s]).map(e=>e.s))];
 function habla(k){const ks=micros();if(!ks.length)return;if(!ks.includes(k)){const ot=ks.filter(x=>x!==ultK);k=HAB&&ks.includes(HAB)?HAB:ultK!=="loc"&&ks.includes("loc")?"loc":ot[Math.floor(Math.random()*ot.length)]||ks[0]}
