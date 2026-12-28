@@ -7,7 +7,7 @@ if(H.classList.contains("marco"))return;
 const chico=()=>innerWidth<=820&&innerHeight>innerWidth;
 const PRI="Lo que más se usa";
 /* Matrix se explica por filas. Cada fila lleva un color: [qué casilleros son, color] */
-const fil=l=>()=>l.map(d=>D(`.sl[data-d="${d}"]`)),COL=[[fil(["a128"]),"#5dff9b"],[fil(["w1in","w2in","w3in","w4in"]),"#ffe11a"],[fil(["w1out","w2out","w3out","w4out"]),"#8f6bff"],[fil(["vaio1","vaio2","vaio3","vaio4"]),"#ff4747"],[fil(["vban1","vban2","vban3","vban4"]),"#ffc9ab"]];
+const fil=l=>()=>l.map(d=>D(`.sl[data-d="${d}"]`)),COL=[[fil(["a128"]),"#5dff9b"],[fil(["w1in","w2in","w3in","w4in"]),"#ffe11a"],[fil(["w1out","w2out","w3out","w4out"]),"#9d7bff"],[fil(["vaio1","vaio2","vaio3"]),"#ff5a5a"],[fil(["vban1","vban2","vban3","vban4"]),"#ffc9ab"]];
 const COLP=[[fil(["vaio1"]),"#ffe11a"],[()=>T(`.gf[data-i="${EI.vaio1}"]`),"#5dff9b"],[()=>T(`.gp[data-o="${SI.vaio1}"]`),"#ff8ad8"]];
 /* el cuadrito que se corta y se vuelve a conectar en el recorrido; al terminar queda como estaba */
 const lugT=()=>[ENT[EI.vaio1].p,SAL[SI.w1out].p],cruT=()=>{const [r,c]=lugT();return CEL.filter(t=>+t.dataset.r===r&&+t.dataset.c===c)},CORTE={a:null,usa(v){const [r,c]=lugT();if(this.a===null)this.a=on[r][c];if(!!on[r][c]!==!!v){on[r][c]=v;pinta()}},deja(){if(this.a===null)return;const [r,c]=lugT();on[r][c]=this.a;this.a=null;pinta()}};
