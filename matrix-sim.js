@@ -82,7 +82,7 @@ function late(){if(document.hidden)return;const t=SEG();
  document.querySelectorAll("#sue [data-k]").forEach(b=>{const k=b.dataset.k,v=G?TUR&&ENT[TUR.i].s===k?pulso(dT):0:k==="obs"?Math.max(...O[SI.vaio1])*SUE.obs:LV[k];b.style.setProperty("--v",v.toFixed(2))});
  if(t-ultT>.3){ultT=t;const q=G?tocan():quienes(1),s=G?(q.length?"Le llegan: "+q.join(", "):"<b>No hay nada conectado a esta salida.</b>"):q.length?"Ahora te llega: "+q.join(", "):"<b>Ahora no te llega nada.</b> "+(conectadas(SI[OYE]).length?"Está conectado, pero en este momento nadie suena.":"No hay nada conectado a esta salida.");document.querySelectorAll(".lle").forEach(e=>{if(LM[e.id]!==s||e.dataset.n){LM[e.id]=s;e.innerHTML=s;delete e.dataset.n}})}}
 const NK={prod:"el productor",loc:"los conductores",cam:"la cámara",mus:"la música",win:"un aviso de Windows",efe:"los efectos del sonidista"};
-const tocan=()=>{const l=new Set,s=SAL[SI[OYE]];ENT.forEach((e,i)=>{if(viva(e)&&SUE[e.s])for(const a of e.id==="a128"&&TV.on?[0]:[0,1])if(on[e.p+a][s.p]||on[e.p+a][s.p+1])l.add(`<b style="color:${tono(i,a)}">${e.id==="a128"&&a?"el sonidista":e.s==="obs"?"OBS":NK[e.s]}</b>`)});return[...l]};
+const tocan=()=>{const l=new Set,s=SAL[SI[OYE]];ENT.forEach((e,i)=>{if(viva(e)&&SUE[e.s])for(const a of e.id==="a128"&&TV.on?[0]:[0,1])if(on[e.p+a][s.p]||on[e.p+a][s.p+1])l.add(`<b style="color:${letra(i,a)}">${e.id==="a128"&&a?"el sonidista":e.s==="obs"?"OBS":NK[e.s]}</b>`)});return[...l]};
 const quienes=()=>Object.keys(LV).filter(k=>LV[k]>.06&&Math.max(llega(SI[OYE],k,0),llega(SI[OYE],k,1))>.02).map(k=>`<b style="color:${TONO[k]}">${NK[k]}</b>`);
 const cruza=(i,o)=>{for(let a=0;a<ENT[i].c;a++)for(let b=0;b<SAL[o].c;b++)if(on[ENT[i].p+a][SAL[o].p+b])return 1;return 0};
 const conectadas=o=>ENT.map((e,i)=>i).filter(i=>hay(ENT[i])&&cruza(i,o)),destinos=i=>SAL.map((s,o)=>o).filter(o=>hay(SAL[o])&&cruza(i,o));
@@ -193,7 +193,7 @@ function fichaCruce(r,c){const t=CEL.find(x=>+x.dataset.r===r&&+x.dataset.c===c)
  const mas=a>1||b>1?ren("Para qué están:","Los equipos virtuales traen 8 canales, para llevar varios sonidos sin mezclarlos."):ren("I y D:",`Son los oídos izquierdo y derecho. Si se prende uno solo, se escucha de un lado.${e.id==="a128"?" En la Focusrite, además, la fila 1 trae a los conductores y la 2, al sonidista.":""}`)+ren("dB:","Es el volumen de esta unión sola. Bajarlo acá no cambia lo que escuchan los demás. En 0 el sonido pasa como llega, y con −6 baja a la mitad.")+(e.s==="obs"&&s.id!=="vaio1"?ren("OBS:","Por acá se oye lo mismo que recibe OBS, o sea lo que está conectado a la salida VAIO1."):"");
  const tod=x=>()=>{cruce(i,o,x);if(!x)for(let q=0;q<e.c;q++)for(let w=0;w<s.c;w++)on[e.p+q][s.p+w]=0;pinta();if(x)oirCruce(i,o);fichaCruce(r,c)};
  ficha(`<i class="pu" style="--k:${tono(i,a)}"></i>${e.id==="a128"?"Conductores y sonidista":e.nom} → ${minu(s.nom)}`,p,[...(L&&R?[]:[["Conectar los dos lados",tod(1),"go"]]),...VIA.boton({i,o,x:1}),...(L||R?[["Cortar todo",tod(0)],["− 3 dB",()=>{cambia(i,o,-3);fichaCruce(r,c)}],["+ 3 dB",()=>{cambia(i,o,3);fichaCruce(r,c)}]]:[])],L&&R?"bajar-app":L||R?"un-lado":"conectar",mas)}
-function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);if(!AU||!AU.on)prende();ajusta()}
+function oirCruce(i,o){escucha(SAL[o].id);resalta(ENT[i].s);ajusta()}
 
 /* ---- líneas punteadas de la grilla: de la entrada al cuadrito y del cuadrito a la salida ---- */
 function guia(){const v=$(".gu"),av=$(".av");if(!v)return;const t=sel&&CEL.find(x=>+x.dataset.r===sel[0]&&+x.dataset.c===sel[1]);if(!t){v.innerHTML="";av.style.display="none";return}

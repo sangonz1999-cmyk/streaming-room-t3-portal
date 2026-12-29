@@ -111,7 +111,7 @@ function cartel(){if(!blanco)return;const w=dice.offsetWidth,h=dice.offsetHeight
 const boton=()=>{dice.querySelector("[data-v=pau]").textContent=TV.pausa?"Seguir":"Pausa"};
 function dibuja(){const s=TV.pasos[TV.i],fin=TV.i===TV.pasos.length-1;dice.querySelector(".ti").textContent=TV.rec.t;dice.querySelector("p").textContent=s.t;dice.querySelector("span").textContent=`${TV.i+1} de ${TV.pasos.length}`;dice.querySelector(".ba i").style.width=(TV.i+1)/TV.pasos.length*100+"%";dice.querySelector("[data-v=ant]").disabled=!TV.i;dice.querySelector("[data-v=sig]").disabled=false;dice.querySelector("[data-v=sig]").title=fin?"Terminar":"Paso siguiente";dice.querySelector(".rp").hidden=false;const x=dice.querySelector(".fi");if(x)x.remove();dice.querySelector("[data-v=pau]").hidden=false;boton()}
 async function hace(s,run){if(s.v!==undefined){const e=campo(el(s.s));if(!e)throw Error("falta "+s.s);if(TV.ya){e.textContent=s.v}else{e.textContent="";e.classList.add("esc");for(const c of s.v){e.textContent+=c;await dormir(45,run)}e.classList.remove("esc")}}if(s.d)s.d()}
-const lectura=t=>900+t.split(" ").length*290;
+const lectura=t=>1300+t.split(" ").length*380;
 async function paso(run){
  const s=TV.pasos[TV.i];dibuja();
  let e=el(s.s);if(!e){console.error("Recorrido",TV.rec.id,"paso",TV.i+1,"no encuentra",s.s);await dormir(lectura(s.t),run);return}

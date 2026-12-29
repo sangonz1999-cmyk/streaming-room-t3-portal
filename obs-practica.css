@@ -1,12 +1,16 @@
 #cuO{flex:1;min-height:0;display:flex}#cuO>.obs{flex:1 1 0;min-width:0}
 #oLado{flex:0 0 306px;overflow:auto;margin:0 10px 10px 0;border-radius:8px;background:#10142a;scrollbar-width:thin;scrollbar-color:#40506f transparent}#oLado[hidden]{display:none}#oPrac{padding:18px}#oPrac.con{display:none}
-.top .her{flex:none}.mod{display:flex;background:#ffffff14;border-radius:9px}.mod button{height:36px;padding:0 13px;border-radius:9px;font:650 14px "Segoe UI",system-ui,sans-serif;color:#e6ebff;white-space:nowrap;display:flex;align-items:center}.mod button[aria-pressed=true]{background:#ffc83d;color:#1a1500}
+/* arriba, igual que en Matrix: buscador, y abajo las pestañas */
+.top{gap:8px}.top a{background:#ffffff1a;border:0;border-radius:10px;padding:7px 13px}.top a:hover{background:#ffffff2e}.top .pre{flex:1;max-width:none;min-width:220px}.top .pre input{font-weight:500;border-color:#ffffff30;border-radius:10px;padding:7px 14px}
+.fq{flex:none;display:flex;align-items:stretch;margin-bottom:8px;background:#121629}.fq #hint{flex:1;min-width:0;min-height:42px;margin:0;display:flex;align-items:center;padding:5px 16px;color:#dbe1f7;font:500 14.5px/1.35 "Segoe UI",system-ui,sans-serif}
+#oMod{flex:none;display:flex;padding-right:14px}#oMod button{padding:0 18px;font:700 15px "Segoe UI",system-ui,sans-serif;color:#aeb6d8;border-bottom:3px solid #0000;text-align:center}#oMod button:hover{color:#fff}#oMod button[aria-pressed=true]{color:#fff;border-color:#8a5cff}
+@media(max-width:820px),(max-height:500px) and (orientation:landscape){.fq{margin-bottom:5px}.fq #hint{display:none}#oMod{flex:1;padding:0}#oMod button{flex:1;height:44px;padding:0 6px;font-size:14.5px}}@media(max-height:500px) and (orientation:landscape){#oMod button{height:34px;font-size:14px}}
 .practica .fd{touch-action:none;cursor:ns-resize}.practica #titIn,.practica [data-k=titIn]{cursor:text}#titE{width:100%;min-height:44px;box-sizing:border-box;background:#1b1f24;color:#fff;border:1px solid #6d8cff;border-radius:4px;padding:0 9px;font:inherit;text-align:center;user-select:text;-webkit-user-select:text}
-@media(min-width:1101px){.practica .top .aj,.practica .top #hint{display:none}}@media(max-width:1500px){.top #hint{display:none}}
+
 @media(max-width:1100px) and (min-width:821px){#oLado{flex-basis:250px}}
 @media(max-width:820px) and (min-height:501px){#cuO{flex-direction:column}#oLado{order:-1;flex:none;max-height:36vh;margin:0 4px 5px}#oPrac{padding:12px 14px}#oLado .hac{margin-top:14px}}
 @media(max-height:500px) and (orientation:landscape){#cuO{flex-direction:column;flex:none}#cuO>.obs{flex:none}#oLado{order:-1;flex:none;margin:0 4px 5px;position:sticky;top:0;z-index:40;max-height:none}#oPrac{padding:9px 14px;display:grid;grid-template-columns:1fr 1.6fr;gap:14px}#oPrac.con{display:none}#oPrac .hac{margin:0}#oPrac ul{display:grid;grid-template-columns:1fr 1fr}#oLado .ta{font-size:13px;line-height:1.2}}
 /* practicando, el panel ocupa el lugar del chat: así OBS no se achica */
 @media(min-width:821px) and (min-height:501px){.practica .grid{grid-template-columns:minmax(150px,17%) minmax(140px,1.1fr) minmax(190px,1.9fr) minmax(150px,1fr) minmax(170px,1.25fr);grid-template-areas:"esc pre pre pre pre" "esc bar bar bar bar" "con fue mez mid ctl"}.practica .a-cht{display:none}}
-@media(min-width:1101px){.practica .top .pre{flex:1;max-width:none}}
+
 .practica #fues .li{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.practica #fues .li.lleva{cursor:grabbing;outline:2px solid #ffc83d;outline-offset:-2px;box-shadow:0 6px 16px #000a;position:relative;z-index:3}

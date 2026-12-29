@@ -119,7 +119,7 @@ const giB=document.createElement("button");giB.className="pvb pvgi";giB.innerHTM
 /* ---- botones de siempre ---- */
 const top=D(".top"),bot=(t,c,f)=>{const b=document.createElement("button");b.className="pvb "+c;b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};return b};
 if(P==="conexiones"){document.body.classList.add("pvc");const s=D("#son"),d=document.createElement("div");d.className="pvd";s.before(d);d.append(giB,bot("Ayuda","",saluda),s)}
-else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),...P==="matrix"?[]:[bot("Ayuda","",saluda)])}
+else{const n=document.createElement("b");n.className="pvn";n.textContent=C.n;D("#volver").after(n);top.append(giB,bot("Aprender","ap",aprende),...P==="matrix"||P==="obs"?[]:[bot("Ayuda","",saluda)])}
 if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" role="group" aria-label="Qué ver"><button data-v="pf">Volúmenes</button><button data-v="pe">Efectos</button><button data-v="la">Practicar</button></div>');T("#pvt button").forEach(b=>b.onclick=()=>panel(b.dataset.v));panel("pf");D("#bPrac").onclick=()=>panel(D("#cuer").dataset.v==="la"?"pf":"la");
  /* en los tutoriales se pasa solo a la mitad que hace falta */
  const l0=lleva;lleva=function(){const e=bl()[0],s=e&&e.closest&&e.closest("#pf,#pe");if(s)panel(s.id);l0()}}

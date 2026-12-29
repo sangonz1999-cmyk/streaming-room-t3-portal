@@ -75,7 +75,7 @@ pinta=function(){p0();if(TV.on||document.querySelector("#pvr.on")||solo)return;c
 function deshace(){if(!HIS.length||TV.on)return;if(VIA.on)VIA.cierra(1);GLO.cierra();solo=1;ULT=HIS.pop();repone(ULT);solo=0;boton();dibuja();if(ex){dice1="<b>Listo.</b> Volvió a como estaba.";franja();golpea()}else que("<b>Listo.</b> Volvió a como estaba.")}
 function inicio(){solo=1;repone(INI);solo=0;HIS.push(ULT);ULT=foto();boton();dibuja();if(ex){dice1="<b>Listo.</b> Todo quedó como al principio.";franja()}}
 /* ---- abrir y cerrar ---- */
-const marcaB=()=>{const m=M.classList.contains("on");$('#pvp [data-v="mat"]').setAttribute("aria-pressed",!m)};
+const marcaB=()=>{const m=M.classList.contains("on");$('#pvp [data-v="mat"]').setAttribute("aria-pressed",!m&&!$("#pan").dataset.v)};
 function abre_(){if(TV.on)return;sale1();if(VIA.on)VIA.cierra(1);GLO.cierra();vePan("");M.classList.add("on");dibuja();marcaB()}
 function cierra(){M.classList.remove("on");marcaB()}
 /* en Matrix, sin nada elegido, es el programa como siempre */

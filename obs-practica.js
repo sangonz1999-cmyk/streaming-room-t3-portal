@@ -4,7 +4,6 @@
 if(document.documentElement.classList.contains("marco"))return;
 const obs=$("#obs"),cu=document.createElement("div");cu.id="cuO";obs.before(cu);
 cu.innerHTML='<aside id="oLado" aria-label="Para practicar" hidden><section id="oPrac"></section></aside>';cu.prepend(obs);
-$(".top .pre").insertAdjacentHTML("afterend",'<div class="her"><div class="mod" id="oMod" role="group" aria-label="Modo"><button id="oExp" aria-pressed="true">Qué es cada cosa</button><button id="oPra" aria-pressed="false">Practicar</button></div></div>');
 let PO=false,TITU="",TOP={};
 const lado=$("#oLado"),capa=f=>$(`#fues [data-k="f_${f}"]`),pos=f=>[...$("#fues").children].indexOf(capa(f)),alAire=k=>$(`[data-k=${k}]`).classList.contains("act");
 /* a qué parte de la imagen corresponde cada fuente */
@@ -43,7 +42,7 @@ const PRO=PRACTICA({caja:$("#oPrac"),pierde:1,
  limpia:limpiaO,tapado:()=>TV.on||!!document.querySelector("#pv.on")||!PO,abre:ver,
  va:()=>hide(),avisa:aviso});
 function modo(v){if(v===PO)return;PO=v;lado.hidden=!v;document.documentElement.classList.toggle("practica",v);$("#oExp").setAttribute("aria-pressed",!v);$("#oPra").setAttribute("aria-pressed",v);hide();if(!v){if(PRO.activo())PRO.fin();else limpiaO()}hint()}
-$("#oExp").onclick=e=>{e.stopPropagation();modo(false)};$("#oPra").onclick=e=>{e.stopPropagation();modo(true)};
+$("#oExp").onclick=e=>{e.stopPropagation();modo(false)};$("#oPra").onclick=e=>{e.stopPropagation();if(PO&&PRO.activo())PRO.fin();else modo(true)};
 const hint0=hint;hint=function(){hint0();if(PO)$("#hint").textContent="Ahora los botones funcionan como en OBS."};
 lado.prepend(PRO.nodo);lado.addEventListener("click",e=>e.stopPropagation());
 const vale=e=>PO&&!TV.on&&obs.contains(e.target)&&!$("#dim").classList.contains("on");

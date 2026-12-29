@@ -19,3 +19,7 @@ button.cerrar.cerrar{position:absolute!important;right:6px;top:6px;z-index:2;wid
 .tour .reto{visibility:hidden}
 .enreto #pvp [data-v=mis]{display:none}
 @media(orientation:portrait) and (max-width:800px){.enreto #cuer #pan{height:25%}}
+/* salir de un problema o de una situación y volver a la lista */
+.pvsal{display:none}.enreto .top .pvsal,#gre .pvsal{display:inline-flex;align-items:center;flex:none;height:38px;padding:0 17px 1px 13px;margin:0;border:0;border-radius:10px;background:#fff;color:#17153c;font:750 15.5px "Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}.pvsal:hover{filter:brightness(.9)}.enreto .top>a{display:none!important}
+#gre .pvsal{position:absolute;left:14px;top:8px;z-index:4;pointer-events:auto;zoom:var(--tam,1)}
+@media(max-width:820px),(max-height:500px) and (orientation:landscape){#gre .pvsal{left:8px;top:6px}}@media(max-height:500px) and (orientation:landscape){.enreto .top .pvsal,#gre .pvsal{height:32px;font-size:14.5px}}
