@@ -20,10 +20,10 @@
 <!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
 <link rel="preload" as="style" href="practica.css?v=20261230a">
 <link rel="preload" as="style" href="primera.css?v=20261231a">
-<link rel="preload" as="style" href="matrix-guia.css?v=20270111d">
+<link rel="preload" as="style" href="matrix-guia.css?v=20270112c">
 <link rel="preload" as="script" href="guia-cables.js?v=20270109b">
-<link rel="preload" as="script" href="matrix-guia.js?v=20270111d">
-<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270103a","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270104a","practica.js?v=20261230a","matrix-practica.js?v=20270111d","matrix-niveles.js?v=20270111d","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+<link rel="preload" as="script" href="matrix-guia.js?v=20270112c">
+<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270103a","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270104a","practica.js?v=20261230a","matrix-practica.js?v=20270112c","matrix-niveles.js?v=20270112c","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
 (h=>{let v;try{v=localStorage["mx-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>Matrix por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
@@ -255,11 +255,11 @@ html.cel:not(.pcok) #enpc{display:flex}
 <script>const PVH=location.hash</script>
 <link rel="stylesheet" href="practica.css?v=20261230a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
-<link rel="stylesheet" href="matrix-guia.css?v=20270111d">
+<link rel="stylesheet" href="matrix-guia.css?v=20270112c">
 </head>
 <body>
 <script src="guia-cables.js?v=20270109b"></script>
-<script src="matrix-guia.js?v=20270111d"></script>
+<script src="matrix-guia.js?v=20270112c"></script>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <div id="enpc"><span>Te recomendamos verlo en una PC: entra completo y se usa con el mouse.</span><button>Entendido</button></div>
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
@@ -331,6 +331,7 @@ const EI=Object.fromEntries(ENT.map((e,i)=>[e.id,i])),SI=Object.fromEntries(SAL.
 /* un cruce son los canales 1 y 2 de la entrada con los canales 1 y 2 de la salida */
 const cruce=(i,o,v=1)=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++)on[ENT[i].p+a][SAL[o].p+b]=v?1:0};
 function base(){
+ for(const e of [...ENT,...SAL])if(e.a0)e.a=e.a0; /* lo que una situación haya sacado vuelve a su lugar */
  on=Array.from({length:NF},()=>Array(NC).fill(0));gain=ENT.map(()=>SAL.map(()=>0));badD=new Set();sel=null;estado="";vbanOn=vb1=1;vbS={i:[1,0,0,0,0,0,0],o:[1,0,0,0,0,0,0]};$("#vban").classList.remove("on");$("#gridwin").classList.toggle("on",!document.documentElement.classList.contains("tour"));
  [0,1,2].forEach(k=>pone(["w1out","w2out","w3out"][k],DEVO[k]));for(const k of ["w1in","w2in","w3in","w4in","w4out"])pone(k);armaGrid();
  const c=(a,...l)=>l.forEach(b=>cruce(EI[a],SI[b]));
@@ -708,7 +709,7 @@ document.getElementById("volver").addEventListener("click",e=>{let mismo=false;t
 <script src="matrix-viaje.js?v=20270103a"></script>
 <script src="matrix-mapa.js?v=20270104a"></script>
 <script src="practica.js?v=20261230a"></script>
-<script src="matrix-practica.js?v=20270111d"></script><script src="matrix-niveles.js?v=20270111d"></script>
+<script src="matrix-practica.js?v=20270112c"></script><script src="matrix-niveles.js?v=20270112c"></script>
 <script src="primera.js?v=20270104a" data-p="matrix"></script>
 </body>
 </html>
