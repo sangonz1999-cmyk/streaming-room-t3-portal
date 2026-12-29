@@ -422,3 +422,5 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 #pan .armv [data-b=ok]{min-height:60px;padding:0 34px;font-size:19px}#pan .armv .nv{align-items:center}
 @media(max-height:500px) and (orientation:landscape){#pan .armv [data-b=ok]{min-height:54px;font-size:16.5px;padding:0 10px}}
 #capa .ido{position:absolute;width:0;height:0;padding:0;border:0;opacity:0;pointer-events:none}
+/* el aviso de que hay fichas flotando sobre un equipo */
+.sue{position:absolute;z-index:2;transform:translate(-50%,-50%) scale(calc(1/var(--k,1)));border:0;border-radius:13px;padding:9px 15px;background:#0d1122ee;color:#fff;font:inherit;font-size:14px;line-height:1.3;white-space:nowrap;text-align:center;pointer-events:auto;cursor:pointer;box-shadow:0 6px 18px #0008}.sue b{display:block;font-weight:600}.sue span{display:block;font-size:15.5px;font-weight:600}.sue.si{background:#4a6cf0;padding:11px 18px;animation:sue 1.5s ease-in-out infinite}.sue.si b{font-size:13px;font-weight:500}@keyframes sue{50%{box-shadow:0 6px 18px #0008,0 0 0 9px #ffffff30}}#mapa.eli .sue{pointer-events:none}

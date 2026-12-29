@@ -27,7 +27,7 @@ function chapita(M,mat,c,u,v,n){const b=M.p.length/3;for(const [i,j] of [[-1,-1]
 const anillos=(z0,z1,r0,r1,n,h)=>{const p=[];for(let i=0;i<n;i++){const a=i/n,b=(i+.6)/n,c=(i+.68)/n,d=(i+.93)/n,R=t=>mz(r0,r1,Math.pow(t,.85));p.push([mz(z0,z1,a),R(a)],[mz(z0,z1,b),R(b)],[mz(z0,z1,c),R(c)-h],[mz(z0,z1,d),R(d)-h])}return p};
 let FINO=1; /* 1 = para verlo de cerca · .5 = con la mitad de lados, para cuando se ve chico */
 /* cuánto mide la ficha hasta la punta de la goma: si el cable es fino, la goma se estira para llegar a su medida */
-const finDe=(tipo,boca)=>tipo==="plug"?7.62:tipo==="jack"?5.9:tipo==="usb"?4.6:4.85+max(0,.45-boca)*3.2;
+const finDe=(tipo,boca)=>tipo==="plug"?7.62:tipo==="jack"?8.7:tipo==="usb"?4.6:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
  /* la salida del cable de los auriculares: una gomita fina, apenas más ancha que el cable, que nace de la copa */
@@ -66,17 +66,17 @@ const HECHO={
   torno(M,6,[[2.25,.7],[2.25,.985,.05],[2.62,.985,.05],[2.62,.7]],{b:.03,n:96});
   torno(M,2,[[2.62,.7],[2.62,.95],[3.0,.9],...anillos(3.1,F-.1,.84,B+.03,boca&&F>5.2?8:6,.06),[F,B],[F,B*.6]],{b:.03,n:96,ao:z=>mz(.6,1,ss(2.62,2.85,z))});
   return {M,fin:F-.13,rc:.33,nariz:L}},
- /* jack de 3,5 mm, el común de los auriculares: punta fina, cuerpo de plástico negro y goma corta */
- jack(aros,boca){const M=nuevo(),B=boca?boca*1.2:.34,F=5.9,r=.42,L=3.5;
-  torno(M,1,[[-L,0],[-L+.02,.09],[-L+.36,.33,.09],[-L+.52,.33,.08],[-L+.7,.23,.1],[-L+.84,r,.05],[-L+1.1,r],[-L+1.1,.2]],{b:.04,ao:(z,q)=>mz(.62,1,ss(.2,.38,q+(z<-L+.5?1:0)))});
-  let z=-L+1.1;const neg=.1,aro=.42;
-  for(let k=0;k<aros;k++){torno(M,5,[[z,.2],[z,r-.004],[z+neg,r-.004],[z+neg,.2]],{b:.012});z+=neg;if(k<aros-1){torno(M,1,[[z,.2],[z,r],[z+aro,r],[z+aro,.2]],{b:.02});z+=aro}}
-  torno(M,1,[[z,.2],[z,r],[-.3,r],[.05,r]],{b:.025,ao:q=>mz(.35,1,ss(-.2,-.7,q))});
-  /* base metálica y cuerpo de plástico, apenas más angosto en la cintura para agarrarlo */
-  torno(M,0,[[-.16,.3],[-.16,.74,.05],[.06,.74]],{b:.04,ao:z=>mz(.5,1,ss(.05,-.1,z))});
-  torno(M,2,[[0,.5],[0,.94,.12],[.5,1,.2],[3.1,.92,.25],[3.5,.72,.15],[3.6,.5]],{b:.1,n:96,paso:.1,f:(z,a,q)=>q-.07*ss(.7,1.1,z)*(1-ss(2.3,2.9,z))*(q>.8?1:0),ao:(z,q)=>mz(.6,1,ss(.5,.9,q))});
-  for(let k=0;k<4;k++)torno(M,2,[[1.15+k*.38,.8],[1.15+k*.38,.965],[1.3+k*.38,.965],[1.3+k*.38,.8]],{b:.05,n:96});
-  torno(M,2,[[3.45,.4],[3.45,.62],...anillos(3.55,F-.1,.6,B+.03,6,.06),[F,B],[F,B*.6]],{b:.03,n:72,ao:z=>mz(.55,1,ss(3.45,3.8,z))});
+ /* jack de 3,5 mm, el común de los auriculares: punta dorada y corta, cuerpo negro liso y largo, y el refuerzo del cable en bloquecitos */
+ jack(aros,boca){const M=nuevo(),B=boca?boca*1.15:.42,F=8.7,r=.48,L=4.05;
+  torno(M,4,[[-L,0],[-L+.02,.12],[-L+.5,.4,.12],[-L+.7,.4,.08],[-L+.88,.3,.08],[-L+1,r,.04],[-L+1.22,r],[-L+1.22,.2]],{b:.04,ao:(z,q)=>mz(.7,1,ss(.2,.4,q+(z<-L+.6?1:0)))});
+  let z=-L+1.22;const neg=.13,aro=.5;
+  for(let k=0;k<aros;k++){torno(M,5,[[z,.2],[z,r-.006],[z+neg,r-.006],[z+neg,.2]],{b:.012});z+=neg;if(k<aros-1){torno(M,4,[[z,.2],[z,r],[z+aro,r],[z+aro,.2]],{b:.02});z+=aro}}
+  torno(M,4,[[z,.2],[z,r],[-.42,r],[-.42,.62],[.05,.62]],{b:.03,ao:q=>mz(.5,1,ss(.02,-.3,q))});
+  /* cuerpo liso, apenas más fino hacia el cable */
+  torno(M,2,[[0,.5],[0,.95,.07],[.18,1,.1],[5.55,.9,.22],[5.8,.6,.1],[5.8,.4]],{b:.06,n:96,paso:.3,ao:(z,q)=>mz(.6,1,ss(.5,.9,q))});
+  /* refuerzo: el cable grueso y cinco bloquecitos con cortes a los costados */
+  torno(M,2,[[5.7,.44],[F-.2,.44],[F,B],[F,B*.6]],{b:.04,n:48,ao:()=>.45});
+  for(let k=0;k<5;k++){const a=5.95+k*.54,q=.64-k*.028;torno(M,2,[[a,.4],[a,q],[a+.34,q-.012],[a+.34,.4]],{b:.05,n:64,f:(z,an,w)=>w<.5?w:w-.1*Math.pow(abs((k%2?sin:cos)(an)),10)})}
   return {M,fin:F-.12,rc:.27,nariz:L}},
  /* USB: c = 1 la chica (USB-C, la de la Focusrite), 2 la común (la de la PC). La vaina es de chapa y está hueca, con la lengüeta adentro */
  usb(c){const M=nuevo(),A=c!==1,[w,h,q]=A?[.86,.33,.05]:[.62,.2,.198],L=A?1.72:1.05,e=A?.05:.045;
@@ -213,10 +213,12 @@ function chasquido(si){navigator.vibrate?.(si?[16,26,10]:9);if(!AU||!AU.on)retur
  const sigue=()=>{const x=L.shift(),d=x&&gl3();if(!d)return;d.prepara(x[0],x[1],CEL&&innerWidth<620?[.5]:[.5,1]);cu(sigue)};setTimeout(()=>cu(sigue),1500)}
 /* la ficha quieta, sin cable, para el mapa. Devuelve el lienzo y sus medidas en radios */
 let c3m=null;
-/* una ficha suelta, colgando de su cable, con la punta para abajo */
-function selloC(tipo,aros,col,pr,boca){const N={plug:4.4,jack:3.6,usb:1.8}[tipo]||1.8,fin=C3.finDe(tipo,boca),an=4,arr=fin*1.13+.3,alto=arr+N*1.1+.5,cv=document.createElement("canvas"),w=Math.round(an*pr),h=Math.round(alto*pr);cv.guarda=1;
- const d=C3.dibujante(cv);if(!d)return null;d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:[0,.97,.24],corre:[0,0,3],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,h,1);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(cv,0,0);d.g.getExtension("WEBGL_lose_context")?.loseContext();
- return {c,an,arr,alto,sale:fin*.97/(1-(3+fin*.24)/34)-.35}}
+/* una ficha suelta que flota: inclinada y con la punta a la vista. sale: por dónde le entra el cable, y para qué lado */
+function selloC(tipo,aros,col,pr,boca){const fin=C3.finDe(tipo,boca),pl=tipo==="plug"||tipo==="jack",e=pl?[.24,.8,-.4]:[.24,.72,-.5],q=Math.hypot(...e),eje=e.map(v=>v/q),N={plug:4.4,jack:4.2,usb:1.8}[tipo]||1.8,Z=7,f=z=>1/(1-z/34),mg=1.6,
+ iz=N*eje[0]*f(Z+3)+1.7+mg,de=fin*eje[0]+1.3+mg,arr=fin*eje[1]*f(Z)+.8+mg,aba=N*eje[1]*f(Z+3)+1.5+mg,an=iz+de,alto=arr+aba,cv=document.createElement("canvas"),w=Math.round(an*pr),h=Math.round(alto*pr);cv.guarda=1;
+ const d=C3.dibujante(cv);if(!d)return null;d.pinta([{tipo,aros,x:iz*pr,y:arr*pr,r:pr,eje,giro:pl?.55:.2,corre:[0,0,Z],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,h,1);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");/* la sombra va dibujada una sola vez */x.shadowColor="#000a";x.shadowBlur=.8*pr;x.shadowOffsetX=.35*pr;x.shadowOffsetY=.7*pr;x.drawImage(cv,0,0);d.g.getExtension("WEBGL_lose_context")?.loseContext();
+ const k=(fin-.45)*f(Z+eje[2]*fin),l=Math.hypot(eje[0],eje[1]);return {c,an,iz,arr,alto,sale:[eje[0]*k,-eje[1]*k],dir:[eje[0]/l,-eje[1]/l]}}
 function sello3(eq,n,col,pr,boca,su){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
  const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,sa=su?(tipo==="plug"?4.35:1.8)+.7:0,arr=(v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg)+(v.lado>0?sa:0),aba=(v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg)+(v.lado>0?0:sa),w=Math.round(an*pr),h=Math.round((arr+aba)*pr);

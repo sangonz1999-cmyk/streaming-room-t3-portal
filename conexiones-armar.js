@@ -61,7 +61,7 @@ const crea=()=>{if(L.length)return;creaCol();tar.addEventListener("pointerdown",
  {id:"pc",n:"PC del stream",eq:["pc"],W:700,H:560,sale:"aurip",oye:"prod",
   x:"Esto es la parte de atrás de la PC. El micrófono del productor va en el agujero rosa, sus auriculares en el verde y el cable de la Focusrite, en un USB.",ya:"La PC ya recibe las voces y el productor escucha todo.",
   P:[{x:10,y:245,w:680,h:250,svg:()=>chapa(680,250,["#4a5268","#262c3d"],14,usbH(130,82,82,34)+usbH(130,148,82,34)+txt(130,212,"USB")+hoyo(355,112,13,"#ff86b8")+txt(355,212,"Micrófono")+hoyo(550,112,13,"#7ee08a")+txt(550,212,"Auriculares")),t:'<b class="ro ar">Atrás de la PC</b>'}],
-  S:[{k:"usb",x:140,y:327,r:44,v:rev(1),t:"usb",a:2},{k:"az1",x:365,y:357,r:26,v:rev(1),t:"jack",a:2},{k:"az2",x:560,y:357,r:26,v:rev(1),t:"jack",a:2}],
+  S:[{k:"usb",x:140,y:327,r:44,v:rev(1),t:"usb",a:2},{k:"az1",x:365,y:357,r:23,v:rev(1),t:"jack",a:2},{k:"az2",x:560,y:357,r:23,v:rev(1),t:"jack",a:2}],
   I:[{k:"az2",n:"Auriculares",d:1},{k:"usb",n:"Focusrite",d:1},{k:"az1",n:"Micrófono",d:1}],
   O:[[140,393,"usb","",1]],
   no:(o,s)=>s.k==="az1"?"El rosa es para que entre un micrófono. Los auriculares van en el verde.":"El verde es para escuchar. El micrófono va en el rosa.",niv:()=>puesto("az2")*suma(mezcla("prod"),OI.pc)},
@@ -77,7 +77,7 @@ const crea=()=>{if(L.length)return;creaCol();tar.addEventListener("pointerdown",
  {id:"lap",n:"Notebook del sonidista",eq:["lap"],W:760,H:905,sale:"lap",oye:"son",
   x:"Los auriculares del sonidista van al costado de su notebook. El sonido le llega por Wi-Fi, así que no hace falta otro cable.",ya:"El sonidista ya escucha lo mismo que el público.",
   P:[{x:60,y:0,w:640,h:481,im:"lap"},{x:100,y:545,w:560,h:90,svg:()=>chapa(560,90,["#c9ced8","#8b93a3"],20,usbH(120,46,66,18)+usbH(230,46,66,18)+hoyo(420,46,11,"#6b7383")),t:'<b class="ro ar">Costado de la notebook</b>'}],
-  S:[{k:"as",x:520,y:591,r:23,v:rev(-1),t:"jack",a:2}],I:[{k:"as",n:"Auriculares",h:[380,775],d:1}],niv:()=>puesto("as")*suma(mezcla("son"),OI.notebook)}];
+  S:[{k:"as",x:520,y:591,r:19,v:rev(-1),t:"jack",a:2}],I:[{k:"as",n:"Auriculares",h:[380,775],d:1}],niv:()=>puesto("as")*suma(mezcla("son"),OI.notebook)}];
 DE=Object.fromEntries(L.flatMap(l=>l.eq.map(e=>[e,l])))};
 /* cuántas puntas tiene cada cable: los auriculares ya traen una puesta */
 const PARES=[...V5n,"mix","n1","n2","usb","ida",...N5.map(i=>"o"+i),"az1","az2","as"];
@@ -86,10 +86,10 @@ const G={on:false},HE=new Set,CR={},PU=new Set,FI=new Set,DICHO=new Set;let EN={
 const id=(l,i)=>l.id+"/"+(i.id||i.k),llena=k=>L.every(l=>l.I.every(i=>i.k!==k||EN[id(l,i)])),esta=l=>LISTO.has(l.id);
 /* ---- los cables que cuelgan en el mapa ----
    de: de dónde salen · a: a qué equipo van · en: dónde queda la punta en reposo · es: dónde espera, al lado del equipo, hasta que se enchufe · t, a3: la ficha · r: su tamaño en el mapa · m: qué es */
-const CUE={},creaCol=()=>{for(const i of N5){CUE["v"+i]={de:"m"+i,a:"mixer",en:[XL[i]-14.8,482],es:[78.1+i*42.85,490],t:"xlrm",r:9.5,m:"del conductor "+(i+1)};CUE["o"+i]={de:"a"+i,a:"amp0",en:[XL[i]-9,214],es:[703.8+i*26.3,252],t:"plug",a3:2,r:5.6,m:"de los auriculares del conductor "+(i+1)}}
-Object.assign(CUE,{mix:{de:"mixer",a:"placa",en:[472,590],es:[512,614],t:"xlrm",r:9.5,m:"que sale del mixer"},n1:{de:"mprod",a:"mc4u",en:[479.2,1024],es:[573,746],t:"xlrm",r:9.5,m:"del sonidista"},n2:{de:"mc4u",a:"placa",en:[716,716],es:[630,706],t:"xlrm",r:9.5,m:"que sale del mixer del sonidista"},
- usb:{de:"placa",a:"pc",en:[880,640],es:[914,590],t:"usb",a3:2,r:9,m:"USB"},ida:{de:"placa",a:"amp0",en:[836,500],es:[905,458],t:"plug",a3:2,r:6.6,m:"de salida de la Focusrite"},az1:{de:"mcha",a:"pc",en:[1233.2,1024],es:[1176,640],t:"jack",a3:2,r:6.6,m:"del micrófono del productor"},
- az2:{de:"aprod",a:"pc",en:[1364,980],es:[1206,640],t:"jack",a3:2,r:6.6,m:"de los auriculares del productor"},as:{de:"ason",a:"lap",en:[1060,980],es:[985,1012],t:"jack",a3:2,r:6.6,m:"de los auriculares del sonidista"}});};
+const CUE={},creaCol=()=>{for(const i of N5){CUE["v"+i]={de:"m"+i,a:"mixer",en:[XL[i]-14.8,482],es:[78.1+i*42.85,480],t:"xlrm",r:11.5,m:"del conductor "+(i+1)};CUE["o"+i]={de:"a"+i,a:"amp0",en:[XL[i]-9,214],es:[703.8+i*26.3,246],t:"plug",a3:2,r:6,m:"de los auriculares del conductor "+(i+1)}}
+Object.assign(CUE,{mix:{de:"mixer",a:"placa",en:[472,590],es:[512,614],t:"xlrm",r:11.5,m:"que sale del mixer"},n1:{de:"mprod",a:"mc4u",en:[479.2,1024],es:[573,746],t:"xlrm",r:11.5,m:"del sonidista"},n2:{de:"mc4u",a:"placa",en:[716,716],es:[630,706],t:"xlrm",r:11.5,m:"que sale del mixer del sonidista"},
+ usb:{de:"placa",a:"pc",en:[880,640],es:[914,590],t:"usb",a3:2,r:10.5,m:"USB"},ida:{de:"placa",a:"amp0",en:[836,500],es:[905,458],t:"plug",a3:2,r:7.4,m:"de salida de la Focusrite"},az1:{de:"mcha",a:"pc",en:[1233.2,1024],es:[1176,640],t:"jack",a3:2,r:6.4,m:"del micrófono del productor"},
+ az2:{de:"aprod",a:"pc",en:[1364,980],es:[1206,640],t:"jack",a3:2,r:6.4,m:"de los auriculares del productor"},as:{de:"ason",a:"lap",en:[1060,980],es:[985,1012],t:"jack",a3:2,r:6.4,m:"de los auriculares del sonidista"}});};
 const DEST=k=>CUE[k].a,FIJO=k=>/^o\d|^a[zs]2?$/.test(k)&&k!=="az1",origen=k=>FIJO(k)||L.some(l=>l.I.some(i=>i.k===k&&!i.d&&EN[id(l,i)])),cuelga=k=>G.on&&!HE.has(k)&&origen(k),puesta=k=>L.some(l=>l.I.some(i=>i.k===k&&i.d&&EN[id(l,i)])),espera=k=>G.on&&HE.has(k)&&!puesta(k),repo=k=>HE.has(k)?CUE[k].es:CUE[k].en;
 /* por qué no va ahí. Se dice la primera vez; después alcanza con la cruz */
 const POR=(k,e)=>{const g=k[0]==="v"?"v":k[0]==="o"?"o":k,mic=/^m\d|^mprod|^mcha/.test(e),au=/^a(\d|prod|son)/.test(e);
@@ -105,17 +105,20 @@ function paso(){const k=PARES.find(k=>cuelga(k)&&!FIJO(k));/* lo recién enchufa
 function metas(){hayFoco=false;for(const c of CAB)c.meta=HE.has(c.id)||cuelga(c.id)?.72:c.wi?.3:0}
 function sinc(){for(const k of PARES)S.sin[k]=llena(k)?0:1;S.eng=puesto("usb");S.dm=V&&V.l.id==="placa"&&!S.eng?1:0}
 /* ---- lo que se marca en el mapa ---- */
-function marcas(){$$(".fa",capa).forEach(e=>e.remove());/* la punta que se acaba de soltar se saca un ratito después: si desaparece con el dedo encima, el celular se come el próximo toque */$$(".cue",capa).forEach(e=>{e.className="ido";e.removeAttribute("data-k");setTimeout(()=>e.remove(),300)});if(!G.on)return;const p=paso();for(const l of L){const e=l.id==="mics"?["m0","m4"]:l.eq,b=e.map(i=>EL[i]),x=Math.min(...b.map(q=>q.offsetLeft)),y=Math.min(...b.map(q=>q.offsetTop)),X=Math.max(...b.map(q=>q.offsetLeft+q.offsetWidth)),Y=Math.max(...b.map(q=>q.offsetTop+q.offsetHeight));
+function marcas(){$$(".fa,.sue",capa).forEach(e=>e.remove());/* la punta que se acaba de soltar se saca un ratito después: si desaparece con el dedo encima, el celular se come el próximo toque */$$(".cue",capa).forEach(e=>{e.className="ido";e.removeAttribute("data-k");setTimeout(()=>e.remove(),300)});if(!G.on)return;const p=paso();for(const l of L){const e=l.id==="mics"?["m0","m4"]:l.eq,b=e.map(i=>EL[i]),x=Math.min(...b.map(q=>q.offsetLeft)),y=Math.min(...b.map(q=>q.offsetTop)),X=Math.max(...b.map(q=>q.offsetLeft+q.offsetWidth)),Y=Math.max(...b.map(q=>q.offsetTop+q.offsetHeight));
  if(esta(l)||l===p?.entra)capa.insertAdjacentHTML("beforeend",`<i class="fa${esta(l)?" ya":" si"}" style="left:${x-9}px;top:${y-9}px;width:${X-x+18}px;height:${Y-y+18}px">${esta(l)?`<b>${TILDE}</b>`:""}</i>`)}
+ for(const l of L){const n=PARES.filter(k=>espera(k)&&CUE[k].a===l.eq[0]).length;if(!n)continue;const e=EL[l.eq[0]],b=document.createElement("button"),ya=l===p?.entra,va=()=>{const h=performance.now();if(h-tSue<500)return;tSue=h;toca(l.eq[0])};b.className="sue"+(ya?" si":"");b.style.cssText=`left:${e.offsetLeft+e.offsetWidth/2}px;top:${e.offsetTop+e.offsetHeight/2}px`;b.innerHTML=`<b>${n} sin enchufar</b>`+(ya?`<span>Tocá para ${n>1?"conectarlos":"conectarlo"}</span>`:"");
+  let ab=null;b.addEventListener("pointerdown",e=>{e.stopPropagation();ab=[e.clientX,e.clientY]});b.addEventListener("pointerup",e=>{if(ab&&e.pointerType!=="mouse"&&Math.hypot(e.clientX-ab[0],e.clientY-ab[1])<12)va();ab=null});b.addEventListener("click",e=>{e.stopPropagation();va()});capa.append(b)}
  for(const k of PARES)if(cuelga(k)){const b=document.createElement("button");b.className="cue"+(p?.lleva?.includes(k)?" si":"");b.dataset.k=k;b.setAttribute("aria-label","Cable "+CUE[k].m);capa.append(b);agarraM(b,k);ubica(k)}sucio=true}
 const PASO={v:"De cada micrófono cuelga un cable. Agarralo de la punta y llevalo hasta el equipo donde va.",mix:"Del mixer sale un solo cable con las cinco voces. ¿A qué equipo lo llevarías?",n1:"El micrófono del sonidista también tiene su cable colgando. ¿A dónde va?",n2:"Ahora cuelga el cable que sale del mixer del sonidista. ¿A dónde va?",usb:"De atrás de la Focusrite cuelga el USB. ¿A dónde va?",ida:"El otro cable que sale de atrás de la Focusrite lleva lo que escuchan los conductores. ¿A dónde va?",az1:"Los cables del productor están colgando. Llevá cada uno hasta donde va.",az2:"Los auriculares del productor tienen su cable colgando. ¿A dónde van?",o:"De cada auricular de los conductores cuelga un cable. Llevalos hasta el equipo donde van.",as:"Los auriculares del sonidista tienen su cable colgando. ¿A dónde van?"};
 const pide1=p=>{const k=p.lleva.find(k=>!/^az2$/.test(k)||p.lleva.length===1)||p.lleva[0];return PASO[/^[vo]\d/.test(k)?k[0]:k]};
-let dichoM="";
+let dichoM="",tSue=0;
+const flotan=e=>{const n=PARES.filter(j=>espera(j)&&CUE[j].a===e).length;return n>1?"Los cables quedaron flotando, sin enchufar. Tocá el equipo para conectarlos.":n?"El cable quedó flotando, sin enchufar. Tocá el equipo para conectarlo.":""};
 function mapaM(t,c=""){const n=PARES.filter(llena).length,N=PARES.length,p=paso();tar.className="arm"+(p?c?" "+c:"":" ok");dichoM=t;
  tar.innerHTML=`<button class="x" data-a="sale" aria-label="Cerrar">${XI}</button>`+(p?`<div class="cu"><i style="--n:${n/N}"></i><b>${n} de ${N} cables</b></div><p class="ms">${t}</p><div class="nv">${p.entra?`<button class="bot" data-a="va">Entrar a: ${p.entra.n}</button>`:'<button class="bot g" data-a="ay">Ayuda</button>'}</div>`
   :`<h3>Toda la sala está conectada</h3><p>Mirá cómo viaja el sonido, desde los micrófonos hasta el vivo.</p><div class="nv"><button class="bot g" data-a="otra">Empezar de nuevo</button><button class="bot" data-a="falla">Buscar una falla</button></div>`);tar.hidden=false}
 /* el mapa se acerca a lo que hay que unir cuando la pantalla es chica */
-function enfoca(){const p=paso();if(!p?.lleva)return mira([]);const e=[...new Set(p.lleva.flatMap(k=>[CUE[k].de,CUE[k].a]))],b=caja(e,CEL?24:110),q=p.lleva.map(k=>CUE[k].en);b[1]=Math.min(b[1],...q.map(a=>a[1]-40));b[3]=Math.max(b[3],...q.map(a=>a[1]+46));b[0]=Math.min(b[0],...q.map(a=>a[0]-46));b[2]=Math.max(b[2],...q.map(a=>a[0]+46));ult=ms=>encuadra(b,1.5,ms);ult()}
+function enfoca(){const p=paso(),w=p?.entra&&PARES.filter(k=>espera(k)&&CUE[k].a===p.entra.eq[0]);if(w?.length){const b=caja(p.entra.eq,CEL?30:150),q=w.map(k=>CUE[k].es);b[0]=Math.min(b[0],...q.map(a=>a[0]-40));b[1]=Math.min(b[1],...q.map(a=>a[1]-90));b[2]=Math.max(b[2],...q.map(a=>a[0]+40));b[3]=Math.max(b[3],...q.map(a=>a[1]+40));ult=ms=>encuadra(b,1.5,ms);return ult()}if(!p?.lleva)return mira([]);const e=[...new Set(p.lleva.flatMap(k=>[CUE[k].de,CUE[k].a]))],b=caja(e,CEL?24:110),q=p.lleva.map(k=>CUE[k].en);b[1]=Math.min(b[1],...q.map(a=>a[1]-40));b[3]=Math.max(b[3],...q.map(a=>a[1]+46));b[0]=Math.min(b[0],...q.map(a=>a[0]-46));b[2]=Math.max(b[2],...q.map(a=>a[0]+46));ult=ms=>encuadra(b,1.5,ms);ult()}
 function arranca(){crea();if(document.readyState!=="complete")addEventListener("load",marcas,{once:true});if(modo!=="fal")pestana("fal");if(G.on)para();falla=null;limpia();actual=null;S=nuevoEstado();G.on=true;HE.clear();FI.clear();DICHO.clear();LISTO.clear();EN={};V=TM=null;malM=0;PU.clear();for(const k in CR)delete CR[k];for(const c of CAB){c.h.fill(0);c.q.fill(-1);c.cometa=0}
  for(const k in CUE)CUE[k].p=CUE[k].vu=null;for(const l of L)l.de?.();sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();document.body.classList.add("armando");mapaM("Está todo desconectado y los volúmenes, abajo. Se empieza por los micrófonos.");marcas();ponMenu("ruta",true);mira([]);hash("cables")}
 const entero=k=>{const c=CO[k];c.P=trazo(c.d).P;if(c.bb0)c.bb=c.bb0;delete CR[k]};
@@ -125,15 +128,15 @@ function toca(e){if(!G.on)return;if(TM)return deja(TM,e);if(DE[e])return abreL(D
 function vuelve(){const l=V.l;V=null;pone("");actual=null;sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();
  for(const i of l.I){const k=i.k;if(!i.d){/* si se sacó la primera punta, el cable vuelve a quedar en su equipo */if(!EN[id(l,i)]&&HE.has(k)){HE.delete(k);PU.delete(k);for(const m of L)for(const j of m.I)if(j.k===k&&j.d){delete EN[id(m,j)];LISTO.delete(m.id)}}continue}
   if(!puesta(k)){PU.delete(k);continue}if(PU.has(k))continue;PU.add(k);CUE[k].p=CUE[k].vu=null;CR[k]={t:performance.now()+350,ms:quieto?1:560,A:muestras(k,CUE[k].es)}}sinc();metas();const p=paso();
- mapaM(p?.lleva?pide1(p):esta(l)?cierre(l):"Quedó a medio conectar. Podés volver cuando quieras.");marcas();ponMenu("ruta",true);enfoca();hash("cables");sucio=true;
+ mapaM(p?.lleva?pide1(p):p&&flotan(p.entra.eq[0])||(esta(l)?cierre(l):"Quedó a medio conectar. Podés volver cuando quieras."));marcas();ponMenu("ruta",true);enfoca();hash("cables");sucio=true;
  if(!p)setTimeout(()=>{if(G.on&&!V)destello(CAB.map(c=>c.id),true)},quieto?60:1200);$("[data-a]:not(.x)",tar)?.focus({preventScroll:true})}
 /* ---- agarrar una punta en el mapa ---- */
 const SC={},BB=[-300,-300,2200,1700];
 function fichaM(k){if(k in SC)return SC[k];const q=CUE[k],c=CO[k],o=TRES?selloC(q.t,q.a3||0,c.c[0],CEL?44:60,+(gc(k)/2/q.r).toFixed(3)):null;if(!o)return SC[k]=null;const l=[o.c];let a=o.c;for(let i=0;i<3;i++){const m=document.createElement("canvas");m.width=Math.max(1,a.width>>1);m.height=Math.max(1,a.height>>1);const x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(a,0,0,m.width,m.height);l.push(m);a=m}return SC[k]={...o,l}}
 function ubica(k){const b=$(`.cue[data-k="${k}"]`,capa),p=CUE[k].p||CUE[k].en;if(b){b.style.left=p[0]+"px";b.style.top=p[1]-CUE[k].r+"px"}}
 /* la curva de un cable suelto: nace en su equipo y entra por arriba de la ficha */
-function curvaM(k,q0){const q=CUE[k],c=CO[k],n=c.pts.length,at=i=>c.pts[FIJO(k)?n-1-i:i],O=at(0),u=at(Math.min(4,n-1)),l=Math.hypot(u[0]-O[0],u[1]-O[1])||1,p=q.p||q0||repo(k),s=fichaM(k)?.sale??5,E=[p[0],p[1]-s*q.r],d=Math.hypot(E[0]-O[0],E[1]-O[1]),h=lim(d*.42,6,120);
- return [O,[O[0]+(u[0]-O[0])/l*h,O[1]+(u[1]-O[1])/l*h],[E[0],E[1]-lim(d*.36,5,90)],E]}
+function curvaM(k,q0){const q=CUE[k],c=CO[k],n=c.pts.length,at=i=>c.pts[FIJO(k)?n-1-i:i],O=at(0),u=at(Math.min(4,n-1)),l=Math.hypot(u[0]-O[0],u[1]-O[1])||1,p=q.p||q0||repo(k),F=fichaM(k),sa=F?.sale||[0,-5],di=F?.dir||[0,-1],E=[p[0]+sa[0]*q.r,p[1]+sa[1]*q.r],d=Math.hypot(E[0]-O[0],E[1]-O[1]),h=lim(d*.42,6,120);
+ return [O,[O[0]+(u[0]-O[0])/l*h,O[1]+(u[1]-O[1])/l*h],[E[0]+di[0]*lim(d*.36,5,90),E[1]+di[1]*lim(d*.36,5,90)],E]}
 const muestras=(k,q0)=>{const B=curvaM(k,q0),n=CO[k].pts.length;return CO[k].pts.map((_,i)=>enC(B,FIJO(k)?1-i/(n-1):i/(n-1)))};
 const enC=(B,t)=>{const u=1-t;return [0,1].map(j=>u*u*u*B[0][j]+3*u*u*t*B[1][j]+3*u*t*t*B[2][j]+t*t*t*B[3][j])};
 function sueltaM(){if(TM){TM=null}$$(".cue.el",capa).forEach(b=>b.classList.remove("el"));mapa.classList.remove("eli");$$(".eq.ce").forEach(e=>e.classList.remove("ce"))}
@@ -150,7 +153,7 @@ const casaM=k=>{const q=CUE[k];if(q.p)q.vu={p:q.p,t:performance.now()};sucio=tru
 function deja(k,e){const q=CUE[k];sueltaM();if(e===q.de)return casaM(k);
  if(e!==q.a){const r=mapa.getBoundingClientRect(),b=EL[e].getBoundingClientRect(),i=document.createElement("i");i.className="czm";i.innerHTML=XI;i.style.cssText=`left:${b.left+b.width/2-r.left}px;top:${b.top+b.height/2-r.top}px`;mapa.append(i);setTimeout(()=>i.remove(),900);navigator.vibrate?.([30,40,30]);const t=POR(k,e);if(!DICHO.has(t)){DICHO.add(t);mapaM(t,"mal")}else mapaM(dichoM);setTimeout(()=>casaM(k),200);if(++malM>=4){malM=0;ayudaM(k)}return}
  malM=0;q.vu={p:q.p||q.en,t:performance.now()};q.p=q.vu.p;HE.add(k);metas();chasquido(1);setTimeout(()=>{if(G.on)titila(e)},quieto?0:420);
- const p=paso();mapaM(p?.lleva?(p.lleva.some(j=>j[0]===k[0]&&/^[vo]/.test(k))?`Bien. ${p.lleva.length>1?"Faltan "+p.lleva.length:"Falta uno"}.`:pide1(p)):`Los cables ya están al lado. Ahora entrá y enchufalos.`,"bien");marcas();if(!p?.lleva||!p.lleva.some(j=>CUE[j].a===q.a&&j[0]===k[0]))enfoca()}
+ const p=paso();mapaM(p?.lleva?(p.lleva.some(j=>j[0]===k[0]&&/^[vo]/.test(k))?`Quedó flotando, todavía sin enchufar. ${p.lleva.length>1?"Traé los otros "+p.lleva.length:"Traé el que falta"}.`:pide1(p)):flotan(e),"bien");marcas();if(!p?.lleva||!p.lleva.some(j=>CUE[j].a===q.a&&j[0]===k[0]))enfoca()}
 /* la mano que muestra el movimiento */
 let fanM=null;const noFan=()=>{fanM?.remove();fanM=null};
 function ayudaM(k){k=k||paso()?.lleva?.[0];if(!k)return;noFan();const q=CUE[k],b=EL[q.a],r=mapa.getBoundingClientRect(),d=b.getBoundingClientRect(),a=q.p||q.en,A=[a[0]*cam.k+cam.x,a[1]*cam.k+cam.y],B=[d.left+d.width/2-r.left,d.top+d.height/2-r.top],f=fanM=document.createElement("div");f.className="fanm";f.innerHTML=MANO;mapa.append(f);const t=p=>`translate(${p[0]}px,${p[1]}px)`;
@@ -163,7 +166,7 @@ function crece(t){if(!G.on)return "";let r="";for(const k of PARES){const c=CO[k
  return r}
 /* las fichas sueltas, por encima de todo */
 function cuelgan(x,D){if(!G.on)return;const l=PARES.filter(k=>CR[k]?(performance.now()-CR[k].t)/CR[k].ms<.55:cuelga(k)||espera(k)).sort((a,b)=>!!CUE[a].mano-!!CUE[b].mano);for(const k of l){const q=CUE[k],o=fichaM(k),p=q.p||repo(k),r=q.r;x.globalAlpha=1;if(!o){x.fillStyle="#1a1d27";x.strokeStyle=CO[k].c[0];x.lineWidth=2;x.beginPath();x.roundRect(p[0]-r*.8,p[1]-r*5,r*1.6,r*6,r*.5);x.fill();x.stroke();continue}
-  const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.imageSmoothingQuality="high";x.save();x.shadowColor="#0009";x.shadowBlur=7*D*cam.k;x.shadowOffsetX=2*D*cam.k;x.shadowOffsetY=4*D*cam.k;x.drawImage(o.l[m],p[0]-w/2,p[1]-o.arr*r,w,o.alto*r);x.restore()}}
+  const w=o.an*r,X=p[0]+o.sale[0]*r,Y=p[1]+o.sale[1]*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.imageSmoothingQuality="high";x.save();/* se hamaca desde donde le entra el cable */if(!quieto&&!q.mano&&!CR[k]){x.translate(X,Y);x.rotate(Math.sin(performance.now()/900+p[0]*.05)*(espera(k)?.075:.045));x.translate(-X,-Y)}x.drawImage(o.l[m],p[0]-o.iz*r,p[1]-o.arr*r,w,o.alto*r);x.restore()}}
 /* las fichas del mapa: cuánto le falta a cada una para entrar (0 puesta, null no está). Buscando la falla, la de un cable suelto también se ve afuera */
 function ficha(k,eq){if(!G.on)return modo==="fal"&&falla&&S.sin[k]&&!/^m[\dp]/.test(eq)?2.6:0;const l=L.find(l=>l.I.some(i=>i.k===k)&&l.eq.includes(eq)),i=l?.I.find(i=>i.k===k);if(!i)return null;if(!EN[id(l,i)])return null;if(!i.d||!CR[k])return 0;const u=((performance.now()-CR[k].t)/CR[k].ms-.55)/.45;return u<=0?null:Math.pow(1-lim(u),2)*2.6}
 const pasa=k=>!G.on||!S.sin[k]&&(!ANTES[k]||ANTES[k].some(pasa));
@@ -173,7 +176,7 @@ const clic=e=>{if(!G.on||performance.now()-tClic<500)return;const a=e.target.clo
 
 /* ============ UN EQUIPO DE CERCA, CON SUS CABLES EN LA MANO ============ */
 const DEDO=matchMedia("(pointer:coarse)").matches,MANO=`<svg viewBox="0 0 24 24">${DEDO?'<path d="M6 14V4a2 2 0 0 1 4 0v5.200a2 2 0 0 1 4-.700 2 2 0 0 1 4 1.200 2 2 0 0 1 4 1.300v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-6-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820z"/>':'<path d="M5 2l14 11-6.300.700 3.500 6.600-2.700 1.400-3.400-6.700L5 19z"/>'}</svg>`;
-const FORMA={plug:"redondo y grande",jack:"redondo y chico, de 3,5 mm",xlrm:"de tres patas",xlrh:"de tres patas",usb:"USB"},LARGO={plug:[7.6,4.4],jack:[5.9,3.5],xlrm:[4.9,1.8],xlrh:[4.9,1.4],usb:[4.6,1.5]};
+const FORMA={plug:"redondo y grande",jack:"redondo y chico, de 3,5 mm",xlrm:"de tres patas",xlrh:"de tres patas",usb:"USB"},LARGO={plug:[7.6,4.4],jack:[8.7,5],xlrm:[4.9,1.8],xlrh:[4.9,1.4],usb:[4.6,1.5]};
 const mx=(u,v,h)=>u.map((a,i)=>a+(v[i]-a)*h);
 function suelto(s){const l=s.v.lado,p=s.t==="plug"||s.t==="jack";return p?{eje:[.24,.8*l,-.4],giro:.55}:{eje:[.24,.72*l,-.5],giro:.2}}
 function abreL(l){const v={l,o:null,it:[],listoC:false};
@@ -193,7 +196,7 @@ function abreL(l){const v={l,o:null,it:[],listoC:false};
  const lado=i=>l.S.find(s=>(s.id||s.k)===(i.id||i.k));
  /* los que cuelgan de arriba se reparten el ancho; los que vienen de abajo, también */
  const fila=[1,-1].map(d=>arr.filter(i=>lado(i).v.lado===d)),x0=0;
- v.it=HAYI.map((i,j)=>{const s=lado(i),d=s.v.lado,f=fila[d>0?0:1],or=f.map((_,q)=>q).sort((a,b)=>pos[arr.indexOf(f[a])]-pos[arr.indexOf(f[b])]),q=or.indexOf(f.indexOf(i)),X=i.h?i.h[0]:x0+(l.W-x0)*(q+.5)/f.length-s.r*.3-(s.ge||0)/2,Y=i.h?i.h[1]:d>0?(s.t==="plug"?235-s.r*6.2:s.t==="jack"?235-s.r*4.6:s.t==="usb"?235-s.r*2.4-14:235-s.r*3.7-30):l.H-(l.id==="placa"?100:115);
+ v.it=HAYI.map((i,j)=>{const s=lado(i),d=s.v.lado,f=fila[d>0?0:1],or=f.map((_,q)=>q).sort((a,b)=>pos[arr.indexOf(f[a])]-pos[arr.indexOf(f[b])]),q=or.indexOf(f.indexOf(i)),X=i.h?i.h[0]:x0+(l.W-x0)*(q+.5)/f.length-s.r*.3-(s.ge||0)/2,Y=i.h?i.h[1]:d>0?(s.t==="plug"?235-s.r*6.2:s.t==="jack"?235-s.r*6.6:s.t==="usb"?235-s.r*2.4-14:235-s.r*3.7-30):l.H-(l.id==="placa"?100:115);
   const o={...i,d1:i.d,s,d,hx:X,hy:Y,y0:Y,x:X,y:Y,su:suelto(s),m:EN[id(l,i)]?0:1,T:1e4,fz:j*1.7,g0:1,niv:0,col:CO[i.k].c[0]};o.gi=o.sa=o.m;
   const b=o.b=document.createElement("button");b.className="pu";b.dataset.k=i.id||i.k;const vz=/^[vo]\d/.test(i.k)?TV[+i.k[1]]:/^n/.test(i.k)?TV[5]:i.k==="az1"?TV[6]:null;o.et=document.createElement("b");o.et.className="etq";o.et.innerHTML=(vz?`<i style="--t:${vz}"></i>`:"")+i.n;caja.append(b,o.et);agarra(o);return o});
  dibujo(v);v.dicho="";estado(true);ajusta();$("[data-b=ay]",r).onclick=ayuda;$("[data-b=ok]",r).onclick=vuelve;
@@ -244,7 +247,7 @@ function dibujo(v){const d=gl3(),l=v.l;let cv=null;if(d){cv=C3G.cv;$(".cap3",v.r
    let q={sa:o.m,gi:o.m,tu:0,la:0,br:0};
    if(o.T<9e3){const T0=o.T;o.T+=dt;q=gesto(o.m,o.T);mueve=true;if(o.m?T0<ZAFA&&o.T>=ZAFA:T0<ENCAJA&&o.T>=ENCAJA)nac=o;if(q.fin)o.T=1e4}
    if(o.mano||v.o===o)mueve=true;const gi=q.gi,h=lim(gi),[px,py]=o.T<9e3||!o.m?o.px||[o.hx,o.hy]:[o.x,o.y];o.gi=gi;
-   const X=(s.x+(px-s.x)*h)*m.e+m.ox,Y=(s.y+(py-s.y)*h)*m.e+m.oy,r=s.r*m.e,w=t/1000+o.fz,bal=quieto||o.mano?0:Math.max(0,gi),nar={plug:4.5,jack:3.7,xlrm:2.4,xlrh:2,usb:1.9}[s.t]*q.sa;
+   const X=(s.x+(px-s.x)*h)*m.e+m.ox,Y=(s.y+(py-s.y)*h)*m.e+m.oy,r=s.r*m.e,w=t/1000+o.fz,bal=quieto||o.mano?0:Math.max(0,gi),nar={plug:4.5,jack:4.3,xlrm:2.4,xlrh:2,usb:1.9}[s.t]*q.sa;
    const eje=mx(s.v.eje,o.su.eje,gi),cor=mx(s.v.eje.map(a=>a*nar),[0,0,4.6],gi);eje[0]+=Math.sin(w*.9)*.09*bal;eje[1]+=Math.cos(w*.7)*.04*bal;cor[1]+=Math.sin(w*1.3)*.13*bal;cor[0]+=Math.cos(w*.8)*.06*bal;
    const c=CO[o.k],en=!!o.d1,st=en?c.len:0,vl=o.m||S.sin[o.k]?0:Math.min(1,enCable(c,t,st)),qv=vl?deCable(c,t,st):-1,n=qv>=0?.92:vl>=.05?Math.min(.92,.25+vl):0;o.niv+=(n-o.niv)*(1-Math.exp(-dt/70));if(n)o.cl=luzDe(c,qv);
    /* la etiqueta y el lugar para agarrarlo acompañan a la ficha */
