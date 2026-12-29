@@ -162,7 +162,7 @@
 
 /* en qué momento se está: explicación, turno de practicar o resuelto */
 #gre .nv b{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 9px;white-space:nowrap}#gre .nv svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#gre .nv.to b{background:#fff;color:#17153c}#gre .nv.bi b{background:#2fd257;color:#06280f}
-#gre .nv u{flex:1;height:5px;border-radius:5px;background:linear-gradient(#a9b8ff,#a9b8ff) 0/0 100% no-repeat #ffffff26;animation:guba var(--s) linear forwards}@keyframes guba{to{background-size:100% 100%}}
+#gre .nv u{flex:1;height:5px;border-radius:5px;background:linear-gradient(#a9b8ff,#a9b8ff) 0/0 100% no-repeat #ffffff26;animation:gutie var(--s) linear forwards}@keyframes gutie{to{background-size:100% 100%}}
 #gre .ca0[data-e=mi]{background:#30344f}#gre .ca0[data-e=to]{box-shadow:0 0 0 2.5px #8fa6ff,0 18px 60px #000c}#gre .ca0[data-e=to].mal{box-shadow:0 0 0 2.5px #ff3d4d,0 18px 60px #000c}#gre .ca0[data-e=bi]{box-shadow:0 0 0 2.5px #2fd257,0 18px 60px #000c}
 #gre .tur{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:14px;padding:18px 30px 18px 24px;border-radius:99px;background:#fff;color:#17153c;font-size:clamp(24px,3vw,36px);font-weight:800;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 20px 70px #000}#gre .tur svg{width:1.3em;height:1.3em;fill:none;stroke:#6a3cff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* las dos IP y dónde se escribe */
