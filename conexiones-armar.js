@@ -119,7 +119,7 @@ function abreL(l){const v={l,o:null,it:[],listoC:false};
  $$(".ctl",sc).forEach(c=>{const u=l.U?.some(q=>q.n===c.getAttribute("aria-label"));c.classList.toggle("fijo",!u);if(!u)c.tabIndex=-1});
  if(l.niv)mueve(r,[["",l.niv]]);else $(".barras",r)?.remove();
  /* los agujeros */
- l.S.forEach(s=>{const b=s.b=document.createElement("button");b.className="zo";b.style.cssText=`left:${(s.x+(s.ge||0)/2)/l.W*100}%;top:${s.y/l.H*100}%;width:${(s.r*2.9+(s.ge||0))/l.W*100}%;${s.ge?"height:"+s.r*2.9/l.H*100+"%;aspect-ratio:auto":""}`;b.setAttribute("aria-label","Conector "+FORMA[s.t]);b.onclick=()=>{if(v.o)prueba(v.o,s)};sc.append(b)});
+ l.S.forEach(s=>{const b=s.b=document.createElement("button");b.className="zo";b.style.cssText=`left:${(s.x+(s.ge||0)/2)/l.W*100}%;top:${s.y/l.H*100}%;width:${(s.r*2.9+(s.ge||0))/l.W*100}%;${s.ge?"height:"+s.r*2.9/l.H*100+"%;aspect-ratio:auto":""}`;b.setAttribute("aria-label","Conector "+FORMA[s.t]);{/* se atiende al levantar el dedo: después de arrastrar, el celular puede no mandar el click */const va=()=>{if(v.o)prueba(v.o,s)};b.onpointerup=va;b.onclick=e=>{if(!e.detail)va()}}sc.append(b)});
  /* los cables sueltos: cada uno cuelga en su lugar, mezclados */
  const arr=l.I.filter(i=>!i.h),pos=arr.map((_,j)=>j).sort(()=>Math.random()-.5);if(arr.length>2&&pos.every((p,j)=>p===j))pos.reverse();
  const lado=i=>l.S.find(s=>(s.id||s.k)===(i.id||i.k));
@@ -136,10 +136,10 @@ const med=v=>{const a=v.sc.getBoundingClientRect(),b=v.caja.getBoundingClientRec
 function agarra(o){const b=o.b;let p=null,movio=false;const v=V;
  b.addEventListener("pointerdown",e=>{if(e.button>0)return;v.toco=true;sinFan();const m=med(v);p=[e.clientX,e.clientY];movio=false;b.setPointerCapture(e.pointerId);if(o.m){v.o&&v.o!==o&&elige3(null);const x=(e.clientX-m.b.left-m.ox)/m.e,y=(e.clientY-m.b.top-m.oy)/m.e;p[2]=x-o.x;p[3]=y-o.y;o.ant=null}e.preventDefault();b.focus({preventScroll:true})});
  b.addEventListener("pointermove",e=>{if(!p||!o.m)return;if(!movio&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<6)return;if(!movio){movio=true;o.mano=true;elige3(o)}const m=med(v),su=e.pointerType==="mouse"?0:34/m.e;o.x=(e.clientX-m.b.left-m.ox)/m.e-p[2];o.y=(e.clientY-m.b.top-m.oy)/m.e-p[3]-su;o.mo=[o.x+p[2],o.y+p[3]];const c=cercaS(o);v.l.S.forEach(s=>s.b.classList.toggle("ce",s===c?.s&&!c.no))});
- const fin=e=>{if(!p)return;p=null;if(!movio)return;o.mano=false;v.l.S.forEach(s=>s.b.classList.remove("ce"));const c=e.type==="pointerup"&&cercaS(o);elige3(null);if(c&&c.s)prueba(o,c.s);else if(c&&c.no)erra(o,c.no,c.x,c.y);else casa(o)};
+ const fin=e=>{if(!p)return;p=null;if(!movio){if(e.type==="pointerup")toque();return}movio=false;o.mano=false;v.l.S.forEach(s=>s.b.classList.remove("ce"));const c=e.type==="pointerup"&&cercaS(o);elige3(null);if(c&&c.s)prueba(o,c.s);else if(c&&c.no)erra(o,c.no,c.x,c.y);else casa(o)};
  b.addEventListener("pointerup",fin);b.addEventListener("pointercancel",fin);
  /* un toque lo deja elegido, y con otro toque en el conector entra. Si ya estaba enchufado, sale */
- b.addEventListener("click",e=>{if(movio){movio=false;return}v.toco=true;sinFan();if(!o.m){if(v.o){const q=v.o;elige3(null);casa(q);return di("Ahí ya hay un cable. Si querés sacarlo, tocalo de nuevo.")}return saca(o)}elige3(v.o===o?null:o);if(v.o)di(`<b>${o.n}.</b> Ahora tocá dónde va.`);else casa(o)})}
+ const toque=()=>{v.toco=true;sinFan();if(!o.m){if(v.o){const q=v.o;elige3(null);casa(q);return di("Ahí ya hay un cable. Si querés sacarlo, tocalo de nuevo.")}return saca(o)}elige3(v.o===o?null:o);if(v.o)di(`<b>${o.n}.</b> Ahora tocá dónde va.`);else casa(o)};b.addEventListener("click",e=>{if(!e.detail)toque()})}
 function elige3(o){const v=V;if(v.o&&v.o!==o)v.o.b.classList.remove("el");v.o=o;v.r.classList.toggle("eli",!!o);if(o)o.b.classList.add("el");else v.it.forEach(i=>i.b.classList.remove("el"))}
 const casa=o=>{o.ant=[o.x,o.y,0]};
 /* el conector más cercano a la punta del cable */
