@@ -17,6 +17,14 @@
 <meta property="og:image:alt" content="Logo de ST3 Room, un micrófono y auriculares. Aprendé sobre nuestro streaming.">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
+<link rel="preload" as="style" href="practica.css?v=20261230a">
+<link rel="preload" as="style" href="primera.css?v=20261231a">
+<link rel="preload" as="style" href="matrix-guia.css?v=20270106b">
+<link rel="preload" as="script" href="guia-cables.js?v=20270106b">
+<link rel="preload" as="script" href="matrix-guia.js?v=20270106b">
+<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270103a","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270104a","practica.js?v=20261230a","matrix-practica.js?v=20261231a","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+(h=>{let v;try{v=localStorage["mx-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>Matrix por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
 <style>
@@ -247,9 +255,11 @@ html.cel:not(.pcok) #enpc{display:flex}
 <script>const PVH=location.hash</script>
 <link rel="stylesheet" href="practica.css?v=20261230a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
-<link rel="stylesheet" href="matrix-guia.css?v=20270104n">
+<link rel="stylesheet" href="matrix-guia.css?v=20270106b">
 </head>
 <body>
+<script src="guia-cables.js?v=20270106b"></script>
+<script src="matrix-guia.js?v=20270106b"></script>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <div id="enpc"><span>Te recomendamos verlo en una PC: entra completo y se usa con el mouse.</span><button>Entendido</button></div>
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
@@ -262,7 +272,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
 <div id="cuer"><div id="esc"><div id="pa"><div id="lon">
  <div class="vt" id="mx">
   <div class="cb"><button id="bBurger" aria-label="Menú principal"><i></i><i></i><i></i></button>
-   <button id="bLogo" aria-label="Matrix: abrir la grilla"><img src="img/matrix-logo2.webp" alt="" width="160" height="35" draggable="false" style="width:160px;height:auto"><b id="nIO"></b></button>
+   <button id="bLogo" aria-label="Matrix: abrir la grilla"><img src="img/matrix-logo3.webp" alt="" width="160" height="35" draggable="false" style="width:160px;height:auto"><b id="nIO"></b></button>
    <div id="estado"></div><div class="tk" style="top:7px">Talkback</div><div class="tk" style="top:26px">Monitor</div><div class="cj" style="left:658px;width:50px">M</div><div class="cj" style="left:714px;width:86px"><i style="position:absolute;left:0;top:0;bottom:0;width:17%;background:#35b9dc"></i><span style="position:relative">DSP: 17%</span></div><div class="hz">48000 Hz | 512</div><button class="vb" id="bVban">VBAN</button><div class="wb" style="left:905px">?</div><div class="wb" style="left:935px">_</div><div class="wb" style="left:965px">X</div></div>
   <div id="dev"></div><svg id="lin" aria-hidden="true"></svg>
   <div class="wm" id="menu"></div><div class="wm" id="sel"></div>
@@ -700,6 +710,5 @@ document.getElementById("volver").addEventListener("click",e=>{let mismo=false;t
 <script src="practica.js?v=20261230a"></script>
 <script src="matrix-practica.js?v=20261231a"></script>
 <script src="primera.js?v=20270104a" data-p="matrix"></script>
-<script src="matrix-guia.js?v=20270104n"></script>
 </body>
 </html>

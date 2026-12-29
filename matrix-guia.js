@@ -17,8 +17,8 @@ const PARTES=["Conocer","Entender","Probar","En Matrix"];
 const CL=DEDO?"toque":"clic";
 /* tt: lo que va diciendo la animación · va: qué decir cuando todavía falta · ok: al terminar · no: por qué no iba lo que se tocó */
 const PAN=[
- {p:0,h:"Matrix reparte el sonido",x:"En la sala suenan micrófonos, música y efectos a la vez. Matrix recibe todo y decide quién escucha cada cosa.",d:"rep"},
- {p:0,h:"El sonido entra, pasa por Matrix y sale",x:"",d:"flu",tt:["La música entra a Matrix. Todo lo que suena se llama entrada.","Matrix la recibe y la manda a donde vos elijas.","Una sola entrada puede salir por varios lugares a la vez. Cada uno se llama salida."]},
+ {p:0,h:"Matrix reparte el sonido",x:"",d:"flu",tt:["La música entra a Matrix. Todo lo que suena se llama entrada.","Matrix la recibe y la manda a donde vos elijas.","Una sola entrada puede salir por varios lugares a la vez. Cada uno se llama salida."]},
+ {p:0,h:"Elegí quién escucha cada sonido",x:`Tocá un sonido y después a quién le llega. Donde hay un cable, se escucha.`,d:"ele",hay:["con-pro","con-son","mus-con","efe-con","efe-son"]},
  {p:0,h:"Las conexiones se hacen en una grilla",x:"",d:"cru",tt:["Cada fila es un sonido. Esta es la música.","Cada columna es alguien que escucha. Estos son los conductores.","El cuadro donde se cruzan es el que los une.",`Con un ${CL}, los conductores ya escuchan la música.`]},
  {p:1,h:"Agregá un micrófono",x:"Primero hay que decirle a Matrix qué va a sonar. Tocá el + y elegí el micrófono del productor.",ag:"e"},
  {p:1,h:"Agregá unos auriculares",x:"El micrófono ya está. Ahora falta dónde se escucha. Tocá el + y elegí los auriculares de los conductores.",ag:"s"},
@@ -32,23 +32,31 @@ let espera=false,ayuda=false,n=0,n0=0,on=new Set(),hecho=false,rel=[];
 const lee=()=>{try{return localStorage["mx-guia"]}catch(e){}},anota=v=>{try{localStorage["mx-guia"]=v}catch(e){}};
 const icono=(o,k)=>`<span class="ic" style="--k:${o.k||"#dfe3ff"}">${svg(o.i)}</span><b>${o.n}</b>${k?`<small>${o.t}</small>`:""}`;
 /* ---- dibujos ---- */
-const reparto=()=>`<div class="rep"><div class="gr"><h3>Entradas</h3>${["con","mus","efe"].map(k=>`<div class="pi" data-e="${k}">${icono(E[k])}</div>`).join("")}</div><i class="fl"></i><div class="ce1"><img src="img/matrix-logo2.webp" alt="Matrix"></div><i class="fl"></i><div class="gr"><h3>Salidas</h3>${["con","pro","son"].map(k=>`<div class="pi" data-s="${k}">${icono(S[k])}</div>`).join("")}</div></div>`;
+/* entradas a la izquierda, salidas a la derecha y los cables que pasan por Matrix */
+const reparto=v=>`<div class="mz"><h3>Entradas</h3><img src="img/matrix-logo3.webp" alt="Matrix" width="150" height="32"><h3>Salidas</h3><i class="caj"></i>${["con","mus","efe"].map((k,j)=>`<button class="ez en" data-e="${k}" style="grid-area:${j+2}/1;--k:${E[k].k}"${v?"":" disabled"}>${icono(E[k])}</button>`).join("")}${["con","pro","son"].map((k,j)=>`<button class="ez sa" data-s="${k}" style="grid-area:${j+2}/3"${v?"":" disabled"}>${icono(S[k])}${v?"<em></em>":""}</button>`).join("")}<svg class="cbs" aria-hidden="true"></svg></div>`;
+/* lo que está unido ahora. sel: el sonido que se está mirando · nu: el que se acaba de unir */
+let sel="mus",tocado=false,cab=[];
+const tira=l=>{cab=l;const Z=$g(".mz");if(Z)CABLES(Z,l)},ent_=k=>$g(`.en[data-e="${k}"]`),sal_=k=>$g(`.sa[data-s="${k}"]`);
+function une(nu){const l=[];for(const e of ["con","mus","efe"])for(const s of ["con","pro","son"]){const o=on.has(e+"-"+s),m=e===sel;if(o||m)l.push({a:ent_(e),b:sal_(s),k:E[e].k,c:!o?"op":!m?"ap":nu===s?"nu":"on"})}tira(l);
+ $t(".en").forEach(b=>{const m=b.dataset.e===sel;b.classList.toggle("ele",m);b.setAttribute("aria-pressed",m)});$t(".sa").forEach(b=>{const o=on.has(sel+"-"+b.dataset.s);b.classList.toggle("uni",o);b.style.setProperty("--u",E[sel].k);b.querySelector("em").textContent=o?"Conectado":"Conectar";b.setAttribute("aria-pressed",o)})}
+/* si cambia el tamaño, los cables se acomodan */
+const mide=new ResizeObserver(()=>{if($g(".mz"))tira(cab)});
 const grilla=(fi,co,toca)=>`<div class="tab" style="--n:${co.length}"><div></div>${co.map(c=>`<div class="col" data-c="${c}"><span class="ba"></span>${icono(S[c],1)}</div>`).join("")}${fi.map(f=>`<div class="fil" data-f="${f}">${icono(E[f],1)}</div>${co.map(c=>{const o=on.has(f+"-"+c);return`<button class="cu${o?" on":""}" data-f="${f}" data-c="${c}" style="--k:${E[f].k}" aria-pressed="${o}" aria-label="${E[f].n} con ${S[c].n}"${toca?"":" disabled"}></button>`}).join("")}`).join("")}<svg class="li0" aria-hidden="true"></svg></div>`;
 const LIS={e:["Micrófono del productor","Micrófono de la cámara"],s:["Auriculares de los conductores","Parlantes USB"]};
 /* un lugar de Matrix: vacío muestra un +, ocupado muestra el equipo */
 const lugar=(q,l,m)=>{const o=q==="e"?E.pro:S.con;return`<div class="lu ${q}"><h3>${q==="e"?"Entrada":"Salida"}</h3><button class="hu${l?" ll":""}${m&&!l?" vac":""}" ${m&&!l?"":"disabled"} style="--k:${E.pro.k}">${l?`${svg(o.i)}<b>${LIS[q][0]}</b><small>${o.t}</small>`:`<u>+</u><b>Vacío</b>`}</button>${m&&!l?`<div class="lis" hidden>${LIS[q].map((t,j)=>`<button data-j="${j}">${t}</button>`).join("")}</div>`:""}</div>`};
-const agrega=p=>{const e=p.ag==="s"||hecho,s=p.ag==="s"&&hecho;return`<div class="rep ag">${lugar("e",e,p.ag==="e")}<i class="fl${e?" pasa":""}" style="--k:${E.pro.k}"></i><div class="ce1"><img src="img/matrix-logo2.webp" alt="Matrix"></div><i class="fl"></i>${lugar("s",s,p.ag==="s")}</div>`};
-const dibujo=()=>{const p=PAN[n];return p.d==="cru"?grilla(["mus"],["con","pro"]):p.d?reparto():p.ag?agrega(p):grilla(p.fi,p.co,1)};
+const agrega=p=>{const e=p.ag==="s"||hecho,s=p.ag==="s"&&hecho;return`<div class="rep ag">${lugar("e",e,p.ag==="e")}<i class="fl${e?" pasa":""}" style="--k:${E.pro.k}"></i><div class="ce1"><img src="img/matrix-logo3.webp" alt="Matrix"></div><i class="fl"></i>${lugar("s",s,p.ag==="s")}</div>`};
+const dibujo=()=>{const p=PAN[n];return p.d==="ele"?reparto(1): p.d==="cru"?grilla(["mus"],["con","pro"]):p.d?reparto():p.ag?agrega(p):grilla(p.fi,p.co,1)};
 /* pantallas con el mismo dibujo no se corren de costado: cambia solo lo que hay que mirar */
-const clase=p=>p.d==="rep"||p.d==="flu"?"r":p.ag?"a":p.d||"g"+p.fi+p.co;
+const clase=p=>p.d==="ele"||p.d==="flu"?"r":p.ag?"a":p.d||"g"+p.fi+p.co;
 /* ---- una pantalla ---- */
 const $g=q=>G.querySelector(q),$t=q=>[...G.querySelectorAll(q)];
 function pone_(m,mueve){rel.forEach(clearTimeout);rel=[];n=Math.max(0,Math.min(PAN.length-1,m));const p=PAN[n];on=new Set(p.d==="cru"?[]:p.hay||[]);const antes=mueve?clase(PAN[n0]):"";n0=n;hecho=!!p.d;ayuda=false;espera=false;G.classList.toggle("fin",p.d==="rea");if(lee()!=="fin")anota(n);
  const de=PAN.filter(x=>x.p===p.p),j=de.indexOf(p);
  G.innerHTML=`<header><button data-a="vol" aria-label="Volver">‹ <span>Volver</span></button><nav aria-label="Partes de la guía">${PARTES.map((t,k)=>`<button data-p="${k}"${k===p.p?' aria-current="step"':""}><i>${k+1}</i>${t}</button>`).join("")}</nav><button data-a="pro" class="pro">Programa<span> completo</span></button></header>
- <main><div class="tx"><h2 tabindex="-1">${p.h}</h2><p${p.x?' aria-live="polite"':""}>${p.x}</p></div>${p.pide&&p.p===2?`<div class="pes">${Object.keys(p.pide).map(pedido).join("")}</div>`:""}${p.d==="rea"?"":`<div class="es0">${dibujo()}</div>`}<footer>${n?'<button data-a="ant">Atrás</button>':""}${p.pide?'<button data-a="ayu">Ayuda</button>':""}${p.d==="rea"?'<button class="go" data-a="rea">Entrar a Matrix</button>':p.ag?"":'<button class="go" data-a="sig"></button>'}</footer>${j>=0?`<div class="pt" aria-label="Paso ${j+1} de ${de.length}">${de.map((_,k)=>`<i${k===j?' class="on"':""}></i>`).join("")}</div>`:""}<button class="pro2" data-a="pro">Ir al programa completo</button></main>`;barras();
+ <main><div class="tx"><h2 tabindex="-1">${p.h}</h2><p${p.x?' aria-live="polite"':""}>${p.x}</p></div>${p.pide&&p.p===2?`<div class="pes">${Object.keys(p.pide).map(pedido).join("")}</div>`:""}${p.d==="rea"?"":`<div class="es0">${dibujo()}</div>`}<footer>${n?'<button data-a="ant">Atrás</button>':""}${p.pide?'<button data-a="ayu">Ayuda</button>':""}${p.d==="rea"?'<button class="go" data-a="rea">Entrar a Matrix</button>':p.ag?"":'<button class="go" data-a="sig"></button>'}</footer>${j>=0?`<div class="pt" aria-label="Paso ${j+1} de ${de.length}">${de.map((_,k)=>`<i${k===j?' class="on"':""}></i>`).join("")}</div>`:""}<button class="pro2" data-a="pro">Ir al programa completo</button></main>`;barras();mide.disconnect();if($g(".mz"))mide.observe($g(".mz"));
  clearTimeout(apt);boton();if(mira())aprieta($g("[data-a=sig]"),()=>{vis.add(n);pone_(n+1,1)});G.scrollTop=0;luego(380,apunta);if(mueve){$t(antes===clase(p)?".tx":".tx,.es0").forEach((e,k)=>e.animate([{opacity:0,transform:`translateX(${28*mueve}px)`},{}],{duration:340,delay:k*70,fill:"backwards",easing:"cubic-bezier(.2,.8,.3,1)"}));$g("h2").focus({preventScroll:true})}
- if(p.d==="cru")muestra();if(p.d==="flu")fluye()}
+ if(p.d==="cru")muestra();if(p.d==="flu")fluye();if(p.d==="ele"){sel="mus";tocado=false;une()}}
 /* las animaciones se miran enteras una vez. Mientras corren, para saltarlas hay que dejar apretado el botón */
 const vis=new Set(),HOLD="Mantené apretado para saltar";let apt=0;
 const mira=()=>/flu|cru/.test(PAN[n].d||"")&&!vis.has(n),visto=()=>{if(!mira())return;vis.add(n);boton();$g("[data-a=sig]").animate([{scale:1},{scale:1.07},{scale:1}],{duration:500})};
@@ -58,11 +66,11 @@ function aprieta(b,f){const no=()=>{clearTimeout(apt);b.classList.remove("ap")},
 const boton=()=>{const b=$g("[data-a=sig]");if(!b)return;if(mira()){b.textContent=HOLD;b.className="ho";return}b.classList.remove("ho","ap");b.textContent=hecho?"Seguir":"Saltar";b.hidden=!hecho&&PAN[n].p===1;b.classList.toggle("go",hecho);const a=$g("[data-a=ayu]");if(a)a.hidden=hecho};
 const di=t=>{const e=$g(".tx p");if(e.textContent===t)return;e.textContent=t;e.animate([{opacity:.1},{}],{duration:260})};
 const luego=(ms,f)=>rel.push(setTimeout(f,ms));
-/* la música: entra, pasa por Matrix y sale. Todo lo que recorre se tiñe de su color */
-function fluye(){const m=$g('[data-e=mus]'),h=$t('[data-s]'),[a,b]=$t(".fl"),ce=$g(".ce1"),r=$g(".rep");r.classList.add("flu");r.style.setProperty("--k",E.mus.k);[m,...h,a,b,ce].forEach(e=>e.classList.remove("pasa"));
- const t=PAN[n].tt;di(t[0]);luego(100,()=>m.classList.add("pasa"));luego(900,()=>a.classList.add("pasa"));
- luego(2300,()=>{ce.classList.add("pasa");di(t[1])});luego(3700,()=>b.classList.add("pasa"));
- luego(4200,()=>di(t[2]));h.forEach((e,k)=>luego(4200+k*350,()=>e.classList.add("pasa")));luego(6600,visto);luego(9600,fluye)}
+/* la música: entra, pasa por Matrix y sale por los tres lados. Todo lo que recorre se tiñe de su color */
+function fluye(){const m=ent_("mus"),h=["con","pro","son"].map(sal_),ce=$g(".caj"),k=E.mus.k,ca=c=>h.map(b=>({a:m,b,k,c}));ce.style.setProperty("--k",k);[...h,ce,m].forEach(e=>e.classList.remove("pasa","uni"));$t(".en,.sa").forEach(e=>e.classList.toggle("no9",e!==m));h.forEach(e=>e.style.setProperty("--u",k));m.style.setProperty("--u",k);tira([]);
+ const t=PAN[n].tt;di(t[0]);luego(100,()=>m.classList.add("uni"));luego(800,()=>tira([{a:m,b:h[1],k,c:"ini"}]));
+ luego(2300,()=>{ce.classList.add("pasa");di(t[1])});luego(3900,()=>{tira(ca("nu"));di(t[2])});
+ h.forEach((e,j)=>luego(4350+j*200,()=>{e.classList.remove("no9");e.classList.add("uni")}));luego(6300,visto);luego(9600,fluye)}
 /* la fila, la columna y el cruce, uno por vez */
 function luz(f,c){$t(".fil,.col,.cu").forEach(e=>{const a=!!f&&e.dataset.f===f&&!(c&&e.classList.contains("cu")&&e.dataset.c!==c),b=!!c&&e.dataset.c===c&&!e.dataset.f;e.classList.toggle("lz",a||b)});$g(".tab")?.classList.toggle("fo",!!(f||c))}
 /* la línea punteada: sale de la fila, llega al cruce y sube hasta quien escucha. Con k ya está conectado: los puntos se juntan y brilla.
@@ -84,7 +92,7 @@ function muestra(){on.clear();const cu=$g(".cu[data-f=mus][data-c=con]");cu.clas
  luego(4500,()=>{va(m,cu);linea([["mus","con"]],0,0,1);di(t[2])});
  luego(6400,()=>{toque(m);cu.classList.add("on");on.add("mus-con");linea([["mus","con"]],E.mus.k,"con");barras();di(t[3])});luego(6900,visto);luego(10500,muestra)}
 /* la mano, quieta y tocando en bucle, donde hay que tocar */
-function apunta(){const p=PAN[n];if(p.d)return;let e=null;if(p.ag&&!hecho)e=$g(".lis:not([hidden]) button")||$g(".hu.vac");else if(p.pide&&(p.man||ayuda)){const k=falta();if(k){const [f,c]=k.split("-");e=$g(`.cu[data-f="${f}"][data-c="${c}"]`)}}
+function apunta(){const p=PAN[n];if(p.d&&p.d!=="ele")return;let e=null;if(p.d)e=tocado?null:sal_("pro");else if(p.ag&&!hecho)e=$g(".lis:not([hidden]) button")||$g(".hu.vac");else if(p.pide&&(p.man||ayuda)){const k=falta();if(k){const [f,c]=k.split("-");e=$g(`.cu[data-f="${f}"][data-c="${c}"]`)}}
  if(!e)return $g(".mou")?.remove();const m=mano();m.classList.add("bu");va(m,e)}
 const falta=()=>Object.keys(PAN[n].pide).find(k=>on.has(k)!==!!PAN[n].pide[k]);
 /* lo que se pide, dibujado: quién con quién */
@@ -105,13 +113,17 @@ function toca(b){if(espera)return;const p=PAN[n],{f,c}=b.dataset,k=f+"-"+c,v=!on
 function noiba(b,f,c,v){const s=S[c],p=PAN[n],pl=s.v?"n":"";espera=true;$g(".mou")?.remove();luz();b.classList.add("no");
  di(v?`Con ese cuadro, ${s.s[0].toLowerCase()+s.s.slice(1)} ${f===c?`se escucharía${pl}${s.v?" entre sí":""}`:c==="tel"?`recibiría ${E[f].r}`:`escucharía${pl} ${E[f].f}`}. ${p.no}`:`Ese cuadro tiene que quedar encendido. ${p.no}`);
  luego(1500,()=>{espera=false;b.classList.remove("no");if(!hecho)ayuda=true;apunta()})}
+/* la guía aparece antes que el programa, que termina de cargar por atrás. Si hace falta y todavía no está, se lo espera */
+const cuando=(b,f)=>{if(document.readyState!=="loading")return f();b.disabled=true;b.textContent="Cargando…";addEventListener("DOMContentLoaded",()=>setTimeout(f),{once:true})};
 G.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.p!=null)pone_(PAN.findIndex(x=>x.p===+d.p),+d.p<PAN[n].p?-1:1);
- else if(d.a==="sig"){if(!mira())pone_(n+1,1)}else if(d.a==="ant")pone_(n-1,-1);else if(d.a==="vol")document.getElementById("volver").click();
- else if(d.a==="pro"){cierra();if(!lee2()){anota2();setTimeout(()=>PRIMERA.arranca(),350)}}else if(d.a==="rea")entra()
+ else if(d.a==="sig"){if(!mira())pone_(n+1,1)}else if(d.a==="ant")pone_(n-1,-1);else if(d.a==="vol")cuando(b,()=>document.getElementById("volver").click());
+ else if(d.a==="pro"){cuando(b,()=>{cierra();if(!lee2()){anota2();setTimeout(()=>PRIMERA.arranca(),350)}})}else if(d.a==="rea")cuando(b,entra)
  else if(d.a==="ayu"){const k=mal_();if(k){const [f,c]=k.split("-");luz(f,c);di(`Es donde se cruzan la fila ${E[f].d} y la columna ${S[c].d}.`);linea([[f,c]]);ayuda=true;apunta()}}
  else if(b.classList.contains("hu")){const l=b.parentNode.querySelector(".lis");l.hidden=!l.hidden;b.classList.toggle("ab",!l.hidden);apunta()}
  else if(d.j!=null){if(+d.j)return di(PAN[n].ag==="e"?"Ese es el de la cámara. Elegí el del productor.":"Esos son unos parlantes. Elegí los auriculares de los conductores.");if(hecho)return;hecho=true;$g(".mou")?.remove();$g(".es0").innerHTML=dibujo();$g(PAN[n].ag==="e"?".lu.e .hu":".lu.s .hu").animate([{scale:.9},{scale:1.04},{scale:1}],{duration:420});rel.forEach(clearTimeout);rel=[];const v=n;luego(v===3?420:750,()=>n===v&&pone_(n+1,1))}
+ else if(d.e){sel=d.e;une();di(`${{con:"Las voces de los conductores",mus:"La música",efe:"Los efectos"}[sel]}. Tocá a quién le llega.`)}
+ else if(d.s){const k=sel+"-"+d.s,v=!on.has(k);v?on.add(k):on.delete(k);tocado=true;une(v?d.s:0);di(frase(sel,d.s,v));apunta()}
  else if(b.classList.contains("cu"))toca(b)});
 const lee2=()=>{try{return localStorage["mx-guia-pro"]}catch(e){return 1}},anota2=()=>{try{localStorage["mx-guia-pro"]=1}catch(e){}};
 function abre(m){document.documentElement.classList.add("enguia");G.classList.add("on");pone_(m??0)}
@@ -194,4 +206,6 @@ addEventListener("click",e=>{if(ent){e.stopPropagation();e.preventDefault();retu
 for(const v of ["contextmenu","dblclick"])addEventListener(v,e=>{if(m>=0){e.stopPropagation();e.preventDefault()}},true);
 /* #guia abre siempre desde el principio, aunque ya se haya terminado */
 if(location.hash==="#guia")abre(0);else if(!location.hash&&lee()!=="fin")abre(+lee()||0);
+/* con la guía ya en pantalla, se pide el programa */
+if(G.classList.contains("on"))requestAnimationFrame(()=>setTimeout(PIDE));
 return{abre,cierra,entra,toco,get real(){return m>=0},get paso(){return m},get listo(){return listo},RE,pone:pone_,get n(){return n},get hecho(){return hecho},get on(){return G.classList.contains("on")},PAN}})();
