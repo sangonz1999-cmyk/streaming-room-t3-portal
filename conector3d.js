@@ -217,10 +217,10 @@ let c3m=null;
 function selloC(tipo,aros,col,pr,boca){const N={plug:4.4,jack:3.6,usb:1.8}[tipo]||1.8,fin=C3.finDe(tipo,boca),an=4,arr=fin*1.13+.3,alto=arr+N*1.1+.5,cv=document.createElement("canvas"),w=Math.round(an*pr),h=Math.round(alto*pr);cv.guarda=1;
  const d=C3.dibujante(cv);if(!d)return null;d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:[0,.97,.24],corre:[0,0,3],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,h,1);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(cv,0,0);d.g.getExtension("WEBGL_lose_context")?.loseContext();
  return {c,an,arr,alto,sale:fin*.97/(1-(3+fin*.24)/34)-.35}}
-function sello3(eq,n,col,pr,boca){
+function sello3(eq,n,col,pr,boca,su){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
- const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,arr=v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg,aba=v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
- c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,sombra:v.abajo?0:1,cable:0,boca,col}],w,h,1);
+ const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,sa=su?(tipo==="plug"?4.35:1.8)+.7:0,arr=(v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg)+(v.lado>0?sa:0),aba=(v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg)+(v.lado>0?0:sa),w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
+ c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,corre:su?[0,v.lado*sa*.92,sa*.4]:[0,0,0],hoja:su?[0,0,1]:v.eje,plana:pl,sombra:v.abajo||su?0:1,cable:0,boca,col}],w,h,1);
  const c=document.createElement("canvas");c.width=w;c.height=h;const cx=c.getContext("2d");cx.drawImage(c3m.cv,0,0);
  /* la sombra se va apagando antes del borde de la imagen, así no se ve cortada */
  if(!v.abajo){cx.globalCompositeOperation="destination-in";const des=(x1,y1,f)=>{const G=cx.createLinearGradient(0,0,x1,y1);G.addColorStop(0,"#0000");G.addColorStop(f,"#000");G.addColorStop(1-f,"#000");G.addColorStop(1,"#0000");cx.fillStyle=G;cx.fillRect(0,0,w,h)};des(w,0,2/an);if(mg)des(0,h,mg/(arr+aba))}

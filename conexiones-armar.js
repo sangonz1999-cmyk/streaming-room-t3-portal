@@ -82,15 +82,15 @@ DE=Object.fromEntries(L.flatMap(l=>l.eq.map(e=>[e,l])))};
 /* cuántas puntas tiene cada cable: los auriculares ya traen una puesta */
 const PARES=[...V5n,"mix","n1","n2","usb","ida",...N5.map(i=>"o"+i),"az1","az2","as"];
 /* HE: los cables que ya se llevaron hasta su equipo · EN: las puntas enchufadas */
-const G={on:false},HE=new Set,CR={},LLEGA={},FI=new Set,DICHO=new Set;let EN={},LISTO=new Set,V=null,TM=null,malM=0;
+const G={on:false},HE=new Set,CR={},PU=new Set,FI=new Set,DICHO=new Set;let EN={},LISTO=new Set,V=null,TM=null,malM=0;
 const id=(l,i)=>l.id+"/"+(i.id||i.k),llena=k=>L.every(l=>l.I.every(i=>i.k!==k||EN[id(l,i)])),esta=l=>LISTO.has(l.id);
 /* ---- los cables que cuelgan en el mapa ----
-   de: de dónde salen · a: a qué equipo van · en: dónde queda la punta en reposo · t, a3: la ficha · r: su tamaño en el mapa · m: qué es */
-const CUE={},creaCol=()=>{for(const i of N5){CUE["v"+i]={de:"m"+i,a:"mixer",en:[XL[i]-14.8,482],t:"xlrm",r:9.5,m:"del conductor "+(i+1)};CUE["o"+i]={de:"a"+i,a:"amp0",en:[XL[i]-9,214],t:"plug",a3:2,r:5.6,m:"de los auriculares del conductor "+(i+1)}}
-Object.assign(CUE,{mix:{de:"mixer",a:"placa",en:[472,590],t:"xlrm",r:9.5,m:"que sale del mixer"},n1:{de:"mprod",a:"mc4u",en:[479.2,1024],t:"xlrm",r:9.5,m:"del sonidista"},n2:{de:"mc4u",a:"placa",en:[716,716],t:"xlrm",r:9.5,m:"que sale del mixer del sonidista"},
- usb:{de:"placa",a:"pc",en:[880,640],t:"usb",a3:2,r:9,m:"USB"},ida:{de:"placa",a:"amp0",en:[836,500],t:"plug",a3:2,r:6.6,m:"de salida de la Focusrite"},az1:{de:"mcha",a:"pc",en:[1233.2,1024],t:"jack",a3:2,r:6.6,m:"del micrófono del productor"},
- az2:{de:"aprod",a:"pc",en:[1364,980],t:"jack",a3:2,r:6.6,m:"de los auriculares del productor"},as:{de:"ason",a:"lap",en:[1060,980],t:"jack",a3:2,r:6.6,m:"de los auriculares del sonidista"}});};
-const DEST=k=>CUE[k].a,FIJO=k=>/^o\d|^a[zs]2?$/.test(k)&&k!=="az1",origen=k=>FIJO(k)||L.some(l=>l.I.some(i=>i.k===k&&!i.d&&EN[id(l,i)])),cuelga=k=>G.on&&!HE.has(k)&&origen(k);
+   de: de dónde salen · a: a qué equipo van · en: dónde queda la punta en reposo · es: dónde espera, al lado del equipo, hasta que se enchufe · t, a3: la ficha · r: su tamaño en el mapa · m: qué es */
+const CUE={},creaCol=()=>{for(const i of N5){CUE["v"+i]={de:"m"+i,a:"mixer",en:[XL[i]-14.8,482],es:[78.1+i*42.85,490],t:"xlrm",r:9.5,m:"del conductor "+(i+1)};CUE["o"+i]={de:"a"+i,a:"amp0",en:[XL[i]-9,214],es:[703.8+i*26.3,252],t:"plug",a3:2,r:5.6,m:"de los auriculares del conductor "+(i+1)}}
+Object.assign(CUE,{mix:{de:"mixer",a:"placa",en:[472,590],es:[512,614],t:"xlrm",r:9.5,m:"que sale del mixer"},n1:{de:"mprod",a:"mc4u",en:[479.2,1024],es:[573,746],t:"xlrm",r:9.5,m:"del sonidista"},n2:{de:"mc4u",a:"placa",en:[716,716],es:[630,706],t:"xlrm",r:9.5,m:"que sale del mixer del sonidista"},
+ usb:{de:"placa",a:"pc",en:[880,640],es:[914,590],t:"usb",a3:2,r:9,m:"USB"},ida:{de:"placa",a:"amp0",en:[836,500],es:[905,458],t:"plug",a3:2,r:6.6,m:"de salida de la Focusrite"},az1:{de:"mcha",a:"pc",en:[1233.2,1024],es:[1176,640],t:"jack",a3:2,r:6.6,m:"del micrófono del productor"},
+ az2:{de:"aprod",a:"pc",en:[1364,980],es:[1206,640],t:"jack",a3:2,r:6.6,m:"de los auriculares del productor"},as:{de:"ason",a:"lap",en:[1060,980],es:[985,1012],t:"jack",a3:2,r:6.6,m:"de los auriculares del sonidista"}});};
+const DEST=k=>CUE[k].a,FIJO=k=>/^o\d|^a[zs]2?$/.test(k)&&k!=="az1",origen=k=>FIJO(k)||L.some(l=>l.I.some(i=>i.k===k&&!i.d&&EN[id(l,i)])),cuelga=k=>G.on&&!HE.has(k)&&origen(k),puesta=k=>L.some(l=>l.I.some(i=>i.k===k&&i.d&&EN[id(l,i)])),espera=k=>G.on&&HE.has(k)&&!puesta(k),repo=k=>HE.has(k)?CUE[k].es:CUE[k].en;
 /* por qué no va ahí. Se dice la primera vez; después alcanza con la cruz */
 const POR=(k,e)=>{const g=k[0]==="v"?"v":k[0]==="o"?"o":k,mic=/^m\d|^mprod|^mcha/.test(e),au=/^a(\d|prod|son)/.test(e);
  if(mic)return "Ahí no va. Eso es un micrófono, y ya tiene su propio cable.";if(au)return "Ahí no va. Esos auriculares ya tienen su propio cable.";
@@ -116,14 +116,15 @@ function mapaM(t,c=""){const n=PARES.filter(llena).length,N=PARES.length,p=paso(
   :`<h3>Toda la sala está conectada</h3><p>Mirá cómo viaja el sonido, desde los micrófonos hasta el vivo.</p><div class="nv"><button class="bot g" data-a="otra">Empezar de nuevo</button><button class="bot" data-a="falla">Buscar una falla</button></div>`);tar.hidden=false}
 /* el mapa se acerca a lo que hay que unir cuando la pantalla es chica */
 function enfoca(){const p=paso();if(!p?.lleva)return mira([]);const e=[...new Set(p.lleva.flatMap(k=>[CUE[k].de,CUE[k].a]))],b=caja(e,CEL?24:110),q=p.lleva.map(k=>CUE[k].en);b[1]=Math.min(b[1],...q.map(a=>a[1]-40));b[3]=Math.max(b[3],...q.map(a=>a[1]+46));b[0]=Math.min(b[0],...q.map(a=>a[0]-46));b[2]=Math.max(b[2],...q.map(a=>a[0]+46));ult=ms=>encuadra(b,1.5,ms);ult()}
-function arranca(){crea();if(document.readyState!=="complete")addEventListener("load",marcas,{once:true});if(modo!=="fal")pestana("fal");if(G.on)para();falla=null;limpia();actual=null;S=nuevoEstado();G.on=true;HE.clear();FI.clear();DICHO.clear();LISTO.clear();EN={};V=TM=null;malM=0;for(const k in LLEGA)delete LLEGA[k];for(const k in CR)delete CR[k];for(const c of CAB){c.h.fill(0);c.q.fill(-1);c.cometa=0}
- for(const k in CUE)CUE[k].p=null;for(const l of L)l.de?.();sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();document.body.classList.add("armando");mapaM("Está todo desconectado y los volúmenes, abajo. Se empieza por los micrófonos.");marcas();ponMenu("ruta",true);mira([]);hash("cables")}
+function arranca(){crea();if(document.readyState!=="complete")addEventListener("load",marcas,{once:true});if(modo!=="fal")pestana("fal");if(G.on)para();falla=null;limpia();actual=null;S=nuevoEstado();G.on=true;HE.clear();FI.clear();DICHO.clear();LISTO.clear();EN={};V=TM=null;malM=0;PU.clear();for(const k in CR)delete CR[k];for(const c of CAB){c.h.fill(0);c.q.fill(-1);c.cometa=0}
+ for(const k in CUE)CUE[k].p=CUE[k].vu=null;for(const l of L)l.de?.();sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();document.body.classList.add("armando");mapaM("Está todo desconectado y los volúmenes, abajo. Se empieza por los micrófonos.");marcas();ponMenu("ruta",true);mira([]);hash("cables")}
 const entero=k=>{const c=CO[k];c.P=trazo(c.d).P;if(c.bb0)c.bb=c.bb0;delete CR[k]};
 function para(){G.on=false;V=TM=null;document.body.classList.remove("armando");tar.className="";tar.hidden=true;PARES.forEach(entero);S=nuevoEstado();ajusta();marca([]);marcas();luz(null)}
 function toca(e){if(!G.on)return;if(TM)return deja(TM,e);if(DE[e])return abreL(DE[e]);const k=PARES.find(k=>CUE[k].de===e&&cuelga(k));if(k)elegidoM(k)}
 /* se vuelve al mapa: lo que se enchufó adentro queda enchufado también acá */
-function vuelve(){const l=V.l,ya=Object.keys(EN);V=null;pone("");actual=null;sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();const p=paso();
- for(const i of l.I)if(i.d&&EN[id(l,i)]&&!FI.has(id(l,i))){FI.add(id(l,i));LLEGA[i.k]=performance.now()+350}
+function vuelve(){const l=V.l;V=null;pone("");actual=null;sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();
+ for(const i of l.I){const k=i.k;if(!i.d){/* si se sacó la primera punta, el cable vuelve a quedar en su equipo */if(!EN[id(l,i)]&&HE.has(k)){HE.delete(k);PU.delete(k);for(const m of L)for(const j of m.I)if(j.k===k&&j.d){delete EN[id(m,j)];LISTO.delete(m.id)}}continue}
+  if(!puesta(k)){PU.delete(k);continue}if(PU.has(k))continue;PU.add(k);CUE[k].p=CUE[k].vu=null;CR[k]={t:performance.now()+350,ms:quieto?1:560,A:muestras(k,CUE[k].es)}}sinc();metas();const p=paso();
  mapaM(p?.lleva?pide1(p):esta(l)?cierre(l):"Quedó a medio conectar. Podés volver cuando quieras.");marcas();ponMenu("ruta",true);enfoca();hash("cables");sucio=true;
  if(!p)setTimeout(()=>{if(G.on&&!V)destello(CAB.map(c=>c.id),true)},quieto?60:1200);$("[data-a]:not(.x)",tar)?.focus({preventScroll:true})}
 /* ---- agarrar una punta en el mapa ---- */
@@ -131,8 +132,9 @@ const SC={},BB=[-300,-300,2200,1700];
 function fichaM(k){if(k in SC)return SC[k];const q=CUE[k],c=CO[k],o=TRES?selloC(q.t,q.a3||0,c.c[0],CEL?44:60,+(gc(k)/2/q.r).toFixed(3)):null;if(!o)return SC[k]=null;const l=[o.c];let a=o.c;for(let i=0;i<3;i++){const m=document.createElement("canvas");m.width=Math.max(1,a.width>>1);m.height=Math.max(1,a.height>>1);const x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(a,0,0,m.width,m.height);l.push(m);a=m}return SC[k]={...o,l}}
 function ubica(k){const b=$(`.cue[data-k="${k}"]`,capa),p=CUE[k].p||CUE[k].en;if(b){b.style.left=p[0]+"px";b.style.top=p[1]-CUE[k].r+"px"}}
 /* la curva de un cable suelto: nace en su equipo y entra por arriba de la ficha */
-function curvaM(k){const q=CUE[k],c=CO[k],n=c.pts.length,at=i=>c.pts[FIJO(k)?n-1-i:i],O=at(0),u=at(Math.min(4,n-1)),l=Math.hypot(u[0]-O[0],u[1]-O[1])||1,p=q.p||q.en,s=fichaM(k)?.sale??5,E=[p[0],p[1]-s*q.r],d=Math.hypot(E[0]-O[0],E[1]-O[1]),h=lim(d*.42,6,120);
+function curvaM(k,q0){const q=CUE[k],c=CO[k],n=c.pts.length,at=i=>c.pts[FIJO(k)?n-1-i:i],O=at(0),u=at(Math.min(4,n-1)),l=Math.hypot(u[0]-O[0],u[1]-O[1])||1,p=q.p||q0||repo(k),s=fichaM(k)?.sale??5,E=[p[0],p[1]-s*q.r],d=Math.hypot(E[0]-O[0],E[1]-O[1]),h=lim(d*.42,6,120);
  return [O,[O[0]+(u[0]-O[0])/l*h,O[1]+(u[1]-O[1])/l*h],[E[0],E[1]-lim(d*.36,5,90)],E]}
+const muestras=(k,q0)=>{const B=curvaM(k,q0),n=CO[k].pts.length;return CO[k].pts.map((_,i)=>enC(B,FIJO(k)?1-i/(n-1):i/(n-1)))};
 const enC=(B,t)=>{const u=1-t;return [0,1].map(j=>u*u*u*B[0][j]+3*u*u*t*B[1][j]+3*u*t*t*B[2][j]+t*t*t*B[3][j])};
 function sueltaM(){if(TM){TM=null}$$(".cue.el",capa).forEach(b=>b.classList.remove("el"));mapa.classList.remove("eli");$$(".eq.ce").forEach(e=>e.classList.remove("ce"))}
 function elegidoM(k){const ya=TM===k;sueltaM();if(ya)return;TM=k;$(`.cue[data-k="${k}"]`,capa)?.classList.add("el");mapa.classList.add("eli");mapaM(`Tenés el cable ${CUE[k].m}. Tocá el equipo donde va.`)}
@@ -147,23 +149,23 @@ function agarraM(b,k){const q=CUE[k];let p=null,movio=false,dedo=false;
 const casaM=k=>{const q=CUE[k];if(q.p)q.vu={p:q.p,t:performance.now()};sucio=true};
 function deja(k,e){const q=CUE[k];sueltaM();if(e===q.de)return casaM(k);
  if(e!==q.a){const r=mapa.getBoundingClientRect(),b=EL[e].getBoundingClientRect(),i=document.createElement("i");i.className="czm";i.innerHTML=XI;i.style.cssText=`left:${b.left+b.width/2-r.left}px;top:${b.top+b.height/2-r.top}px`;mapa.append(i);setTimeout(()=>i.remove(),900);navigator.vibrate?.([30,40,30]);const t=POR(k,e);if(!DICHO.has(t)){DICHO.add(t);mapaM(t,"mal")}else mapaM(dichoM);setTimeout(()=>casaM(k),200);if(++malM>=4){malM=0;ayudaM(k)}return}
- malM=0;const B=curvaM(k),c=CO[k],n=c.pts.length,A=c.pts.map((_,i)=>enC(B,FIJO(k)?1-i/(n-1):i/(n-1)));HE.add(k);CR[k]={t:performance.now(),ms:quieto?1:520,A};q.p=q.vu=null;metas();chasquido(1);setTimeout(()=>{if(G.on)titila(e)},quieto?0:420);
- const p=paso();mapaM(p?.lleva?(p.lleva.some(j=>j[0]===k[0]&&/^[vo]/.test(k))?`Bien. ${p.lleva.length>1?"Faltan "+p.lleva.length:"Falta uno"}.`:pide1(p)):`Ya tiene sus cables al lado. Ahora hay que enchufarlos.`,"bien");marcas();if(!p?.lleva||!p.lleva.some(j=>CUE[j].a===q.a&&j[0]===k[0]))enfoca()}
+ malM=0;q.vu={p:q.p||q.en,t:performance.now()};q.p=q.vu.p;HE.add(k);metas();chasquido(1);setTimeout(()=>{if(G.on)titila(e)},quieto?0:420);
+ const p=paso();mapaM(p?.lleva?(p.lleva.some(j=>j[0]===k[0]&&/^[vo]/.test(k))?`Bien. ${p.lleva.length>1?"Faltan "+p.lleva.length:"Falta uno"}.`:pide1(p)):`Los cables ya están al lado. Ahora entrá y enchufalos.`,"bien");marcas();if(!p?.lleva||!p.lleva.some(j=>CUE[j].a===q.a&&j[0]===k[0]))enfoca()}
 /* la mano que muestra el movimiento */
 let fanM=null;const noFan=()=>{fanM?.remove();fanM=null};
 function ayudaM(k){k=k||paso()?.lleva?.[0];if(!k)return;noFan();const q=CUE[k],b=EL[q.a],r=mapa.getBoundingClientRect(),d=b.getBoundingClientRect(),a=q.p||q.en,A=[a[0]*cam.k+cam.x,a[1]*cam.k+cam.y],B=[d.left+d.width/2-r.left,d.top+d.height/2-r.top],f=fanM=document.createElement("div");f.className="fanm";f.innerHTML=MANO;mapa.append(f);const t=p=>`translate(${p[0]}px,${p[1]}px)`;
  f.animate([{transform:t(A),opacity:0},{transform:t(A),opacity:1,offset:.18},{transform:t(B),opacity:1,offset:.78},{transform:t(B),opacity:0}],{duration:1900,iterations:2,easing:"ease-in-out"}).onfinish=()=>{if(fanM===f)noFan()}}
 /* cada cuadro: los que cuelgan, los que vuelven a su lugar y los que se están tendiendo */
 function crece(t){if(!G.on)return "";let r="";for(const k of PARES){const c=CO[k],q=CUE[k];c.bb0=c.bb0||c.bb;
- if(CR[k]){const u=lim((t-CR[k].t)/CR[k].ms),f=u*u*(3-2*u);if(u>=1){entero(k);r+=k+"!";sucio=true;continue}c.P=curva(c.pts.map((p,i)=>[0,1].map(j=>CR[k].A[i][j]+(p[j]-CR[k].A[i][j])*f)));c.bb=BB;r+=k+u;sucio=true;continue}
- if(!cuelga(k))continue;if(q.vu){const u=lim((t-q.vu.t)/280),f=suave(u);q.p=[0,1].map(j=>q.vu.p[j]+(q.en[j]-q.vu.p[j])*f);if(u>=1)q.p=q.vu=null;ubica(k);sucio=true}
+ if(CR[k]){const u=lim((t-CR[k].t)/CR[k].ms),f=u*u*(3-2*u),F=c.pts[FIJO(k)?0:c.pts.length-1];q.p=[0,1].map(j=>q.es[j]+(F[j]-q.es[j])*f);if(u>=1){entero(k);q.p=null;titila(q.a);r+=k+"!";sucio=true;continue}c.P=curva(c.pts.map((p,i)=>[0,1].map(j=>CR[k].A[i][j]+(p[j]-CR[k].A[i][j])*f)));c.bb=BB;r+=k+u;sucio=true;continue}
+ if(!cuelga(k)&&!espera(k))continue;if(q.vu){const u=lim((t-q.vu.t)/280),f=suave(u);q.p=[0,1].map(j=>q.vu.p[j]+(repo(k)[j]-q.vu.p[j])*f);if(u>=1)q.p=q.vu=null;ubica(k);sucio=true}
  const B=curvaM(k),P=c.P=new Path2D;P.moveTo(...B[0]);P.bezierCurveTo(...B[1],...B[2],...B[3]);c.bb=BB;r+=k+(q.p||"")}
- for(const k in LLEGA)if(t-LLEGA[k]<700){r+=k+t;sucio=true}return r}
+ return r}
 /* las fichas sueltas, por encima de todo */
-function cuelgan(x,D){if(!G.on)return;const l=PARES.filter(cuelga).sort((a,b)=>!!CUE[a].mano-!!CUE[b].mano);for(const k of l){const q=CUE[k],o=fichaM(k),p=q.p||q.en,r=q.r;x.globalAlpha=1;if(!o){x.fillStyle="#1a1d27";x.strokeStyle=CO[k].c[0];x.lineWidth=2;x.beginPath();x.roundRect(p[0]-r*.8,p[1]-r*5,r*1.6,r*6,r*.5);x.fill();x.stroke();continue}
+function cuelgan(x,D){if(!G.on)return;const l=PARES.filter(k=>CR[k]?(performance.now()-CR[k].t)/CR[k].ms<.55:cuelga(k)||espera(k)).sort((a,b)=>!!CUE[a].mano-!!CUE[b].mano);for(const k of l){const q=CUE[k],o=fichaM(k),p=q.p||repo(k),r=q.r;x.globalAlpha=1;if(!o){x.fillStyle="#1a1d27";x.strokeStyle=CO[k].c[0];x.lineWidth=2;x.beginPath();x.roundRect(p[0]-r*.8,p[1]-r*5,r*1.6,r*6,r*.5);x.fill();x.stroke();continue}
   const w=o.an*r;let m=0;while(m<o.l.length-1&&o.l[m+1].width>=w*D*cam.k)m++;x.imageSmoothingQuality="high";x.save();x.shadowColor="#0009";x.shadowBlur=7*D*cam.k;x.shadowOffsetX=2*D*cam.k;x.shadowOffsetY=4*D*cam.k;x.drawImage(o.l[m],p[0]-w/2,p[1]-o.arr*r,w,o.alto*r);x.restore()}}
 /* las fichas del mapa: cuánto le falta a cada una para entrar (0 puesta, null no está). Buscando la falla, la de un cable suelto también se ve afuera */
-function ficha(k,eq){if(!G.on)return modo==="fal"&&falla&&S.sin[k]&&!/^m[\dp]/.test(eq)?2.6:0;const l=L.find(l=>l.I.some(i=>i.k===k)&&l.eq.includes(eq)),i=l?.I.find(i=>i.k===k);if(!i)return null;if(!i.d)return EN[id(l,i)]?0:HE.has(k)?2.6:null;if(!HE.has(k)||CR[k])return null;if(!EN[id(l,i)])return 2.6;const u=LLEGA[k]?lim((performance.now()-LLEGA[k])/300):1;return Math.pow(1-u,2)*2.6}
+function ficha(k,eq){if(!G.on)return modo==="fal"&&falla&&S.sin[k]&&!/^m[\dp]/.test(eq)?2.6:0;const l=L.find(l=>l.I.some(i=>i.k===k)&&l.eq.includes(eq)),i=l?.I.find(i=>i.k===k);if(!i)return null;if(!EN[id(l,i)])return null;if(!i.d||!CR[k])return 0;const u=((performance.now()-CR[k].t)/CR[k].ms-.55)/.45;return u<=0?null:Math.pow(1-lim(u),2)*2.6}
 const pasa=k=>!G.on||!S.sin[k]&&(!ANTES[k]||ANTES[k].some(pasa));
 /* con el dedo se atiende al levantarlo: después de arrastrar, el celular puede no mandar el click */
 let tClic=0,abajoM=null;
@@ -255,4 +257,4 @@ function dibujo(v){const d=gl3(),l=v.l;let cv=null;if(d){cv=C3G.cv;$(".cap3",v.r
   if(!d||C3G.d!==d)return;const cl=[m.e,m.ox,m.oy,m.w,m.h].join();if(!mueve&&cl===ant&&t-viejo<30)return;ant=cl;viejo=t;
   d.pinta(P.flat().sort((a,b)=>(a.o.mano?2:a.o.m?1:0)-(b.o.mano?2:b.o.m?1:0)),m.w,m.h,D3)});
  HAY.set("arm",()=>{if(V===v&&!v.it.some(o=>o.m))estado()})}
-return Object.defineProperties(G,Object.getOwnPropertyDescriptors({creciendo:k=>k in CR||cuelga(k),cuelgan,clic,get L(){return L},HE,entra:arranca,para,toca,vuelve,crece,ficha,pasa,abre:abreL,get v(){return V},get EN(){return EN},CUE,paso,DEST,get LISTO(){return LISTO}}))})();
+return Object.defineProperties(G,Object.getOwnPropertyDescriptors({creciendo:k=>k in CR||cuelga(k)||espera(k),espera,cuelgan,clic,get L(){return L},HE,entra:arranca,para,toca,vuelve,crece,ficha,pasa,abre:abreL,get v(){return V},get EN(){return EN},CUE,paso,DEST,get LISTO(){return LISTO}}))})();

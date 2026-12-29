@@ -191,13 +191,13 @@ function trozo(P,p,i,nuevo){if(nuevo)P.moveTo(...(i?medio(p[i-1],p[i]):p[0]));if
 function curva(p,n=p.length-1,fin){const P=new Path2D;for(let i=0;i<=n;i++)trozo(P,p,i,!i);if(fin)P.lineTo(...fin);return P}
 /* las fichas del mapa salen del mismo modelo en 3D (conector3d.js): se dibuja una vez cada una y se guardan copias a la mitad para verla de lejos */
 const SELLO={};
-function sello(eq,n,col,boca){const [,,,tp,ar]=F3[eq][n],k=[eq,tp,ar,col,boca].join();if(k in SELLO)return SELLO[k];const o=sello3(eq,n,col,CEL?56:84,boca);if(!o)return SELLO[k]=null;const l=[o.c];let c=o.c;
+function sello(eq,n,col,boca,su){const [,,,tp,ar]=F3[eq][n],k=[eq,tp,ar,col,boca,su].join();if(k in SELLO)return SELLO[k];const o=sello3(eq,n,col,CEL?56:84,boca,su);if(!o)return SELLO[k]=null;const l=[o.c];let c=o.c;
  for(let i=0;i<4;i++){const m=document.createElement("canvas");m.width=Math.max(1,c.width>>1);m.height=Math.max(1,c.height>>1);const x=m.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,m.width,m.height);l.push(m);c=m}return SELLO[k]={...o,l}}
 const LUGF=TRES?PLUG.map(p=>lugarF(...p)):[];
 /* cual: 0 las que apuntan para acá (van debajo del cable) · 1 las que se ven de costado (tapan la punta del cable) */
 function plugs3(x,D,cual){
  PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq],sf=ARMAR.ficha(cb,eq);if(sf===null||(!!v.plana||sf>0)!==!!cual)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
-  const o=sello(eq,n,c.c[0],boca);if(!o)return;const w=o.an*r,Y=Y0-v.lado*sf*r,px=w*D*cam.k;
+  const su=!ARMAR.on&&sf>0,o=sello(eq,n,c.c[0],boca,su);if(!o)return;const w=o.an*r,Y=Y0-(su?0:v.lado*sf*r),px=w*D*cam.k;
   let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";const mano=eq==="mprod"||eq==="mcha";if(mano)enMango(x,X,EQ.find(q=>q.id===eq).y+133);x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r);
   if(mano){const y=EQ.find(q=>q.id===eq).y+132.5,G=x.createLinearGradient(0,y,0,y+3.4);G.addColorStop(0,"#000b");G.addColorStop(1,"#0000");x.fillStyle=G;if(sf<.5)x.fillRect(X-r*.985,y,r*1.97,3.4);x.restore()}});
  x.globalAlpha=1}
