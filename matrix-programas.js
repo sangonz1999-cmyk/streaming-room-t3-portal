@@ -57,3 +57,12 @@ return{esc:()=>L,pone(c,v,o){W.dataset.l=1;on=c;db=v;pinta(o);if(o==null)L.datas
  /* mando: qué se mueve, -1 para bajar, 1 para subir y 0 nada */
  mando(s){L.dataset.m=s===0?"0":s>0?"su":"ba"},
  async gira(a,esp){L.classList.add("gi");try{while(db!==a){db+=db<a?2:-2;pinta();await esp(105)}}finally{L.classList.remove("gi")}}}})();
+/* ============ EL SONIDO POR LA RED ============
+   Dos computadoras y VBAN en el medio. va: de la notebook a la PC · ip: además, la dirección de cada una · vuelve: de la PC a la notebook */
+const REDES=(()=>{
+const W=document.getElementById("pro"),R=document.createElement("div"),BA='<s class="pgBa" aria-hidden="true"><u></u><u></u><u></u><u></u></s>',PL='<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>';R.className="pgR";
+R.innerHTML=`<div class="reC"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="76" height="50" rx="5"/><path d="M10 70h100l-8-10H18z"/></svg>${BA}<b>Notebook</b><small>Del sonidista</small><code>192.168.1.50</code></div><div class="reV"><b>VBAN</b><span></span></div><div class="reC"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="16" y="4" width="88" height="54" rx="5"/><path d="M60 58v12M40 74h40"/></svg>${BA}<b>Esta PC</b><small>Con Matrix</small><code>192.168.1.20</code></div>`;
+W.append(R);const T=R.querySelector(".reV span"),[A,B]=R.querySelectorAll(".reC");let an=[];
+return{esc:()=>R,pone(v){W.dataset.l="r";R.dataset.v=v;an.forEach(a=>a.cancel());an=[];T.innerHTML="";const vu=v==="vuelve";R.style.setProperty("--k",vu?"#e8edff":"#ff9d3c");A.classList.toggle("so",!!v);B.classList.toggle("so",!!v);
+ if(v)for(let q=0;q<3;q++){const b=document.createElement("i");b.innerHTML=vu?'<img src="img/logos/obs.webp" alt="">':PL;T.append(b);const k=[{left:"0%",opacity:0,scale:.5},{opacity:1,scale:1,offset:.18},{opacity:1,scale:1,offset:.82},{left:"100%",opacity:0,scale:.5}];
+  an.push(b.animate(vu?k.map(x=>({...x,...x.left?{left:x.left==="0%"?"100%":"0%"}:{}})):k,{duration:2100,delay:q*700,iterations:Infinity,fill:"backwards"}))}}}})();
