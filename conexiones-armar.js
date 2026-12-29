@@ -135,7 +135,7 @@ function abreL(l){const v={l,o:null,it:[],listoC:false};
 const med=v=>{const a=v.sc.getBoundingClientRect(),b=v.caja.getBoundingClientRect();return {e:a.width/v.l.W,ox:a.left-b.left,oy:a.top-b.top,w:b.width,h:b.height,b}};
 function agarra(o){const b=o.b;let p=null,movio=false;const v=V;
  b.addEventListener("pointerdown",e=>{if(e.button>0)return;v.toco=true;sinFan();const m=med(v);p=[e.clientX,e.clientY];movio=false;b.setPointerCapture(e.pointerId);if(o.m){v.o&&v.o!==o&&elige3(null);const x=(e.clientX-m.b.left-m.ox)/m.e,y=(e.clientY-m.b.top-m.oy)/m.e;p[2]=x-o.x;p[3]=y-o.y;o.ant=null}e.preventDefault();b.focus({preventScroll:true})});
- b.addEventListener("pointermove",e=>{if(!p||!o.m)return;if(!movio&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<6)return;if(!movio){movio=true;o.mano=true;elige3(o)}const m=med(v),su=e.pointerType==="mouse"?0:34/m.e;o.x=(e.clientX-m.b.left-m.ox)/m.e-p[2];o.y=(e.clientY-m.b.top-m.oy)/m.e-p[3]-su;const c=cercaS(o);v.l.S.forEach(s=>s.b.classList.toggle("ce",s===c?.s&&!c.no))});
+ b.addEventListener("pointermove",e=>{if(!p||!o.m)return;if(!movio&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<6)return;if(!movio){movio=true;o.mano=true;elige3(o)}const m=med(v),su=e.pointerType==="mouse"?0:34/m.e;o.x=(e.clientX-m.b.left-m.ox)/m.e-p[2];o.y=(e.clientY-m.b.top-m.oy)/m.e-p[3]-su;o.mo=[o.x+p[2],o.y+p[3]];const c=cercaS(o);v.l.S.forEach(s=>s.b.classList.toggle("ce",s===c?.s&&!c.no))});
  const fin=e=>{if(!p)return;p=null;if(!movio)return;o.mano=false;v.l.S.forEach(s=>s.b.classList.remove("ce"));const c=e.type==="pointerup"&&cercaS(o);elige3(null);if(c&&c.s)prueba(o,c.s);else if(c&&c.no)erra(o,c.no,c.x,c.y);else casa(o)};
  b.addEventListener("pointerup",fin);b.addEventListener("pointercancel",fin);
  /* un toque lo deja elegido, y con otro toque en el conector entra. Si ya estaba enchufado, sale */
@@ -143,7 +143,7 @@ function agarra(o){const b=o.b;let p=null,movio=false;const v=V;
 function elige3(o){const v=V;if(v.o&&v.o!==o)v.o.b.classList.remove("el");v.o=o;v.r.classList.toggle("eli",!!o);if(o)o.b.classList.add("el");else v.it.forEach(i=>i.b.classList.remove("el"))}
 const casa=o=>{o.ant=[o.x,o.y,0]};
 /* el conector más cercano a la punta del cable */
-function cercaS(o){const m=med(V),lim2=Math.max(38/m.e,o.s.r*1.9),pt=[o.x,o.y+o.d*o.s.r*1.2];let r=null,d=lim2;const ve=(x,y,q)=>{const h=Math.min(Math.hypot(o.x-x,o.y-y),Math.hypot(pt[0]-x,pt[1]-y));if(h<d){d=h;r=q}};for(const s of V.l.S){ve(s.x,s.y,{s});if(s.ge)ve(s.x+s.ge,s.y,{s})}for(const [x,y,t,no,da] of V.l.O||[])ve(x,y,da?{s:V.l.S.find(s=>s.t===t)}:{no:t===o.s.t?no:FORMO(o.s.t,t),x,y});return r}
+function cercaS(o){const m=med(V),lim2=Math.max(38/m.e,o.s.r*1.9),pt=[o.x,o.y+o.d*o.s.r*1.2];let r=null,d=lim2;const ve=(x,y,q)=>{const h=Math.min(Math.hypot(o.x-x,o.y-y),Math.hypot(pt[0]-x,pt[1]-y),o.mo?Math.hypot(o.mo[0]-x,o.mo[1]-y)+4:1e9);if(h<d){d=h;r=q}};for(const s of V.l.S){ve(s.x,s.y,{s});if(s.ge)ve(s.x+s.ge,s.y,{s})}for(const [x,y,t,no,da] of V.l.O||[])ve(x,y,da?{s:V.l.S.find(s=>s.t===t)}:{no:t===o.s.t?no:FORMO(o.s.t,t),x,y});return r}
 const FORMO=(a,b)=>a.slice(0,3)==="xlr"&&b.slice(0,3)==="xlr"?"Ahí no entra: ese lado es una salida, y este cable trae sonido.":`Ahí no entra. Ese conector es ${FORMA[b]} y este cable es ${FORMA[a]}.`;
 function prueba(o,s){const v=V,q=v.it.find(i=>i.s===s);elige3(null);if(s===o.s||s.k===o.k&&s.t===o.s.t){return mete(o)}if(!q.m)return erra(o,"Ahí ya hay un cable.",s.x,s.y);erra(o,s.t!==o.s.t?FORMO(o.s.t,s.t):v.l.no(o,s),s.x,s.y)}
 /* el motivo se dice la primera vez; después queda solo la cruz */
