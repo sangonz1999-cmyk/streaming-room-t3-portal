@@ -104,10 +104,11 @@ const TODO=[10,-14,1490,1030];
 let ult=ms=>encuadra(TODO,1.5,ms);
 const caja=(ids,m)=>{const e=EQ.filter(q=>ids.includes(q.id));return [Math.min(...e.map(q=>q.x))-m,Math.min(...e.map(q=>q.y))-m,Math.max(...e.map(q=>q.x+q.w))+m,Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]))+m]};
 function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):TODO,1.5,ms);ult()}
-new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");ult(0);indica();if(fo)encaja(0)}).observe(mapa);
+/* al girar el celular se queda mirando el mismo lugar si el zoom lo puso la persona */
+let medida=null;new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");const c=centro();if(cam.mia&&!cam.todo&&medida&&ARMAR.on){cam.x+=c[0]-medida[0];cam.y+=c[1]-medida[1];pinta()}else ult(0);medida=c;indica();if(fo)encaja(0)}).observe(mapa);
 let pasoRueda=()=>{};
 {const ps=new Map();let mov=0,ini=null,dedo=false,tm=0,largo=false;
- const zoom=(f,cx,cy)=>{via.on=false;cam.todo=false;const k=lim(cam.k*f,.15,7);cam.x=cx-(cx-cam.x)*k/cam.k;cam.y=cy-(cy-cam.y)*k/cam.k;cam.k=k;pinta()};
+ const zoom=(f,cx,cy)=>{via.on=false;cam.todo=false;cam.mia=true;const k=lim(cam.k*f,.15,7);cam.x=cx-(cx-cam.x)*k/cam.k;cam.y=cy-(cy-cam.y)*k/cam.k;cam.k=k;pinta()};
  mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#zum"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}
   /* un toque o un clic abre el menú del equipo; con el dedo, mantener apretado va directo a probarlo.
      Los micrófonos y los auriculares muestran su camino con cualquiera de los dos; el resto, con el botón «Por dónde pasa» */
@@ -115,7 +116,7 @@ let pasoRueda=()=>{};
   const b=e.target.closest(".eq")||cerca(e);if(b)aprieta(e.clientX,e.clientY);if(b)tm=setTimeout(()=>{noAprieta();if(mov||ps.size!==1)return;largo=true;navigator.vibrate?.(25);tocan(b.dataset.g,$("img",b),b.dataset.id)},480)});
  mapa.addEventListener("contextmenu",e=>{if(dedo)e.preventDefault()});
  addEventListener("pointermove",e=>{const a=ps.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(ps.size===1&&Math.hypot(b[0]-ini[0],b[1]-ini[1])<7&&!mov)return;mov=1;clearTimeout(tm);noAprieta();mapa.classList.add("arr");
-  if(ps.size===1){via.on=false;cam.todo=false;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
+  if(ps.size===1){via.on=false;cam.todo=false;cam.mia=true;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
   else{const o=[...ps].find(([i])=>i!==e.pointerId)[1],r=mapa.getBoundingClientRect(),d=p=>Math.hypot(p[0]-o[0],p[1]-o[1]);zoom(d(b)/Math.max(1,d(a)),(b[0]+o[0])/2-r.left,(b[1]+o[1])/2-r.top)}
   ps.set(e.pointerId,b)});
  const fin=e=>{clearTimeout(tm);noAprieta();ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
@@ -127,7 +128,7 @@ let pasoRueda=()=>{};
   if(b){pon("ver",b.dataset.g,b,b.dataset.id);if(fo)fo.t=performance.now()}});
  /* con el dedo no hace falta acertarle justo: vale el equipo más cercano */
  const cerca=e=>{let m=null,d=26;for(const b of Object.values(EL)){const r=b.getBoundingClientRect(),x=Math.max(r.left-e.clientX,0,e.clientX-r.right),y=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),h=Math.hypot(x,y);if(h<d){d=h;m=b}}return m};
- const paso=f=>{const [a,b]=centro(),I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};cam.todo=false;Object.assign(via,{on:true,c:[a,b],t:performance.now(),ms:260,I,F:{...I,k:lim(cam.k*f,.15,7)},lejos:0})};
+ const paso=f=>{const [a,b]=centro(),I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};cam.todo=false;cam.mia=true;Object.assign(via,{on:true,c:[a,b],t:performance.now(),ms:260,I,F:{...I,k:lim(cam.k*f,.15,7)},lejos:0})};
  $("#mas").onclick=()=>paso(1.6);$("#menos").onclick=()=>paso(1/1.6);
 }
 
@@ -589,10 +590,7 @@ function componentes(d){
 /* ---------- qué hace cada equipo ---------- */
 const G={
 mics:{t:"Micrófonos",pf:0,n:"Micrófonos de los conductores",f:"mic",c:"Uno por conductor",e:["m0","m1","m2","m3","m4","mixer"],s:["m0","m1","m2","m3","m4"],co:["v0","v1","v2","v3","v4"],o:"aire",
- h:`<p>Son cinco y cada uno va con su cable de micrófono (XLR) a un canal del mixer. Acercá o alejá al conductor 1 y mirá cómo cambia su voz.</p>
- <div class="mesa nuevo"><canvas id="cerca" style="height:190px;touch-action:none;cursor:grab" tabindex="0" role="slider" aria-label="Distancia del conductor 1 al micrófono" aria-valuemin="0" aria-valuemax="100"></canvas></div><div class="dice"></div>`+barras([["Voz del conductor 1"]]),
- i(r){if(modo==="ver")VIVO.fijo=0;cercania($("#cerca",r));MANDOS.push({nom:"Distancia del conductor 1",lee:()=>S.dist[0],da:v=>{S.dist[0]=lim(v);cambia()},nor:.5});mueve(r,[["",()=>VIVO.v[0]*boca(S.dist[0])*.75]]);salida(r,()=>({e:VIVO.v[0]*.75,s:VIVO.v[0]*boca(S.dist[0])*.75,q:0,r:VIVO.v[0]*boca(S.dist[0])>1.3}));
-  dice(r,()=>S.dist[0]<.34?["Muy lejos: la voz llega bajita y se pierde.","mal"]:S.dist[0]>.78?["Muy pegado: suena mucho más fuerte que los demás.","mal"]:["Buena distancia: la voz llega clara y pareja.","bien"])}},
+ h:`<p>Son cinco y cada uno va con su cable de micrófono (XLR) a un canal del mixer. Acá se ve la voz que toma cada uno.</p>`+barras(Lo.map((x,i)=>[`<em class="pt" style="--t:${TV[i]}"></em>`+x])),i(r){mueve(r,Lo.map((_,i)=>["",()=>VIVO.v[i]*.75]))}},
 mixer:{t:"Mixer",pf:0,n:"Mixer de los conductores",f:"mixer-m",c:"Junta los cinco micrófonos",e:["mixer","m0","m1","m2","m3","m4","placa"],s:["mixer"],co:["v0","v1","v2","v3","v4","mix"],o:"aire",
  h:`<p>Junta las cinco voces en una sola señal. Cada palanca blanca es el volumen de un conductor y la roja, el de todos juntos. Las perillas también andan: girá una y escuchá qué cambia.</p><div class="mesa nuevo ancha"><div class="foto"><img src="${IM("mixer")}" alt="Mixer de siete canales"></div></div><p class="nota desl">Deslizá la foto hacia el costado para ver todo el mixer.</p><div class="dice"></div><div class="salidas" role="group" aria-label="Qué salida del mixer escuchar"><span>Salida</span>${[["main",`MAIN<span class="larga">, lo que va al vivo</span>`],["fon","PHONES"],["aux","AUX"]].map(([k,t])=>`<button class="bot g" data-o="${k}">${t}</button>`).join("")}<button class="bot g solo" hidden>Que hablen todos</button></div><button class="bot g" id="mus67"></button>`+barras([...Lo.map((x,i)=>[`<em class="pt" style="--t:${TV[i]}"></em>`+x]),["Canal 6/7"],['<em class="sal"></em>']])+`<p class="nota">En la sala no hay nada enchufado en AUX ni en el 6/7: acá podés probarlos igual.</p>`,
  i(r){const f=$(".foto",r);
@@ -696,19 +694,8 @@ lap:{t:"Notebook del sonidista",pf:1,n:"Notebook del sonidista",f:"lap",c:"Efect
 const ORD=["mics","mixer","placa","amps","prod","pc","charla","aurip","lap"];
 const OYE={fono:"los auriculares enchufados en la Focusrite",aire:"lo que sale al aire",main:"la salida MAIN del mixer",fon:"los auriculares del mixer (PHONES)",aux:"la salida AUX del mixer",umain:"la salida MAIN del mixer del sonidista",ufon:"los auriculares del mixer del sonidista (PHONES)",uaux:"la salida AUX del mixer del sonidista",0:"los auriculares de un conductor",prod:"los auriculares del productor",son:"los auriculares del sonidista"};
 
-/* ---------- dibujos en vivo: el conductor que se acerca y la onda de Sonar ---------- */
+/* ---------- dibujos en vivo: la onda de Sonar ---------- */
 const lienzo=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
-const FO={};
-function cercania(c){for(const n of ["mic","auris"])FO[n]||=pide(IM(n));
- const olas=[];let ant=0,q=null;const da=v=>{S.dist[0]=lim(v);c.setAttribute("aria-valuenow",Math.round(S.dist[0]*100));cambia()},px=w=>w-52-(w-190)*S.dist[0];
- vivos.push(t=>{if(VIVO.v[0]>.25&&t-ant>130){ant=t;olas.push([t,VIVO.v[0]])}});
- cada.push(t=>{const [x,w,h]=lienzo(c),X=px(w),y=h*.4;
-  while(olas.length&&t-olas[0][0]>520)olas.shift();x.lineCap="round";
-  for(const [t0,v] of olas){const r=16+Math.max(0,t-t0)*.62,m=X-42-r;if(m<74)continue;x.strokeStyle=`rgba(205,221,255,${lim(1-(t-t0)/520)*v})`;x.lineWidth=2+3*v;x.beginPath();x.arc(X-30,y,r+12,Math.PI*.84,Math.PI*1.16);x.stroke()}
-  if(FO.mic.complete)x.drawImage(FO.mic,14,h*.06,h*.88*229/571,h*.88);if(FO.auris.complete)x.drawImage(FO.auris,X-44,y-46,88,103);
-  x.fillStyle="#dfe6fb";x.font="500 13.5px Segoe UI,sans-serif";x.textAlign="center";x.fillText("Arrastrá",X,h-12)});
- c.onpointerdown=e=>{q=[e.clientX,S.dist[0]];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(q)da(q[1]+(q[0]-e.clientX)/(c.clientWidth-190))};c.onpointerup=c.onpointercancel=()=>q=null;
- c.onkeydown=e=>{const d={ArrowLeft:.05,ArrowRight:-.05}[e.key];if(d){e.preventDefault();da(S.dist[0]+d)}}}
 function onda(c){const p=[];let R=S.nc?0:1;vivos.push(()=>{const w=OI.pc;p.push([Math.max(...w.v.map((v,i)=>Math.min(1.1,v*voz(i))),w.p*prod())*(.7+Math.random()*.3),Math.random()]);if(p.length>400)p.shift()});
  cada.push((t,dt)=>{R+=((S.nc?0:1)-R)*(1-Math.exp(-dt/220));const [x,w,h]=lienzo(c),m=h/2,n=Math.min(p.length,Math.ceil(w/3.4)+3),D=w+3.4*(1-lim((t-tkT)/TIC));
  const forma=(f,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(D,m);for(const s of [-1,1]){for(let i=0;i<n;i++){const k=s<0?i:n-1-i;x.lineTo(D-k*3.4,m+s*f(p[p.length-1-k]))}}x.closePath();x.fill()};
@@ -865,7 +852,7 @@ const BANCO=["mics","mixer","placa","amps","prod"];
 function abre(g,de,id,zona){if(g==="pc"&&modo==="fal"&&falla)return fallaM();
  const e=G[g];if(!e)return modo==="fal"?panelFalla():inicio();
  const fal=modo==="fal";if(!fal&&SOLO.test(id||INI[g]||g))return solo(id||INI[g]||g);const tit=`<h2>${e.n}</h2><p class="sub">${e.c}</p>`;cual=id||INI[g]||g;
- pone(`${fal?'<div id="fal"></div>'+VOL("Volver al mapa"):""}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}${g==="pc"&&!fal?'<div id="comp"></div>':""}${g==="mics"?CRED:""}<p class="nota" id="oy"></p>`+(fal?"":`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar")+'<a href="matrix.html">Matrix interactivo</a>':guia("03-2-3","Ver en la guía")+guia("03-2-4","Preguntas frecuentes")}</p>`));
+ pone(`${fal?'<div id="fal"></div>'+VOL("Volver al mapa"):""}${e.pf?`<div class="cabe"><div>${tit}</div><div class="pf"><img src="${IM(e.f)}" alt=""></div></div>`:tit}${e.h}${g==="pc"&&!fal?'<div id="comp"></div>':""}<p class="nota" id="oy"></p>`+(fal?"":`<p class="pie">${g==="pc"?guia("03-2-1","Guía de Matrix")+guia("03-2-2","Guía de Sonar")+'<a href="matrix.html">Matrix interactivo</a>':guia("03-2-3","Ver en la guía")+guia("03-2-4","Preguntas frecuentes")}</p>`));
  actual=g;if(!fal){S=nuevoEstado();hash(cual)}OIDO=fal&&falla?falla.o:e.o;
  if(fal)$(".vol",pan).onclick=panelFalla;if(g==="pc"&&!fal)componentes($("#comp",pan));LUGAR=DONDE[g]??null;ponMenu(fal?"abre":"lleno",true);nomMenu(e.n);
  $("#prb").innerHTML=fal?"":`<i></i>Probando<span> · ${e.n}</span>`;pan.classList.toggle("busca",fal);pan.classList.toggle("fijo",!fal&&(BANCO.includes(g)||g==="lap"));noExplica();$("#qes").hidden=fal;$("#qes").classList.remove("on");$("#qes").setAttribute("aria-pressed",false);
@@ -982,7 +969,6 @@ const FA=[
 {d:"m1",t:"El conductor 2 tapa a todos los demás, y su GAIN está bien.",g:"mixer",q:1,o:"aire",r:s=>s.fad[1]=1,ok:s=>s.fad[1]<.85&&s.fad[1]>.45,p:"Compará su canal con los de al lado.",f:"La palanca del canal 2 estaba arriba de todo."},
 {d:"m",t:"Los cinco conductores salen bajito al vivo.",g:"mixer",o:"aire",r:s=>s.main=.3,ok:s=>s.main>.6&&s.main<.92,p:"Son todos por igual: buscá el volumen que comparten.",f:"La palanca roja del mixer estaba muy baja."},
 {d:"m2",t:"La voz del conductor 3 sale con eco.",g:"mixer",q:2,o:"aire",r:s=>s.k.eff[2]=.85,ok:s=>s.k.eff[2]<.1,p:"El eco es un efecto del mixer, y cada canal tiene su perilla para usarlo.",f:"La perilla EFF del canal 3 estaba abierta."},
-{d:"m0",t:"Al conductor 1 se lo escucha lejos, y en el mixer está todo bien.",g:"mics",q:0,o:"aire",r:s=>s.dist[0]=.08,ok:s=>s.dist[0]>=.34&&s.dist[0]<=.78,p:"Si los equipos están bien, fijate en la persona y su micrófono.",f:"Estaba hablando muy lejos del micrófono."},
 {d:"a1",t:"El conductor 2 escucha muy bajito en sus auriculares. Los demás, bien.",g:"amps",o:1,r:s=>s.amp[1]=.1,ok:s=>s.amp[1]>.38,p:"Cada conductor tiene su propio volumen para escuchar.",f:"Su perilla del amplificador estaba muy baja."},
 {d:"mprod",t:"El sonidista se escucha mucho más bajo que la mesa, y sus palancas están bien.",g:"prod",q:5,o:"aire",r:s=>s.u.gain[0]=.1,ok:s=>s.u.gain[0]>.38&&s.u.gain[0]<.65,p:"Mirá la perilla que decide con cuánta fuerza entra su voz.",f:"La perilla GAIN del canal 1 de su mixer estaba casi en cero."},
 {d:"mprod",t:"El sonidista no sale, y la palanca de su canal está bien.",g:"prod",q:5,o:"aire",r:s=>s.mm=0,ok:s=>s.mm>.45,p:"Su voz pasa por dos palancas antes de salir del mixer.",f:"La palanca roja de su mixer estaba abajo."},
@@ -1003,10 +989,10 @@ const FA=[
 {d:"m1",t:"Al conductor 2 no se lo escucha, y esta vez hay dos cosas mal.",g:"mixer",q:1,o:"aire",r:s=>{s.sin.v1=1;s.fad[1]=0;s.cu=["v1",""]},ok:s=>!s.sin.v1&&s.fad[1]>.45,p:"Seguí el camino en orden: primero que el sonido entre, después el volumen.",f:"El cable de su micrófono estaba suelto y su palanca, abajo."}];
 let cola=[];
 /* la pestaña Problemas: armar la sala entera o buscar qué falla */
-function menuProb(){falla=null;limpia();S=nuevoEstado();OIDO="aire";
+function menuProb(){falla=quedo=null;limpia();S=nuevoEstado();OIDO="aire";
  pone(`<h2>Resolvé el problema</h2><p>Dos maneras de practicar con la sala.</p><div class="cam"><button data-j="0"><span class="f"><img src="${IM("mixer-m")}" alt=""></span><span><b>Conectar toda la sala</b><small>Está todo desenchufado y en silencio. Conectá cada cable y subí los volúmenes.</small></span></button><button data-j="1"><span class="f"><img src="${IM("auris")}" alt=""></span><span><b>Encontrar qué falla</b><small>Algo no se escucha. Buscá el equipo y arreglalo.</small></span></button></div>`);
  actual=null;ajusta();ponMenu("abre",true);nomMenu("Problemas");luz(null);marca([]);mira([]);hash("problemas");$$("[data-j]",pan).forEach(b=>b.onclick=()=>b.dataset.j==="1"?nueva():ARMAR.entra())}
-function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;pistas=0;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
+function nueva(){quedo=null;if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;pistas=0;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
 /* sin menú: el mapa entero, un cartel con lo que pasa y, en rojo, dónde se nota */
 let pistas=0;
 const dondeF=d=>d.split("+").flatMap(x=>/^[am]$/.test(x)?[0,1,2,3,4].map(i=>x+i):[x]);
@@ -1027,12 +1013,12 @@ function cartel(){const f=$("#fal",pan);if(!f||f.dataset.l===String(lista))retur
  f.innerHTML=lista?`<b>Arreglado</b>${falla.f}<div><button class="bot">Otro problema</button></div>`:`<small>El problema que buscás</small><b>${falla.t}</b>`;if(lista){$("button",f).onclick=nueva;pan.scrollTo({top:0,behavior:quieto?"auto":"smooth"})}}
 function revisa(){if(modo!=="fal"||!falla||lista||!falla.ok(S)||falla.g==="pc"&&otraM())return;lista=true;rojo();cartel();destello(CAB.map(c=>c.id),true)}
 
-const ind=$("#ind");addEventListener("load",()=>indica());document.fonts?.ready.then(()=>indica());
+const ind=$("#ind");addEventListener("load",()=>indica());new ResizeObserver(()=>indica()).observe($(".tabs"));document.fonts?.ready.then(()=>indica());
 function indica(){const b=$(".tabs .on");if(b){ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`}}
-function pestana(m){if(ARMAR.on)ARMAR.para();modo=m;$$(".tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.m===m);b.setAttribute("aria-selected",b.dataset.m===m)});indica();if(m==="ver")falla=null}
-function pon(m,g,de,id){pestana(m);if(m==="ver"){g?enfoca(id||INI[g]||g,de):inicio()}else if(m==="rec")menuRec();else if(m==="mat")entraM();else if(m==="cam")CAM.entra();else menuProb()}
+let quedo=null;function pestana(m){if(modo==="fal"&&m!=="fal"&&falla&&!lista)quedo={falla,S,pistas};if(ARMAR.on)ARMAR.para();modo=m;$$(".tabs button").forEach(b=>{const s=b.dataset.m===(m==="mat"?"ver":m);b.classList.toggle("on",s);b.setAttribute("aria-selected",s)});indica();if(m==="ver")falla=null}
+function pon(m,g,de,id){pestana(m);if(m==="ver"){g?enfoca(id||INI[g]||g,de):inicio()}else if(m==="rec")menuRec();else if(m==="mat")entraM();else if(m==="cam")CAM.entra();else if(quedo){({falla,S,pistas}=quedo);quedo=null;lista=false;limpia();panelFalla()}else menuProb()}
 $$(".tabs button").forEach(b=>b.onclick=()=>pon(b.dataset.m));
-$("#todo").onclick=()=>{ult=ms=>encuadra(TODO,1.5,ms);ult()};
+$("#todo").onclick=()=>{cam.mia=true;ult=ms=>encuadra(TODO,1.5,ms);ult()};
 let bajando=false;
 $("#son").onclick=async()=>{if(bajando)return;const b=$("#son");let mal=false;if(AU&&AU.on)calla();else{bajando=true;$("span",b).textContent="Cargando";b.setAttribute("aria-label","Cargando el sonido");try{await prende()}catch(e){mal=true}bajando=false}
  const on=!!(AU&&AU.on),t=on?"Sonido activado":mal?"No cargó, probá otra vez":"Activar sonido";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",t);$("span",b).textContent=t;{const c=$("#son2");c.classList.toggle("on",on);c.setAttribute("aria-label",t);c.setAttribute("aria-pressed",on);$("span",c).textContent=t}HAY.get("oy")?.()};
