@@ -69,10 +69,10 @@ const mj=n=>$(`#cht .msg:nth-last-child(${n})`);
 const resalta=n=>mj(n).classList.add("res");
 const borra=n=>{const m=mj(n);m.querySelector("span").innerHTML="<em>mensaje borrado</em>";m.classList.remove("res")};
 function cmenu(n){chau();const o=$("#obs").getBoundingClientRect(),r=mj(n).getBoundingClientRect(),d=document.createElement("div");d.className="cmenu";d.innerHTML=["Delete Message","User Actions ▸","See User History","Toggle Queue","Toggle Pin","Text to Speech","Copy Text","Reply to User"].map(t=>`<button>${t}</button>`).join("");$("#obs").append(d);
- d.style.left=Math.max(4,Math.min(r.left-o.left+20,o.width-d.offsetWidth-8))+"px";d.style.top=Math.max(4,Math.min(r.bottom-o.top,o.height-d.offsetHeight-8))+"px"}
+ const z=TAMLET();d.style.left=Math.max(4,Math.min((r.left-o.left)/z+20,o.width/z-d.offsetWidth-8))+"px";d.style.top=Math.max(4,Math.min((r.bottom-o.top)/z,o.height/z-d.offsetHeight-8))+"px"}
 /* lista desplegable */
 function ops(s,lista){chau();const c=campo(el(s)),o=$("#obs").getBoundingClientRect(),r=c.getBoundingClientRect(),d=document.createElement("div");d.id="ops";d.innerHTML=lista.map(t=>`<button class="${t===c.textContent?"on":""}">${t}</button>`).join("");$("#obs").append(d);
- const w=Math.max(r.width,150),t=r.bottom-o.top;d.style.width=w+"px";d.style.left=Math.max(4,Math.min(r.left-o.left,o.width-w-6))+"px";d.style.top=(t+d.offsetHeight>o.height-4?Math.max(4,r.top-o.top-d.offsetHeight):t)+"px"}
+ const z=TAMLET(),w=Math.max(r.width/z,150),t=(r.bottom-o.top)/z;d.style.width=w+"px";d.style.left=Math.max(4,Math.min((r.left-o.left)/z,o.width/z-w-6))+"px";d.style.top=(t+d.offsetHeight>o.height/z-4?Math.max(4,(r.top-o.top)/z-d.offsetHeight):t)+"px"}
 
 /* ============ PIEZAS PARA ARMAR PASOS ============ */
 const cl=(s,t,d)=>({s,t,d,c:1}),ve=(s,t,d)=>({s,t,d});

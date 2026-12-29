@@ -253,7 +253,7 @@ let sel=null;
 function pick(f){sel=f;document.querySelectorAll("#fues .li").forEach(x=>x.classList.toggle("on",x.dataset.k==="f_"+f));$("#fsel").textContent=F[f].n;
  document.querySelectorAll("[data-pf]").forEach(b=>b.dataset.w=b.dataset.pf+":"+f)}
 function menu(b){const m=$("#mn"),ya=m.dataset.m===b.dataset.k&&m.classList.contains("on");hide();m.classList.toggle("on",!ya);if(ya)return;
- m.dataset.m=b.dataset.k;m.innerHTML=MENU[b.dataset.k];m.scrollTop=0;const r0=$("#obs").getBoundingClientRect(),q=b.getBoundingClientRect();m.style.left=Math.max(4,Math.min(q.left-r0.left,r0.width-m.offsetWidth-6))+"px";m.style.top=q.bottom-r0.top+"px";m.style.maxHeight=Math.max(150,innerHeight-q.bottom-8)+"px"}
+ m.dataset.m=b.dataset.k;m.innerHTML=MENU[b.dataset.k];m.scrollTop=0;const r0=$("#obs").getBoundingClientRect(),q=b.getBoundingClientRect();const z=TAMLET();m.style.left=Math.max(4,Math.min((q.left-r0.left)/z,r0.width/z-m.offsetWidth-6))+"px";m.style.top=(q.bottom-r0.top)/z+"px";m.style.maxHeight=Math.max(150,(innerHeight-q.bottom-8)/z)+"px"}
 
 /* ============ CELULAR: SE USA ACOSTADO ============ */
 const cel=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPod/i.test(navigator.userAgent);

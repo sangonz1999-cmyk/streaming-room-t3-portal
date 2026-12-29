@@ -257,6 +257,18 @@ html.cel:not(.pcok) #enpc{display:flex}
 <link rel="stylesheet" href="practica.css?v=20261230a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
 <link rel="stylesheet" href="matrix-guia.css?v=20270114g">
+<script src="tamano.js?v=20270118a"></script>
+<style>/* tamaño de letra: ver tamano.js */
+.top,.fq,#pan>*,#inf>*{zoom:var(--tam,1)}@media(min-width:1001px){#pan{width:calc(340px*var(--tam,1))}#glo{width:min(calc(320px*var(--tam,1)),calc(100vw - 16px))}#inf{max-height:min(calc(420px*var(--tam,1)),70vh)}}
+/* Dispositivos: lo que se usa ocupa más lugar y lo vacío queda en un renglón fino */
+#mx.gr :is(.tk,.cj,.hz,.vb,.wb){margin-left:-112px}#mx.gr #estado{width:184px}#mx.gr .sc>button{font-size:15px;letter-spacing:0}#mx.gr .sc>button[data-g^=WIN]{font-size:14px}
+#mx.gr .sl{height:var(--h);font-size:14px}#mx.gr .sl .n{font-size:14px;line-height:17px}#mx.gr .sl .bg{left:81px;width:46px;font-size:12px}#mx.gr .sl .b2{left:130px;width:36px;font-size:12px}#mx.gr .sl .n.c+.bg{left:62px}#mx.gr .sl .n.c+.bg+.b2{left:114px;width:22px}
+#mx.gr .sl p{top:26px;font-size:13px;line-height:16px}#mx.gr .sl.on p{top:27px;font-size:14px;line-height:17px;white-space:normal;max-height:clamp(17px,calc(var(--h) - 49px),34px);overflow:hidden}#mx.gr .sl.on p[style]{max-width:128px!important}#mx.gr .sl[data-d=a128] p{white-space:nowrap}
+#mx.gr .sl:not(.on) p{color:#8f979b}#mx.gr .sl .f{top:auto;bottom:6px;width:63px;font-size:13px}#mx.gr .sl .f+.f{left:72px}#mx.gr .sl .bg.v:not(.n.c+.bg)+.b2{width:36px}
+#mx.gr .sl .ch{font-size:12.5px;line-height:15px;height:34px}#mx.gr .sl .ch i{font-size:12px}#mx.gr .sl .ch[style*="top:2px"]{top:5px!important}#mx.gr .sl .ch[style*="top:36px"]{top:auto!important;bottom:5px}#mx.gr .sl .me{top:6px;height:calc(var(--h) - 12px)}
+#mx.gr .sl .st b{width:24px;height:18px;font-size:13px;line-height:18px}#mx.gr .sl .st span{left:30px;top:-1px;font-size:13px;line-height:14px}#mx.gr .sl .st em{font-size:12px;line-height:13px}#mx.gr .sl .st[style*="top:23px"]{top:calc(var(--h)*.28)!important}#mx.gr .sl .st[style*="top:49px"]{top:calc(var(--h)*.64)!important}
+#mx.gr .wm{font-size:14px}#mx.gr .wm button{height:25px}
+</style>
 </head>
 <body>
 <script src="guia-cables.js?v=20270109b"></script>
@@ -324,9 +336,13 @@ let SLO=[["clk","CLOCK",40,55,176,"m","Sync by Internal Clock"],["a128","ASIO128
  ["vs8","VASIO8",40,627,231,"v",VOF],["vs128","VASIO128",280,627,709,"v",VOF],["vs64a","VASIO64A",40,704,469,"v",VOF],["vs64b","VASIO64B",519,704,470,"v",VOF]];
 const EXP={vaio4:"Es un cable virtual más, para llevar el sonido de un programa a otro. Está vacío, porque en la sala alcanza con los otros tres.",clk:"Marca la velocidad a la que trabaja todo el sonido. Se deja como está.",a128:"Para conectar otra placa de sonido. Está libre, porque la Focusrite usa ASIO128.",w:"Para agregar un micrófono. Se elige con Ctrl + clic.",wo:"Para agregar auriculares, parlantes o una tele. Se elige con Ctrl + clic.",va:"Lleva el sonido de un programa a otro adentro de la PC.",vb:"Para conectar otra computadora a través de la red. Se prende con Ctrl + clic en Online.",vs:"Conecta Matrix con programas para hacer música. En la sala no se usa."};
 /* celular parado: los mismos casilleros, de a dos por fila, para que se lean sin correr la pantalla de costado */
-const ANCHA={SEC,SLO,w:1006,h:785},ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3","vaio4"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
- return{SEC:[["ASIO Devices",50,159],["Windows Devices",210,319],["VAIO",530,160],["VBAN Streams",691,238],["Virtual ASIO",930,160]],SLO:SLO.map(s=>[s[0],s[1],...r[s[0]],231,s[5],s[6]]),w:523,h:1096}})();let FOR=ANCHA;
-function forma(){const f=$("#pa").clientWidth<560?ANGOSTA:ANCHA;if(f===FOR)return;FOR=f;({SEC,SLO}=f);$("#mx").classList.toggle("an",f===ANGOSTA);$("#mx").style.width=f.w+"px";$("#mx").style.height=f.h+"px";pintaDev()}
+/* en la compu, cada renglón mide según lo que tiene: los casilleros en uso son altos y los vacíos, finos. El alto total no cambia */
+const REN=[[["clk",40,205],["a128",253,631]],[["a64a",40,418],["a64b",466,418]],["w1in","w2in","w3in","w4in"].map((d,i)=>[d,40+213*i,205]),["w1out","w2out","w3out","w4out"].map((d,i)=>[d,40+213*i,205]),["vaio1","vaio2","vaio3","vaio4"].map((d,i)=>[d,40+213*i,205]),[["vban1",40,300],["vban2",348,173],["vban3",529,173],["vban4",710,174]],[["vban64",40,844]],[["vs8",40,205],["vs128",253,631]],[["vs64a",40,418],["vs64b",466,418]]];
+function reparte(){const us=REN.map(r=>r.some(([d])=>d==="clk"||(ENT.some(e=>e.id===d&&hay(e))||SAL.some(e=>e.id===d&&hay(e)))&&(d!=="vban1"||vbanOn&&vb1))),k=us.filter(Boolean).length,n=REN.length,R=GRAN.h-134,al=Math.min(100,(R-47*(n-k))/k),fi=Math.min(71,(R-al*k)/(n-k||1)),B=Object.fromEntries(SLO.map(s=>[s[0],s])),L=[];let y=50,j=0;
+ SEC=[2,2,1,2,2].map((c,s)=>{const y0=y;y+=5;for(;c--;j++){const h=Math.round(us[j]?al:fi);for(const [d,x,w] of REN[j])L.push([d,B[d][1],x,y,w,B[d][5],B[d][6],h]);y+=h+(c?6:5)}y+=1;return[SEC[s][0],y0,y-y0-1]});SLO=L}
+const GRAN={SEC,SLO,w:894,h:752},ANCHA=GRAN,ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3","vaio4"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
+ return{SEC:[["ASIO Devices",50,159],["Windows Devices",210,319],["VAIO",530,160],["VBAN Streams",691,238],["Virtual ASIO",930,160]],SLO:SLO.map(s=>[s[0],s[1],...r[s[0]],231,s[5],s[6]]),w:523,h:1096}})();let FOR=null;
+function forma(){const f=$("#pa").clientWidth<560?ANGOSTA:ANCHA;if(f===FOR)return;FOR=f;({SEC,SLO}=f);$("#mx").classList.toggle("an",f===ANGOSTA);$("#mx").classList.toggle("gr",f===GRAN);$("#mx").style.width=f.w+"px";$("#mx").style.height=f.h+"px";pintaDev()}
 window.onM=()=>on;let on,gain,badD,sel,estado,vbanOn,vb1,vbS,ipR=IPE;/* ipR: la IP escrita en lo que llega */ /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
 const EI=Object.fromEntries(ENT.map((e,i)=>[e.id,i])),SI=Object.fromEntries(SAL.map((e,i)=>[e.id,i]));
 /* un cruce son los canales 1 y 2 de la entrada con los canales 1 y 2 de la salida */
@@ -339,10 +355,10 @@ function base(){
  c("a128","a128","vaio1");c("vaio1","w2out","a128","w1out");c("vaio2","w2out","vbanO");c("vaio3","w2out");c("vban1","w2out","a128","vaio1");for(const k in SUE)SUE[k]=1}
 /* el color de cada grupo, igual en el panel, en la grilla y en el recorrido */
 const GRU={"ASIO Devices":["#5dff9b",/^(a|clk)/],"Windows Devices":["#ffe11a",/^w/,"#9d7bff"],VAIO:["#ff5a5a",/^vaio/],"VBAN Streams":["#ffc9ab",/^vban/],"Virtual ASIO":["#8ea6bd",/^vs/]},gruDe=id=>Object.keys(GRU).find(n=>GRU[n][1].test(id)),colG=id=>GRU[gruDe(id)][/^w.*out$/.test(id)?2:0];
-function pintaDev(){$("#dev").innerHTML=SEC.map(([n,y,h])=>`<div class="sc${GRU[n][2]?" dos":""}" style="top:${y}px;height:${h}px;--g:${GRU[n][0]};--g2:${GRU[n][2]||GRU[n][0]}"><button data-g="${n}" title="Qué es ${n}">${n}</button></div>`).join("")+SLO.map(([id,n,x,y,w,t,tx])=>{
+function pintaDev(){if(FOR===GRAN)reparte();$("#dev").innerHTML=SEC.map(([n,y,h])=>`<div class="sc${GRU[n][2]?" dos":""}" style="top:${y}px;height:${h}px;--g:${GRU[n][0]};--g2:${GRU[n][2]||GRU[n][0]}"><button data-g="${n}" title="Qué es ${n}">${n}</button></div>`).join("")+SLO.map(([id,n,x,y,w,t,tx,h=71])=>{
   const e=ENT.find(q=>q.id===id&&hay(q)),s=SAL.find(q=>q.id===id&&hay(q)),vb=/^vban\d/.test(id),v=(e||s)&&(!vb||vbanOn&&vb1),m=badD.has(id),on1=v||id==="clk",c=(e||s||{}).c;
   const txt=v?(e||s).a:vb&&vbanOn?ENA:tx,st=(o,y,t)=>`<div class="st${o?" si":""}" style="top:${y}px"><b>On</b><span>Stream1 ${t} ${IPE}<em>2x 48000Hz - PCM 16 bits</em></span></div>`;
-  return `<div class="sl${on1?" on":""}${m?" bad":""}" data-d="${id}" style="--g:${colG(id)};left:${x}px;top:${y}px;width:${w}px"><span class="n">${n}</span><span class="bg ${id==="clk"?"m":t==="v"?"v":""}">${t==="v"?"Online":"Master"}</span>${id==="clk"?"":`<span class="b2"${v?etq(id):""}>${v&&t==="m"?(e||s).t:""}</span>`}${v&&vb?st(vbS.i[0],23,"from")+st(vbS.o[0],49,"to"):`<p${v&&id!=="a128"?' style="max-width:155px;overflow:hidden"':""}>${txt}</p>`}`
+  return `<div class="sl${on1?" on":""}${m?" bad":""}" data-d="${id}" style="--g:${colG(id)};left:${x}px;top:${y}px;width:${w}px;--h:${h}px"><span class="n${/^v(aio|ban)\d$/.test(id)?" c":""}">${n}</span><span class="bg ${id==="clk"?"m":t==="v"?"v":""}">${t==="v"?"Online":"Master"}</span>${id==="clk"?"":`<span class="b2"${v?etq(id):""}>${v&&t==="m"?(e||s).t:""}</span>`}${v&&vb?st(vbS.i[0],23,"from")+st(vbS.o[0],49,"to"):`<p${v&&id!=="a128"?' style="max-width:155px;overflow:hidden"':""}>${txt}</p>`}`
    +(on1&&!vb?`<span class="f">48000 Hz</span><span class="f${t==="v"?" z":""}">${m?"0":t==="v"?"7168":"512"} smp</span>`:"")
    +(v?(e&&s||vb?`<span class="ch" style="top:2px"><i>in</i>${c}</span><span class="ch" style="top:36px">${c}<i>out</i></span>`:`<span class="ch" style="top:36px">${e?"<i>in</i>"+c:c+"<i>out</i>"}</span>`)+`<canvas class="me" data-m="${id}" width="60" height="110"></canvas>`:"")+"</div>"}).join("");if(FOCO)marca(FOCO.id)}
 const fmt=g=>g>0?"+"+g:g<0?String(g):"0dB";
@@ -461,7 +477,7 @@ const POS={};
 /* en la compu se agranda con zoom, que vuelve a dibujar las letras a su tamaño; con scale quedaban borrosas */
 function talla(v,e,x,y){const z=innerWidth>1000;v.style.zoom=z?e:"";v.style.transform=z?"none":`scale(${e})`;v.style.left=Math.round(x)/(z?e:1)+"px";v.style.top=Math.round(y)/(z?e:1)+"px"}
 /* la grilla, en su mitad de la pantalla */
-function ventG(){const E=$("#pb"),W=E.clientWidth,H=E.clientHeight;MINI=innerHeight<=500&&innerWidth>innerHeight;GX=MINI?148:231;GY=MINI?184:229;const g=$("#gridwin"),e=MINI?.74:innerWidth<=1000?.76:1,gw=Math.min(1256,(W-(innerWidth<=1000?6:20))/e),gh=Math.min(871,(H-(innerWidth<=1000?6:20))/e);g.style.cssText=`width:${gw}px;height:${gh}px;transform:scale(${e});left:${Math.round((W-gw*e)/2)}px;top:${Math.round((H-gh*e)/2)}px`;g.classList.toggle("mini",MINI);$(".gz").style.gridTemplateColumns=MINI?"minmax(0,1fr) 34px":gw<760?"minmax(0,1fr)":gw<1000?"minmax(0,1fr) 168px":"";$("#pr").hidden=!MINI&&gw<760;}
+function ventG(){const E=$("#pb"),W=E.clientWidth,H=E.clientHeight;MINI=innerHeight<=500&&innerWidth>innerHeight;GX=MINI?148:231;GY=MINI?184:229;const g=$("#gridwin"),e=MINI?.74:innerWidth<=1000?.76:TAMLET(),gw=Math.min(1256,(W-(innerWidth<=1000?6:20))/e),gh=Math.min(871,(H-(innerWidth<=1000?6:20))/e);g.style.cssText=`width:${gw}px;height:${gh}px`;talla(g,e,(W-gw*e)/2,(H-gh*e)/2);g.classList.toggle("mini",MINI);$(".gz").style.gridTemplateColumns=MINI?"minmax(0,1fr) 34px":gw<760?"minmax(0,1fr)":gw<1000?"minmax(0,1fr) 168px":"";$("#pr").hidden=!MINI&&gw<760;}
 /* el puente: une cada casillero con su fila (lo que entra) y su columna (lo que sale) en la grilla */
 let PTE=null;
 function puente(p){if(typeof VIA!=="undefined"&&VIA.on){if(!p)return;VIA.cierra(1)}enfocaG(p?p.x?{i:p.i,o:p.o}:p.i!=null?{i:p.i}:p.o!=null?{o:p.o}:null:null);PTE=p&&(p.i!=null||p.o!=null)&&$("#gridwin").classList.contains("on")?p:null;
@@ -472,9 +488,9 @@ function puente(p){if(typeof VIA!=="undefined"&&VIA.on){if(!p)return;VIA.cierra(
   if(i==null)fu(t.offsetLeft,an*.4);else{const co=CEL.filter(x=>+x.dataset.i===i&&x.classList.contains("on")).map(x=>x.offsetLeft);fu(co.length?Math.min(...co):0,30)}if(i!=null){const hf=Math.min(ENT[i].c*30,al);if(t.offsetTop<g.scrollTop||t.offsetTop+hf>g.scrollTop+al)q.top=Math.max(0,t.offsetTop-(al-hf)/2)}if("left" in q||"top" in q)g.scrollTo(q)}
  const c=id=>$(`.sl[data-d="${id==="vbanO"?"vban1":id}"]`),pa=$("#pa"),w=pa.getBoundingClientRect(),cs=[i!=null&&c(ENT[i].id),o!=null&&c(SAL[o].id)].filter(Boolean).map(x=>x.getBoundingClientRect());if(cs.length){const A=Math.min(...cs.map(x=>x.top)),B=Math.max(...cs.map(x=>x.bottom));if(A<w.top||B>w.bottom)pa.scrollTop+=B-A>w.height?B-w.bottom+8:(A+B-w.top-w.bottom)/2}
  if(i!=null){c(ENT[i].id)?.classList.add("pe");$(`.gf[data-i="${i}"]`)?.classList.add("pe")}if(o!=null){c(SAL[o].id)?.classList.add("ps");$(`.gp[data-o="${o}"]`)?.classList.add("ps")}}
-function acomoda(){forma();const E=$("#pa"),W=E.clientWidth,H=E.clientHeight,AN=FOR.w,AL=FOR.h;ESC=FOR===ANGOSTA?Math.min(1.1,(W-10)/AN):Math.max(.5,Math.min(1.2,(W-20)/AN,(H-20)/AL));const m=$("#mx");talla(m,ESC,Math.max(4,(W-AN*ESC)/2),Math.max(4,(H-AL*ESC)/2));
+function acomoda(){forma();const E=$("#pa"),W=E.clientWidth,H=E.clientHeight,AN=FOR.w,AL=FOR.h;ESC=FOR===ANGOSTA?Math.min(1.1,(W-10)/AN):Math.max(.5,Math.min(1.5,(W-20)/AN,(H-20)/AL));const m=$("#mx");talla(m,ESC,Math.max(4,(W-AN*ESC)/2),Math.max(4,(H-AL*ESC)/2));
  ventG();
- talla($("#vban"),ESC,POS.vban?.[0]??Math.max(8,(W-1010*ESC)/2+20),POS.vban?.[1]??Math.max(8,(H-663*ESC)/2));
+ const EV=Math.min(ESC,FOR===ANGOSTA?ESC:(W-16)/1010);talla($("#vban"),EV,POS.vban?.[0]??Math.max(8,(W-1010*EV)/2),POS.vban?.[1]??Math.max(8,(H-663*EV)/2));
  $("#lon").style.cssText=`width:${Math.max(W-1,AN*ESC+8)}px;height:${Math.max(H-1,AL*ESC+8)}px`}
 {const o=new ResizeObserver(()=>{acomoda()});o.observe($("#pa"));o.observe($("#pb"))}
 $("#cerr").onclick=()=>{const l=$("#bLogo");l.animate([{scale:1},{scale:1.25},{scale:1}],{duration:500,iterations:2})};

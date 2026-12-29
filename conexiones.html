@@ -19,10 +19,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Cómo viaja el sonido · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
-<link rel="stylesheet" href="conexiones.css?v=20270115a">
+<link rel="stylesheet" href="conexiones.css?v=20270118a">
 <link rel="stylesheet" href="conexiones-caminos.css?v=20261224a">
 <script>const PVH=location.hash</script>
 <link rel="stylesheet" href="primera.css?v=20261231a">
+<script src="tamano.js?v=20270118a"></script>
+<style>/* tamaño de letra: ver tamano.js */
+.top,#riel>*,#zum,#mos,#tip>*{zoom:var(--tam,1)}#tip{width:min(calc(300px*var(--tam,1)),calc(100vw - 16px))}
+</style>
 </head>
 <body>
 <section id="mapa" class="carga" aria-label="Mapa de conexiones"><i class="giro" role="status" aria-label="Cargando"></i><div id="mundo"></div><canvas id="luzc"></canvas><div id="zum"><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="todo" hidden>Ver todo</button></div></section>

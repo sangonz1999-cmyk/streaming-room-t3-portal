@@ -222,6 +222,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 <link rel="stylesheet" href="practica.css?v=20261230a">
 <link rel="stylesheet" href="obs-practica.css?v=20261231a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
+<script src="tamano.js?v=20270118a"></script>
+<style>/* tamaño de letra: ver tamano.js */
+.top,.obs,#bub>:not(.cx),#dice>*{zoom:var(--tam,1)}@media(min-width:1001px){#bub{width:calc(310px*var(--tam,1))}#dice{width:min(calc(430px*var(--tam,1)),calc(100vw - 16px))}}
+</style>
 </head>
 <body>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div><p id="hint"></p><button class="aj" data-w="plugins">Plugins</button><button class="aj" id="goSet">Ajustes</button></div>
@@ -675,9 +679,9 @@ addEventListener("resize",()=>{hide();hint()});
 document.addEventListener("scroll",e=>{if(hot&&!small()&&e.target!==bub&&Math.abs(hot.getBoundingClientRect().top-yShow)>6)hide()},true);
 function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").matches||innerHeight<=500?"Tocá lo que quieras: no se rompe nada.":"Pasá el mouse por cualquier parte de OBS y te cuenta qué hace. No se rompe nada."}
 </script>
-<script src="obs-ventanas.js?v=20261231c"></script>
+<script src="obs-ventanas.js?v=20270118a"></script>
 <script src="obs-recorridos.js?v=20261228a"></script>
-<script src="obs-animado.js?v=20261230a"></script>
+<script src="obs-animado.js?v=20270118a"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
 <script src="practica.js?v=20261230a"></script>
