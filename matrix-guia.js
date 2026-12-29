@@ -18,7 +18,7 @@ const CL=DEDO?"toque":"clic";
 /* tt: lo que va diciendo la animación · va: qué decir cuando todavía falta · ok: al terminar · no: por qué no iba lo que se tocó */
 const PAN=[
  {p:0,h:"Matrix reparte el sonido",x:"",d:"flu",tt:["La música entra a Matrix. Todo lo que suena se llama entrada.","Matrix la recibe y la manda a donde vos elijas.","Una sola entrada puede salir por varios lugares a la vez. Cada uno se llama salida."]},
- {p:0,h:"Elegí quién escucha cada sonido",x:`Tocá un sonido y después a quién le llega. Donde hay un cable, se escucha.`,d:"ele",hay:["con-pro","con-son","mus-con","efe-con","efe-son"]},
+ {p:0,h:"Elegí quién escucha cada sonido",x:`Tocá un sonido y después a quién le llega. Donde hay una línea, se escucha.`,d:"ele",hay:["con-pro","con-son","mus-con","efe-con","efe-son"]},
  {p:0,h:"Las conexiones se hacen en una grilla",x:"",d:"cru",tt:["Cada fila es un sonido. Esta es la música.","Cada columna es alguien que escucha. Estos son los conductores.","El cuadro donde se cruzan es el que los une.",`Con un ${CL}, los conductores ya escuchan la música.`]},
  {p:1,h:"Agregá un micrófono",x:"Primero hay que decirle a Matrix qué va a sonar. Tocá el + y elegí el micrófono del productor.",ag:"e"},
  {p:1,h:"Agregá unos auriculares",x:"El micrófono ya está. Ahora falta dónde se escucha. Tocá el + y elegí los auriculares de los conductores.",ag:"s"},
@@ -32,15 +32,18 @@ let espera=false,ayuda=false,n=0,n0=0,on=new Set(),hecho=false,rel=[];
 const lee=()=>{try{return localStorage["mx-guia"]}catch(e){}},anota=v=>{try{localStorage["mx-guia"]=v}catch(e){}};
 const icono=(o,k)=>`<span class="ic" style="--k:${o.k||"#dfe3ff"}">${svg(o.i)}</span><b>${o.n}</b>${k?`<small>${o.t}</small>`:""}`;
 /* ---- dibujos ---- */
-/* entradas a la izquierda, salidas a la derecha y los cables que pasan por Matrix */
-const reparto=v=>`<div class="mz"><h3>Entradas</h3><img src="img/matrix-logo3.webp" alt="Matrix" width="150" height="32"><h3>Salidas</h3><i class="caj"></i>${["con","mus","efe"].map((k,j)=>`<button class="ez en" data-e="${k}" style="grid-area:${j+2}/1;--k:${E[k].k}"${v?"":" disabled"}>${icono(E[k])}</button>`).join("")}${["con","pro","son"].map((k,j)=>`<button class="ez sa" data-s="${k}" style="grid-area:${j+2}/3"${v?"":" disabled"}>${icono(S[k])}${v?"<em></em>":""}</button>`).join("")}<svg class="cbs" aria-hidden="true"></svg></div>`;
-/* lo que está unido ahora. sel: el sonido que se está mirando · nu: el que se acaba de unir */
+/* entradas a la izquierda, salidas a la derecha y las líneas que pasan por Matrix */
+const reparto=v=>`<div class="mz"><h3>Entradas</h3><h3>Salidas</h3><div class="caj"><img src="img/matrix-logo3.webp" alt="Matrix" width="190" height="41"></div>${["con","mus","efe"].map((k,j)=>`<button class="ez en" data-e="${k}" style="grid-area:${j+2}/1;--u:${E[k].k}"${v?"":" disabled"}>${icono(E[k])}</button>`).join("")}${["con","pro","son"].map((k,j)=>`<button class="ez sa" data-s="${k}" style="grid-area:${j+2}/3"${v?"":" disabled"}>${icono(S[k])}</button>`).join("")}<svg class="cbs" aria-hidden="true"></svg></div>`;
+/* lo que está unido ahora. sel: el sonido que se está mirando · nu: la salida que se acaba de unir, o "e" si se cambió de sonido */
 let sel="mus",tocado=false,cab=[];
-const tira=l=>{cab=l;const Z=$g(".mz");if(Z)CABLES(Z,l)},ent_=k=>$g(`.en[data-e="${k}"]`),sal_=k=>$g(`.sa[data-s="${k}"]`);
-function une(nu){const l=[];for(const e of ["con","mus","efe"])for(const s of ["con","pro","son"]){const o=on.has(e+"-"+s),m=e===sel;if(o||m)l.push({a:ent_(e),b:sal_(s),k:E[e].k,c:!o?"op":!m?"ap":nu===s?"nu":"on"})}tira(l);
- $t(".en").forEach(b=>{const m=b.dataset.e===sel;b.classList.toggle("ele",m);b.setAttribute("aria-pressed",m)});$t(".sa").forEach(b=>{const o=on.has(sel+"-"+b.dataset.s);b.classList.toggle("uni",o);b.style.setProperty("--u",E[sel].k);b.querySelector("em").textContent=o?"Conectado":"Conectar";b.setAttribute("aria-pressed",o)})}
-/* si cambia el tamaño, los cables se acomodan */
-const mide=new ResizeObserver(()=>{if($g(".mz"))tira(cab)});
+const tira=l=>{cab=l;const Z=$g(".mz");if(Z)CABLES(Z,l)},ent_=k=>$g(`.en[data-e="${k}"]`),sal_=k=>$g(`.sa[data-s="${k}"]`),
+ /* la línea sale de al lado del nombre. En el celular parado el nombre va abajo, así que sale del dibujo */
+ desde=k=>{const b=ent_(k);return getComputedStyle(b).flexDirection==="column"?b.querySelector(".ic"):b},hasta=k=>sal_(k).querySelector(".ic");
+function une(nu){const k=E[sel].k,ce=$g(".caj");ce.style.setProperty("--k",k);ce.classList.add("pasa");
+ tira([{a:desde(sel),b:ce,k,c:nu==="e"?"nu":"on"},...["con","pro","son"].map(s=>({a:ce,b:hasta(s),k,c:!on.has(sel+"-"+s)?"op":nu===s||nu==="e"?"nu":"on"}))]);
+ $t(".en").forEach(b=>{const m=b.dataset.e===sel;b.classList.toggle("vv",m);b.setAttribute("aria-pressed",m)});$t(".sa").forEach(b=>{const o=on.has(sel+"-"+b.dataset.s);b.classList.toggle("vv",o);b.style.setProperty("--u",k);b.setAttribute("aria-pressed",o)})}
+/* si cambia el tamaño, las líneas se acomodan */
+const mide=new ResizeObserver(()=>{if($g(".mz"))PAN[n].d==="ele"?une():tira(cab)});
 const grilla=(fi,co,toca)=>`<div class="tab" style="--n:${co.length}"><div></div>${co.map(c=>`<div class="col" data-c="${c}"><span class="ba"></span>${icono(S[c],1)}</div>`).join("")}${fi.map(f=>`<div class="fil" data-f="${f}">${icono(E[f],1)}</div>${co.map(c=>{const o=on.has(f+"-"+c);return`<button class="cu${o?" on":""}" data-f="${f}" data-c="${c}" style="--k:${E[f].k}" aria-pressed="${o}" aria-label="${E[f].n} con ${S[c].n}"${toca?"":" disabled"}></button>`}).join("")}`).join("")}<svg class="li0" aria-hidden="true"></svg></div>`;
 const LIS={e:["Micrófono del productor","Micrófono de la cámara"],s:["Auriculares de los conductores","Parlantes USB"]};
 /* un lugar de Matrix: vacío muestra un +, ocupado muestra el equipo */
@@ -67,10 +70,10 @@ const boton=()=>{const b=$g("[data-a=sig]");if(!b)return;if(mira()){b.textConten
 const di=t=>{const e=$g(".tx p");if(e.textContent===t)return;e.textContent=t;e.animate([{opacity:.1},{}],{duration:260})};
 const luego=(ms,f)=>rel.push(setTimeout(f,ms));
 /* la música: entra, pasa por Matrix y sale por los tres lados. Todo lo que recorre se tiñe de su color */
-function fluye(){const m=ent_("mus"),h=["con","pro","son"].map(sal_),ce=$g(".caj"),k=E.mus.k,ca=c=>h.map(b=>({a:m,b,k,c}));ce.style.setProperty("--k",k);[...h,ce,m].forEach(e=>e.classList.remove("pasa","uni"));$t(".en,.sa").forEach(e=>e.classList.toggle("no9",e!==m));h.forEach(e=>e.style.setProperty("--u",k));m.style.setProperty("--u",k);tira([]);
- const t=PAN[n].tt;di(t[0]);luego(100,()=>m.classList.add("uni"));luego(800,()=>tira([{a:m,b:h[1],k,c:"ini"}]));
- luego(2300,()=>{ce.classList.add("pasa");di(t[1])});luego(3900,()=>{tira(ca("nu"));di(t[2])});
- h.forEach((e,j)=>luego(4350+j*200,()=>{e.classList.remove("no9");e.classList.add("uni")}));luego(6300,visto);luego(9600,fluye)}
+function fluye(){const m=ent_("mus"),O=["con","pro","son"],h=O.map(sal_),ce=$g(".caj"),k=E.mus.k,ini={a:desde("mus"),b:ce,k,c:"nu"};ce.style.setProperty("--k",k);ce.classList.remove("pasa");$t(".ez").forEach(e=>e.classList.remove("vv"));h.forEach(e=>e.style.setProperty("--u",k));tira([]);
+ const t=PAN[n].tt;di(t[0]);luego(100,()=>m.classList.add("vv"));luego(900,()=>tira([ini]));
+ luego(2300,()=>{ce.classList.add("pasa");di(t[1])});luego(3900,()=>{tira([{...ini,c:"on"},...O.map(s=>({a:ce,b:hasta(s),k,c:"nu"}))]);di(t[2])});
+ h.forEach((e,j)=>luego(4350+j*200,()=>e.classList.add("vv")));luego(6300,visto);luego(9600,fluye)}
 /* la fila, la columna y el cruce, uno por vez */
 function luz(f,c){$t(".fil,.col,.cu").forEach(e=>{const a=!!f&&e.dataset.f===f&&!(c&&e.classList.contains("cu")&&e.dataset.c!==c),b=!!c&&e.dataset.c===c&&!e.dataset.f;e.classList.toggle("lz",a||b)});$g(".tab")?.classList.toggle("fo",!!(f||c))}
 /* la línea punteada: sale de la fila, llega al cruce y sube hasta quien escucha. Con k ya está conectado: los puntos se juntan y brilla.
@@ -122,7 +125,7 @@ G.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("but
  else if(d.a==="ayu"){const k=mal_();if(k){const [f,c]=k.split("-");luz(f,c);di(`Es donde se cruzan la fila ${E[f].d} y la columna ${S[c].d}.`);linea([[f,c]]);ayuda=true;apunta()}}
  else if(b.classList.contains("hu")){const l=b.parentNode.querySelector(".lis");l.hidden=!l.hidden;b.classList.toggle("ab",!l.hidden);apunta()}
  else if(d.j!=null){if(+d.j)return di(PAN[n].ag==="e"?"Ese es el de la cámara. Elegí el del productor.":"Esos son unos parlantes. Elegí los auriculares de los conductores.");if(hecho)return;hecho=true;$g(".mou")?.remove();$g(".es0").innerHTML=dibujo();$g(PAN[n].ag==="e"?".lu.e .hu":".lu.s .hu").animate([{scale:.9},{scale:1.04},{scale:1}],{duration:420});rel.forEach(clearTimeout);rel=[];const v=n;luego(v===3?420:750,()=>n===v&&pone_(n+1,1))}
- else if(d.e){sel=d.e;une();di(`${{con:"Las voces de los conductores",mus:"La música",efe:"Los efectos"}[sel]}. Tocá a quién le llega.`)}
+ else if(d.e){sel=d.e;une("e");di(`${{con:"Las voces de los conductores",mus:"La música",efe:"Los efectos"}[sel]}. Tocá a quién le llega.`)}
  else if(d.s){const k=sel+"-"+d.s,v=!on.has(k);v?on.add(k):on.delete(k);tocado=true;une(v?d.s:0);di(frase(sel,d.s,v));apunta()}
  else if(b.classList.contains("cu"))toca(b)});
 const lee2=()=>{try{return localStorage["mx-guia-pro"]}catch(e){return 1}},anota2=()=>{try{localStorage["mx-guia-pro"]=1}catch(e){}};
