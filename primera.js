@@ -126,6 +126,6 @@ if(P==="consola"){D("#cuer").insertAdjacentHTML("beforebegin",'<div id="pvt" rol
 /* el logo de Matrix titila mientras la grilla está cerrada: es el paso que nadie encuentra solo */
 if(P==="matrix"){const g=D("#gridwin"),l=D("#bLogo"),m=()=>{l.classList.toggle("titila",!g.classList.contains("on"))},ob=new MutationObserver(m);ob.observe(g,{attributes:true,attributeFilter:["class"]});m()}
 if(P==="consola"&&PVH==="#practicar")panel("la");
-if(!vio()&&!PVH&&P!=="matrix")saluda();
+if(!vio()&&!PVH&&P!=="matrix"&&P!=="obs")saluda();
 window.PRIMERA={panel,saluda,arranca,aprende,va,C};
 })();

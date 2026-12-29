@@ -1,0 +1,42 @@
+/* La guía de OBS: lo que no está en matrix-guia.css */
+#guia .mo9{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr);gap:22px;width:min(940px,100%);align-items:stretch}
+.pan{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#04040f;box-shadow:0 0 0 2px #ffffff2e,0 20px 60px #0008;container-type:inline-size}
+.pan>*{position:absolute;opacity:0;transition:opacity .45s,transform .45s}.pan>.ve,.pan>.so9{opacity:1}
+.pan .ca{inset:0;background:url(img/web/sala-obs.webp) 50% 60%/cover;transform:scale(1.06)}.pan .ca.ve{transform:none}
+.pan .ds{inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2.5%;padding:9% 3%;background:linear-gradient(120deg,#1a2a78,#45207a)}.pan .ds u{border-radius:3cqw;background:url(img/web/sala-obs-izq.webp) 50% 60%/cover}.pan .ds u+u{background-image:url(img/web/sala-obs-der.webp)}
+.pan .ti9{left:18%;right:18%;bottom:7%;padding:1.6cqw;border-radius:1.4cqw;background:#ff9d3c;color:#1c1000;font-size:4.4cqw!important;line-height:1.15;text-align:center;transform:translateY(40%)}.pan .ti9.ve{transform:none}
+.pan .ya9{inset:0;display:grid;place-items:center;font-size:9cqw!important;background:linear-gradient(120deg,#2f5cff,#8a3cff)}
+.pan em{inset:0;display:grid;place-items:center;font-style:normal;color:#a9adda;font-size:max(15px,3.4cqw)}
+.pan .so9{right:3%;top:5%;display:flex;gap:8px}.on9{display:none;align-items:end;gap:3px;height:max(22px,6cqw);padding:5px 7px;border-radius:8px;background:#05051acc;box-sizing:border-box}.on9.ve{display:flex}.on9 s{width:4px;height:100%;border-radius:2px;background:var(--k);transform-origin:50% 100%;animation:guba .6s ease-in-out infinite alternate}.on9 s:nth-child(2){animation-delay:-.2s}.on9 s:nth-child(3){animation-delay:-.45s}.on9 s:nth-child(4){animation-delay:-.3s}
+#guia .pa9{position:relative;display:flex;flex-direction:column;padding:14px;border-radius:14px;background:#ffffff0f;text-align:left}#guia .pa9 h3{margin:0 4px 10px;font-size:17px;font-weight:750}
+#guia .li9{display:grid;gap:8px;align-content:start;flex:1}#guia .va9{margin:8px 4px;font-size:16px;color:#a9adda;min-height:0}
+#guia .re9{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;min-height:58px;padding:6px 8px 6px 12px;border-radius:12px;background:#ffffff14}
+#guia .re9 .ic{grid-row:span 2}#guia .re9 .ic svg{width:26px;height:26px}#guia .re9 b{font-size:17px;line-height:1.2;align-self:end}#guia .re9 small{grid-column:2;grid-row:2;align-self:start;line-height:1.2;overflow-wrap:anywhere}#guia .ap9 :is(.ic,b,small){opacity:.5}
+#guia .bo9{grid-column:3;grid-row:1/3;width:46px;height:46px;display:grid;place-items:center;border-radius:11px;background:#ffffff1f}#guia .bo9 svg{width:26px;height:26px}#guia .ap9 .bo9{color:#ff7d88}
+#guia .es9{display:block;width:100%;padding:12px 16px!important;text-align:left;box-shadow:inset 0 0 0 1.5px #ffffff2e}#guia .es9.on{background:#2c4fac;box-shadow:none}
+@media(hover:hover){#guia .bo9:hover,#guia .es9:not(.on):not(:disabled):hover{background:#ffffff33}}
+#guia .mas9{text-align:center!important;width:100%;min-height:58px;border:2px dashed #fff!important;border-radius:12px;animation:guva 1.4s ease-in-out infinite alternate}#guia .mas9[hidden]{display:none}#guia .mas9 u{text-decoration:none;font-size:34px;line-height:1}
+#guia .li9 .lis{position:static;width:100%}#guia .li9 .lis button{padding:10px 14px;line-height:1.25}#guia .lis b{display:block;font-size:17px}#guia .lis small{color:#4b4f7a}
+/* bien, en verde. No iba, en rojo */
+#guia :is(.re9,.bo9).si{box-shadow:0 0 0 3px #3dde62,0 0 22px #3dde6299;position:relative}#guia .bo9.si{color:#fff;background:#3dde6226}
+#guia :is(.re9,.bo9).si::after{content:"";position:absolute;right:-9px;top:-9px;z-index:3;width:26px;height:26px;border-radius:50%;background:#3dde62 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306280f' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat;animation:gupo .22s}
+#guia :is(.es9,.bo9).no{background:#ff3d4d!important;color:#fff;box-shadow:0 0 0 3px #ff3d4d,0 0 26px #ff3d4d;animation:gute .45s}#guia .lis .no{background:#ff3d4d!important;color:#fff;animation:gute .45s}#guia .lis .no small{color:#fff}
+/* la primera pantalla: cada cosa entra a OBS por su línea y sale todo junto */
+#guia .oz{grid-template-columns:auto 150px minmax(0,440px);grid-template-rows:repeat(3,72px);gap:0 90px;width:min(960px,100%)}#guia .oz .en{grid-area:calc(var(--j) + 1)/1}
+#guia .co9{grid-area:1/2/4/3;align-self:center;position:relative;z-index:2;display:grid;justify-items:center;gap:8px;padding:24px 20px;border-radius:22px;background:#35393d;box-shadow:0 18px 50px #0007}#guia .co9 img{width:80px;height:auto}#guia .co9 b{font-size:21px}
+#guia .vi9{grid-area:1/3/4/4;align-self:center;position:relative;z-index:2;display:grid;gap:10px}#guia .vi9>b{font-size:17px}
+/* en OBS */
+.enguia :is(.top,#cuO,.obs){visibility:hidden}.enreal #bub,.enreal #pico{display:none!important}.enreal [data-k]:hover{outline-color:transparent}
+#gre .bi9{border-radius:6px;box-shadow:0 0 0 3px #3dde62,0 0 20px #3dde62!important}#gre .ma .ma9{background:#ff3d4d59;border-radius:5px}#gre .ma .ma9 svg{width:min(26px,90%);height:min(26px,90%);padding:3px;border-radius:50%;background:#ff3d4d}
+.ti8{font-size:clamp(15px,1.5vw,22px)!important;padding:10px 20px!important}
+.enreal .mini .fl{cursor:default}
+@media(max-width:640px) and (orientation:portrait){#guia .mo9{grid-template-columns:minmax(0,1fr);gap:12px;max-width:440px}#guia .pa9{padding:10px 12px 12px}#guia .pa9 h3{margin-bottom:7px}#guia .li9{gap:7px;min-height:172px}#guia .re9{min-height:52px}#guia .re9 b{font-size:16px}#guia .es0{align-items:flex-start}#guia main:has(.mo9){gap:10px}}
+@media(max-width:640px) and (orientation:portrait) and (max-height:720px){#guia .mo9{max-width:300px;gap:8px}#guia .li9{gap:5px;min-height:150px}#guia .re9{min-height:44px;padding-block:3px}#guia .bo9{width:40px;height:38px}#guia .mas9{min-height:44px}#guia .pa9{padding:7px 10px 9px}#guia .li9 .lis button{padding:6px 12px}#guia .pa9 h3{font-size:15px;margin-bottom:5px}}
+@media(max-height:500px) and (orientation:landscape){#guia main:has(.mo9){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}#guia .mo9{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:center}#guia .pa9{padding:9px}#guia .pa9 h3{font-size:15px;margin-bottom:6px}#guia .li9{gap:6px}#guia .re9{min-height:46px;padding:4px 6px 4px 9px;column-gap:8px}#guia .re9 b,#guia .lis b{font-size:15px}#guia .re9 .ic svg{width:22px;height:22px}#guia .bo9{width:38px;height:38px}#guia .mas9{min-height:46px}#guia .li9 .lis button{padding:7px 11px}}
+@media(max-width:640px) and (orientation:portrait){#oMod button{padding:0 8px!important;font-size:13.5px!important}}
+/* obs.html ya usa estos nombres para otra cosa */
+#guia .gr{margin:0;background:none}#gre .bo{border:0;border-radius:0;padding:0;background:none;flex-wrap:nowrap}:is(#guia,#gre) .no{margin:0;max-width:none}
+@media(max-width:640px) and (orientation:portrait){#guia .oz{grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;gap:44px 10px;max-width:400px}#guia .oz .en{grid-area:1/calc(var(--j) + 1);min-height:0}#guia .co9{grid-area:2/1/3/4;justify-self:center;grid-template-columns:auto auto;align-items:center;gap:12px;padding:12px 26px;border-radius:16px}#guia .co9 img{width:44px}#guia .co9 b{font-size:19px}#guia .vi9{grid-area:3/1/4/4;gap:6px;width:100%;max-width:330px;justify-self:center}#guia .vi9>b{font-size:15px}}
+@media(max-width:640px) and (orientation:portrait) and (max-height:720px){#guia .oz{gap:28px 9px}#guia .co9{padding:7px 22px}#guia .co9 img{width:34px}#guia .vi9{max-width:230px}}
+@media(max-height:500px) and (orientation:landscape){#guia .oz{grid-template-columns:auto 84px minmax(0,1fr);grid-template-rows:repeat(3,min(84px,24vh));gap:0 34px;width:100%}#guia .co9{padding:12px 8px;border-radius:14px}#guia .co9 img{width:44px}#guia .co9 b{font-size:15px}#guia .vi9>b{font-size:14px}}
+@media(max-width:640px) and (orientation:portrait) and (max-height:720px){#guia .mo9{max-width:330px;gap:6px}#guia .mo9 .pan{width:256px;justify-self:center}#guia .li9{min-height:138px}#guia main:has(.mo9){gap:5px}#guia main:has(.mo9) p{min-height:2.9em}#guia .re9 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

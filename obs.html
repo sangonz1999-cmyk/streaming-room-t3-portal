@@ -17,6 +17,16 @@
 <meta property="og:image:alt" content="Logo de ST3 Room, un micrófono y auriculares. Aprendé sobre nuestro streaming.">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
+<link rel="preload" as="style" href="practica.css?v=20270120a">
+<link rel="preload" as="style" href="obs-practica.css?v=20270120a">
+<link rel="preload" as="style" href="primera.css?v=20270120a">
+<link rel="preload" as="style" href="matrix-guia.css?v=20270109b">
+<link rel="preload" as="style" href="obs-guia.css?v=20270109b">
+<link rel="preload" as="script" href="guia-cables.js?v=20270109b">
+<link rel="preload" as="script" href="obs-guia.js?v=20270121b">
+<script>const PIDE=()=>{for(const h of ["obs-ventanas.js?v=20270120a","obs-recorridos.js?v=20261228a","obs-animado.js?v=20270120a","practica.js?v=20270120a","obs-practica.js?v=20270120a","primera.js?v=20270121b"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+(h=>{let v;try{v=localStorage["ob-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>OBS por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
 <script>/* dentro del buscador del portal se muestra solo la ventana de OBS */
@@ -222,12 +232,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 <link rel="stylesheet" href="practica.css?v=20270120a">
 <link rel="stylesheet" href="obs-practica.css?v=20270120a">
 <link rel="stylesheet" href="primera.css?v=20270120a">
+<link rel="stylesheet" href="matrix-guia.css?v=20270109b">
+<link rel="stylesheet" href="obs-guia.css?v=20270109b">
 <script src="tamano.js?v=20270118a"></script>
 <style>/* tamaño de letra: ver tamano.js */
 .top,.fq,.obs,#bub>:not(.cx),#dice>*{zoom:var(--tam,1)}@media(min-width:1001px){#bub{width:calc(310px*var(--tam,1))}#dice{width:min(calc(430px*var(--tam,1)),calc(100vw - 16px))}}
 </style>
 </head>
 <body>
+<script src="guia-cables.js?v=20270109b"></script>
+<script src="obs-guia.js?v=20270121b"></script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div></div>
 <div class="fq"><p id="hint"></p><div id="oMod" role="group" aria-label="Más"><button id="oExp" aria-pressed="true">OBS</button><button id="oPra" aria-pressed="false">Practicar</button></div></div>
 <div class="obs" id="obs"></div>
@@ -687,6 +701,6 @@ function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").m
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
 <script src="practica.js?v=20270120a"></script>
 <script src="obs-practica.js?v=20270120a"></script>
-<script src="primera.js?v=20270120a" data-p="obs"></script>
+<script src="primera.js?v=20270121b" data-p="obs"></script>
 </body>
 </html>
