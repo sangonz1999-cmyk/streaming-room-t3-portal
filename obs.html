@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de ST3 Room, un micrófono y auriculares. Aprendé sobre nuestro streaming.">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://trivia-input-default-rtdb.firebaseio.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
 <link rel="preload" as="style" href="practica.css?v=20270120a">
 <link rel="preload" as="style" href="obs-practica.css?v=20270120a">
@@ -25,7 +25,7 @@
 <link rel="preload" as="style" href="obs-guia.css?v=20270109b">
 <link rel="preload" as="script" href="guia-cables.js?v=20270109b">
 <link rel="preload" as="script" href="obs-guia.js?v=20270121b">
-<script>const PIDE=()=>{for(const h of ["obs-ventanas.js?v=20270120a","obs-recorridos.js?v=20261228a","obs-animado.js?v=20270120a","practica.js?v=20270120a","obs-practica.js?v=20270120a","primera.js?v=20270121b"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+<script>const PIDE=()=>{for(const h of ["obs-ventanas.js?v=20270120a","obs-recorridos.js?v=20261229b","obs-animado.js?v=20270120a","practica.js?v=20270120a","obs-practica.js?v=20270120a","primera.js?v=20270121b"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
 (h=>{let v;try{v=localStorage["ob-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>OBS por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
@@ -695,12 +695,16 @@ document.addEventListener("scroll",e=>{if(hot&&!small()&&e.target!==bub&&Math.ab
 function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").matches||innerHeight<=500?"Tocá cualquier parte y ahí mismo te explica para qué sirve.":"Pasá el mouse por cualquier parte y ahí mismo te explica para qué sirve."}
 </script>
 <script src="obs-ventanas.js?v=20270120a"></script>
-<script src="obs-recorridos.js?v=20261228a"></script>
+<script src="obs-recorridos.js?v=20261229b"></script>
 <script src="obs-animado.js?v=20270120a"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
 <script src="practica.js?v=20270120a"></script>
 <script src="obs-practica.js?v=20270120a"></script>
+<script src="obs-filtros.js?v=20261229b"></script>
+<script src="obs-video.js?v=20261229l"></script>
+<script src="obs-editar.js?v=20261229f"></script>
+<script src="obs-tutorial.js?v=20261229d"></script>
 <script src="primera.js?v=20270121b" data-p="obs"></script>
 </body>
 </html>
