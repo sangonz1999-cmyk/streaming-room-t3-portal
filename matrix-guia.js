@@ -208,7 +208,7 @@ addEventListener("click",e=>{if(ent){e.stopPropagation();e.preventDefault();retu
  if(m===0)paso(1);else if(m===1){if(x.dataset.d==="0")paso(2);else pinta1(x.dataset.d==="1"?"Ese es el micrófono de la cámara. El del productor es el primero.":"Ese es el mismo micrófono con un sistema más viejo. Elegí el primero.")}},true);
 for(const v of ["contextmenu","dblclick"])addEventListener(v,e=>{if(m>=0){e.stopPropagation();e.preventDefault()}},true);
 /* #guia abre siempre desde el principio, aunque ya se haya terminado */
-if(location.hash==="#guia")abre(0);else if(!location.hash&&lee()!=="fin")abre(+lee()||0);
+if(location.hash==="#guia")ACOSTAR(()=>abre(0));else if(!location.hash&&lee()!=="fin")ACOSTAR(()=>abre(+lee()||0));
 /* con la guía ya en pantalla, se pide el programa */
-if(G.classList.contains("on"))requestAnimationFrame(()=>setTimeout(PIDE));
-return{abre,cierra,entra,toco,get real(){return m>=0},get paso(){return m},get listo(){return listo},RE,pone:pone_,get n(){return n},get hecho(){return hecho},get on(){return G.classList.contains("on")},PAN}})();
+if(G.classList.contains("on")||document.getElementById("acostar"))requestAnimationFrame(()=>setTimeout(PIDE));
+return{abre:x=>ACOSTAR(()=>abre(x)),cierra,entra,toco,get real(){return m>=0},get paso(){return m},get listo(){return listo},RE,pone:pone_,get n(){return n},get hecho(){return hecho},get on(){return G.classList.contains("on")},PAN}})();
