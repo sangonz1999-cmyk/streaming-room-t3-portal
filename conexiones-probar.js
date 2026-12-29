@@ -192,11 +192,11 @@ function cualParte(e,g){const t=e.target.closest?.(".foto,.zom,"+PTS.map(p=>p[0]
  if(t.matches(".foto")){const a=AY[g],m=a&&cualBoton(a,t,e);if(!m)return null;const q=a.l[m[0]],p=q.p[m[1]],r=t.getBoundingClientRect(),u=r.width/a.W;return {q,d:q.m?q.m[m[1]]:"",r:[r.left+(p[0]-p[2]/2)*u,r.top+(p[1]-p[3]/2)*r.height/a.H,p[2]*u,p[3]*r.height/a.H]}}
  const q=PTS.find(p=>t.matches(p[0]))[1](t),r=t.getBoundingClientRect();return q&&{q,d:q.d||"",r:[r.left,r.top,r.width,r.height]}}
 function explica({q,d,r:[x,y,w,h]}){
- sinTip();EXPL.innerHTML=`<button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${q.n}${d?`<small>${d}</small>`:""}</h3><p>${q.q}</p>${extra(q)}`;EXPL.hidden=MARCO.hidden=false;EXPL.scrollTop=0;$("button",EXPL).onclick=noExplica;
+ sinTip();EXPL.innerHTML=`<button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${q.n}${d?`<small>${d}</small>`:""}</h3><p>${brevM(q.q)[0]}</p>${sabM(detalle(q))}`;EXPL.hidden=MARCO.hidden=false;EXPL.scrollTop=0;$("button",EXPL).onclick=noExplica;
  MARCO.style.cssText=`left:${x-4}px;top:${y-4}px;width:${w+8}px;height:${h+8}px`;
- const W=EXPL.offsetWidth,H=EXPL.offsetHeight,m=14,cx=lim(x+w/2-W/2,8,innerWidth-W-8),cy=lim(y+h/2-H/2,8,innerHeight-H-8);
+ const ubi=()=>{const W=EXPL.offsetWidth,H=EXPL.offsetHeight,m=14,cx=lim(x+w/2-W/2,8,innerWidth-W-8),cy=lim(y+h/2-H/2,8,innerHeight-H-8);
  const [l,t]=y+h+m+H<innerHeight-8?[cx,y+h+m]:y-m-H>8?[cx,y-m-H]:x+w+m+W<innerWidth-8?[x+w+m,cy]:x-m-W>8?[x-m-W,cy]:[x+w/2<innerWidth/2?innerWidth-W-8:8,cy];
- EXPL.style.left=l+"px";EXPL.style.top=t+"px";EXPL.animate([{opacity:0},{opacity:1}],{duration:120});
+ EXPL.style.left=l+"px";EXPL.style.top=t+"px"};ubi();$("details",EXPL)?.addEventListener("toggle",ubi);EXPL.animate([{opacity:0},{opacity:1}],{duration:120});
  if(!sabeExpl){sabeExpl=true;try{localStorage.mapaExplica=1}catch(e){}}const a=$(".apre",pan);if(a)a.hidden=true}
 /* la explicación al dejar apretado, en todo el equipo */
 function explicable(g){

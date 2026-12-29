@@ -42,7 +42,7 @@ const PAM=[
  {n:"Cortado, no pasa",t:"El camino a los conductores quedó en puntitos: dejan de oír la música, y a los demás les sigue llegando.",s:{r:2},x:[[2,0,0]]},
  {n:"Hablar en privado",t:"El micrófono del productor está conectado solo con los conductores. El camino al público está cortado, así que nadie más se entera.",s:{r:1}},
  {n:"OBS sale y vuelve a entrar",t:"Lo que recibe OBS va al vivo y además vuelve a Matrix por la línea blanca de puntos. Por eso el sonidista escucha lo mismo que el público.",s:{r:4}},
- {n:"En el programa es una grilla",t:"Los sonidos a la izquierda y los que escuchan, arriba. Cada cruce son cuatro cuadritos: lado izquierdo y derecho del que entra y del que sale. Los conectados están en gris y se ponen verdes cuando pasa sonido.",pr:1}];
+ {n:"En el programa es una grilla",t:"Los sonidos están a la izquierda y los que escuchan, arriba. Los cuadritos donde se cruzan los unen, y se ponen verdes cuando pasa sonido.",pr:1}];
 function pasoM(i){if(i<0)return;const p=PAM[i];if(!p)return finM();MX.g=i;S.cx=baseM();for(const [r,c,v] of p.x||[])S.cx[r][c]=v;MX.sel=p.s||null;progM(!!p.pr);MX.v.classList.add("gui");if(p.s&&p.s.r!=null)suenaM(p.s.r);cambia();pintaM();
  tarjeta({k:i,N:PAM.length,n:p.n,t:p.t,x:finM,b:[...(i?[["Anterior",()=>pasoM(i-1)]]:[]),i<PAM.length-1?["Siguiente",()=>pasoM(i+1),1]:["Probarlo yo",finM,1]]});midaM()}
 function finM(){MX.g=-1;MX.sel={r:0};tar.hidden=true;MX.v.classList.remove("gui");progM(false);S.cx=baseM();S.charla=0;cambia();diceM(INIM);midaM()}
