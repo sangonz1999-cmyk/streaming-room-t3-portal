@@ -20,10 +20,10 @@
 <!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
 <link rel="preload" as="style" href="practica.css?v=20261230a">
 <link rel="preload" as="style" href="primera.css?v=20261231a">
-<link rel="preload" as="style" href="matrix-guia.css?v=20270114g">
+<link rel="preload" as="style" href="matrix-guia.css?v=20270119b">
 <link rel="preload" as="script" href="guia-cables.js?v=20270109b">
-<link rel="preload" as="script" href="matrix-guia.js?v=20270114e">
-<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270114f","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270104a","practica.js?v=20261230a","matrix-practica.js?v=20270113a","matrix-niveles.js?v=20270114e","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+<link rel="preload" as="script" href="matrix-guia.js?v=20270119b">
+<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270114f","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270104a","practica.js?v=20261230a","matrix-practica.js?v=20270113a","matrix-niveles.js?v=20270119b","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
 (h=>{let v;try{v=localStorage["mx-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>Matrix por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
@@ -256,7 +256,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 <script>const PVH=location.hash</script>
 <link rel="stylesheet" href="practica.css?v=20261230a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
-<link rel="stylesheet" href="matrix-guia.css?v=20270114g">
+<link rel="stylesheet" href="matrix-guia.css?v=20270119b">
 <script src="tamano.js?v=20270118a"></script>
 <style>/* tamaño de letra: ver tamano.js */
 .top,.fq,#pan>*,#inf>*{zoom:var(--tam,1)}@media(min-width:1001px){#pan{width:calc(340px*var(--tam,1))}#glo{width:min(calc(320px*var(--tam,1)),calc(100vw - 16px))}#inf{max-height:min(calc(420px*var(--tam,1)),70vh)}}
@@ -271,7 +271,7 @@ html.cel:not(.pcok) #enpc{display:flex}
 </head>
 <body>
 <script src="guia-cables.js?v=20270109b"></script>
-<script src="matrix-guia.js?v=20270114e"></script>
+<script src="matrix-guia.js?v=20270119b"></script>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <div id="enpc"><span>Te recomendamos verlo en una PC: entra completo y se usa con el mouse.</span><button>Entendido</button></div>
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
@@ -338,7 +338,7 @@ const EXP={vaio4:"Es un cable virtual más, para llevar el sonido de un programa
 const GRAN={SEC,SLO,w:1006,h:785},ANCHA=GRAN,ANGOSTA=(()=>{const r={},x=[40,280],p=(l,y)=>l.forEach((k,i)=>r[k]=[x[i%2],y+78*(i>>1)]);p(["clk","a128","a64a","a64b"],55);p(["w1in","w2in","w3in","w4in","w1out","w2out","w3out","w4out"],216);p(["vaio1","vaio2","vaio3","vaio4"],535);p(["vban1","vban2","vban3","vban4","vban64"],696);p(["vs8","vs128","vs64a","vs64b"],935);
  return{SEC:[["ASIO Devices",50,159],["Windows Devices",210,319],["VAIO",530,160],["VBAN Streams",691,238],["Virtual ASIO",930,160]],SLO:SLO.map(s=>[s[0],s[1],...r[s[0]],231,s[5],s[6]]),w:523,h:1096}})();let FOR=null;
 function forma(){const f=$("#pa").clientWidth<560?ANGOSTA:ANCHA;if(f===FOR)return;FOR=f;({SEC,SLO}=f);$("#mx").classList.toggle("an",f===ANGOSTA);$("#mx").classList.toggle("gr",f===GRAN);$("#mx").style.width=f.w+"px";$("#mx").style.height=f.h+"px";pintaDev()}
-window.onM=()=>on;let on,gain,badD,sel,estado,vbanOn,vb1,vbS,ipR=IPE;/* ipR: la IP escrita en lo que llega */ /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
+window.onM=()=>on;let on,gain,badD,sel,estado,vbanOn,vb1,vbS,ipR=IPE,ipS=IPE;/* ipS: la de lo que sale. ipR: la IP escrita en lo que llega */ /* vb1: el casillero VBAN1 · vbS: qué stream está en On, de entrada y de salida */
 const EI=Object.fromEntries(ENT.map((e,i)=>[e.id,i])),SI=Object.fromEntries(SAL.map((e,i)=>[e.id,i]));
 /* un cruce son los canales 1 y 2 de la entrada con los canales 1 y 2 de la salida */
 const cruce=(i,o,v=1)=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++)on[ENT[i].p+a][SAL[o].p+b]=v?1:0};
@@ -459,7 +459,7 @@ function abreVban(){const q=(x,y,w,t,c="",a="")=>`<div class="q ${c}" style="lef
   +(a?q(417,y,100,"48000 Hz","k c")+q(527,y,30,"2","k c")+q(567,y,140,"PCM 16 bits","k c")+q(717,y,80,"Fast","k"):q(417,y,140,n===5?"Serial":"ASCII","k c")+q(567,y,230,"","k c"))+q(807,y,80,a?"Matrix":n===5?"MidiMap":"Remoting","k")+er(897,y,5)}
  h+=q(12,380,0,"Outgoing Streams:","t5")+'<div class="ln" style="top:410px"></div>';
  for(const [x,t] of [[61,"Source:"],[151,"Stream Name:"],[296,"IP Address To:"],[441,"Info:"],[511,"SamplerRate:"],[621,"Ch:"],[661,"Format:"],[811,"Net Quality:"],[901,"Errors:"]])h+=q(x,418,0,t);
- for(let n=0;n<7;n++){const y=440+n*30,a=n<5,v=n===6;h+=ro("o",y,n)+q(57,y,80,a?"Matrix":v?"App View":"","k")+q(147,y,135,a?"Stream"+(n+1):v?"VIDEO1":"MIDI1","k z")+q(292,y,135,n?"":IPE,"k z")+q(437,y,20,"i","k w")
+ for(let n=0;n<7;n++){const y=440+n*30,a=n<5,v=n===6;h+=ro("o",y,n)+q(57,y,80,a?"Matrix":v?"App View":"","k")+q(147,y,135,a?"Stream"+(n+1):v?"VIDEO1":"MIDI1","k z")+q(292,y,135,n?"":ipS,"k z",n?"":'data-ip="2"')+q(437,y,20,"i","k w")
   +(a?q(507,y,100,"48000 Hz","k")+q(617,y,30,n===4?"8":"2","k")+q(657,y,140,"PCM 16 bits","k")+q(807,y,80,"Optimal","k"):v?q(507,y,100,"20 FPS","k")+q(617,y,50,"50 %","k")+q(677,y,120,"JPG","k")+q(807,y,80,"12 mbps","k"):q(507,y,140,"115200 bps Serial","k w")+q(657,y,230,"","k w"))+er(897,y,2)}
  $("#vban").innerHTML=h;$("#vban").classList.add("on");acomoda()}
 $("#bVban").onclick=()=>{if(!TV.on)abreVban()};
@@ -721,7 +721,7 @@ document.getElementById("volver").addEventListener("click",e=>{let mismo=false;t
 <script src="matrix-viaje.js?v=20270103a"></script>
 <script src="matrix-mapa.js?v=20270104a"></script>
 <script src="practica.js?v=20261230a"></script>
-<script src="matrix-practica.js?v=20270113a"></script><script src="matrix-niveles.js?v=20270114e"></script>
+<script src="matrix-practica.js?v=20270113a"></script><script src="matrix-niveles.js?v=20270119b"></script>
 <script src="primera.js?v=20270104a" data-p="matrix"></script>
 </body>
 </html>
