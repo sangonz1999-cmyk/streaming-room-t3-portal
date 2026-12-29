@@ -15,7 +15,7 @@ const PARTES=["Conocer","Entender","Probar","En Matrix"];
 /* las pantallas, en orden. p: parte · h: título · x: texto · d: dibujo
    ag: hay que agregar un equipo · fi, co, hay, pide: la grilla, lo que ya está unido y lo que se pide */
 const CL=DEDO?"toque":"clic";
-/* tt: lo que va diciendo la animación · va: qué decir cuando todavía falta · ok: al terminar · no: por qué no iba lo que se tocó */
+/* tt: lo que va diciendo la animación · va: qué decir cuando todavía falta · ok: al terminar · no: por qué no iba lo que se tocó. Lo lleva solo la primera grilla con errores, después es a prueba y error */
 const PAN=[
  {p:0,h:"Matrix reparte el sonido",x:"",d:"flu",tt:["La música entra a Matrix. Todo lo que suena se llama entrada.","Matrix la recibe y la manda a donde vos elijas.","Una sola entrada puede salir por varios lugares a la vez. Cada uno se llama salida."]},
  {p:0,h:"Elegí quién escucha cada sonido",x:`Tocá un sonido y después a quién le llega. Donde hay una línea, se escucha.`,d:"ele",hay:["con-pro","con-son","mus-con","efe-con","efe-son"]},
@@ -24,11 +24,11 @@ const PAN=[
  {p:1,h:"Agregá unos auriculares",x:"El micrófono ya está. Ahora falta dónde se escucha. Tocá el + y elegí los auriculares de los conductores.",ag:"s"},
  {p:1,h:"Ahora conectalos",x:"Los conductores y el sonidista tienen que escuchar al productor. Tocá los dos cuadros.",fi:["pro"],co:["con","son"],hay:[],pide:{"pro-con":1,"pro-son":1},va:{"pro-con":"Los conductores ya escuchan al productor. Falta el sonidista.","pro-son":"El sonidista ya escucha al productor. Faltan los conductores."},ok:"Ya lo escuchan los dos. Lo que tiene el mismo color está conectado.",man:1},
  {p:2,h:"Que la música la escuche solo el productor",x:"Buscá la fila de la música y la columna del productor. Tocá el cuadro donde se cruzan.",fi:["pro","mus"],co:["con","son","pro"],hay:["pro-con","pro-son"],pide:{"mus-pro":1},ok:"El productor ya escucha la música. Los demás no, porque sus cuadros siguen apagados.",no:"La música tiene que llegar solo al productor."},
- {p:2,h:"Al productor le molestan los efectos",x:"Para sacar un sonido se toca el cuadro encendido. Apagá solo el que une los efectos con el productor.",fi:["pro","mus","efe"],co:["con","son","pro"],hay:["pro-con","pro-son","mus-pro","efe-con","efe-son","efe-pro"],pide:{"efe-pro":0},ok:"El productor ya no escucha los efectos. Los demás sí, porque sus cuadros siguen encendidos.",no:"Solo hay que sacarle los efectos al productor."},
- {p:2,h:"En la tele va solo la música",x:"En la columna de la tele, apagá el cuadro de las voces y encendé el de la música.",fi:["con","mus","efe"],co:["con","son","pro","tel"],hay:["con-pro","con-son","con-tel","efe-con","efe-son"],pide:{"con-tel":0,"mus-tel":1},va:{"con-tel":"Las voces ya no llegan a la tele. Falta ponerle la música.","mus-tel":"La música ya llega a la tele. Falta sacarle las voces."},ok:"En la tele ya suena solo la música.",no:"Solo hay que cambiar lo que llega a la tele."},
+ {p:2,h:"Al productor le molestan los efectos",x:"Para sacar un sonido se toca el cuadro encendido. Apagá solo el que une los efectos con el productor.",fi:["pro","mus","efe"],co:["con","son","pro"],hay:["pro-con","pro-son","mus-pro","efe-con","efe-son","efe-pro"],pide:{"efe-pro":0},ok:"El productor ya no escucha los efectos. Los demás sí, porque sus cuadros siguen encendidos."},
+ {p:2,h:"En la tele va solo la música",x:"En la columna de la tele, apagá el cuadro de las voces y encendé el de la música.",fi:["con","mus","efe"],co:["con","son","pro","tel"],hay:["con-pro","con-son","con-tel","efe-con","efe-son"],pide:{"con-tel":0,"mus-tel":1},va:{"con-tel":"Las voces ya no llegan a la tele. Falta ponerle la música.","mus-tel":"La música ya llega a la tele. Falta sacarle las voces."},ok:"En la tele ya suena solo la música."},
  {p:3,h:"Muy bien, ya sabés lo básico",x:"Ahora vas a hacer lo mismo en el programa de verdad.",d:"rea"}];
 const G=document.createElement("section");G.id="guia";G.setAttribute("aria-label","Guía de Matrix");document.body.append(G);
-let espera=false,ayuda=false,n=0,n0=0,on=new Set(),hecho=false,rel=[];
+let espera=false,ayuda=false,fa=0,previo="",n=0,n0=0,on=new Set(),hecho=false,rel=[];
 const lee=()=>{try{return localStorage["mx-guia"]}catch(e){}},anota=v=>{try{localStorage["mx-guia"]=v}catch(e){}};
 const icono=(o,k)=>`<span class="ic" style="--k:${o.k||"#dfe3ff"}">${svg(o.i)}</span><b>${o.n}</b>${k?`<small>${o.t}</small>`:""}`;
 /* ---- dibujos ---- */
@@ -54,7 +54,7 @@ const dibujo=()=>{const p=PAN[n];return p.d==="ele"?reparto(1): p.d==="cru"?gril
 const clase=p=>p.d==="ele"||p.d==="flu"?"r":p.ag?"a":p.d||"g"+p.fi+p.co;
 /* ---- una pantalla ---- */
 const $g=q=>G.querySelector(q),$t=q=>[...G.querySelectorAll(q)];
-function pone_(m,mueve){rel.forEach(clearTimeout);rel=[];n=Math.max(0,Math.min(PAN.length-1,m));const p=PAN[n];on=new Set(p.d==="cru"?[]:p.hay||[]);const antes=mueve?clase(PAN[n0]):"";n0=n;hecho=!!p.d;ayuda=false;espera=false;G.classList.toggle("fin",p.d==="rea");if(lee()!=="fin")anota(n);
+function pone_(m,mueve){rel.forEach(clearTimeout);rel=[];n=Math.max(0,Math.min(PAN.length-1,m));const p=PAN[n];on=new Set(p.d==="cru"?[]:p.hay||[]);const antes=mueve?clase(PAN[n0]):"";n0=n;hecho=!!p.d;ayuda=false;espera=false;fa=0;previo="";G.classList.toggle("fin",p.d==="rea");if(lee()!=="fin")anota(n);
  const de=PAN.filter(x=>x.p===p.p),j=de.indexOf(p);
  G.innerHTML=`<header><button data-a="vol" aria-label="Volver">‹ <span>Volver</span></button><nav aria-label="Partes de la guía">${PARTES.map((t,k)=>`<button data-p="${k}"${k===p.p?' aria-current="step"':""}><i>${k+1}</i>${t}</button>`).join("")}</nav><button data-a="pro" class="pro">Programa<span> completo</span></button></header>
  <main><div class="tx"><h2 tabindex="-1">${p.h}</h2><p${p.x?' aria-live="polite"':""}>${p.x}</p></div>${p.pide&&p.p===2?`<div class="pes">${Object.keys(p.pide).map(pedido).join("")}</div>`:""}${p.d==="rea"?"":`<div class="es0">${dibujo()}</div>`}<footer>${n?'<button data-a="ant">Atrás</button>':""}${p.pide?'<button data-a="ayu">Ayuda</button>':""}${p.d==="rea"?'<button class="go" data-a="rea">Entrar a Matrix</button>':p.ag?"":'<button class="go" data-a="sig"></button>'}</footer>${j>=0?`<div class="pt" aria-label="Paso ${j+1} de ${de.length}">${de.map((_,k)=>`<i${k===j?' class="on"':""}></i>`).join("")}</div>`:""}<button class="pro2" data-a="pro">Ir al programa completo</button></main>`;barras();mide.disconnect();if($g(".mz"))mide.observe($g(".mz"));
@@ -109,20 +109,22 @@ function toca(b){if(espera)return;const p=PAN[n],{f,c}=b.dataset,k=f+"-"+c,v=!on
  /* un doble clic, o tocar lo que ya está bien, no es un error: solo late el tilde */
  if(k in p.pide&&!!p.pide[k]===on.has(k)){b.animate([{scale:1},{scale:1.04},{scale:1}],{duration:240});return}
  if(!bienk(k,v))return noiba(b,f,c,v);
- v?on.add(k):on.delete(k);b.classList.toggle("on",v);b.classList.add("si");b.classList.toggle("of",!v);b.setAttribute("aria-pressed",v);luz();barras(f);linea(v?p.co.filter(x=>on.has(f+"-"+x)).map(x=>[f,x]):0,E[f].k,c);$g(`.pes [data-k="${k}"]`)?.classList.toggle("si",v);ayuda=false;
+ v?on.add(k):on.delete(k);b.classList.toggle("on",v);b.classList.add("si");b.classList.toggle("of",!v);b.setAttribute("aria-pressed",v);luz();barras(f);linea(v?p.co.filter(x=>on.has(f+"-"+x)).map(x=>[f,x]):0,E[f].k,c);$g(`.pes [data-k="${k}"]`)?.classList.toggle("si",v);ayuda=false;previo="";
  if(v)$t(`.col[data-c="${c}"] .ic,.fil[data-f="${f}"] .ic`).forEach(e=>e.animate([{scale:1},{scale:1.25},{scale:1}],{duration:420}));
  hecho=!mal_();boton();di(hecho?p.ok:p.va?.[k]||frase(f,c,v));
  apunta();if(hecho)$g("[data-a=sig]").animate([{scale:1},{scale:1.06},{scale:1}],{duration:500})}
-function noiba(b,f,c,v){const s=S[c],p=PAN[n],pl=s.v?"n":"";espera=true;$g(".mou")?.remove();luz();b.classList.add("no");
- di(v?`Con ese cuadro, ${s.s[0].toLowerCase()+s.s.slice(1)} ${f===c?`se escucharía${pl}${s.v?" entre sí":""}`:c==="tel"?`recibiría ${E[f].r}`:`escucharía${pl} ${E[f].f}`}. ${p.no}`:`Ese cuadro tiene que quedar encendido. ${p.no}`);
- luego(1500,()=>{espera=false;b.classList.remove("no");if(!hecho)ayuda=true;apunta()})}
+/* se explica un solo error, en la primera grilla. Los demás muestran la cruz y dejan volver a probar. A los diez se enciende dónde era */
+function noiba(b,f,c,v){const s=S[c],p=PAN[n],pl=s.v?"n":"",ex=!hecho&&!fa&&!!p.no;espera=true;if(!hecho)fa++;$g(".mou")?.remove();if(!ayuda)luz();b.classList.add("no");
+ if(ex){previo=$g(".tx p").textContent;di(v?`Con ese cuadro, ${s.s[0].toLowerCase()+s.s.slice(1)} ${f===c?`se escucharía${pl}${s.v?" entre sí":""}`:c==="tel"?`recibiría ${E[f].r}`:`escucharía${pl} ${E[f].f}`}. ${p.no}`:`Ese cuadro tiene que quedar encendido. ${p.no}`)}else if(previo){di(previo);previo=""}
+ luego(ex?1500:650,()=>{espera=false;b.classList.remove("no");if(!hecho&&!ayuda&&fa>=10)muestro("Te muestro dónde era. ");else apunta()})}
+function muestro(t=""){const k=mal_();if(!k)return;const [f,c]=k.split("-");luz(f,c);previo="";di(`${t}Es donde se cruzan la fila ${E[f].d} y la columna ${S[c].d}.`);linea([[f,c]]);ayuda=true;fa=1;apunta()}
 /* la guía aparece antes que el programa, que termina de cargar por atrás. Si hace falta y todavía no está, se lo espera */
 const cuando=(b,f)=>{if(document.readyState!=="loading")return f();b.disabled=true;b.textContent="Cargando…";addEventListener("DOMContentLoaded",()=>setTimeout(f),{once:true})};
 G.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.p!=null)pone_(PAN.findIndex(x=>x.p===+d.p),+d.p<PAN[n].p?-1:1);
  else if(d.a==="sig"){if(!mira())pone_(n+1,1)}else if(d.a==="ant")pone_(n-1,-1);else if(d.a==="vol")cuando(b,()=>document.getElementById("volver").click());
  else if(d.a==="pro"){cuando(b,()=>{cierra();if(!lee2()){anota2();setTimeout(()=>PRIMERA.arranca(),350)}})}else if(d.a==="rea")cuando(b,entra)
- else if(d.a==="ayu"){const k=mal_();if(k){const [f,c]=k.split("-");luz(f,c);di(`Es donde se cruzan la fila ${E[f].d} y la columna ${S[c].d}.`);linea([[f,c]]);ayuda=true;apunta()}}
+ else if(d.a==="ayu")muestro()
  else if(b.classList.contains("hu")){const l=b.parentNode.querySelector(".lis");l.hidden=!l.hidden;b.classList.toggle("ab",!l.hidden);apunta()}
  else if(d.j!=null){if(+d.j)return di(PAN[n].ag==="e"?"Ese es el de la cámara. Elegí el del productor.":"Esos son unos parlantes. Elegí los auriculares de los conductores.");if(hecho)return;hecho=true;$g(".mou")?.remove();$g(".es0").innerHTML=dibujo();$g(PAN[n].ag==="e"?".lu.e .hu":".lu.s .hu").animate([{scale:.9},{scale:1.04},{scale:1}],{duration:420});rel.forEach(clearTimeout);rel=[];const v=n;luego(v===3?420:750,()=>n===v&&pone_(n+1,1))}
  else if(d.e){sel=d.e;une("e");di(`${{con:"Las voces de los conductores",mus:"La música",efe:"Los efectos"}[sel]}. Tocá a quién le llega.`)}
@@ -147,12 +149,12 @@ const RE=[
 const FI={a128:c=>c?"la voz del sonidista":"las voces de los conductores",w1in:()=>"el micrófono del productor",vaio1:()=>"la música",vaio2:()=>"el sonido de OBS",vaio3:()=>"los avisos de Windows",vban1:()=>"los efectos"},CO={a128:"los conductores",w1out:"la tele",w2out:"el productor",vaio1:"OBS",vbanO:"el sonidista"};
 const V=document.createElement("div");V.id="gre";V.innerHTML='<div class="os"></div><svg class="li1" aria-hidden="true"></svg><div class="ma"></div>'+MANO+'<div class="ca0" role="dialog" aria-live="polite"></div>';document.body.append(V);
 const osc=V.querySelector(".os"),lin=V.querySelector(".li1"),mar=V.querySelector(".ma"),car=V.querySelector(".ca0"),HT=document.documentElement;
-let m=-1,listo=false,esp=0,err=0,ult=null,ent=null,ayu=false,otro=null,rj=0;
+let m=-1,listo=false,esp=0,err=0,dicho=false,ult=null,ent=null,ayu=false,otro=null,rj=0;
 const on_=()=>window.onM();
 /* cada paso arma la sala como tiene que estar, así se puede ir y volver */
 function sala(k){base();const u=(a,b,v)=>cruce(EI[a],SI[b],v);u("vaio1","a128",0);u("vaio1","w2out",0);if(k>1){pone("w1in",DEVI[0]);armaGrid()}if(k>3)u("w1in","a128",1);if(k>4)u("vaio1","w2out",1);if(k>5)u("vban1","w2out",0);GLO.cierra();puente(null);pinta()}
 /* se presenta el programa: primero una ventana, después la otra, y recién ahí empieza. También se salta dejando apretado */
-function entra(){rel.forEach(clearTimeout);rel=[];HT.classList.remove("enguia");HT.classList.add("enreal");vePan("");sala(0);document.querySelector("#gs").scrollTo(0,0);
+function entra(){dicho=false;rel.forEach(clearTimeout);rel=[];HT.classList.remove("enguia");HT.classList.add("enreal");vePan("");sala(0);document.querySelector("#gs").scrollTo(0,0);
  G.animate([{opacity:1,scale:1},{opacity:0,scale:1.12}],{duration:520,easing:"ease-in",fill:"forwards"}).finished.then(a=>{G.classList.remove("on");a.cancel()});
  const ve=(e,ca,t,d)=>{const a=ca.getBoundingClientRect(),b=e.getBoundingClientRect(),y0=Math.max(a.top,b.top),y1=Math.min(a.bottom,b.bottom),c=document.createElement("b");c.className="tiv";c.textContent=t;c.style.left=(a.left+a.right)/2+"px";c.style.top=(y0+y1)/2+"px";document.body.append(c);
   const x={delay:d,fill:"backwards"};return[c,e.animate([{opacity:0,scale:.82,translate:"0 50px"},{opacity:1,scale:1,translate:"0 0"}],{...x,duration:800,easing:"cubic-bezier(.2,.8,.2,1)"}),c.animate([{opacity:0,scale:.8},{opacity:1,scale:1}],{...x,delay:d+350,duration:350,easing:"cubic-bezier(.2,.8,.2,1)"})]};
@@ -198,8 +200,8 @@ function toco(r,c){const p=RE[m];if(!p?.c)return;const [a,b,v]=p.c,mi=cua(a,b),q
  if(mi.includes(q)&&es===!!v){ult=q;const fa=mi.filter(x=>!!on_()[x.dataset.r][x.dataset.c]!==!!v).length;listo=!fa;pinta1(listo?p.ok:`Bien. ${fa===1?"Falta un cuadrito":`Faltan ${fa} cuadritos`}.`);if(listo)car.querySelector(".go").animate([{scale:1},{scale:1.08},{scale:1}],{duration:480});return}
  if(mi.includes(q)){on_()[r][c]^=1;pinta();ubica();return}
  const i=ENT[q.dataset.i],o=SAL[q.dataset.o],f=r-i.p,co=c-o.p,F=FI[i.id]?.(f),C=CO[o.id],t=i.id===a&&o.id===b||i.id===a&&f>1||o.id===b&&co>1?"Casi. De cada equipo se usan solo los dos primeros, I y D.":i.id===a?(C?`La fila está bien, pero esa columna es de ${C}.`.replace("de el ","del "):"La fila está bien, pero esa columna no se usa."):o.id===b?(F?`La columna está bien, pero esa fila es de ${F}.`.replace("de el ","del "):"La columna está bien, pero esa fila no se usa."):`Ese cuadrito une ${F||"una fila que no se usa"} con ${C||"una columna que no se usa"}.`;
- /* el primer error se explica. Los que siguen solo muestran la cruz, para que se pueda probar. A los diez se enciende dónde era */
- const pri=!err++;otro=q;ult=null;if(pri){pinta1(t);car.classList.add("mal")}else{if(!listo&&err===2)pinta1(p.x);ubica()}
+ /* se explica un solo error en todo el recorrido. Los que siguen solo muestran la cruz, para que se pueda probar. A los diez se enciende dónde era */
+ const pri=!dicho;err++;otro=q;ult=null;if(pri){dicho=true;pinta1(t);car.classList.add("mal")}else{if(!listo&&err===2)pinta1(p.x);ubica()}
  const de=m;esp=setTimeout(()=>{esp=0;if(m!==de)return;on_()[r][c]^=1;pinta();otro=null;car.classList.remove("mal");if(err>=10&&!ayu&&!p.g){ayu=true;baja(p.c);pinta1("Te muestro dónde era. "+cruce_(p))}else ubica()},pri?1500:650)}
 const cruce_=p=>`Es donde se cruzan la fila ${E[p.c[3]].d} y la columna ${S[p.c[4]].d}.`;
 addEventListener("click",e=>{if(ent){e.stopPropagation();e.preventDefault();return}if(m<0)return;const t=e.target,p=RE[m],b=t.closest?.("#gre button");if(b){e.stopPropagation();const a=b.dataset.a;if(a==="sig")paso(m+1);else if(a==="ant"){if(m)return paso(m===2?0:m-1);base();pinta();sale();abre(PAN.length-1)}else if(a==="ayu"){ayu=true;baja(p.c);pinta1(cruce_(p))}else{base();pinta();sale();anota("fin");anota2()}return}
