@@ -1,6 +1,6 @@
 /* ============ EL MAPA, LOS PANELES, LOS RECORRIDOS Y EL JUEGO DE FALLAS ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":/^(mic|mano|pc|placa|amp8|lap)/.test(n)?"?v=4":""}`;
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":/^placa/.test(n)?"?v=5":/^(mic|mano|pc|amp8|lap)/.test(n)?"?v=4":""}`;
 /* quieto: Windows o el celular tienen apagadas las animaciones. Se sacan los adornos, pero el sonido viaja igual: es lo que explica el mapa */
 /* las animaciones se quitan con el botón del pie de la página, no por el ajuste de Windows */
 const quieto=(()=>{try{return localStorage.quieto==="1"}catch(e){return false}})();
@@ -196,7 +196,7 @@ function sello(eq,n,col,boca){const [,,,tp,ar]=F3[eq][n],k=[eq,tp,ar,col,boca].j
 const LUGF=TRES?PLUG.map(p=>lugarF(...p)):[];
 /* cual: 0 las que apuntan para acá (van debajo del cable) · 1 las que se ven de costado (tapan la punta del cable) */
 function plugs3(x,D,cual){
- PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq],sf=ARMAR.ficha(cb,eq);if(sf===null||(!!v.plana||!ARMAR.on&&sf>0)!==!!cual)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
+ PLUG.forEach(([cb,eq,n],i)=>{const v=V3[eq],sf=ARMAR.ficha(cb,eq);if(sf===null||(!!v.plana||sf>0)!==!!cual)return;const c=CO[cb],{X,Y:Y0,r,boca}=LUGF[i];if(CEL&&!ve(X-6*r,Y0-10*r,12*r,16*r))return;
   const o=sello(eq,n,c.c[0],boca);if(!o)return;const w=o.an*r,Y=Y0-v.lado*sf*r,px=w*D*cam.k;
   let m=0;while(m<o.l.length-1&&o.l[m+1].width>=px)m++;x.globalAlpha=LUZEQ[eq];x.imageSmoothingQuality="high";const mano=eq==="mprod"||eq==="mcha";if(mano)enMango(x,X,EQ.find(q=>q.id===eq).y+133);x.drawImage(o.l[m],X-w/2,Y-o.arr*r,w,o.alto*r);
   if(mano){const y=EQ.find(q=>q.id===eq).y+132.5,G=x.createLinearGradient(0,y,0,y+3.4);G.addColorStop(0,"#000b");G.addColorStop(1,"#0000");x.fillStyle=G;if(sf<.5)x.fillRect(X-r*.985,y,r*1.97,3.4);x.restore()}});
@@ -348,7 +348,7 @@ function dibujaMapa(t){
  if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D);
  /* al pie de cada micrófono, el color de esa voz (en 3D ya lo muestran la ficha y el cable) */
  if(!TRES)for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
- luces(x,t)}
+ luces(x,t);ARMAR.cuelgan(x,D)}
 const ORIG={v0:0,v1:1,v2:2,v3:3,v4:4,n1:5,az1:6};
 /* al mostrar un camino, los cables de un solo micrófono van siempre con el color de esa voz */
 const DUE={...ORIG,n2:5};
@@ -487,9 +487,9 @@ function letrero(e,[X,Y,W,H],col,aros){
   x.putImageData(o,0,0);e.classList.toggle("on",on)};
  e.width=W;e.height=H;im.onload=()=>{const k=im.naturalWidth/2576;x.drawImage(im,X*k,Y*k,W*k,H*k,0,0,W,H);D=x.getImageData(0,0,W,H).data;dibuja()};im.src=IM("placa-p");
  return v=>{if(v!==on){on=v;dibuja()}}}
-const van=(k,j)=>k==="dm"?S.dm:k==="v48"?S.v48:S[k][j];
+const van=(k,j)=>k==="usb"?puesto("usb"):k==="dm"?ARMAR.on?0:S.dm:k==="v48"?S.v48:S[k][j];
 /* las luces de los botones sobre una foto de la Focusrite: grises si están apagados, con su color si están activos */
-const lucesF=f=>{for(const [k,j,,,,pal] of TEC)pal.forEach(([X,Y,W,H,c],q)=>{const e=document.createElement("canvas");e.className="pal";e.style.cssText=`left:${X/25.76}%;top:${Y/8.3}%;width:${W/25.76}%;height:${H/8.3}%;--c:${c}`;const pinta=letrero(e,[X,Y,W,H],c,k==="dm"&&(q?[1737,1757]:[1601]));f.append(e);HAY.set(e,()=>pinta(van(k,j)===(k==="dm"?q+1:1)));HAY.get(e)()})};
+const lucesF=f=>{for(const [k,j,,,,pal] of [...TEC,["usb",0,"","","",[[2164,268,94,50,"#2ff08a"]]]])pal.forEach(([X,Y,W,H,c],q)=>{const e=document.createElement("canvas");e.className="pal";e.style.cssText=`left:${X/25.76}%;top:${Y/8.3}%;width:${W/25.76}%;height:${H/8.3}%;--c:${c}`;const pinta=letrero(e,[X,Y,W,H],c,k==="dm"&&(q?[1737,1757]:[1601]));f.append(e);HAY.set(e,()=>pinta(!!van(k,j)&&(k!=="dm"||van(k,j)===q+1)));HAY.get(e)()})};
 /* el cable de los auriculares que se enchufan adelante de la Focusrite: aparece cuando hace falta */
 const VIO="#a78bff",AUR={id:"fono",c:["#8f6bff"],len:600,h:new Float32Array(NH),q:new Int8Array(NH).fill(-1),cometa:0};VIVO_C.set(AUR.c,VIO);
 function auricular(f,niv){

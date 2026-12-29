@@ -15,10 +15,19 @@ function torno(M,mat,p,o={}){const q=redondo(p,o.b??.05),L=[];for(let i=0;i<q.le
   const ta=[-sin(a)*R+cos(a)*dr,cos(a)*R+sin(a)*dr,0],Ra=f(A[0],a,A[1]),Rb=f(B[0],a,B[1]),tz=[cos(a)*(Rb-Ra),sin(a)*(Rb-Ra),B[0]-A[0]];
   let n=hypot(...ta)<1e-4?[0,0,-Math.sign(Rb-Ra||1)*1]:nor(cruz(ta,tz));M.p.push(...P);M.n.push(...n);M.m.push(mat);M.a.push(o.ao?o.ao(z,r,a):1)}
  for(let i=0;i<L.length-1;i++)for(let j=0;j<N;j++){const a=base+i*(N+1)+j,b=a+N+1;M.i.push(a,a+1,b,b,a+1,b+1)}}
+/* una pieza de caja con las esquinas redondas. w, h: medio ancho y medio alto · q radio de la esquina · filas [z, cuánto se mete para adentro] · cy centro · tapa: cierra la primera fila */
+function prisma(M,mat,w,h,q,filas,o={}){const C=[],n=FINO<1?4:7,cy=o.cy||0;q=min(q,w,h);for(const [x,y,a0] of [[w-q,h-q,0],[q-w,h-q,1],[q-w,q-h,2],[w-q,q-h,3]])for(let i=0;i<=n;i++){const a=(a0+i/n)*PI/2;C.push([x,y,cos(a),sin(a)])}
+ const pt=([x,y,c,s],d)=>{const g=min(d,q),k=d-g;return [max(0,abs(x)-k)*Math.sign(x)+c*(q-g),max(0,abs(y)-k)*Math.sign(y)+s*(q-g)+cy]},N=C.length;
+ for(let i=0;i<filas.length-1;i++){const [z0,d0]=filas[i],[z1,d1]=filas[i+1],b=M.p.length/3;
+  for(const [z,d] of [[z0,d0],[z1,d1]])for(let j=0;j<=N;j++){const c=C[j%N];M.p.push(...pt(c,d),z);M.n.push(...nor([c[2]*(z1-z0),c[3]*(z1-z0),d1-d0]));M.m.push(mat);M.a.push(o.ao?o.ao(z,d):1)}
+  for(let j=0;j<N;j++){const a=b+j,e=a+N+1;M.i.push(a,a+1,e,e,a+1,e+1)}}
+ if(o.tapa){const [z,d]=filas[0],b=M.p.length/3;M.p.push(0,cy,z);M.n.push(0,0,-1);M.m.push(mat);M.a.push(o.ao?o.ao(z,d):1);for(let j=0;j<=N;j++){M.p.push(...pt(C[j%N],d),z);M.n.push(0,0,-1);M.m.push(mat);M.a.push(o.ao?o.ao(z,d):1)}for(let j=1;j<=N;j++)M.i.push(b,b+j+1,b+j)}}
+/* un rectángulo plano: centro, medio lado, medio lado y para dónde mira */
+function chapita(M,mat,c,u,v,n){const b=M.p.length/3;for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){M.p.push(...c.map((x,k)=>x+u[k]*i+v[k]*j));M.n.push(...n);M.m.push(mat);M.a.push(1)}const k=cruz(u,v),d=k[0]*n[0]+k[1]*n[1]+k[2]*n[2]>0;M.i.push(...(d?[0,1,2,0,2,3]:[0,2,1,0,3,2]).map(x=>x+b))}
 const anillos=(z0,z1,r0,r1,n,h)=>{const p=[];for(let i=0;i<n;i++){const a=i/n,b=(i+.6)/n,c=(i+.68)/n,d=(i+.93)/n,R=t=>mz(r0,r1,Math.pow(t,.85));p.push([mz(z0,z1,a),R(a)],[mz(z0,z1,b),R(b)],[mz(z0,z1,c),R(c)-h],[mz(z0,z1,d),R(d)-h])}return p};
 let FINO=1; /* 1 = para verlo de cerca · .5 = con la mitad de lados, para cuando se ve chico */
 /* cuánto mide la ficha hasta la punta de la goma: si el cable es fino, la goma se estira para llegar a su medida */
-const finDe=(tipo,boca)=>tipo==="plug"?7.62:4.85+max(0,.45-boca)*3.2;
+const finDe=(tipo,boca)=>tipo==="plug"?7.62:tipo==="jack"?5.9:tipo==="usb"?4.6:4.85+max(0,.45-boca)*3.2;
 const nuevo=()=>({p:[],n:[],m:[],a:[],i:[]});
 const HECHO={
  /* la salida del cable de los auriculares: una gomita fina, apenas más ancha que el cable, que nace de la copa */
@@ -57,13 +66,32 @@ const HECHO={
   torno(M,6,[[2.25,.7],[2.25,.985,.05],[2.62,.985,.05],[2.62,.7]],{b:.03,n:96});
   torno(M,2,[[2.62,.7],[2.62,.95],[3.0,.9],...anillos(3.1,F-.1,.84,B+.03,boca&&F>5.2?8:6,.06),[F,B],[F,B*.6]],{b:.03,n:96,ao:z=>mz(.6,1,ss(2.62,2.85,z))});
   return {M,fin:F-.13,rc:.33,nariz:L}},
- /* USB: c = 1 la chica (USB-C, la de la Focusrite), 2 la común (la de la PC) */
- usb(c){const M=nuevo(),[w,h]=c===1?[.62,.22]:[.86,.34],caja=(w,h,n=6)=>(z,a,q)=>q*Math.pow(Math.pow(abs(cos(a)/w),n)+Math.pow(abs(sin(a)/h),n),-1/n);
-  torno(M,1,[[-1.5,0],[-1.5,.96],[-1.46,1],[.05,1]],{b:.02,n:96,f:caja(w,h),ao:z=>mz(.45,1,ss(0,-.4,z))});
-  torno(M,7,[[-1.52,0],[-1.52,.74]],{n:96,f:caja(w,h)});
-  torno(M,2,[[0,0],[0,.94,.1],[.1,1,.1],[2.3,1,.14],[2.45,.7]],{b:.05,n:96,paso:.14,f:caja(1.02,.56,5),ao:(z,q)=>mz(.6,1,ss(.5,.9,q))});
-  torno(M,2,[[2.4,.5],...anillos(2.45,4.5,.46,.36,6,.06),[4.6,.34],[4.6,.2]],{b:.03,n:64});
-  return {M,fin:4.5,rc:.27,nariz:1.5}}};
+ /* jack de 3,5 mm, el común de los auriculares: punta fina, cuerpo de plástico negro y goma corta */
+ jack(aros,boca){const M=nuevo(),B=boca?boca*1.2:.34,F=5.9,r=.42,L=3.5;
+  torno(M,1,[[-L,0],[-L+.02,.09],[-L+.36,.33,.09],[-L+.52,.33,.08],[-L+.7,.23,.1],[-L+.84,r,.05],[-L+1.1,r],[-L+1.1,.2]],{b:.04,ao:(z,q)=>mz(.62,1,ss(.2,.38,q+(z<-L+.5?1:0)))});
+  let z=-L+1.1;const neg=.1,aro=.42;
+  for(let k=0;k<aros;k++){torno(M,5,[[z,.2],[z,r-.004],[z+neg,r-.004],[z+neg,.2]],{b:.012});z+=neg;if(k<aros-1){torno(M,1,[[z,.2],[z,r],[z+aro,r],[z+aro,.2]],{b:.02});z+=aro}}
+  torno(M,1,[[z,.2],[z,r],[-.3,r],[.05,r]],{b:.025,ao:q=>mz(.35,1,ss(-.2,-.7,q))});
+  /* base metálica y cuerpo de plástico, apenas más angosto en la cintura para agarrarlo */
+  torno(M,0,[[-.16,.3],[-.16,.74,.05],[.06,.74]],{b:.04,ao:z=>mz(.5,1,ss(.05,-.1,z))});
+  torno(M,2,[[0,.5],[0,.94,.12],[.5,1,.2],[3.1,.92,.25],[3.5,.72,.15],[3.6,.5]],{b:.1,n:96,paso:.1,f:(z,a,q)=>q-.07*ss(.7,1.1,z)*(1-ss(2.3,2.9,z))*(q>.8?1:0),ao:(z,q)=>mz(.6,1,ss(.5,.9,q))});
+  for(let k=0;k<4;k++)torno(M,2,[[1.15+k*.38,.8],[1.15+k*.38,.965],[1.3+k*.38,.965],[1.3+k*.38,.8]],{b:.05,n:96});
+  torno(M,2,[[3.45,.4],[3.45,.62],...anillos(3.55,F-.1,.6,B+.03,6,.06),[F,B],[F,B*.6]],{b:.03,n:72,ao:z=>mz(.55,1,ss(3.45,3.8,z))});
+  return {M,fin:F-.12,rc:.27,nariz:L}},
+ /* USB: c = 1 la chica (USB-C, la de la Focusrite), 2 la común (la de la PC). La vaina es de chapa y está hueca, con la lengüeta adentro */
+ usb(c){const M=nuevo(),A=c!==1,[w,h,q]=A?[.86,.33,.05]:[.62,.2,.198],L=A?1.72:1.05,e=A?.05:.045;
+  prisma(M,1,w,h,q,[[-.12,e],[-L+.02,e],[-L,e*.6],[-L,e*.3],[-L+.03,0],[.04,0]],{ao:(z,d)=>d>=e?mz(.45,.05,ss(-L,-L*.35,z)):mz(1,.5,ss(-.35,0,z))});
+  prisma(M,5,w,h,q,[[-.13,h*.98],[-.13,e]],{tapa:1,ao:()=>.2});
+  if(A){prisma(M,5,.72,.095,.02,[[-L+.12,.09],[-L+.12,0],[-.14,0]],{cy:.13,tapa:1,ao:z=>mz(1,.3,ss(-L,-.4,z))});
+   for(const x of [-.51,-.18,.18,.51])chapita(M,4,[x,.033,-L+.62],[.075,0,0],[0,0,.42],[0,-1,0]);
+   for(const k of [1,-1])for(const x of [-.4,.4])chapita(M,7,[x,k*(h+.004),-L+.72],[.13,0,0],[0,0,.13],[0,k,0])}
+  else for(const k of [1,-1])for(let j=-3;j<=3;j++)chapita(M,4,[j*.13,k*(h-e-.004),-L+.3],[.035,0,0],[0,0,.2],[0,-k,0]);
+  /* el cuerpo de goma, con los bordes redondeados y las rayas para agarrarlo */
+  const W=A?1.1:.86,H=A?.56:.44,R=A?.2:.3,Z=A?2.95:2.7;
+  prisma(M,2,W,H,R,[[0,H*.98],[0,.09],[.03,.035],[.1,0],[Z-.75,.02],[Z-.3,.1],[Z-.06,.2],[Z,.3],[Z,H*.98]],{ao:(z,d)=>z<.02?mz(1,.5,ss(.1,.4,d)):1});
+  for(const k of [1,-1])for(let j=0;j<4;j++)prisma(M,2,W*.52,.022,.02,[[1+j*.27,.02],[1+j*.27,0],[1.12+j*.27,0],[1.12+j*.27,.02]],{cy:k*(H-.004)});
+  torno(M,2,[[Z-.1,.3],[Z-.1,.46],...anillos(Z,4.5,.45,.34,6,.055),[4.6,.32],[4.6,.2]],{b:.03,n:64,ao:z=>mz(.5,1,ss(Z-.1,Z+.3,z))});
+  return {M,fin:4.5,rc:.27,nariz:L}}};
 const VS=`attribute vec3 p,n;attribute vec2 q;uniform mat3 R;uniform vec3 C;uniform vec4 V;uniform vec2 K;uniform float s;varying vec3 N,W;varying vec2 Q;varying vec3 O;
 void main(){vec3 w=R*p*s+C;O=p;W=w;N=R*n;Q=q;float f=1./(1.-w.z/K.y);vec2 a=(w.xy*f)*V.xy+V.zw;gl_Position=vec4(a,-w.z/K.x,1.);}`;
 /* el cable: q = [lugar en la curva, coseno, seno]; T0 a T3 la curva; la el largo recorrido en 9 puntos */
@@ -94,7 +122,7 @@ function dibujante(cv){
  const prog=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);const u={};for(let i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}const at={};return {p,u,a:n=>at[n]??(at[n]=g.getAttribLocation(p,n))}};
  const A=prog(VS,FS),AT=prog(VST,FS),B=prog(VSS,FSS),buf=(d,t=g.ARRAY_BUFFER,u=g.STATIC_DRAW)=>{const b=g.createBuffer();g.bindBuffer(t,b);g.bufferData(t,d,u);return b},malla={};
  const cuad=buf(new Float32Array([0,0,1,0,0,1,1,1]));
- const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="goma"?HECHO.goma(0,bo):tipo==="plug"?HECHO.plug(ar||2,bo):tipo==="usb"?HECHO.usb(ar):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
+ const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="goma"?HECHO.goma(0,bo):tipo==="plug"?HECHO.plug(ar||2,bo):tipo==="usb"?HECHO.usb(ar):tipo==="jack"?HECHO.jack(ar||2,bo):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
  const liga=(b,l,n)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,0,0)};
  /* tubo del cable: los puntos quedan fijos en la placa de video y ella misma los dobla; acá solo se calculan los 4 puntos de la curva */
  const NS=40,NL=12,TT=[],TI=[];for(let i=0;i<NS;i++)for(let j=0;j<=NL;j++)TT.push(Math.pow(i/(NS-1),1.5),cos(j/NL*2*PI),sin(j/NL*2*PI));for(let i=0;i<NS-1;i++)for(let j=0;j<NL;j++){const a=i*(NL+1)+j,b=a+NL+1;TI.push(a,b,a+1,b,b+1,a+1)}
@@ -184,7 +212,12 @@ function chasquido(si){navigator.vibrate?.(si?[16,26,10]:9);if(!AU||!AU.on)retur
 {const L=[["xlrm",0],["plug",2],["plug",1],["xlrh",0]],cu=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,200);
  const sigue=()=>{const x=L.shift(),d=x&&gl3();if(!d)return;d.prepara(x[0],x[1],CEL&&innerWidth<620?[.5]:[.5,1]);cu(sigue)};setTimeout(()=>cu(sigue),1500)}
 /* la ficha quieta, sin cable, para el mapa. Devuelve el lienzo y sus medidas en radios */
-let c3m=null;function sello3(eq,n,col,pr,boca){
+let c3m=null;
+/* una ficha suelta, colgando de su cable, con la punta para abajo */
+function selloC(tipo,aros,col,pr,boca){const N={plug:4.4,jack:3.6,usb:1.8}[tipo]||1.8,fin=C3.finDe(tipo,boca),an=4,arr=fin*1.13+.3,alto=arr+N*1.1+.5,cv=document.createElement("canvas"),w=Math.round(an*pr),h=Math.round(alto*pr);cv.guarda=1;
+ const d=C3.dibujante(cv);if(!d)return null;d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:[0,.97,.24],corre:[0,0,3],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,h,1);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(cv,0,0);d.g.getExtension("WEBGL_lose_context")?.loseContext();
+ return {c,an,arr,alto,sale:fin*.97/(1-(3+fin*.24)/34)-.35}}
+function sello3(eq,n,col,pr,boca){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
  const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,arr=v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg,aba=v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg,w=Math.round(an*pr),h=Math.round((arr+aba)*pr);
  c3m.d.pinta([{tipo,aros,x:w/2,y:arr*pr,r:pr,eje:v.eje,hoja:v.eje,plana:pl,sombra:v.abajo?0:1,cable:0,boca,col}],w,h,1);
