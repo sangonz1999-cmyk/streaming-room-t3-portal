@@ -142,9 +142,9 @@ const CUR=[
  {h:"Elegí el micrófono de la lista",x:"El del productor es el primero. En Matrix, esta lista se abre con Ctrl y clic.",z:()=>[document.querySelector("#sel")],t:"#sel button"},
  {h:"El micrófono ya está en la grilla",x:"Lo que agregás en una ventana aparece en la otra. Como el micrófono es una entrada, tiene su propia fila.",z:()=>[sl("w1in"),gf("w1in")],s:1},
  {h:"Conectalo con los conductores",x:"Son cuatro cuadritos en vez de uno, porque el sonido tiene lado izquierdo y lado derecho. Tocá los cuatro.",c:["w1in","a128",1,"pro","con"],g:1,ok:"Los conductores ya escuchan al productor, igual que en la guía."},
- {h:"Que la música la escuche el productor",x:"Buscá la fila de la música, que es VAIO1, y la columna del productor, que es WIN2.OUT. Tocá los cuatro cuadritos donde se cruzan.",c:["vaio1","w2out",1,"mus","pro"],ok:"El productor ya escucha la música."},
- {h:"Al productor le molestan los efectos",x:"Los efectos entran por VBAN1 y el productor escucha por WIN2.OUT. Apagá los cuatro cuadritos donde se cruzan.",c:["vban1","w2out",0,"efe","pro"],ok:"El productor ya no escucha los efectos. Los demás siguen igual."},
- {h:"Ya lo hiciste en Matrix",x:"Ahora la pantalla es tuya. Tocá cualquier parte para saber qué es. Si querés seguir, en Practicar hay situaciones para resolver.",z:()=>[document.querySelector("#cuer")],fin:1}];
+ {h:"Que la música la escuche el productor",x:"Se sumaron los dos. La música es la fila VAIO1 y el productor, la columna WIN2.OUT. Tocá los cuatro cuadritos donde se cruzan.",c:["vaio1","w2out",1,"mus","pro"],ok:"El productor ya escucha la música."},
+ {h:"Al productor le molestan los efectos",x:"Ahora se sumaron los efectos, que entran por VBAN1. Apagá los cuatro cuadritos donde se cruzan con el productor.",c:["vban1","w2out",0,"efe","pro"],ok:"El productor ya no escucha los efectos. Los conductores sí."},
+ {h:"Así queda con toda la sala",x:"Hay más equipos, pero se conectan igual que recién. Tocá cualquiera para saber qué es, o resolvé situaciones en Practicar.",z:()=>[document.querySelector("#cuer")],fin:1}];
 /* lo que se está haciendo: los pasos de la guía o los de una situación (matrix-niveles.js). NV: la situación, si es una */
 let avT=0,RE=CUR,NV=null,ne=0,ay=0,tocs=new Set(),dem=0,dz=[],dh=null,agar=false,dichoA=false;const vl=x=>typeof x==="function"?x():x;
 /* qué es cada fila y cada columna, para explicar un cuadrito que no iba */
@@ -156,7 +156,16 @@ const on_=()=>window.onM();
 /* cada paso arma la sala como tiene que estar, así se puede ir y volver */
 function salaN(k){base();NV.a?.();for(let j=0;j<=k;j++){const p=RE[j];p.a?.();if(j<k)hecho_(p)}GLO.cierra();puente(null);pinta()}
 const hecho_=p=>{if(p.w)gain[EI[p.c[0]]][SI[p.c[1]]]=p.w[2];else if(p.c)cruce(EI[p.c[0]],SI[p.c[1]],p.c[2]);p.hace?.()};
-function sala(k){if(NV)return salaN(k);base();const u=(a,b,v)=>cruce(EI[a],SI[b],v);u("vaio1","a128",0);u("vaio1","w2out",0);if(k>1){pone("w1in",DEVI[0]);armaGrid()}if(k>3)u("w1in","a128",1);if(k>4)u("vaio1","w2out",1);if(k>5)u("vban1","w2out",0);GLO.cierra();puente(null);pinta()}
+/* en el recorrido, Matrix arranca casi vacío. En cada paso está solo lo que hace falta y al final aparece la sala completa */
+const VA=[["a128"],["a128"],["a128","w1in"],["a128","w1in"],["a128","w1in","vaio1","w2out"],["a128","w1in","vaio1","w2out","vban1"]];
+function sala(k){if(NV)return salaN(k);base();const u=(a,b,v)=>cruce(EI[a],SI[b],v);
+ if(k<VA.length)NIVELES.arma(VA[k],[...k>3?[["w1in","a128"]]:[],...k>4?[["vaio1","w2out"],["vban1","a128"],["vban1","w2out"]]:[]]);
+ /* de la música se usa solo la entrada */
+ if(k<VA.length){SAL[SI.vaio1].a="";armaGrid()}else{pone("w1in",DEVI[0]);armaGrid();u("w1in","a128",1);u("vban1","w2out",0)}
+ GLO.cierra();puente(null);pinta()}
+/* la sala completa aparece de a poco, equipo por equipo */
+function llena(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const x=(e,d)=>e.animate([{opacity:0,scale:.6},{opacity:1,scale:1}],{duration:380,delay:d,fill:"backwards",easing:"cubic-bezier(.2,.8,.2,1)"});
+ document.querySelectorAll("#dev .sl.on").forEach((e,j)=>x(e,j*90));document.querySelectorAll(".gf").forEach((e,j)=>x(e,j*90));document.querySelectorAll(".gp").forEach((e,j)=>x(e,j*90));CEL.filter(q=>on_()[q.dataset.r][q.dataset.c]).forEach((e,j)=>x(e,500+j*22))}
 /* se presenta el programa: primero una ventana, después la otra, y recién ahí empieza. También se salta dejando apretado */
 function entra(){dicho=false;rel.forEach(clearTimeout);rel=[];HT.classList.remove("enguia");HT.classList.add("enreal");vePan("");sala(0);document.querySelector("#gs").scrollTo(0,0);
  G.animate([{opacity:1,scale:1},{opacity:0,scale:1.12}],{duration:520,easing:"ease-in",fill:"forwards"}).finished.then(a=>{G.classList.remove("on");a.cancel()});
@@ -173,7 +182,7 @@ function paso(k){const ex=NV&&(m<0||RE[m]?.m);clearTimeout(avT);m=k;const p=RE[k
  if(!NV&&k===1){const r=sl("w1in").getBoundingClientRect();selector("w1in",r.left+18,r.top+r.height*.6)}
  /* a los problemas sin pistas no se los señala corriendo la grilla */
  if(p.c&&!p.q)baja(p.c);p.en?.();
- pinta1();car.querySelector("h3")?.focus({preventScroll:true});if(p.m)demo(p)}
+ pinta1();car.querySelector("h3")?.focus({preventScroll:true});if(!NV&&p.fin){document.querySelector("#gs").scrollTo(0,0);document.querySelector("#pa").scrollTop=0;llena()}if(p.m)demo(p)}
 const mini=c=>{const a=E[c[3]],b=S[c[4]],si=estan(c)===4;return`<div class="mi${si?" si":""}" style="--k:${a.k}"><span>${svg(a.i)}${a.n}</span><i></i><span>${svg(b.i)}${b.n}</span></div>`};
 const estan=c=>cua(c[0],c[1]).filter(q=>on_()[q.dataset.r][q.dataset.c]).length;
 function pinta1(t){const p=RE[m];car.classList.remove("mal");if(p.gana){car.innerHTML=NV.gana();return ubica()}car.innerHTML=`${NV?`<small class="nv ${p.m?"mi0":listo?"bi":"to"}"><b>${p.m?svg("ojo")+"Explicación":listo?svg("si")+"¡Bien!":svg("man")+"Te toca a vos"}</b>${p.m?`<u style="--s:${p.s0}s"></u>`:""}</small>`:""}${p.c&&(!NV||p.m||ayu||listo)?mini(p.c):""}<h3${p.de?` class="de" style="--k:${p.de.k}"`:""} tabindex="-1">${p.de?svg(p.de.i)+p.de.n:listo&&p.hk||p.h}</h3><p>${t||(agar&&p.x2)||p.x}</p>${p.ip&&!listo?casIP(p):""}${p.w&&agar&&!listo?`<div class="vo"><button data-a="men" aria-label="Bajar">−</button><b>${db(p)}</b><button data-a="mas" aria-label="Subir">+</button></div>`:""}<div class="bo"><em>${RE.map((_,k)=>`<i${k===m?' class="on"':""}></i>`).join("")}</em>${p.fin||NV&&(!m||p.m||listo)?"":`<button data-a="ant">${NV&&RE[m-1].m?"Ver de nuevo":"Atrás"}</button>`}${p.m?'<button data-a="salta">Saltar</button>':""}${(p.c||p.ob)&&!p.g&&!p.m&&!listo?'<button data-a="ayu">Ayuda</button>':""}${p.fin?'<button data-a="niv">Ver situaciones</button>':""}${listo&&!NV?`<button class="go" data-a="${p.fin?"fin":"sig"}">${p.fin?"Listo":p.bt||"Seguir"}</button>`:""}</div><button class="xx" data-a="fin" aria-label="Salir de la guía">✕</button>`;car.dataset.e=!NV||p.gana?"":p.m?"mi":listo?"bi":"to";ubica();
@@ -202,7 +211,7 @@ function ubica(){if(m<0)return;const g=document.querySelector("#gs").getBounding
  if(lin.h!==hl){lin.h=hl;lin.innerHTML=hl}
  /* la mano, donde hay que tocar */
  const ma=V.querySelector(".mou"),ob=p.m?vl(dh):NV&&p.ob?(ayu&&!listo&&!otro?p.ob():null):NV&&!p.c?null:p.w?ayu&&!agar&&!listo?cua(p.c[0],p.c[1])[0]:null:!NV&&m===0?sl("w1in"):!NV&&m===1?document.querySelector("#sel [data-d]"):p.c&&!listo&&!otro&&(p.g||ayu)?cua(p.c[0],p.c[1]).find(q=>!!on_()[q.dataset.r][q.dataset.c]!==!!p.c[2]):null;const nue=ma.style.display==="none";ma.style.display=ob?"":"none";if(ob){ma.style.transition=nue||!ma.style.transform||!NV&&m===1?"none":"";const r0=caj(ob),r={...r0,width:r0.right-r0.left,height:r0.bottom-r0.top};ma.classList.toggle("bu",!p.m);ma.style.transform=`translate(${r.left+r.width/2}px,${r.top+r.height/2}px)`}
- const w=car.offsetWidth,h=car.offsetHeight,z=10,L=(a,b,c)=>Math.max(b,Math.min(c,a)),U={l:Math.min(...R.map(q=>q.l)),t:Math.min(...R.map(q=>q.t)),r:Math.max(...R.map(q=>q.r)),b:Math.max(...R.map(q=>q.b))};if(p.fin){car.style.left=(W-w)/2+"px";car.style.top=(A-h)/2+"px";return}
+ const w=car.offsetWidth,h=car.offsetHeight,z=10,L=(a,b,c)=>Math.max(b,Math.min(c,a)),U={l:Math.min(...R.map(q=>q.l)),t:Math.min(...R.map(q=>q.t)),r:Math.max(...R.map(q=>q.r)),b:Math.max(...R.map(q=>q.b))};if(p.fin){car.style.left=(W-w)/2+"px";car.style.top=(NV?(A-h)/2:A-h-14)+"px";return}
  const cx=L((U.l+U.r-w)/2,z,W-w-z),cy=L((U.t+U.b-h)/2,z,A-h-z),tapa=([x,y])=>pu.filter(([a,b])=>a>x-14&&a<x+w+14&&b>y-14&&b<y+h+14).length*400+R.reduce((s,q)=>s+Math.max(0,Math.min(x+w,q.r)-Math.max(x,q.l))*Math.max(0,Math.min(y+h,q.b)-Math.max(y,q.t)),0);
  const [x,y]=[[cx,U.b+14],[U.l-w-14,cy],[U.r+14,cy],[cx,U.t-h-14],[z,cy],[W-w-z,cy],[cx,z],[cx,A-h-z],[z,z],[W-w-z,A-h-z],[z,A-h-z],[W-w-z,z]].filter(([x,y])=>x>=z-1&&y>=z-1&&x+w<=W-z+1&&y+h<=A-z+1).map((q,j)=>[...q,tapa(q)+j]).sort((a,b)=>a[2]-b[2])[0]||[z,A-h-z];car.style.left=x+"px";car.style.top=y+"px"}
 /* después de tocar un cuadrito: si iba, queda verde. Si no, se pone rojo, dice por qué y vuelve solo a como estaba */

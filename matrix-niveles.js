@@ -73,4 +73,4 @@ function pintaN(){nodo.innerHTML=`<h3>Situaciones</h3><p>Son ${L.length} y podé
 const marca_=v=>document.documentElement.classList.toggle("ennivel",v);
 const va=n=>{if(PRM.activo())PRM.fin();MAPA.cierra();marca_(true);GUIA.nivel(L[n])},ve=()=>{marca_(false);$("#gs").scrollTo({left:0,top:0,behavior:"instant"});$("#pa").scrollTop=0;pintaSue();pintaN();vePan("mis")};
 nodo.addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){e.stopPropagation();va(+b.dataset.n)}});pintaN();
-return{L,va,ve,D}})();
+return{L,va,ve,D,arma}})();
