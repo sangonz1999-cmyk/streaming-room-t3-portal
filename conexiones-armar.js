@@ -5,7 +5,7 @@ const ARMAR=(()=>{
 const N5=[0,1,2,3,4],XI=EQUIS_(),V5n=N5.map(i=>"v"+i);
 function EQUIS_(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}
 const TILDE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-/* ---- las partes que no salen en las fotos: atrás de la Focusrite y de la PC, y el costado de la notebook ---- */
+/* ---- las partes que no salen en las fotos: atrás de la PC y el costado de la notebook ---- */
 const chapa=(w,h,c,b,x)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="ch${w}" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="${b}" fill="url(#ch${w})" stroke="#0008" stroke-width="3"/><rect x="5" y="5" width="${w-10}" height="3" rx="1.500" fill="#ffffff30"/>${x}</svg>`;
 const hoyo=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r*1.5}" fill="${c||"#aab0bd"}"/><circle cx="${x}" cy="${y}" r="${r*1.5}" fill="none" stroke="#0007" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#0b0d14"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="#000"/>`;
 const txt=(x,y,t,s=22)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="600" fill="#fff" font-family="Segoe UI,sans-serif">${t}</text>`;
@@ -47,10 +47,10 @@ const crea=()=>{if(L.length)return;L=[
  {id:"placa",n:"Focusrite",eq:["placa"],W:866,H:985,ay:"placa",sale:"placa",oye:"fono",
   x:"Acá se juntan los dos mixers. Los conductores van en la entrada 1 y el sonidista, en la 2. Atrás salen los cables a la PC y al amplificador.",
   su:"Las perillas están en cero. Subí la ganancia de las dos entradas hasta que el aro quede en verde, y después la perilla grande.",ya:"La Focusrite ya recibe las voces. Falta llevar el USB a la PC.",
-  P:[{x:83,y:225,w:700,h:150,svg:()=>chapa(700,150,["#c5262b","#861317"],16,usbH(170,66,58,24)+txt(170,126,"USB")+hoyo(465,64,21)+hoyo(575,64,21)+txt(520,126,"SALIDAS")),t:'<b class="ro ar">Atrás</b>'},
+  P:[{x:83,y:225,w:700,h:189,im:"placa-atras",t:'<b class="ro ar">Atrás</b>'},
    {x:0,y:450,w:866,h:279,im:"placa-p",t:'<b class="ro ar">Adelante</b>',arma(f){ENT.forEach((c,i)=>tira(f,c,ENTY,866,279,()=>entra(i),()=>nEntra(i)));aros(f);
     girada(f,[611,431,81.7,74.5],[18,-46],.055,"Ganancia de la entrada 1",()=>S.g1,v=>S.g1=v);girada(f,[1362,432.7,80.3,73],[-5,-47],.055,"Ganancia de la entrada 2",()=>S.g2,v=>S.g2=v);girada(f,[2071.5,594,191.5,180],null,.03,"Volumen de los conductores",()=>S.mon,v=>S.mon=v);girada(f,[2431.5,430.6,80,76],null,.07,"Volumen de auriculares",()=>S.fono,v=>S.fono=v)}}],
-  S:[{k:"usb",x:253,y:291,r:30,v:rev(1),t:"usb",a:1},{k:"ida",x:548,y:289,r:23,v:rev(1),t:"plug",a:2,ge:110},{k:"mix",x:92,y:635,r:50,v:V3.placa,t:"xlrm"},{k:"n2",x:336,y:635,r:50,v:V3.placa,t:"xlrm"}],
+  S:[{k:"usb",x:228.5,y:366,r:20,v:rev(1),t:"usb",a:1},{k:"ida",x:520,y:345,r:18,v:rev(1),t:"plug",a:2,ge:72},{k:"mix",x:92,y:635,r:50,v:V3.placa,t:"xlrm"},{k:"n2",x:336,y:635,r:50,v:V3.placa,t:"xlrm"}],
   I:[{k:"ida",n:"Amplificador"},{k:"usb",n:"PC"},{k:"n2",n:"Sonidista"},{k:"mix",n:"Conductores"}],
   no:(o,s)=>o.k==="mix"?"Ahí también entraría, pero la 2 es la del sonidista. Los conductores van en la 1.":"Ahí también entraría, pero la 1 es la de los conductores. El sonidista va en la 2.",
   U:[{n:"Ganancia de la entrada 1",v:()=>S.g1,a:.36,b:.75},{n:"Ganancia de la entrada 2",v:()=>S.g2,a:.36,b:.75},{n:"Volumen de los conductores",v:()=>S.mon,a:.35,b:.9}],de:()=>S.g1=S.g2=S.mon=0,niv:()=>Math.max(n1(),n2())*.75},
