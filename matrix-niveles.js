@@ -25,6 +25,8 @@ const LISTA=()=>[$("#sel")],MX=()=>[$("#pa")],PV="#vban button",MAIN=".sl,#bVban
 const lugar=(d,o)=>({z:MX,pa:()=>sl("w1"+d),t:MAIN,ob:()=>sl(vac(d)[0]),al:t=>{const k=t.dataset.d||"";if(vac(d).includes(k)){lug[d]=k;return true}return new RegExp("^w\\d"+d).test(k)?"Ese lugar ya está ocupado. Buscá uno vacío.":d==="in"?/^w\dout/.test(k)?"Ahí van las salidas. Un micrófono es una entrada, va en los que dicen IN.":"Ahí no va. Los micrófonos se agregan en los lugares que dicen IN.":/^w\din/.test(k)?"Ahí van las entradas. Los auriculares son una salida, van en los que dicen OUT.":"Ahí no va. Los auriculares se agregan en los lugares que dicen OUT."},...o});
 /* tocar algo de la ventana de VBAN */
 const VB=(o)=>({a:()=>abreVban(),z:()=>[$("#vban")],t:PV,...o});
+/* elegir en Windows por dónde sale un programa: k es el programa y m la entrada de Matrix */
+const SA=(k,m,o)=>({pr:1,z:()=>[PROG.esc()],en:()=>PROG.quieta(),t:"#pro button",ob:()=>PROG.ob(k,m),al:t=>{const r=PROG.toca(t,k,m);return r===true?{ok:o.ok}:r},hace:()=>PROG.une(k,m),...o});
 const L=[
  {id:"agregar",h:"Agregar y conectar",y:"Ya sabés agregar y conectar",p:[
   {vi:1,h:"Cómo se agrega un equipo",x:"",s0:11,pa:()=>sl("w1in"),a:()=>arma([]),m:async h=>{const s=()=>sl("w1in"),o=()=>$('#sel [data-d="0"]');h.z(s);h.v(s);await h.di("Se toca un lugar vacío y se elige el equipo.");h.toca();await h.esp(200);abreL("w1in");h.z(()=>$("#sel"));h.v(o);await h.esp(1300);h.toca();await h.esp(500);$("#sel").classList.remove("on");pone("w1in",DEVI[0]);armaGrid();pinta();h.v(null);h.z(tras("in"),tras("out"));await h.di("Las entradas, como un micrófono, van en IN. Las salidas, como unos auriculares, van en OUT.")}},
@@ -40,11 +42,18 @@ const L=[
   {get gu(){return D.h.includes("agregar")?0:1},de:P_,x:"“Quiero probar mi micrófono en la tele.” Tocá los cuatro cuadritos donde se cruzan.",a:()=>arma(CHI,[["w2in","w2out"],["w1in","w2out"]]),c:["w1in","w1out",1,"pro","tel"],ok:"“Anda.”"},
   {de:P_,x:"“Que la cámara también suene en la tele.”",c:["w2in","w1out",1,"cam","tel"],ok:"Un sonido puede salir por varios lugares."},
   {de:P_,x:"“Me escucho a mí mismo en los auriculares. Sacame mi micrófono.” Se corta tocando los mismos cuadritos.",c:["w1in","w2out",0,"pro","pro"],ok:"“Mucho mejor.”"}]},
- {id:"sumar",pre:["conectar"],h:"Sumar la placa y los programas",y:"Ya sabés sumar la placa y los programas",p:[
+ {id:"sumar",pre:["conectar"],h:"Sumar la placa de sonido",y:"Ya sabés sumar la placa de sonido",p:[
   {gu:1,de:C_,x:"“Nuestros micrófonos no aparecen en Matrix.” Están enchufados a la Focusrite, la placa de sonido. Se agrega acá, en ASIO128.",a:()=>arma(CHI,[["w2in","w2out"]]),z:MX,pa:()=>sl("a128"),t:MAIN,ob:()=>sl("a128"),al:t=>t.dataset.d==="a128"||"Ahí no va. La placa se agrega en ASIO128.",hace:()=>da("a128")},
-  {de:C_,x:"“Queremos escucharnos entre nosotros.”",c:["a128","a128",1,"con","con"],ok:"“Ahora sí.”"},
-  {de:P_,x:"“Quiero escuchar OBS.” El sonido de los programas entra por los casilleros VAIO. El de OBS es VAIO2, prendelo.",z:MX,pa:()=>sl("vaio2"),t:MAIN,ob:()=>sl("vaio2"),al:t=>t.dataset.d==="vaio2"||"Ese no es. Buscá el que se llama VAIO2.",hace:()=>da("vaio2")},
-  {de:P_,x:"“Todavía no lo escucho.” OBS ya está en la grilla. Falta unirlo con los auriculares del productor.",c:["vaio2","w2out",1,"obs","pro"],ok:"“Listo, escucho OBS.”"}]},
+  {de:C_,x:"“Queremos escucharnos entre nosotros.”",c:["a128","a128",1,"con","con"],ok:"“Ahora sí.”"}]},
+ /* pr: el paso se ve en el dibujo de matrix-programas.js y no en Matrix */
+ {id:"programas",pre:["conectar"],des:4,h:"El sonido de los programas",y:"Ya sabés por dónde entra cada programa",p:[
+  {pr:1,s0:20,h:"Por dónde entra cada programa",x:"",a:()=>{arma([]);PROG.pone({},"dib");PROG.ve(0)},m:async h=>{h.z(PROG.esc);await h.di("Matrix tiene entradas virtuales. Son como cables que no se ven.");await h.di("Usamos tres, así cada sonido se maneja por separado.");
+   for(const [l,m,t] of [[["brave","vlc"],1,"Por Matrix 1 va lo que escucha toda la sala, como la música y los videos."],[["obs"],2,"Por Matrix 2 va solo OBS."],[["win"],3,"Por Matrix 3 va todo lo demás, como los avisos de Windows."]]){PROG.ve(m);PROG.junta(l,m);await h.di(t)}await h.esp(600)}},
+  SA("vlc",1,{gu:1,de:P_,x:"“Puse un video en VLC y en la sala no se escucha.” En Windows se elige por dónde sale. Ponelo en Matrix 1.",a:()=>PROG.pone({brave:1},"win"),ok:"El video ya llega a Matrix, por la misma entrada que Brave."}),
+  SA("obs",2,{de:P_,x:"“Ahora falta OBS.” ¿Por dónde tiene que salir?",ok:"OBS va solo. Así se puede subir o cortar sin tocar la música."}),
+  SA("win",3,{de:P_,x:"“Que lo demás no se mezcle con la música.” Cambiá la salida de Windows.",ok:"Lo que no tenga una salida elegida va a sonar por acá."}),
+  {de:C_,x:"“Queremos escuchar la música.” Lo que sale por Matrix 1 aparece en la grilla como VAIO1.",a:()=>arma(["a128","vaio1","vaio2","vaio3","w2out"],[["a128","a128"]]),c:["vaio1","a128",1,"mus","con"],ok:"“¡Ahora suena!”"},
+  {de:P_,x:"“Quiero escuchar OBS.” ¿Te acordás por cuál entraba?",c:["vaio2","w2out",1,"obs","pro"],ok:"“Listo, escucho OBS.”"}]},
  {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",y:"Ya sabés arreglar lo más común",p:[
   {de:P_,x:"“La música me suena de un solo lado.” La I es la oreja izquierda y la D, la derecha.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
   {gu:1,de:C_,x:"“La música casi no se escucha.” "+(RUEDA?"Subila con Ctrl y la rueda del mouse, o tocá la conexión.":"Tocá la conexión y subila."),a:()=>{arma(MED,NORM);vol("vaio1","a128",-24)},c:["vaio1","a128",1,"mus","con"],w:[-9,3,-6],ok:"“Así está bien.”"},
@@ -72,7 +81,7 @@ let er=0;
 L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=l.id;/* si la grilla ya se explicó en la primera, acá se arranca directo */
  l.visto=p=>suma("v",p.id);
  /* si se entra a una difícil sin haber visto lo básico, primero sale esa explicación */
- l.pasos=()=>{l.p.forEach(p=>{if(p.m)p.vio=D.v.includes(p.id)});return[...(l.pre||[]).filter(k=>!D.v.includes(k)).map(k=>({...L.find(q=>q.id===k).p[0],vio:0})),...l.p]};
+ l.pasos=()=>{l.p.forEach(p=>{if(p.m)p.vio=D.v.includes(p.id)});const d=l.des||0;/* des: esa explicación va recién antes de ese paso, que es donde hace falta */return[...l.p.slice(0,d),...(l.pre||[]).filter(k=>!D.v.includes(k)).map(k=>({...L.find(q=>q.id===k).p[0],vio:0})),...l.p.slice(d)]};
  l.fin=err=>{er=err;suma("h",l.id)};
  l.gana=()=>{const s=L[n+1];return`<div class="gan">${GUIA.svg("si")}<h3 tabindex="-1">${l.y}</h3><p>${er?"Si querés afirmarlo, hacelo de nuevo.":"Lo resolviste sin errores."}${s?` Sigue “${s.h}”.`:""}</p><div class="bo"><button data-a="otra">Repetir</button><button class="go" data-a="${s?"prox":"fin"}">${s?"Seguir":"Ver situaciones"}</button></div></div><button class="xx" data-a="fin" aria-label="Volver a las situaciones">✕</button>`}});
 /* ---- la lista, en el panel Practicar ---- */
