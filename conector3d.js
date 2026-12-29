@@ -56,7 +56,14 @@ const HECHO={
   torno(M,0,[[0,.7],[0,1.0,.07],[.55,1.0],[.6,.965],[.72,.965],[.77,1],[2.25,1,.05],[2.25,.7]],{b:.025,n:144,paso:.07,f:(z,a,q)=>{if(z<.95||z>2.2||q<.9)return q;const h=mz(1.01,.93,ss(.95,1.15,z)*(1-ss(2.0,2.2,z)));return min(q,h/max(abs(cos(a-PI/2)),.2))},ao:(z,q)=>mz(.55,1,ss(.7,.95,q))*(z>.56&&z<.76?.7:1)});
   torno(M,6,[[2.25,.7],[2.25,.985,.05],[2.62,.985,.05],[2.62,.7]],{b:.03,n:96});
   torno(M,2,[[2.62,.7],[2.62,.95],[3.0,.9],...anillos(3.1,F-.1,.84,B+.03,boca&&F>5.2?8:6,.06),[F,B],[F,B*.6]],{b:.03,n:96,ao:z=>mz(.6,1,ss(2.62,2.85,z))});
-  return {M,fin:F-.13,rc:.33,nariz:L}}};
+  return {M,fin:F-.13,rc:.33,nariz:L}},
+ /* USB: c = 1 la chica (USB-C, la de la Focusrite), 2 la común (la de la PC) */
+ usb(c){const M=nuevo(),[w,h]=c===1?[.62,.22]:[.86,.34],caja=(w,h,n=6)=>(z,a,q)=>q*Math.pow(Math.pow(abs(cos(a)/w),n)+Math.pow(abs(sin(a)/h),n),-1/n);
+  torno(M,1,[[-1.5,0],[-1.5,.96],[-1.46,1],[.05,1]],{b:.02,n:96,f:caja(w,h),ao:z=>mz(.45,1,ss(0,-.4,z))});
+  torno(M,7,[[-1.52,0],[-1.52,.74]],{n:96,f:caja(w,h)});
+  torno(M,2,[[0,0],[0,.94,.1],[.1,1,.1],[2.3,1,.14],[2.45,.7]],{b:.05,n:96,paso:.14,f:caja(1.02,.56,5),ao:(z,q)=>mz(.6,1,ss(.5,.9,q))});
+  torno(M,2,[[2.4,.5],...anillos(2.45,4.5,.46,.36,6,.06),[4.6,.34],[4.6,.2]],{b:.03,n:64});
+  return {M,fin:4.5,rc:.27,nariz:1.5}}};
 const VS=`attribute vec3 p,n;attribute vec2 q;uniform mat3 R;uniform vec3 C;uniform vec4 V;uniform vec2 K;uniform float s;varying vec3 N,W;varying vec2 Q;varying vec3 O;
 void main(){vec3 w=R*p*s+C;O=p;W=w;N=R*n;Q=q;float f=1./(1.-w.z/K.y);vec2 a=(w.xy*f)*V.xy+V.zw;gl_Position=vec4(a,-w.z/K.x,1.);}`;
 /* el cable: q = [lugar en la curva, coseno, seno]; T0 a T3 la curva; la el largo recorrido en 9 puntos */
@@ -87,7 +94,7 @@ function dibujante(cv){
  const prog=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);const u={};for(let i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}const at={};return {p,u,a:n=>at[n]??(at[n]=g.getAttribLocation(p,n))}};
  const A=prog(VS,FS),AT=prog(VST,FS),B=prog(VSS,FSS),buf=(d,t=g.ARRAY_BUFFER,u=g.STATIC_DRAW)=>{const b=g.createBuffer();g.bindBuffer(t,b);g.bufferData(t,d,u);return b},malla={};
  const cuad=buf(new Float32Array([0,0,1,0,0,1,1,1]));
- const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="goma"?HECHO.goma(0,bo):tipo==="plug"?HECHO.plug(ar||2,bo):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
+ const pieza=(tipo,ar,fi=1,bo=0)=>{const k=tipo+ar+fi+"/"+bo;if(malla[k])return malla[k];FINO=fi;const {M,...o}=tipo==="goma"?HECHO.goma(0,bo):tipo==="plug"?HECHO.plug(ar||2,bo):tipo==="usb"?HECHO.usb(ar):HECHO.xlr(tipo==="xlrh",bo);const q=new Float32Array(M.m.length*2);M.m.forEach((v,i)=>{q[i*2]=v;q[i*2+1]=M.a[i]});return malla[k]={...o,p:buf(new Float32Array(M.p)),n:buf(new Float32Array(M.n)),q:buf(q),i:buf(new Uint16Array(M.i),g.ELEMENT_ARRAY_BUFFER),c:M.i.length,v:M.p.length/3}};
  const liga=(b,l,n)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,0,0)};
  /* tubo del cable: los puntos quedan fijos en la placa de video y ella misma los dobla; acá solo se calculan los 4 puntos de la curva */
  const NS=40,NL=12,TT=[],TI=[];for(let i=0;i<NS;i++)for(let j=0;j<=NL;j++)TT.push(Math.pow(i/(NS-1),1.5),cos(j/NL*2*PI),sin(j/NL*2*PI));for(let i=0;i<NS-1;i++)for(let j=0;j<NL;j++){const a=i*(NL+1)+j,b=a+NL+1;TI.push(a,b,a+1,b,b+1,a+1)}

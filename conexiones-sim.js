@@ -53,7 +53,7 @@ function mezcla(q){
  if(q==="uaux"){const a=i=>suyo(i)*S.u.fx[i]*1.3;z.prod=a(0);z.m=[a(1),a(2)];return z}
  /* AUX: mezcla aparte, no depende de las palancas */
  if(q==="aux"){const k=peri(S.as,.6)*1.3;z.voz=[0,1,2,3,4].map(i=>capta(i)*S.k.aux[i]*k);z.usb=S.usb*gan(S.k.gain[5])*S.k.aux[5]*k;return z}
- const c=q==="prod"?2:q==="son"?3:0;col(c);
+ const c=q==="prod"?2:q==="son"?3:0;if(c&&!puesto(c===2?"az2":"as"))return z;col(c);
  if(c===0){
   const k=q==="fono"?peri(S.fono,.6):puesto("ida")*puesto("o"+q)*peri(S.mon,.6)*peri(S.amp[q],.6);
   /* las voces vuelven por la PC o, con el botón directo, sin pasar por ella */

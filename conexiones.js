@@ -111,20 +111,19 @@ let pasoRueda=()=>{};
  mapa.addEventListener("pointerdown",e=>{if(e.target.closest("#zum"))return;ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1){mov=0;ini=[e.clientX,e.clientY]}
   /* un toque o un clic abre el menú del equipo; con el dedo, mantener apretado va directo a probarlo.
      Los micrófonos y los auriculares muestran su camino con cualquiera de los dos; el resto, con el botón «Por dónde pasa» */
-  dedo=e.pointerType!=="mouse";clearTimeout(tm);noAprieta();largo=false;if(ARMAR.on){const b=ps.size===1&&(e.target.closest(".eq")||cerca(e));ARMAR.tira=b?{id:b.dataset.id,p:null}:null;return}if(!dedo||ps.size>1||ruta||modo==="fal")return;
+  dedo=e.pointerType!=="mouse";clearTimeout(tm);noAprieta();largo=false;if(ARMAR.on)return;if(!dedo||ps.size>1||ruta||modo==="fal")return;
   const b=e.target.closest(".eq")||cerca(e);if(b)aprieta(e.clientX,e.clientY);if(b)tm=setTimeout(()=>{noAprieta();if(mov||ps.size!==1)return;largo=true;navigator.vibrate?.(25);tocan(b.dataset.g,$("img",b),b.dataset.id)},480)});
  mapa.addEventListener("contextmenu",e=>{if(dedo)e.preventDefault()});
  addEventListener("pointermove",e=>{const a=ps.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(ps.size===1&&Math.hypot(b[0]-ini[0],b[1]-ini[1])<7&&!mov)return;mov=1;clearTimeout(tm);noAprieta();mapa.classList.add("arr");
-  if(ARMAR.tira&&ps.size===1){if(!ARMAR.tira.p)marca([ARMAR.tira.id]);const r=mapa.getBoundingClientRect();ARMAR.tira.p=[b[0]-r.left,b[1]-r.top];sucio=true}
-  else if(ps.size===1){via.on=false;cam.todo=false;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
+  if(ps.size===1){via.on=false;cam.todo=false;cam.x+=b[0]-a[0];cam.y+=b[1]-a[1];pinta()}
   else{const o=[...ps].find(([i])=>i!==e.pointerId)[1],r=mapa.getBoundingClientRect(),d=p=>Math.hypot(p[0]-o[0],p[1]-o[1]);zoom(d(b)/Math.max(1,d(a)),(b[0]+o[0])/2-r.left,(b[1]+o[1])/2-r.top)}
   ps.set(e.pointerId,b)});
- const fin=e=>{if(ARMAR.tira&&ps.has(e.pointerId)){if(ARMAR.tira.p){const q=document.elementFromPoint(e.clientX,e.clientY),b=e.type==="pointerup"&&(q?.closest(".eq")||cerca(e));ARMAR.suelta(b&&b.dataset.id)}else{const id=ARMAR.tira.id;ARMAR.tira=null;if(e.type==="pointerup")ARMAR.toca(id)}}clearTimeout(tm);noAprieta();ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
+ const fin=e=>{clearTimeout(tm);noAprieta();ps.delete(e.pointerId);if(!ps.size)mapa.classList.remove("arr")};addEventListener("pointerup",fin);addEventListener("pointercancel",fin);
  /* la rueda acerca de a poco, sin saltos */
  let rz=0,rx=0,ry=0;pasoRueda=dt=>{if(!rz)return;const p=Math.abs(rz)<.004?rz:rz*(1-Math.pow(.78,dt/16.7));rz-=p;zoom(Math.exp(p),rx,ry)};
  mapa.addEventListener("wheel",e=>{e.preventDefault();const r=mapa.getBoundingClientRect();rx=e.clientX-r.left;ry=e.clientY-r.top;rz=lim(rz-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)/500),-.6,.6)},{passive:false});
  mapa.addEventListener("click",e=>{if(e.target.closest("#zum"))return;if(largo){largo=false;return}if(mov&&e.detail){mov=0;return}if(ruta){const o=ruta.r.solo&&e.target.closest(".eq");if(o&&o.dataset.id!==ruta.r.solo&&SOLO.test(o.dataset.id))solo(o.dataset.id);else avanza(1);return}
-  const b=e.target.closest(".eq")||cerca(e);if(ARMAR.on){/* el toque ya se atendió al soltar; acá entra solo el teclado */if(b&&!e.detail)ARMAR.toca(b.dataset.id);return}if(modo==="fal"){if(b&&falla)tocan(b.dataset.g,$("img",b),b.dataset.id);return}
+  const b=e.target.closest(".eq")||cerca(e);if(ARMAR.on){if(b)ARMAR.toca(b.dataset.id);return}if(modo==="fal"){if(b&&falla)tocan(b.dataset.g,$("img",b),b.dataset.id);return}
   if(b){pon("ver",b.dataset.g,b,b.dataset.id);if(fo)fo.t=performance.now()}});
  /* con el dedo no hace falta acertarle justo: vale el equipo más cercano */
  const cerca=e=>{let m=null,d=26;for(const b of Object.values(EL)){const r=b.getBoundingClientRect(),x=Math.max(r.left-e.clientX,0,e.clientX-r.right),y=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),h=Math.hypot(x,y);if(h<d){d=h;m=b}}return m};
@@ -349,7 +348,7 @@ function dibujaMapa(t){
  if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D);
  /* al pie de cada micrófono, el color de esa voz (en 3D ya lo muestran la ficha y el cable) */
  if(!TRES)for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
- luces(x,t);ARMAR.dibuja(x,g)}
+ luces(x,t)}
 const ORIG={v0:0,v1:1,v2:2,v3:3,v4:4,n1:5,az1:6};
 /* al mostrar un camino, los cables de un solo micrófono van siempre con el color de esa voz */
 const DUE={...ORIG,n2:5};
@@ -720,7 +719,7 @@ function onda(c){const p=[];let R=S.nc?0:1;vivos.push(()=>{const w=OI.pc;p.push(
 /* ---------- menú emergente: aparece al elegir algo y se puede ocultar ---------- */
 function ponMenu(m,quedate){menu=m;document.body.dataset.menu=m;caj.inert=m!=="abre"&&m!=="lleno";foco.inert=m!=="foco";$(".top").inert=mapa.inert=m==="foco"||m==="lleno";if(m==="matriz"||m==="caminos")mapa.inert=true;if(MX.v)MX.v.inert=m!=="matriz";if(CAM.MX.v)CAM.MX.v.inert=m!=="caminos";$("span",$("#ocu")).textContent=m==="lleno"?"Mapa":"Ocultar menú";mos.hidden=m!=="oculto";riel.inert=m!=="no";if(m!=="abre")sinTip();if(!quedate)ult(via.ya?0:520)}
 const abreMenu=()=>ponMenu("abre"),nomMenu=t=>$("span",mos).textContent=t;
-function cierra(){if(modo==="fal"&&falla&&actual)return panelFalla();const f=[caj,foco,tar].some(x=>x.contains(document.activeElement));pon("ver");if(f||document.activeElement===document.body)$("button",riel).focus({preventScroll:true})}
+function cierra(){if(ARMAR.v)return ARMAR.vuelve();if(modo==="fal"&&falla&&actual)return panelFalla();const f=[caj,foco,tar].some(x=>x.contains(document.activeElement));pon("ver");if(f||document.activeElement===document.body)$("button",riel).focus({preventScroll:true})}
 $("#ocu").onclick=()=>{if(menu==="lleno")return cierra();ponMenu("oculto");mos.focus({preventScroll:true})};mos.onclick=()=>{abreMenu();$("#ocu").focus({preventScroll:true})};$("#cer").onclick=cierra;$("#rst").onclick=vuelveTodo;$("#son2").onclick=()=>$("#son").click();
 addEventListener("keydown",e=>{if(e.key!=="Escape"||menu==="no")return;const x=$(".x",tar);if(!tar.hidden&&x)x.click();else if(!EXPL.hidden)noExplica();else if($(".banco.viendo",pan))cuadritos(false);else cierra()});
 /* en el celular la barra se arrastra: abajo oculta, arriba agranda */
@@ -1005,7 +1004,7 @@ const FA=[
 let cola=[];
 /* la pestaña Problemas: armar la sala entera o buscar qué falla */
 function menuProb(){falla=null;limpia();S=nuevoEstado();OIDO="aire";
- pone(`<h2>Resolvé el problema</h2><p>Dos maneras de practicar con la sala.</p><div class="cam"><button data-j="0"><span class="f"><img src="${IM("mixer-m")}" alt=""></span><span><b>Conectar todos los cables</b><small>La sala está desarmada: uní cada equipo con el suyo.</small></span></button><button data-j="1"><span class="f"><img src="${IM("auris")}" alt=""></span><span><b>Encontrar qué falla</b><small>Algo no se escucha. Buscá el equipo y arreglalo.</small></span></button></div>`);
+ pone(`<h2>Resolvé el problema</h2><p>Dos maneras de practicar con la sala.</p><div class="cam"><button data-j="0"><span class="f"><img src="${IM("mixer-m")}" alt=""></span><span><b>Conectar toda la sala</b><small>Está todo desenchufado y en silencio. Conectá cada cable y subí los volúmenes.</small></span></button><button data-j="1"><span class="f"><img src="${IM("auris")}" alt=""></span><span><b>Encontrar qué falla</b><small>Algo no se escucha. Buscá el equipo y arreglalo.</small></span></button></div>`);
  actual=null;ajusta();ponMenu("abre",true);nomMenu("Problemas");luz(null);marca([]);mira([]);hash("problemas");$$("[data-j]",pan).forEach(b=>b.onclick=()=>b.dataset.j==="1"?nueva():ARMAR.entra())}
 function nueva(){if(!cola.length)cola=FA.map((f,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);falla=FA[cola.pop()];lista=false;pistas=0;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
 /* sin menú: el mapa entero, un cartel con lo que pasa y, en rojo, dónde se nota */
