@@ -35,33 +35,33 @@ function nuevo(){const T=[0,1,2,3];uid=100;return{
 let S=nuevo(),SON=null,OIR="pub";
 const src=id=>S.src.find(f=>f.id===id),pad=id=>S.pad.find(p=>p.id===+id),enEsc=f=>f.esc.includes(S.esc);
 /* ---------- explicaciones ---------- */
-/* [título, para qué sirve, cómo se usa, entrada, salida] */
-const EX={chip:["Conexión con OBS", "Muestra si la consola está unida a OBS. En azul está conectada.", "Si dice DESCONECTADO, tocalo para volver a conectar."],
-ajustes:["Ajustes", "Abre las opciones de la consola, como la conexión con OBS, el tamaño, el sonido de esta PC y las versiones nuevas."],
+/* [título, lo que se lee de entrada, cómo se usa (en "Más información")] */
+const EX={chip:["Conexión con OBS", "Une la consola con OBS. En azul está conectada.", "Si dice DESCONECTADO, tocalo para volver a conectar."],
+ajustes:["Ajustes", "Acá se cambian la conexión con OBS, el tamaño, el sonido de esta PC y la versión."],
 hF:["Orden de las fuentes", "Elige qué fuentes van primero: favoritas, activas o las de la escena actual.", "También podés mostrar u ocultar las de otras escenas."],
 hE:["Vista de los efectos", "Muestra u oculta los grupos, las líneas de color y las secciones."],
 bProp:["Propiedades", "Abre la configuración de la fuente elegida, por ejemplo qué micrófono usa.", "También se abre con doble clic en el nombre."],
 bFil:["Filtros", "Mejora cómo suena la fuente elegida: saca ruido, empareja la voz o sube la ganancia."],
 hd:["Nombre de la fuente", "Muestra qué sonido maneja esta tarjeta.", "Con un clic la elegís. Con clic derecho aparece el menú y arrastrándola la cambiás de lugar."],
-db:["Volumen en decibeles", "Muestra a qué volumen está la fuente.", "0 es el máximo del control. Cuanto más negativo, más bajo suena."],
-vu:["Medidor", "Muestra cuánto suena en este momento.", "En una voz, lo normal es que llegue al amarillo. Si queda en el rojo, está muy fuerte. En gris es una fuente silenciada o de otra escena."],
+db:["Volumen en decibeles", "El volumen de la fuente. 0 es el máximo y los números negativos suenan más bajo."],
+vu:["Medidor", "Muestra cuánto suena ahora. Verde está bien, amarillo es fuerte y rojo es demasiado.", "En una voz, lo normal es que llegue al amarillo. Si está en gris, la fuente está silenciada o es de otra escena."],
 fa:["Control de volumen", "Sube o baja el volumen de la fuente. Se cambia al instante en OBS.", "Arrastralo para arriba o para abajo."],
-mt:["Silenciar", "Corta el sonido de la fuente.", "En rojo está silenciada. Tocalo de nuevo para que vuelva."],
-mo:["Auriculares", "Decide si vos también escuchás la fuente.", "En verde la escuchás vos y sigue saliendo en el stream. En azul la escuchás solo vos y el público no. Con clic derecho elegís."],
-pd:["Efecto de sonido", "Hace sonar un efecto en el programa.", "Un clic lo hace sonar. Otro clic lo apaga de a poco, en dos segundos. Clic derecho para cambiarlo.", "Recibe el audio que tiene cargado este botón.", "Envía el efecto a OBS, y de ahí al público."],
+mt:["Silenciar", "Corta el sonido de la fuente para todos. En rojo está silenciada.", "Tocalo de nuevo para que vuelva. El medidor se sigue moviendo, y así sabés que el micrófono anda."],
+mo:["Auriculares", "Elige quién la escucha. En verde, vos y el público. En azul, solo vos.", "Apagado, sale en el stream pero vos no la escuchás. Con clic derecho aparecen las tres opciones."],
+pd:["Efecto de sonido", "Suena para vos y para el público. Otro clic lo apaga de a poco.", "Tarda dos segundos en apagarse. Clic derecho para cambiarle el sonido, la imagen o el volumen."],
 gh:["Grupo de efectos", "Junta los sonidos por sección.", "Con clic derecho en el nombre lo cambiás, le ponés otro color o lo movés."],
 buscaE:["Buscar", "Encuentra un sonido o una sección por su nombre, aunque esté oculto.", "Escribís y quedan solo los que coinciden."],
 detectar:["Detectar sonidos", "Busca audios nuevos en la carpeta de sonidos y les crea un pad."],
 porcolor:["Ordenar por color", "Junta los pads que tienen el mismo color."],
 agregar:["Agregar pad", "Suma un pad vacío para ponerle el sonido que quieras."],
-bb:["Por dónde va el tema", "Muestra qué parte del tema está sonando.", "Tocá cualquier punto de la barra para saltar ahí."],
-modo:["Modo", "Decide qué pasa cuando termina un tema o la lista.", "Repetir vuelve a empezar la lista. Mezclar va salteado. Apagado para al terminar la lista."],
+bb:["Por dónde va el tema", "Tocá cualquier punto de la barra para saltar a esa parte."],
+modo:["Modo", "Decide qué pasa cuando termina la lista.", "Repetir la empieza de nuevo. Mezclar va salteado. Apagado, la música para al final."],
 ant:["Anterior", "Vuelve al tema anterior.", "Si el tema ya pasó los 3 segundos, lo empieza de nuevo."],
 play:["Reproducir o pausar", "Pone en marcha la música de fondo o la deja en pausa."],
 sig:["Siguiente", "Pasa al próximo tema."],
 stop:["Detener", "Corta la música."],
 rei:["Reiniciar", "Empieza el tema de nuevo."],
-vol:["Volumen en esta PC", "Cambia el volumen de la música en tus parlantes.", "Lo que escucha el público se cambia con el control de la tarjeta Música."],
+vol:["Volumen en esta PC", "Cambia la música solo en tus parlantes.", "Lo que escucha el público se cambia con el control de la tarjeta Música."],
 bl:["Biblioteca", "Abre la lista de temas.", "A la izquierda está la playlist y a la derecha, las carpetas."],
 bq1:["Buscar música", "Busca en todas las carpetas a la vez."],
 recar:["Actualizar la biblioteca", "Vuelve a leer la carpeta de música por si agregaste temas."],
@@ -69,11 +69,40 @@ tabs:["Carpetas", "Separa la música. Cada pestaña es una carpeta.", "Con doble
 cambiar:["Cambiar", "Pasa de la playlist a la carpeta y vuelve.", "Cada una sigue por donde iba."],
 tpl:["Playlist", "Guarda en orden los temas que van a sonar.", "Arrastrá uno desde la biblioteca para sumarlo."],
 tla:["Biblioteca", "Muestra los temas de la carpeta.", "Un clic en un tema lo pone a sonar. Con clic derecho lo agregás a la playlist."]};
-/* de dónde viene y a dónde va el sonido de cada tarjeta */
-const ESF={loc:["Recibe las voces de los conductores.","Envía las voces al público."],pro:["Recibe la voz del productor.","No sale al público, porque no está en ninguna escena."],mus:["Recibe el tema que suena en el reproductor de la consola.","Envía la música al público."],efe:["Recibe el efecto que tocás en los botones.","Envía el efecto al público."],esc:["Recibe lo que suena en la PC del stream.","Envía ese sonido al público."],nav:["Recibe el sonido del navegador.","Envía ese sonido al público."],vid:["Recibe el sonido del video de entrada.","Envía ese sonido al público."],cd:["Recibe el micrófono de la cámara derecha.","No se escucha, porque está silenciada."],ci:["Recibe el micrófono de la cámara izquierda.","No se escucha, porque está silenciada."]};
-const RGC=(t,x,c="")=>x?`<span class="xpq ${c}"><i>${t}</i> ${x}</span>`:"",SIRVE="¿Para qué sirve?";
-function salidaF(f){return f.mute?"No se escucha, porque está silenciada.":f.esc.length&&!enEsc(f)?"No se escucha ahora, porque es de otra escena.":f.id==="pro"&&!f.esc.length?ESF.pro[1]:!f.esc.length?"No sale al público, porque no está en ninguna escena.":(ESF[f.id]||[0,"Envía ese sonido al público."])[1].replace(/^No se.*/,"Envía ese sonido al público.")}
-function rico(k,x){const e=EX[k],c=x.closest(".cd"),f=k==="hd"&&c&&src(c.dataset.f);return RGC(SIRVE,e[1])+(f?RGC("Entrada:",(ESF[f.id]||["Recibe el sonido de esta fuente."])[0],"en")+RGC("Salida:",salidaF(f),"sa"):RGC("Entrada:",e[3],"en")+RGC("Salida:",e[4],"sa"))+RGC("Cómo se usa:",e[2])}
+/* qué se escucha en cada tarjeta */
+const ESF={loc:"Las voces de los conductores.",pro:"La voz del productor.",mus:"El tema que suena en el reproductor de la consola.",efe:"Los efectos que tocás en los botones.",esc:"Lo que suena en la PC del stream.",nav:"El sonido del navegador.",vid:"El sonido del video de entrada.",cd:"El micrófono de la cámara derecha.",ci:"El micrófono de la cámara izquierda."};
+const salidaF=f=>f.mute?"Está silenciada, y el público no la escucha.":!f.esc.length?"No sale al público, porque no está en ninguna escena.":!enEsc(f)?"Ahora no se escucha, porque es de otra escena.":f.mon===1?"La escuchás solo vos.":"El público la escucha.";
+/* cómo funciona por dentro. Aparece solo en "Más información" */
+const TEC={"Conexión con OBS":"Se hablan por la red, con un sistema que OBS trae incluido y se llama WebSocket. Por eso pueden estar en dos PCs distintas. Si la unión se corta, la transmisión sigue.",
+"Filtros":"Se aplican en orden, de arriba hacia abajo, y quedan guardados en OBS.",
+"Volumen en decibeles":"Los decibeles no van de a partes iguales. Con 6 menos, la señal queda en la mitad. Con 10 menos, el oído la siente más o menos la mitad de fuerte.",
+"Medidor":"El 0 es lo máximo que puede guardar un sonido digital. Lo que se pasa queda cortado, y por eso se escucha roto.",
+"Control de volumen":"Actúa después de los filtros. Si la voz ya llega rota desde el micrófono, bajarlo no la arregla.",
+"Auriculares":"En OBS se llama monitoreo de audio. Llega con un poco de retraso, y por eso resulta incómodo escuchar la propia voz por ahí.",
+"Efecto de sonido":"La consola no manda el audio. Le dice a OBS qué archivo tiene que reproducir, y por eso los sonidos también tienen que estar en la PC del stream.",
+"Compresor":"Cuando la voz pasa el umbral, lo que sobra se achica. Con una relación de 4:1, si se pasa por 8 decibeles, salen solo 2.",
+"Limitador":"Es un compresor llevado al extremo, porque nada pasa del tope. Suele ir último en la lista, para frenar lo que dejaron pasar los demás.",
+"Puerta anti-ruidos":"Tiene un nivel para abrir y otro más bajo para cerrar. Si fueran el mismo, se abriría y cerraría a cada rato en medio de una frase.",
+"Expansor":"Hace lo contrario de un compresor: agranda la diferencia entre lo fuerte y lo suave.",
+"Ganancia":"También sube el ruido de fondo. Conviene limpiar primero y subir después.",
+"Eliminación de ruido":"El método RNNoise es una red neuronal que aprendió a separar la voz del ruido. Como busca voces, también puede borrar la música.",
+"Ecualizador de 3 bandas":"Los graves dan cuerpo, en los medios está casi toda la voz y los agudos dan claridad.",
+"Invertir polaridad":"El sonido empuja y afloja el aire muchas veces por segundo. Si un micrófono marca un empuje cuando el otro marca lo contrario, al sumarlos se restan.",
+"Retardo de Video (asíncrono)":"Sirve cuando la imagen y el sonido no coinciden, porque uno de los dos llega antes.",
+"Captura de salida de audio":"Toma todo junto, también los avisos de Windows.",
+"Relación":"Con 4:1, de cada 4 decibeles que se pasan del umbral sale 1.",
+"Umbral":"Se mide en decibeles, igual que el volumen. El 0 es el máximo.",
+"Ataque":"Son milisegundos. Si es muy largo, el golpe fuerte pasa antes de que el filtro reaccione.",
+"Liberar":"Son milisegundos. Si es muy corto, el volumen sube y baja entre palabra y palabra.",
+"Umbral de clausura":"Va más bajo que el de apertura, así no corta el final de las palabras.",
+"Host":"La IP es el número que identifica a cada computadora adentro de la red.",
+"Puerto":"En una misma PC hay muchos programas usando la red. El puerto dice con cuál se quiere hablar.",
+"Contraseña":"Sin ella, cualquiera que esté en la misma red podría manejar OBS.",
+"Carpeta OBS":"La consola le dice a OBS qué archivo tiene que reproducir. Si esa carpeta no existe, no suena nada.",
+"FIREWALL":"Es la protección de Windows que frena lo que llega desde otras computadoras. El botón agrega una excepción para la consola.",
+"VINCULAR":"Las dos guardan la misma clave y se reconocen con ella."};
+/* devuelve [lo que se lee de entrada, cómo se usa] */
+function rico(k,x){const e=EX[k],c=x.closest(".cd"),f=k==="hd"&&c&&src(c.dataset.f);return[f?(ESF[f.id]||"El sonido de esta fuente.")+" "+salidaF(f):e[1],e[2]]}
 /* ---------- medidores: señal de ejemplo de cada fuente ---------- */
 const NIV={},PIC={},SAT={};let hab=0,habT=0;
 function senal(f,t){if(!S.con)return-99;if(f.id==="mus")return S.mus.on&&S.mus.i>=0?-9+Math.sin(t*7.4)*2.2+Math.sin(t*2.9)*2+Math.random()*2:-99;
@@ -227,7 +256,7 @@ function tocaTema(i,pl){if(pl)S.mus.cola="pl";else{S.mus.cola="car";S.mus.car=TE
 let lar=0;
 document.addEventListener("contextmenu",e=>{if(e.target.closest("input,.top,#dice"))return;e.preventDefault();if(TV_ON()||lar||matchMedia("(pointer:coarse)").matches&&EXP)return;sacaTip();ctx(e.target,...xy(e))});
 /* celular: mantener apretado abre el menú, como el clic derecho */
-let lt,lp;document.addEventListener("pointerdown",e=>{if(TV_ON())return;if(!e.target.closest(".mn"))cierraM();if(e.pointerType==="mouse"||!e.target.closest(EXP?"#prog,.mn,.vn":"#prog"))return;lar=0;lp=xy(e);const t=e.target;if(!EXP&&t.closest(".fa,.bb,input"))return;clearTimeout(lt);lt=setTimeout(()=>{const ab=EXP&&abridor(t);if(ab){sacaTip();acciona(ab)}if(ab||t.closest("#prog")&&(EXP&&sacaTip(),ctx(t,...lp))){lar=1;navigator.vibrate&&navigator.vibrate(15)}},480)},true);
+let lt,lp;document.addEventListener("pointerdown",e=>{if(TV_ON())return;if(!e.target.closest(".mn,#tip .sabm"))cierraM();if(e.pointerType==="mouse"||!e.target.closest(EXP?"#prog,.mn,.vn":"#prog"))return;lar=0;lp=xy(e);const t=e.target;if(!EXP&&t.closest(".fa,.bb,input"))return;clearTimeout(lt);lt=setTimeout(()=>{const ab=EXP&&abridor(t);if(ab){sacaTip();acciona(ab)}if(ab||t.closest("#prog")&&(EXP&&sacaTip(),ctx(t,...lp))){lar=1;navigator.vibrate&&navigator.vibrate(15)}},480)},true);
 document.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp[0],e.clientY-lp[1])>9)clearTimeout(lt)},true);for(const n of["pointerup","pointercancel"])document.addEventListener(n,()=>{clearTimeout(lt);if(lar)setTimeout(()=>lar=0,350)},true);
 document.addEventListener("click",e=>{if(lar&&!PASA&&e.target.closest("#prog,.mn,.vn")){e.stopPropagation();e.preventDefault()}},true);
 /* explicaciones: quedarse quieto encima, o el botón "¿Qué es cada cosa?" */
@@ -261,25 +290,34 @@ const limT=t=>t.replace(/^[^\p{L}+]+/u,"").replace(/\s*\(\d+\)$/,"").replace(/�
 /* devuelve [elemento, título, explicación] de lo que está abajo del dedo o del mouse */
 function quees(t){if(!t.closest)return;const m=t.closest(".mn");
  if(m){const b=t.closest("button");if(!b)return t.closest(".ra")?[t.closest(".ra"),"Volumen del efecto","Cambia solo el volumen de ese botón. Sirve cuando uno suena mucho más fuerte que los demás."]:null;if(b.parentNode.className==="pal")return[b,b.title,"Elige el color que va a tener."];const n=b.dataset.n,k=EM[n]?n:limT(n);return EM[k]?[b,k,EM[k]]:ESCENAS.includes(n)?[b,n,"Es una escena de OBS. La cambia el productor."]:S.secs.some(s=>k===s.n)?[b,k,"Agrupa efectos. Es una sección que armaste."]:null}
- const v=t.closest(".vn");if(!v){const x=t.closest("[data-x]"),e=x&&EX[x.dataset.x];return e&&[x,e[0],rico(x.dataset.x,x)]}
+ const v=t.closest(".vn");if(!v){const x=t.closest("[data-x]"),e=x&&EX[x.dataset.x];return e&&[x,e[0],...rico(x.dataset.x,x)]}
  const D=EV[v.dataset.v]||{},ab=t.closest("[data-o]"),h=t.closest("[data-h]");if(ab)return[ab,"Prender o apagar",EV.fil.ojo];if(h&&h.dataset.h!=="def"){const q=h.dataset.h==="mas"?"+":h.dataset.h;return[h,h.getAttribute("aria-label"),D[q]]}
  for(const e of[t.closest("button"),t.closest("input"),t.closest("label"),t.closest(".sw")]){if(!e)continue;const tx=e.matches(".sw")?e.querySelector("b").textContent:e.matches("label")?e.querySelector("span").textContent:e.getAttribute("aria-label")||e.textContent,k=limT(tx||"");if(D[k])return[e.closest(".sw")||e,k,D[k]];if(e.matches("button")){if(EM[k]||EM[k.replace(/ \d+$/,"")])return[e,k,EM[k]||EM[k.replace(/ \d+$/,"")]];if(D["*"]&&e.closest(".ls"))return[e,...D["*"]]}}
  return null}
 /* lo que abre otra cosa: con clic en la compu, dejando apretado en el celular */
 const ABRE="#hF,#hE,#bAj,#bProp,#bFil,[data-m=bib],[data-m=vol]",VENT=/^(Filtros|Propiedades|Asignar sonido|Cambiar sonido|Asignar imagen|Gestionar secciones|Escenas permitidas|Captura |Multimedia)/;
 function abridor(t){if(!t.closest)return;const b=t.closest("button");if(!b)return;if(b.closest(".mn"))return b.lastElementChild&&b.lastElementChild.textContent==="›"||VENT.test(limT(b.dataset.n||""))&&!b.disabled?b:null;if(b.closest(".vn"))return b.matches("[data-h=mas],[data-agr]")?b:null;return b.matches(ABRE)?b:null}
+/* después de un clic, el cartel espera más: da tiempo a llegar con el mouse hasta "Más información" */
+let FIJO=false;
 const libre=t=>t.closest(".vn")&&t.closest("nav button,[data-c],.li [data-i]")&&!t.closest("[data-o],[data-s]")||t.closest(".tabs button");
 let PASA=false;function acciona(b){if((b.id==="bProp"||b.id==="bFil")&&!S.sel){S.sel="loc";pintaF()}PASA=true;try{b.click()}finally{PASA=false}}
 const dedo=t=>t.replace(/Con doble clic/g,"Con doble toque").replace(/Con clic derecho/g,"Manteniendo apretado").replace(/con clic derecho/g,"manteniendo apretado").replace(/Clic derecho/g,"Mantené apretado").replace(/\b(Un|un|Otro|otro) clic\b/g,"$1 toque");
-function muestraTip(t){const q=quees(t);if(!q)return sacaTip();const[el,a,b]=q,to=matchMedia("(pointer:coarse)").matches,ab=EXP&&abridor(el),cx=EXP&&!ab&&el.closest(".cd,.pd,.gh,.tb .r[data-i]"),ay=ab?to?"Mantené apretado para abrirlo":"Hacé clic para abrirlo":cx?to?"Mantené apretado para ver el menú":"Clic derecho para ver el menú":"";$$(".mr").forEach(q=>q.classList.remove("mr"));if(EXP)el.classList.add("mr");tip.innerHTML=`<b>${esc(a)}</b>${(b=>b.startsWith("<span")?b:RGC(SIRVE,b))(to?dedo(b):b)}${ay?`<small>${ay}</small>`:""}${EXP?guiaDe(el,a):""}`;tip.style.display="block";const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,m=el.closest(".mn");let x=lim(r.left+r.width/2-w/2,6,innerWidth-w-6),y=r.bottom+h+12<innerHeight?r.bottom+8:Math.max(6,r.top-h-8);
+function muestraTip(t){const q=quees(t);if(!q)return sacaTip();const[el,a,b,u]=q,to=matchMedia("(pointer:coarse)").matches,ab=EXP&&abridor(el),cx=EXP&&!ab&&el.closest(".cd,.pd,.gh,.tb .r[data-i]"),ay=ab?to?"Mantené apretado para abrirlo":"Hacé clic para abrirlo":cx?to?"Mantené apretado para ver el menú":"Clic derecho para ver el menú":"";$$(".mr").forEach(q=>q.classList.remove("mr"));if(EXP)el.classList.add("mr");
+ /* lo técnico queda aparte y se abre solo si se pide. En "Probar" sale nada más que lo corto */
+ const dd=t=>to?dedo(t):t,mas=EXP?(TEC[a]?`<h4>Cómo funciona</h4><p>${TEC[a]}</p>`:"")+(u?`<h4>Cómo se usa</h4><p>${dd(u)}</p>`:""):"";
+ const h=`<b>${esc(a)}</b><p>${dd(b)}</p>${ay?`<small>${ay}</small>`:""}${EXP?guiaDe(el,a):""}${mas?`<details class="sabm"><summary>Más información</summary>${mas}</details>`:""}`;
+ if(tip.style.display==="block"&&tip._h===h&&tip._e===el)return;FIJO=false;tip._h=h;tip._e=el;tip.innerHTML=h;tip.style.display="block";tip.scrollTop=0;
+ const ubi=()=>{const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,m=el.closest(".mn");let x=lim(r.left+r.width/2-w/2,6,innerWidth-w-6),y=r.bottom+h+12<innerHeight?r.bottom+8:r.top-h-8;
+ /* si no entra ni abajo ni arriba, va al costado */
+ if(y<6){if(r.right+w+14<innerWidth)x=r.right+8;else if(r.left-w-14>0)x=r.left-w-8;y=lim(r.top+r.height/2-h/2,6,innerHeight-h-6)}
  if(m){const z=MN.map(k=>k.getBoundingClientRect()),R=Math.max(...z.map(k=>k.right)),I=Math.min(...z.map(k=>k.left));if(R+w+14<innerWidth||I-w-14>0){x=R+w+14<innerWidth?R+8:I-w-8;y=lim(r.top,6,innerHeight-h-6)}else{const T=Math.min(...z.map(k=>k.top)),B=Math.max(...z.map(k=>k.bottom));if(T-h-8>6)y=T-h-8;else if(B+h+8<innerHeight)y=B+8}}
- tip.style.left=x+"px";tip.style.top=y+"px"}
+ tip.style.left=lim(x,6,innerWidth-w-6)+"px";tip.style.top=Math.max(6,Math.min(y,innerHeight-h-6))+"px"};ubi();const de=tip.querySelector("details");if(de)de.ontoggle=()=>{de.firstChild.textContent=de.open?"Menos":"Más información";if(el.isConnected)ubi()}}
 const sacaTip=()=>{clearTimeout(tt);clearTimeout(ti);tip.style.display="none";$$(".mr").forEach(q=>q.classList.remove("mr"))};
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||TV_ON())return;if(EXP){clearTimeout(ti);if(e.target.closest("#tip,.top,#ans,#lado,.reto"))return;const t=e.target;
  /* con el cartel abierto se espera un poquito, así se puede llegar con el mouse hasta su botón */
- tip.style.display==="block"&&tip.querySelector(".gv")?ti=setTimeout(()=>t.isConnected&&EXP&&!TV_ON()&&muestraTip(t),320):muestraTip(t);return}const x=e.target.closest("[data-x]");sacaTip();if(x&&!MN.length)tt=setTimeout(()=>x.isConnected&&!MN.length&&muestraTip(x),1300)});
+ tip.style.display==="block"&&tip.querySelector(".gv,.sabm")?ti=setTimeout(()=>t.isConnected&&EXP&&!TV_ON()&&muestraTip(t),FIJO?1400:420):muestraTip(t);return}const x=e.target.closest("[data-x]");sacaTip();if(x&&!MN.length)tt=setTimeout(()=>x.isConnected&&!MN.length&&muestraTip(x),1300)});
 document.addEventListener("pointerdown",()=>{if(!EXP)sacaTip()},true);
-document.addEventListener("click",e=>{if(!EXP||PASA||e.target.closest(".top,#ans,#gira,#pv,#pvr,#pva,#pvt,#tip,#lado,.reto"))return;const t=e.target,to=e.pointerType==="touch"||matchMedia("(pointer:coarse)").matches;if(libre(t)){sacaTip();if(!t.closest("[data-c]")){const p=quees(t);if(p)setTimeout(()=>{const z=[...document.querySelectorAll(".aj nav .on,.fl .li .on")].pop();if(z&&p)muestraTip(z)},0)}return}e.stopPropagation();e.preventDefault();const ab=abridor(t);if(ab&&!to){sacaTip();return acciona(ab)}muestraTip(t)},true);
+document.addEventListener("click",e=>{if(!EXP||PASA||e.target.closest(".top,#ans,#gira,#pv,#pvr,#pva,#pvt,#tip,#lado,.reto"))return;const t=e.target,to=e.pointerType==="touch"||matchMedia("(pointer:coarse)").matches;if(libre(t)){sacaTip();if(!t.closest("[data-c]")){const p=quees(t);if(p)setTimeout(()=>{const z=[...document.querySelectorAll(".aj nav .on,.fl .li .on")].pop();if(z&&p)muestraTip(z)},0)}return}e.stopPropagation();e.preventDefault();const ab=abridor(t);if(ab&&!to){sacaTip();return acciona(ab)}muestraTip(t);FIJO=true},true);
 document.addEventListener("mousedown",e=>{if(EXP&&!TV_ON()&&e.target.closest("select,input"))e.preventDefault()},true);
 for(const n of["keydown","input"])document.addEventListener(n,e=>{if(EXP&&!TV_ON()&&n==="keydown"&&e.target.closest("#prog .fa"))e.stopPropagation()},true);
 function modoExp(v,ca){EXP=v;document.documentElement.classList.toggle("exp",v);$("#bExp").setAttribute("aria-pressed",v);$("#bPro").setAttribute("aria-pressed",!v);sacaTip();cierraM();if(ca)return;const to=matchMedia("(pointer:coarse)").matches;aviso(v?to?"Tocá algo y te cuento qué es. Si lo dejás apretado, se abre":"Pasá el mouse por encima de algo y te cuento qué es":"Ahora podés usarla como si fuera la de verdad")}
