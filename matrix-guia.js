@@ -164,7 +164,7 @@ function sala(k){if(NV)return salaN(k);base();const u=(a,b,v)=>cruce(EI[a],SI[b]
  if(k<VA.length){SAL[SI.vaio1].a="";armaGrid()}else{pone("w1in",DEVI[0]);armaGrid();u("w1in","a128",1);u("vban1","w2out",0)}
  GLO.cierra();puente(null);pinta()}
 /* la sala completa aparece de a poco, equipo por equipo */
-function llena(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const x=(e,d)=>e.animate([{opacity:0,scale:.6},{opacity:1,scale:1}],{duration:380,delay:d,fill:"backwards",easing:"cubic-bezier(.2,.8,.2,1)"});
+function llena(){const x=(e,d)=>e.animate([{opacity:0,scale:.6},{opacity:1,scale:1}],{duration:380,delay:d,fill:"backwards",easing:"cubic-bezier(.2,.8,.2,1)"});
  document.querySelectorAll("#dev .sl.on").forEach((e,j)=>x(e,j*90));document.querySelectorAll(".gf").forEach((e,j)=>x(e,j*90));document.querySelectorAll(".gp").forEach((e,j)=>x(e,j*90));CEL.filter(q=>on_()[q.dataset.r][q.dataset.c]).forEach((e,j)=>x(e,500+j*22))}
 /* se presenta el programa: primero una ventana, después la otra, y recién ahí empieza. También se salta dejando apretado */
 function entra(){dicho=false;rel.forEach(clearTimeout);rel=[];HT.classList.remove("enguia");HT.classList.add("enreal");vePan("");sala(0);document.querySelector("#gs").scrollTo(0,0);
