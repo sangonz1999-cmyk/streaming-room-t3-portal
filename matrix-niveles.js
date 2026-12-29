@@ -14,6 +14,8 @@ function arma(l,c=[]){for(const e of [...ENT,...SAL])if(FIJO.test(e.id)){e.a0=e.
  vb1=1;vbS.i[0]=+l.includes("vban1");vbS.o[0]=+l.includes("vbanO");vbanOn=vbS.i[0]||vbS.o[0]?1:0;armaGrid();on.forEach(f=>f.fill(0));c.forEach(q=>x_(...q))}
 const da=id=>{for(const e of [...ENT,...SAL])if(e.id===id&&e.a0)e.a=e.a0;armaGrid()};
 const CHI=["w1in","w2in","w1out","w2out"],MED=[...CHI,"a128","vaio1"],NORM=[["w2in","w2out"],["a128","a128"],["vaio1","a128"],["vaio1","w1out"],["vaio1","w2out"]];
+/* para mostrar los dos oídos: solo la música, y la columna entera de un lado, del nombre a los cuadritos */
+const OIDO=["a128","vaio1","w2out"],OIDC=[["a128","a128"],["vaio1","w2out"]],lin_=(s,k)=>{const c=SAL[SI[s]].p+k;return[$(`.cc[data-c="${c}"]`),$(`.nm[data-c="${c}"]`),...cua("vaio1",s).filter(q=>+q.dataset.c===c)]};
 const RUEDA=matchMedia("(hover:hover) and (pointer:fine)").matches;
 /* las listas de equipos. lug: el lugar que se eligió, de entrada y de salida */
 let lug={in:"w2in",out:"w2out"};
@@ -66,7 +68,15 @@ const L=[
    PROG.crea([3],{win:3});await h.di("Y hay una Matrix 3, para los avisos de Windows y lo que no tenga una salida elegida.");
    PROG.quieta();await h.di("Como va aparte, se corta un aviso sin tocar lo demás.");await h.esp(500)}}]},
  {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",y:"Ya sabés arreglar lo más común",p:[
-  {de:P_,x:"“La música me suena de un solo lado.” La columna I es el oído izquierdo y la D, el derecho. Prendé los cuadritos que faltan.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
+  /* el mouse recorre la columna de cada oído y apaga la izquierda. En esta sala suena solo la música, así se ve que la I se queda quieta */
+  {id:"arreglar-lados",s0:18.6,h:"Un oído en cada columna",x:"",a:()=>arma(OIDO,OIDC),m:async h=>{h.baja(["vaio1","w2out"]);const q=cua("vaio1","w2out"),I=()=>lin_("w2out",0),D_=()=>lin_("w2out",1),re_=async(l,c)=>{h.v(l[1]);await h.esp(900);h.v(c[0]);await h.esp(800);h.v(c[1])};
+   h.z(I);let t=h.di("La columna I es lo que el productor escucha por el oído izquierdo.");await re_(I(),[q[0],q[2]]);await t;
+   h.z(D_);t=h.di("Y la D, lo que escucha por el derecho.");await re_(D_(),[q[1],q[3]]);await t;
+   h.z(fi("vaio1"),I);h.v(q[0]);await h.di("Si apagás los dos cuadritos de la I, la música deja de sonar de ese lado.");
+   for(const c of [0,2]){h.v(cua("vaio1","w2out")[c]);await h.esp(750);h.toca();await h.esp(200);const e=cua("vaio1","w2out")[c];on[e.dataset.r][e.dataset.c]=0;pinta()}
+   h.v(null);h.z(I,D_);await h.di("La I quedó en silencio y la D sigue sonando.");await h.esp(900)}},
+  {gu:1,de:P_,x:"“Quiero dejar de escuchar la música por el oído izquierdo.” Apagá los dos cuadritos de la columna I, donde te muestra "+(RUEDA?"el mouse.":"el dedo."),a:()=>arma(OIDO,OIDC),c:["vaio1","w2out",1,"mus","pro"],f:[0,1,0,1],no:()=>"Esa es la D, el oído derecho. Tiene que quedar prendida.",ok:"“Listo, ahora la escucho solo por el derecho.”"},
+  {de:C_,x:"“Queremos escuchar la música de un solo lado, porque nos marea.” Dejásela solo en el oído izquierdo.",a:()=>arma(MED,NORM),c:["vaio1","a128",1,"mus","con"],f:[1,0,1,0],no:()=>"Esa es la I, el oído izquierdo. Ahí la quieren seguir escuchando.",ay:"Apagá los dos cuadritos de la columna D.",ok:"“Mucho mejor así.”"},
   /* f: qué cuadritos quedan prendidos. La fila 1 son los conductores y la 2, el sonidista */
   {de:P_,x:"“Quiero a los conductores en el oído izquierdo y al sonidista en el derecho.” Ahora suenan en los dos. Apagá los que sobran.",a:()=>{arma(MED,NORM);x_("a128","w2out")},c:["a128","w2out",1,"con","pro"],f:[1,0,0,1],no:r=>r?"Ese es el sonidista en el oído derecho. Tiene que quedar prendido.":"Esos son los conductores en el oído izquierdo. Tienen que quedar prendidos.",ay:"Apagá la D de los conductores y la I del sonidista.",ok:"“Perfecto, uno en cada oído.”"},
   {pr:1,id:"arreglar-vol",s0:RUEDA?18.4:16.8,h:"El volumen de una conexión",x:"",a:()=>LADOS.pone([1,1,1,1],0),m:async h=>{h.z(LADOS.esc);await h.di("Cada conexión tiene su propio volumen. Se mide en decibeles, dB.");
