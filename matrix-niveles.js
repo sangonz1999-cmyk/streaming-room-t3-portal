@@ -50,23 +50,32 @@ const L=[
   {de:C_,x:"“Queremos escucharnos entre nosotros.”",c:["a128","a128",1,"con","con"],ok:"“Ahora sí.”"}]},
  /* pr: el paso se ve en el dibujo de matrix-programas.js y no en Matrix */
  {id:"programas",pre:["conectar"],des:4,h:"El sonido de los programas",y:"Ya sabés crear una entrada y usarla",p:[
-  {pr:1,s0:16,h:"Cada sonido por su lado",x:"",a:()=>{arma(["a128","w2out"],[["a128","a128"]]);PROG.pone({brave:0,vlc:0,obs:0,win:0},"dib",[0])},m:async h=>{h.z(PROG.esc);await h.di("Si todos los programas entran juntos a Matrix, son un solo sonido.");
+  {pr:1,s0:18,h:"Cada sonido por su lado",x:"",a:()=>{arma(["a128","w2out"],[["a128","a128"]]);PROG.pone({brave:0,vlc:0,obs:0,win:0},"dib",[0])},m:async h=>{h.z(PROG.esc);await h.di("Si todos los programas entran juntos a Matrix, son un solo sonido.");
    PROG.baja(0,.18);await h.di("Querés bajar la música y baja todo.");PROG.baja(0,1);await h.esp(500);
    PROG.crea([1,2,3],{brave:1,vlc:1,obs:2,win:3});await h.di("Por eso en Matrix se crean entradas separadas.");await h.esp(500);
-   PROG.baja(1,.18);await h.di("Ahora baja solo la música. Lo demás sigue igual.");PROG.baja(1,1);await h.esp(700)}},
-  CREA(1,{gu:1,de:P_,x:"“Quiero la música aparte.” Primero se crea la entrada. Tocá Online en VAIO1.",ok:"Creaste Matrix 1. Todavía está vacía, falta mandarle la música."}),
-  SA("brave",1,{gu:1,h:"Mandale la música",hk:"Brave ya entra por Matrix 1",x:"En Windows cada programa tiene su salida. Poné Brave en VBMatrix In 1, que es la que creaste.",a:()=>PROG.pone({},"win",[1],1),ok:"Todo lo que suene en Brave llega por ahí."}),
-  SA("vlc",1,{de:P_,x:"“Los videos de VLC también son para toda la sala.” ¿Por dónde los mandás?",ok:"Por una misma entrada pueden ir varios programas."}),
-  {de:C_,x:"“¿Y la música?” Ya llega a Matrix, falta que la escuchen. En la grilla, Matrix 1 es VAIO1.",a:()=>arma(["a128","w2out","vaio1"],[["a128","a128"]]),c:["vaio1","a128",1,"mus","con"],ok:"“¡Ahora suena!”"},
-  CREA(2,{de:P_,x:"“Quiero escuchar OBS, pero sin mezclarlo con la música.” ¿Qué se hace primero?",ok:"Eso, otra entrada. Matrix 2 va a ser solo para OBS."}),
-  SA("obs",2,{de:P_,x:"“Dale, mandale OBS.”",a:()=>PROG.pone({brave:1,vlc:1},"win",[1,2],2),ok:"OBS entra solo, sin tocar la música."}),
-  {de:P_,x:"“Todavía no lo escucho.” ¿Qué falta?",c:["vaio2","w2out",1,"obs","pro"],ok:"“Listo, escucho OBS.”"},
-  {pr:1,id:"programas-fin",s0:17.5,h:"El recorrido completo",x:"",a:()=>PROG.pone({brave:1,vlc:1,obs:2},"fin",[1,2]),m:async h=>{h.z(PROG.esc);await h.esp(500);PROG.oyen(["con","pro"]);await h.di("Esto es lo que armaste. Creaste la entrada, le mandaste el programa y elegiste quién lo escucha.");
-   PROG.crea([3],{win:3});await h.di("En la sala también hay una Matrix 3, para los avisos de Windows y lo que no tenga una salida elegida.");
-   PROG.quieta();await h.di("No está unida con nadie, así que un aviso no molesta.");await h.esp(500)}}]},
+   PROG.baja(1,.18);await h.di("Ahora baja solo la música. Lo demás sigue igual.");PROG.baja(1,1);await h.di("Y con cada uno elegís quién lo escucha.");await h.esp(300)}},
+  CREA(1,{gu:1,de:P_,x:"“Quiero manejar la música aparte.” Para eso hay que crear una entrada de audio nueva. Tocá Online en VAIO1.",ok:"Creaste Matrix 1. Ahora falta mandarle la música."}),
+  SA("brave",1,{gu:1,h:"Mandale la música",hk:"Brave ya entra por Matrix 1",x:"Vamos a hacer que Brave y VLC salgan por Matrix 1, la que creaste. Empezá por Brave y elegí VBMatrix In 1.",a:()=>PROG.pone({},"win",[1],1),ok:"Todo lo que suene en Brave va a llegar por ahí."}),
+  SA("vlc",1,{de:P_,x:"“Los videos de VLC también los escucha toda la sala.” Entonces van junto con la música, por Matrix 1. Mandá VLC ahí.",ok:"Por una misma entrada pueden ir varios programas."}),
+  {de:C_,x:"“Queremos escuchar la música.” Conectá Matrix 1 con los conductores. En la grilla, Matrix 1 se llama VAIO1.",a:()=>arma(["a128","w2out","vaio1"],[["a128","a128"]]),c:["vaio1","a128",1,"mus","con"],ok:"“¡Ahora suena!”"},
+  CREA(2,{de:P_,x:"“Quiero escuchar OBS, pero los conductores no tienen que oírlo.” Como no es para todos, va por otra entrada. Creá Matrix 2.",ok:"Creaste Matrix 2, solo para OBS. Así elegís quién lo escucha."}),
+  SA("obs",2,{de:P_,x:"“Ahora mandale OBS.” Elegí Matrix 2 como su salida.",a:()=>PROG.pone({brave:1,vlc:1},"win",[1,2],2),ok:"OBS va solo, separado de la música."}),
+  {de:P_,x:"“Todavía no lo escucho.” Conectá Matrix 2 con el productor. En la grilla se llama VAIO2.",c:["vaio2","w2out",1,"obs","pro"],ok:"“Listo, lo escucho.” Los conductores no, porque no los conectaste."},
+  {pr:1,id:"programas-fin",s0:21.5,h:"El recorrido completo",x:"",a:()=>PROG.pone({brave:1,vlc:1,obs:2},"fin",[1,2]),m:async h=>{h.z(PROG.esc);await h.esp(500);PROG.oyen(["con","pro"]);await h.di("Esto es lo que armaste. Creaste la entrada, le mandaste el programa y elegiste quién lo escucha.");
+   PROG.oyen(["con","pro","son"],["son"]);await h.di("En la sala, OBS también va a la laptop del sonidista. A los conductores no.");
+   PROG.crea([3],{win:3});await h.di("Y hay una Matrix 3, para los avisos de Windows y lo que no tenga una salida elegida.");
+   PROG.quieta();await h.di("Como va aparte, se corta un aviso sin tocar lo demás.");await h.esp(500)}}]},
  {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",y:"Ya sabés arreglar lo más común",p:[
-  {de:P_,x:"“La música me suena de un solo lado.” La I es la oreja izquierda y la D, la derecha.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
-  {gu:1,de:C_,x:"“La música casi no se escucha.” "+(RUEDA?"Subila con Ctrl y la rueda del mouse, o tocá la conexión.":"Tocá la conexión y subila."),a:()=>{arma(MED,NORM);vol("vaio1","a128",-24)},c:["vaio1","a128",1,"mus","con"],w:[-9,3,-6],ok:"“Así está bien.”"},
+  {pr:1,s0:14.5,h:"Por qué son cuatro cuadritos",x:"",a:()=>LADOS.pone([1,1,1,1],0),m:async h=>{h.z(LADOS.esc);await h.di("Una conexión tiene cuatro cuadritos porque tenemos dos oídos.");
+   LADOS.pone([1,0,1,0],0,0);await h.di("La columna I es el oído izquierdo.");await h.esp(500);LADOS.pone([0,1,0,1],0,1);await h.di("La columna D es el oído derecho.");await h.esp(500);
+   LADOS.pone([1,1,1,1],0);await h.di("Con los cuatro prendidos se escucha de los dos lados.");await h.esp(500)}},
+  {de:P_,x:"“La música me suena de un solo lado.” Hay un oído apagado. Prendé los cuadritos que le faltan.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
+  /* f: qué cuadritos quedan prendidos. La fila 1 son los conductores y la 2, el sonidista */
+  {de:P_,x:"“Quiero a los conductores en el oído izquierdo y al sonidista en el derecho.” Ahora suenan en los dos. Apagá los que sobran.",a:()=>{arma(MED,NORM);x_("a128","w2out")},c:["a128","w2out",1,"con","pro"],f:[1,0,0,1],no:r=>r?"Ese es el sonidista en el oído derecho. Tiene que quedar prendido.":"Esos son los conductores en el oído izquierdo. Tienen que quedar prendidos.",ay:"Apagá la D de los conductores y la I del sonidista.",ok:"“Perfecto, uno en cada oído.”"},
+  {pr:1,id:"arreglar-vol",s0:RUEDA?18.4:16.8,h:"El volumen de una conexión",x:"",a:()=>LADOS.pone([1,1,1,1],0),m:async h=>{h.z(LADOS.esc);await h.di("Cada conexión tiene su propio volumen. Se mide en decibeles, dB.");
+   LADOS.mando(-1);await h.di(RUEDA?"Con Ctrl apretado y la rueda hacia abajo, baja.":"Tocás la conexión y con el − baja.");await LADOS.gira(-24,h.esp);await h.di("En −24 dB casi no se escucha.");
+   LADOS.mando(1);await h.di(RUEDA?"Con la rueda hacia arriba, vuelve a subir.":"Con el + vuelve a subir.");await LADOS.gira(0,h.esp);LADOS.mando(0);await h.di("0 dB es el volumen original.")}},
+  {gu:1,de:C_,x:"“La música casi no se escucha.” Quedó en −24 dB. "+(RUEDA?"Subila con Ctrl y la rueda del mouse, o tocá la conexión.":"Tocá la conexión y subila con el +."),a:()=>{arma(MED,NORM);vol("vaio1","a128",-24)},c:["vaio1","a128",1,"mus","con"],w:[-9,3,-6],ok:"“Así está bien.”"},
   {gu:1,de:P_,x:"“No escucho nada.” Sus auriculares están en rojo porque Matrix dejó de encontrarlos. Se arregla desde este menú.",a:()=>{arma(MED,NORM);badD.add("w2out")},z:MX,pa:()=>$("#bBurger"),t:MAIN,ob:()=>$("#bBurger"),al:t=>t.id==="bBurger"||"Por ahí no es. El menú está arriba a la izquierda."},
   {gu:1,h:"Reiniciá el audio",hk:"Ya anda otra vez",x:"Con Restart, Matrix vuelve a buscar los equipos.",z:()=>[$("#menu")],pa:()=>$("#bBurger"),en:()=>$("#menu").classList.add("on"),t:"#menu button",ob:()=>$('#menu [data-m="rest"]'),al:t=>t.dataset.m==="rest"?{ok:"“¡Volvió!”"}:"Esa no es. Buscá la que dice Restart.",hace:()=>{$("#menu").classList.remove("on");badD.clear()},zl:()=>[sl("w2out")]}]},
  {id:"red",pre:["conectar"],h:"Pasar sonido por la red",y:"Ya sabés conectar otra computadora",p:[
