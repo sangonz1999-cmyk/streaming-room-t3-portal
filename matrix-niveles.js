@@ -66,10 +66,7 @@ const L=[
    PROG.crea([3],{win:3});await h.di("Y hay una Matrix 3, para los avisos de Windows y lo que no tenga una salida elegida.");
    PROG.quieta();await h.di("Como va aparte, se corta un aviso sin tocar lo demás.");await h.esp(500)}}]},
  {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",y:"Ya sabés arreglar lo más común",p:[
-  {pr:1,s0:14.5,h:"Por qué son cuatro cuadritos",x:"",a:()=>LADOS.pone([1,1,1,1],0),m:async h=>{h.z(LADOS.esc);await h.di("Una conexión tiene cuatro cuadritos porque tenemos dos oídos.");
-   LADOS.pone([1,0,1,0],0,0);await h.di("La columna I es el oído izquierdo.");await h.esp(500);LADOS.pone([0,1,0,1],0,1);await h.di("La columna D es el oído derecho.");await h.esp(500);
-   LADOS.pone([1,1,1,1],0);await h.di("Con los cuatro prendidos se escucha de los dos lados.");await h.esp(500)}},
-  {de:P_,x:"“La música me suena de un solo lado.” Hay un oído apagado. Prendé los cuadritos que le faltan.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
+  {de:P_,x:"“La música me suena de un solo lado.” La columna I es el oído izquierdo y la D, el derecho. Prendé los cuadritos que faltan.",a:()=>{arma(MED,NORM);lado_("vaio1","w2out",0)},c:["vaio1","w2out",1,"mus","pro"],ok:"“Ya la escucho de los dos lados.”"},
   /* f: qué cuadritos quedan prendidos. La fila 1 son los conductores y la 2, el sonidista */
   {de:P_,x:"“Quiero a los conductores en el oído izquierdo y al sonidista en el derecho.” Ahora suenan en los dos. Apagá los que sobran.",a:()=>{arma(MED,NORM);x_("a128","w2out")},c:["a128","w2out",1,"con","pro"],f:[1,0,0,1],no:r=>r?"Ese es el sonidista en el oído derecho. Tiene que quedar prendido.":"Esos son los conductores en el oído izquierdo. Tienen que quedar prendidos.",ay:"Apagá la D de los conductores y la I del sonidista.",ok:"“Perfecto, uno en cada oído.”"},
   {pr:1,id:"arreglar-vol",s0:RUEDA?18.4:16.8,h:"El volumen de una conexión",x:"",a:()=>LADOS.pone([1,1,1,1],0),m:async h=>{h.z(LADOS.esc);await h.di("Cada conexión tiene su propio volumen. Se mide en decibeles, dB.");
@@ -101,7 +98,7 @@ const L=[
 const D={h:[],v:[]};try{Object.assign(D,JSON.parse(localStorage["mx-situaciones"]))}catch(e){}
 const suma=(k,id)=>{if(D[k].includes(id))return;D[k].push(id);try{localStorage["mx-situaciones"]=JSON.stringify(D)}catch(e){}};
 let er=0;
-L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=l.id;/* si la grilla ya se explicó en la primera, acá se arranca directo */
+L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=e.id||l.id;/* si la grilla ya se explicó en la primera, acá se arranca directo */
  l.visto=p=>suma("v",p.id);
  /* si se entra a una difícil sin haber visto lo básico, primero sale esa explicación */
  l.pasos=()=>{l.p.forEach(p=>{if(p.m)p.vio=D.v.includes(p.id)});const d=l.des||0;/* des: esa explicación va recién antes de ese paso, que es donde hace falta */return[...l.p.slice(0,d),...(l.pre||[]).filter(k=>!D.v.includes(k)).map(k=>({...L.find(q=>q.id===k).p[0],vio:0})),...l.p.slice(d)]};

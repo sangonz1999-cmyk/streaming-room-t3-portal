@@ -41,19 +41,16 @@ return{esc:()=>Z,
  toca(t,k,m){const s=t.dataset.s,o=t.dataset.o,N=q=>q==="win"?"la salida de Windows":Q[q].n;if(s){if(s!==k)return st[s]!=null?`${Q[s].n} ya sale por Matrix ${st[s]}. Falta ${N(k)}.`:`Esa es ${s==="win"?"la salida de Windows":"la de "+Q[s].n}. Ahora toca ${N(k)}.`;ab=ab===k?null:k;pinta();return"ve"}
   return+o===m||(o==="0"?"Por ahí no llega a Matrix. Elegí VBMatrix In "+m+".":hay.includes(+o)?`Esa es la de ${["","la música y los videos","OBS"][o]}.`:`Matrix ${o} todavía no está creada.`)}}})();
 /* ============ LOS CUATRO CUADRITOS ============
-   Un cruce de la grilla visto de cerca, arriba de una cabeza con auriculares: cada columna cae justo sobre su oído.
-   Sirve para dos explicaciones, la de los dos lados y la del volumen */
+   Un cruce de la grilla visto de cerca, para explicar el volumen: cambian los decibeles y las barras de abajo muestran cuánto se escucha */
 const LADOS=(()=>{
 const W=document.getElementById("pro"),L=document.createElement("div"),BA='<s class="pgBa" aria-hidden="true"><u></u><u></u><u></u><u></u></s>';L.className="pgL";
-L.innerHTML=`<div class="laG"><span></span><b data-o="0">I</b><b data-o="1">D</b>${[0,1].map(r=>`<em>${r?"":"Música"}<b>${"ID"[r]}</b></em>${[0,1].map(c=>`<i data-c="${r*2+c}"></i>`).join("")}`).join("")}</div>
-<div class="laC"><div class="laO" data-o="0">${BA}<small>Oído<br>izquierdo</small></div><svg viewBox="0 0 160 150" aria-hidden="true"><path class="ca" d="M80 28c-29 0-42 20-42 48 0 31 18 58 42 58s42-27 42-58c0-28-13-48-42-48z"/><path class="vi" d="M24 74C24 6 136 6 136 74"/><rect class="au" data-o="0" x="12" y="66" width="30" height="50" rx="13"/><rect class="au" data-o="1" x="118" y="66" width="30" height="50" rx="13"/></svg><div class="laO" data-o="1">${BA}<small>Oído<br>derecho</small></div></div>
+L.innerHTML=`<div class="laG"><span></span><b>I</b><b>D</b>${[0,1].map(r=>`<em>${r?"":"Música"}<b>${"ID"[r]}</b></em>${[0,1].map(c=>`<i data-c="${r*2+c}"></i>`).join("")}`).join("")}</div>
+<div class="laC">${BA}</div>
 <div class="laM"><kbd>Ctrl</kbd><em>+</em><svg viewBox="0 0 60 90" aria-hidden="true"><rect x="4" y="4" width="52" height="82" rx="26"/><path d="M30 4v0M4 38h52"/><g class="ru"><rect x="25" y="14" width="10" height="20" rx="5"/></g><path class="fl" d="M30 -2l-7 8h14z"/></svg><span class="bt"><b data-s="-1">−</b><b data-s="1">+</b></span></div>`;
 W.append(L);const q=(s,f)=>L.querySelectorAll(s).forEach(f);let on=[1,1,1,1],db=0;
 L.classList.toggle("dd",!matchMedia("(hover:hover) and (pointer:fine)").matches);
-/* o: el oído que se está explicando, 0 el izquierdo y 1 el derecho */
-function pinta(o){const t=db?String(db).replace("-","−")+"dB":"0dB";q(".laG i",e=>{const v=on[e.dataset.c];e.classList.toggle("on",!!v);e.textContent=v?t:""});L.style.setProperty("--v",Math.max(.1,1+db/27));
- for(const l of [0,1]){const s=!!(on[l]||on[l+2]);q(`[data-o="${l}"]`,e=>{e.classList.toggle("vv",s);e.classList.toggle("lu",o===l)})}}
-return{esc:()=>L,pone(c,v,o){W.dataset.l=1;on=c;db=v;pinta(o);if(o==null)L.dataset.m=""},
+function pinta(){const t=db?String(db).replace("-","−")+"dB":"0dB";q(".laG i",e=>{const v=on[e.dataset.c];e.classList.toggle("on",!!v);e.textContent=v?t:""});L.style.setProperty("--v",Math.max(.1,1+db/27))}
+return{esc:()=>L,pone(c,v){W.dataset.l=1;on=c;db=v;pinta();L.dataset.m=""},
  /* mando: qué se mueve, -1 para bajar, 1 para subir y 0 nada */
  mando(s){L.dataset.m=s===0?"0":s>0?"su":"ba"},
  async gira(a,esp){L.classList.add("gi");try{while(db!==a){db+=db<a?2:-2;pinta();await esp(105)}}finally{L.classList.remove("gi")}}}})();
