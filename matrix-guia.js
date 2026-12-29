@@ -33,12 +33,12 @@ const lee=()=>{try{return localStorage["mx-guia"]}catch(e){}},anota=v=>{try{loca
 const icono=(o,k)=>`<span class="ic" style="--k:${o.k||"#dfe3ff"}">${svg(o.i)}</span><b>${o.n}</b>${k?`<small>${o.t}</small>`:""}`;
 /* ---- dibujos ---- */
 /* entradas a la izquierda, salidas a la derecha y las líneas que pasan por Matrix */
-const reparto=v=>`<div class="mz"><h3>Entradas</h3><h3>Salidas</h3><div class="caj"><img src="img/matrix-logo3.webp" alt="Matrix" width="190" height="41"></div>${["con","mus","efe"].map((k,j)=>`<button class="ez en" data-e="${k}" style="grid-area:${j+2}/1;--u:${E[k].k}"${v?"":" disabled"}>${icono(E[k])}</button>`).join("")}${["con","pro","son"].map((k,j)=>`<button class="ez sa" data-s="${k}" style="grid-area:${j+2}/3"${v?"":" disabled"}>${icono(S[k])}</button>`).join("")}<svg class="cbs" aria-hidden="true"></svg></div>`;
+const reparto=v=>`<div class="mz"><h3>Entradas</h3><h3>Salidas</h3><div class="caj"><img src="img/matrix-logo3.webp" alt="Matrix" width="190" height="41"></div>${["con","mus","efe"].map((k,j)=>`<button class="ez en" data-e="${k}" style="--j:${j};--u:${E[k].k}"${v?"":" disabled"}>${icono(E[k])}</button>`).join("")}${["con","pro","son"].map((k,j)=>`<button class="ez sa" data-s="${k}" style="--j:${j}"${v?"":" disabled"}>${icono(S[k])}</button>`).join("")}<svg class="cbs" aria-hidden="true"></svg></div>`;
 /* lo que está unido ahora. sel: el sonido que se está mirando · nu: la salida que se acaba de unir, o "e" si se cambió de sonido */
 let sel="mus",tocado=false,cab=[];
-const tira=l=>{cab=l;const Z=$g(".mz");if(Z)CABLES(Z,l)},ent_=k=>$g(`.en[data-e="${k}"]`),sal_=k=>$g(`.sa[data-s="${k}"]`),
- /* la línea sale de al lado del nombre. En el celular parado el nombre va abajo, así que sale del dibujo */
- desde=k=>{const b=ent_(k);return getComputedStyle(b).flexDirection==="column"?b.querySelector(".ic"):b},hasta=k=>sal_(k).querySelector(".ic");
+const tira=l=>{cab=l;const Z=$g(".mz");if(Z)CABLES(Z,l,para_())},para_=()=>innerWidth<=640&&innerHeight>innerWidth,ent_=k=>$g(`.en[data-e="${k}"]`),sal_=k=>$g(`.sa[data-s="${k}"]`),
+ /* en el celular parado todo va de arriba hacia abajo: entradas, Matrix y salidas */
+ desde=k=>ent_(k),hasta=k=>para_()?sal_(k):sal_(k).querySelector(".ic");
 function une(nu){const k=E[sel].k,ce=$g(".caj");ce.style.setProperty("--k",k);ce.classList.add("pasa");
  tira([{a:desde(sel),b:ce,k,c:nu==="e"?"nu":"on"},...["con","pro","son"].map(s=>({a:ce,b:hasta(s),k,c:!on.has(sel+"-"+s)?"op":nu===s||nu==="e"?"nu":"on"}))]);
  $t(".en").forEach(b=>{const m=b.dataset.e===sel;b.classList.toggle("vv",m);b.setAttribute("aria-pressed",m)});$t(".sa").forEach(b=>{const o=on.has(sel+"-"+b.dataset.s);b.classList.toggle("vv",o);b.style.setProperty("--u",k);b.setAttribute("aria-pressed",o)})}
