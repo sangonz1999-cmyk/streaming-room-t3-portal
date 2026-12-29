@@ -2,7 +2,7 @@
    De la más fácil a la más difícil, todas abiertas. La primera arranca con Matrix vacío y cada una suma algo nuevo.
    La explicación (m) muestra solo eso nuevo y sale una vez: la próxima se entra directo a resolver. Anda con el motor de matrix-guia.js.
    Un paso: a: cómo se arma la sala · c: fila, columna, conectar o cortar, y los dibujos · tt: lo que muestra la explicación
-   s0: cuántos segundos dura la explicación · ip: el paso donde se escribe la IP, 1 la de lo que llega y 2 la de lo que sale · gu: con el mouse mostrando dónde, porque es la primera vez
+   s0: cuántos segundos dura la explicación · ip: el paso donde se escribe la IP, 1 la de lo que llega y 2 la de lo que sale · gu: con el mouse mostrando dónde, porque es la primera vez · vi: la pantalla se cierra alrededor de lo que hay que tocar
    de: quién lo pide · x: el pedido · ok: lo que se dice al resolverlo · w: volumen, desde, hasta y el que queda · q: no se corre la grilla hasta la respuesta
    t, al: qué se puede tocar fuera de la grilla y si está bien · ob: dónde era · hace: lo que pasa en Matrix */
 const NIVELES=(()=>{
@@ -26,15 +26,18 @@ const lugar=(d,o)=>({z:MX,pa:()=>sl("w1"+d),t:MAIN,ob:()=>sl(vac(d)[0]),al:t=>{c
 /* tocar algo de la ventana de VBAN */
 const VB=(o)=>({a:()=>abreVban(),z:()=>[$("#vban")],t:PV,...o});
 const L=[
- {id:"agregar",h:"Agregar equipos",y:"Ya sabés agregar equipos",p:[
-  {h:"Cómo se agrega un equipo",x:"",s0:11,pa:()=>sl("w1in"),a:()=>arma([]),m:async h=>{const s=()=>sl("w1in"),o=()=>$('#sel [data-d="0"]');h.z(s);h.v(s);await h.di("Se toca un lugar vacío y se elige el equipo.");h.toca();await h.esp(200);abreL("w1in");h.z(()=>$("#sel"));h.v(o);await h.esp(1300);h.toca();await h.esp(500);$("#sel").classList.remove("on");pone("w1in",DEVI[0]);armaGrid();pinta();h.v(null);h.z(tras("in"),tras("out"));await h.di("Las entradas, como un micrófono, van en IN. Las salidas, como unos auriculares, van en OUT.")}},
-  lugar("in",{gu:1,de:P_,x:"“Quiero escuchar la cámara.” Hay que agregar su micrófono. Acá tenés un lugar vacío, tocalo.",a:()=>arma([])}),
+ {id:"agregar",h:"Agregar y conectar",y:"Ya sabés agregar y conectar",p:[
+  {vi:1,h:"Cómo se agrega un equipo",x:"",s0:11,pa:()=>sl("w1in"),a:()=>arma([]),m:async h=>{const s=()=>sl("w1in"),o=()=>$('#sel [data-d="0"]');h.z(s);h.v(s);await h.di("Se toca un lugar vacío y se elige el equipo.");h.toca();await h.esp(200);abreL("w1in");h.z(()=>$("#sel"));h.v(o);await h.esp(1300);h.toca();await h.esp(500);$("#sel").classList.remove("on");pone("w1in",DEVI[0]);armaGrid();pinta();h.v(null);h.z(tras("in"),tras("out"));await h.di("Las entradas, como un micrófono, van en IN. Las salidas, como unos auriculares, van en OUT.")}},
+  lugar("in",{vi:1,gu:1,de:P_,x:"“Quiero escuchar la cámara.” Hay que agregar su micrófono. Acá tenés un lugar vacío, tocalo.",a:()=>arma([])}),
   {gu:1,h:"Elegí el de la cámara",x:"Es el que dice Camera.",z:LISTA,pa:()=>sl(lug.in),en:()=>abreL(lug.in),t:"#sel button",ob:()=>$('#sel [data-d="1"]'),al:t=>t.dataset.d==="1"||"Ese es el micrófono del productor. El de la cámara dice Camera.",hace:()=>{pone(lug.in,DEVI[1]);armaGrid()}},
   lugar("out",{de:P_,x:"“Ahora agregá mis auriculares.” Buscá un lugar vacío para ellos."}),
-  {h:"¿Cuáles son los auriculares?",hk:"Ya están los dos",x:"Dicen Headphones. Elegí el que empieza con WDM.",z:LISTA,pa:()=>sl(lug.out),en:()=>abreL(lug.out),t:"#sel button",ob:()=>$('#sel [data-d="1"]'),al:t=>t.dataset.d==="1"?{ok:"En la próxima situación los vas a unir en la grilla, para que el productor escuche la cámara."}:t.dataset.d==="2"?"Son esos, pero por MME, una conexión más vieja. Elegí el que dice WDM.":"Esos no son auriculares. Buscá Headphones.",hace:()=>{$("#sel").classList.remove("on");pone(lug.out,DEVO[1]);armaGrid()},zl:()=>[$("#gridwin")]}]},
+  {h:"¿Cuáles son los auriculares?",hk:"Ya están los dos",x:"Dicen Headphones. Elegí el que empieza con WDM.",z:LISTA,pa:()=>sl(lug.out),en:()=>abreL(lug.out),t:"#sel button",ob:()=>$('#sel [data-d="1"]'),al:t=>t.dataset.d==="1"?{ok:"Pero todavía no se escucha nada. Falta unirlos en esta ventana, la grilla."}:t.dataset.d==="2"?"Son esos, pero por MME, una conexión más vieja. Elegí el que dice WDM.":"Esos no son auriculares. Buscá Headphones.",hace:()=>{$("#sel").classList.remove("on");pone(lug.out,DEVO[1]);armaGrid()},zl:()=>[$("#gridwin")]},
+  /* los mismos dos equipos, ahora en la grilla */
+  {m:1,id:"conectar",s0:16,h:"Cómo se conecta",x:"",get c(){return[lug.in,lug.out,1,"cam","pro"]},tt:[["f","Cada fila es una entrada. Esta es la cámara."],["c","Cada columna es una salida. Estos son los auriculares."],["x","Se unen donde se cruzan, tocando los cuatro cuadritos."]]},
+  {gu:1,de:P_,x:"“Quiero escuchar la cámara.” Prendé los cuatro cuadritos donde se cruzan.",a:()=>x_(lug.in,lug.out,0),get c(){return[lug.in,lug.out,1,"cam","pro"]},ok:"“¡Ahora sí la escucho!”"}]},
  {id:"conectar",dice:1,h:"Conectar y cortar",y:"Ya sabés conectar y cortar",p:[
   {m:1,s0:12,h:"Cómo se conecta",x:"",a:()=>arma(CHI),c:["w2in","w2out",1,"cam","pro"],tt:[["f","Cada fila es una entrada."],["c","Cada columna es una salida."],["x","Se unen donde se cruzan, tocando los cuatro cuadritos."]]},
-  {gu:1,de:P_,x:"“Quiero probar mi micrófono en la tele.” Tocá los cuatro cuadritos donde se cruzan.",a:()=>arma(CHI,[["w2in","w2out"],["w1in","w2out"]]),c:["w1in","w1out",1,"pro","tel"],ok:"“Anda.”"},
+  {get gu(){return D.h.includes("agregar")?0:1},de:P_,x:"“Quiero probar mi micrófono en la tele.” Tocá los cuatro cuadritos donde se cruzan.",a:()=>arma(CHI,[["w2in","w2out"],["w1in","w2out"]]),c:["w1in","w1out",1,"pro","tel"],ok:"“Anda.”"},
   {de:P_,x:"“Que la cámara también suene en la tele.”",c:["w2in","w1out",1,"cam","tel"],ok:"Un sonido puede salir por varios lugares."},
   {de:P_,x:"“Me escucho a mí mismo en los auriculares. Sacame mi micrófono.” Se corta tocando los mismos cuadritos.",c:["w1in","w2out",0,"pro","pro"],ok:"“Mucho mejor.”"}]},
  {id:"sumar",pre:["conectar"],h:"Sumar la placa y los programas",y:"Ya sabés sumar la placa y los programas",p:[
@@ -66,7 +69,7 @@ const L=[
 const D={h:[],v:[]};try{Object.assign(D,JSON.parse(localStorage["mx-situaciones"]))}catch(e){}
 const suma=(k,id)=>{if(D[k].includes(id))return;D[k].push(id);try{localStorage["mx-situaciones"]=JSON.stringify(D)}catch(e){}};
 let er=0;
-L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=l.id;
+L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=l.id;/* si la grilla ya se explicó en la primera, acá se arranca directo */
  l.visto=p=>suma("v",p.id);
  /* si se entra a una difícil sin haber visto lo básico, primero sale esa explicación */
  l.pasos=()=>{l.p.forEach(p=>{if(p.m)p.vio=D.v.includes(p.id)});return[...(l.pre||[]).filter(k=>!D.v.includes(k)).map(k=>({...L.find(q=>q.id===k).p[0],vio:0})),...l.p]};

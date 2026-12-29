@@ -174,3 +174,7 @@
 /* el lugar que hay que tocar, cuando el mouse guía */
 #gre .ma .aca{border-radius:9px;box-shadow:0 0 0 3px #fff,0 0 26px 4px #8fa6ff;animation:guac 1.1s ease-in-out infinite alternate}@keyframes guac{to{box-shadow:0 0 0 5px #fff,0 0 34px 10px #8fa6ff}}#gre .nv.gui b{background:linear-gradient(95deg,#2f7bff,#8a3cff);color:#fff}
 @media(prefers-reduced-motion:reduce){#gre .ma .aca{animation:none}}
+/* la viñeta del primer toque: arranca abierta y se cierra sobre el lugar */
+@property --r{syntax:"<length>";inherits:false;initial-value:2600px}
+#gre .vn{position:absolute;inset:0;display:none;--r:var(--f);background:radial-gradient(circle at var(--x) var(--y),#0000 calc(var(--r)*.52),#05051a8c calc(var(--r)*.8),#05051ae6 calc(var(--r)*1.25))}#gre .vn.on{display:block;animation:guvn 1.1s cubic-bezier(.3,.7,.2,1)}@keyframes guvn{from{--r:2600px}}
+@media(prefers-reduced-motion:reduce){#gre .vn.on{animation:none}}
