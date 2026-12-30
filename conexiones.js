@@ -1,6 +1,6 @@
 /* ============ EL MAPA, LOS PANELES, LOS RECORRIDOS Y EL JUEGO DE FALLAS ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),IM=n=>`img/equipos/${n}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":/^placa/.test(n)?"?v=5":/^(mic|mano|pc|amp8|lap)/.test(n)?"?v=4":""}`;
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),/* el celular usa versiones más chicas de las fotos grandes: en su pantalla se ven igual y ocupan la tercera parte de la memoria */LIVIANA=new Set(["mixer","mixer-xl","hugel","hugel-m-xl","placa-p","placa-xl","amp8-b","amp8-xl","pc-atras","lap-lado","mic-xl","mano-xl","auris-xl","pc-xl"]),CHICO=document.documentElement.classList.contains("cel")||innerWidth<=820,IM=n=>`img/equipos/${n}${CHICO&&LIVIANA.has(n)?"-c":""}.webp${/^(mixer|hugel|fader)/.test(n)?"?v=2":/^placa/.test(n)?"?v=5":/^(mic|mano|pc|amp8|lap)/.test(n)?"?v=5":""}`;
 /* quieto: Windows o el celular tienen apagadas las animaciones. Se sacan los adornos, pero el sonido viaja igual: es lo que explica el mapa */
 /* las animaciones se quitan con el botón del pie de la página, no por el ajuste de Windows */
 const quieto=(()=>{try{return localStorage.quieto==="1"}catch(e){return false}})();
@@ -19,10 +19,10 @@ const EQ=[
  {id:"pc",g:"pc",f:"pc",x:940,y:430,w:210,d:1.45,n:"PC del stream"},
  {id:"mcha",g:"charla",f:"mano",x:1212,y:764,w:42,d:1.2,n:"Micrófono del productor"},
  {id:"aprod",g:"aurip",f:"auris",x:1330,y:800,w:90,d:2,n:"Auriculares del productor"},
- {id:"ason",g:"lap",f:"auris",x:726,y:800,w:90,d:2.2,n:"Auriculares del sonidista"},
- {id:"lap",g:"lap",f:"lap",x:874,y:776,w:250,d:1.9,n:"Notebook del sonidista"}];
+ {id:"ason",g:"lap",f:"auris",x:1026,y:800,w:90,d:2.2,n:"Auriculares del sonidista"},
+ {id:"lap",g:"lap",f:"lap",x:736,y:776,w:270,d:1.9,n:"Notebook del sonidista"}];
 const EQM=Object.fromEntries(EQ.map(e=>[e.id,e]));
-const ZO=[["Mesa de los conductores",30,44,606,372,0],["Puesto del sonidista",424,750,736,240,.3],["Puesto del productor",1180,750,286,240,1.6]];
+const ZO=[["Mesa de los conductores",30,44,606,372,0],["Puesto del sonidista",424,750,716,240,.3],["Puesto del productor",1180,750,286,240,1.6]];
 /* color del cable (los de la guía) y color de la luz cuando pasa sonido */
 const C={ve:["#1c9a60","#8dffc4"],ce:["#2b93cf","#a6e4ff"],ro:["#d63c40","#ffb9ad"],ne:["#0b0e18","#d5e2ff"],na:["#e07b22","#ffd7a0"],az:["#2549bd","#a9c3ff"],gr:["#8390b8","#e0e8ff"]};
 /* cada voz tiene su color (conductores 1 a 5, sonidista y productor) y lo lleva por todos los cables; lo que no es de una sola voz va con el color de su cable */
@@ -39,8 +39,8 @@ const CA=[
  ["ida",C.ro,"M752 556V420H966V212H915.1V288",1,0,1.4],
  ...[[703.8,221],[730.2,211.5],[756.2,202],[782.4,192.5],[809.1,183]].map(([d,y],i)=>["o"+i,C.ce,`M${d} 288V${y}H${XL[i]-11}V160`,0,0,1.75+i*.05]),
  ["az1",CV[6],"M1233.2 899V950H1292V690H1080",0,0,1.4],["az2",C.az,"M1080 640H1442V944H1362V903",0,0,1.6],
- ["w1",C.na,"M950 640Q884 646 896 778",0,1,1.7],["w2",C.na,"M896 778Q884 646 950 640",0,1,1.7],
- ["as",C.az,"M920 944H759V903",0,0,2],
+ ["w1",C.na,"M946 628Q820 628 820 772",0,1,1.7],["w2",C.na,"M820 772Q820 628 946 628",0,1,1.7],
+ ["as",C.az,"M900 944H1058V903",0,0,2],
  ["aire",C.gr,"M1052 418Q1052 140 1232 140",0,1,1.8]];
 
 const recto=d=>{ /* lo inalámbrico va en una sola curva; los cables, con esquinas redondeadas */
@@ -77,7 +77,7 @@ if(!CEL)for(const e of EQ)EL[e.id].addEventListener("pointerenter",()=>pide(IM(e
 const ALTO={auris:350/300,mic:571/229,mano:562/177,pc:708/520,"mixer-m":731/1035,amp8:300/940,placa:279/866,"hugel-m":1338/1300,lap:571/760};
 
 /* ---------- cámara: viaja entre equipos alejándose un poco en el camino ---------- */
-capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?e.id[1]>"9"?" au der":" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?33.5:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("")+'<span class="nom" id="nomwifi" style="left:836px;top:656px">Wi-Fi</span>';
+capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?e.id[1]>"9"?" au der":" au":""}" data-n="${e.id}" style="--c:${e.x+(e.w>85?33.5:30)}px;left:${e.x+e.w/2}px;top:${e.y+e.w*ALTO[e.f]+(e.f==="mano"?62:5)}px">${VOZ[e.id]!=null?`<i style="--t:${TV[VOZ[e.id]]}"></i>`:""}${NOM[e.id]||"Cond. "+(+e.id[1]+1)}</span>`).join("")+'<span class="nom" id="nomwifi" style="left:776px;top:648px">Wi-Fi</span>';
 const caj=$("#caj"),riel=$("#riel"),mos=$("#mos");let menu="no"; /* no: solo el mapa · abre · oculto */
 const tar=$("#tar"),acostado=()=>innerHeight<=500&&innerWidth>innerHeight;
 const parado=()=>innerWidth<=820&&innerHeight>innerWidth;
@@ -184,7 +184,7 @@ if(TRES)for(const c of CA){for(const [cb,eq,n] of PLUG){if(cb!==c[0])continue;co
   c[2]=N.join("")}
  if(c.p)PTA[c[2]]=c.p}
 /* los auriculares: dónde nace la gomita, abajo de la carcasa de la copa abierta, metida por detrás, como en los auriculares de verdad. El cable llega en una sola curva, con la inclinación de la goma */
-const GOMA=[...XL.map((X,i)=>[X-10.7,156,"a"+i,"o"+i]),[1363.2,898.8,"aprod","az2"],[759.2,898.8,"ason","as"]],PTB={};
+const GOMA=[...XL.map((X,i)=>[X-10.7,156,"a"+i,"o"+i]),[1363.2,898.8,"aprod","az2"],[1059.2,898.8,"ason","as"]],PTB={};
 {const v=V3.goma.eje,l=Math.hypot(...v),r=F3.goma[0][2],S=[v[0]/l,-v[1]/l];for(const q of GOMA){const [X,Y,,cb]=q,c=CA.find(c=>c[0]===cb),s=S,x=X+s[0]*2.9*r,y=Y+s[1]*2.9*r;c[2]=c[2].replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}V${y.toFixed(1)}`);PTB[c[2]]={x,y,s,X,Y}}}
 const mide=d=>{let [o,p]=recto(d);const f=PTB[d];if(f){const [A,B]=[p.at(-3),p.at(-2)],sg=Math.sign(A[0]-B[0]),h=B[1]-f.y,/* siempre el mismo ángulo y un tramo recto al salir; recién después dobla, para el lado que sea */T=Math.min(h-5.5,17),W=T,m=f.s[0]/f.s[1],q=f.x+m*h,x=q+sg*W;o=recto(d.replace(/H[\d.]+V[\d.]+$/,`H${x.toFixed(1)}`))[0]+`C${q+sg*W*.45},${B[1]} ${q-m*T*.45},${B[1]-T*.45} ${q-m*T},${B[1]-T}L${f.x},${f.y}L${f.X},${f.Y}`}
  /* si la ficha está inclinada, el cable arranca inclinado y se endereza */const q=PTA[d];if(q)o=o.replace(/^M[^L]+/,`M${q.x},${q.y}C${q.x+q.s[0]*18},${q.y+q.s[1]*18} ${p[0][0]},${q.y+22} ${p[0][0]},${q.y+46}`);
@@ -280,15 +280,26 @@ let tFoto=0;const nomFoto=(e,px)=>px<=e.w*1.55?e.f+"-s":GRANDE[e.f]&&px>e.w*(CER
 function afina(){clearTimeout(tFoto);tFoto=setTimeout(()=>{for(const e of EQ){const n=nomFoto(e,e.w*cam.k*(devicePixelRatio||1)),im=$("img",EL[e.id]);
  if((im.dataset.n||e.f+"-s")===n||n!==e.f+"-s"&&!ve(e.x,e.y,e.w,e.w*ALTO[e.f]))continue;im.dataset.n=n;const p=pide(IM(n));p.decode().then(()=>{if(im.dataset.n===n)im.src=p.src},()=>{if(im.dataset.n===n)delete im.dataset.n})}},140)}
 const ve=(x,y,w,h)=>{const m=30;return (x+w+m)*cam.k+cam.x>0&&(x-m)*cam.k+cam.x<mapaW&&(y+h+m)*cam.k+cam.y>0&&(y-m)*cam.k+cam.y<mapaH};let mapaW=0,mapaH=0,zonaL=1;
-function ponFoto(x,e,D,t){const h=e.w*ALTO[e.f];if(!ve(e.x,e.y,e.w,h))return;const i=fotoDe(e,D);if(!i)return;x.globalAlpha=LUZEQ[e.id];x.imageSmoothingQuality="high";x.drawImage(i,e.x,e.y,e.w,h);
- if(TIT[e.id]){const p=(t-TIT[e.id])/1040;if(p>=1)delete TIT[e.id];else{x.globalCompositeOperation="lighter";x.globalAlpha=.6*Math.abs(Math.sin(p*Math.PI*2));x.drawImage(i,e.x,e.y,e.w,h);x.globalCompositeOperation="source-over"}}}
+function ponFoto(x,e,D,t){const h=e.w*ALTO[e.f];if(!ve(e.x,e.y,e.w,h))return;const i=fotoDe(e,D);if(!i)return;x.imageSmoothingQuality="high";if(!(t<0)){x.globalAlpha=LUZEQ[e.id];x.drawImage(i,e.x,e.y,e.w,h)}
+ if(t<0&&TIT[e.id]){const p=(performance.now()-TIT[e.id])/1040;if(p>=1)delete TIT[e.id];else{x.globalCompositeOperation="lighter";x.globalAlpha=.6*Math.abs(Math.sin(p*Math.PI*2));x.drawImage(i,e.x,e.y,e.w,h);x.globalCompositeOperation="source-over"}}}
 function fondo(x,D,t){for(const [,a,b,w,h] of ZO){if(!ve(a,b,w,h))continue;const z=x.createLinearGradient(0,b,0,b+h);z.addColorStop(0,"#5a6894");z.addColorStop(1,"#434f79");x.globalAlpha=zonaL;x.fillStyle=z;x.beginPath();x.roundRect(a,b,w,h,26);x.fill();x.strokeStyle="#ffffff30";x.lineWidth=1.5;x.beginPath();x.moveTo(a+24,b+1);x.lineTo(a+w-24,b+1);x.stroke()}
  for(const e of EQ)if(e.id!=="pc"&&e.id!=="lap")ponFoto(x,e,D,t);x.globalAlpha=1}
 /* nitidez del lienzo: arranca alta y baja sola si el teléfono no llega */
 const NIT=[2,1.6,1.25];let nit=0,lentos=0;try{nit=+sessionStorage.mapaNit||0}catch(e){}
 function mideRitmo(d){if(!CEL||d>200||nit>=NIT.length-1)return;lentos=Math.max(0,lentos+(d>25?1:-1.5));if(lentos>45){lentos=0;nit++;try{sessionStorage.mapaNit=nit}catch(e){}}}
-/* lo que no cambia entre cuadros (fotos y cables apagados) se guarda hecho */
-const hecho=document.createElement("canvas"),hx=hecho.getContext("2d");let claveH="",claveA="";
+/* en el celular, lo que no cambia entre cuadros se guarda hecho en dos capas: abajo las fotos y los cables; arriba el relieve, las computadoras y las fichas.
+   Las capas son más grandes que la pantalla: al mover o acercar el mapa se corren enteras, y recién al frenar se rehacen nítidas */
+const CAPAS=[0,1].map(()=>{const c=document.createElement("canvas");return {c,x:c.getContext("2d")}}),PL={clave:"",x:0,y:0,k:1,D:0,mx:0,my:0,t:-1e4,fina:false};
+function rehace(clave,D,t,fina,listo,g){const W=mapaW,H=mapaH,E=fina?D:D*.62,M=1.36*D/E,cx=cam.x,cy=cam.y,mx=Math.round(W*(M-1)/2*E)/E,my=Math.round(H*(M-1)/2*E)/E,w=Math.round((W+2*mx)*E),h=Math.round((H+2*my)*E);
+ for(const {c,x} of CAPAS){if(c.width!==w||c.height!==h){c.width=w;c.height=h}x.globalAlpha=1;x.globalCompositeOperation="source-over";x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(E*cam.k,0,0,E*cam.k,E*(cx+mx),E*(cy+my));x.lineJoin="round"}
+ cam.x+=mx;cam.y+=my;mapaW=W+2*mx;mapaH=H+2*my;const [a,b]=CAPAS.map(q=>q.x);
+ fondo(a,E,t);if(TRES)plugs3(a,E,0);cables(a,listo,g);relieve(b,listo,g);delante(b,E,t);if(TRES)plugs3(b,E,1);gomas(b,E);
+ cam.x=cx;cam.y=cy;mapaW=W;mapaH=H;Object.assign(PL,{clave,x:cx+mx,y:cy+my,k:cam.k,D:E,t,fina,mx,my})}
+/* ¿la capa guardada alcanza para lo que se está mirando? */
+function alcanza(){const s=cam.k/PL.k;if(s>1.5||s<.6)return false;const x=cam.x-PL.x*s,y=cam.y-PL.y*s,w=CAPAS[0].c.width/PL.D*s,h=CAPAS[0].c.height/PL.D*s,a=Math.max(0,cam.x-20*cam.k),b=Math.max(0,cam.y-20*cam.k),A=Math.min(mapaW,cam.x+1520*cam.k),B=Math.min(mapaH,cam.y+1050*cam.k);return x<=a+1&&y<=b+1&&x+w>=A-1&&y+h>=B-1}
+function ponCapa(x,i,D){const s=cam.k/PL.k,c=CAPAS[i].c;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=!(s===1&&PL.D===D);x.imageSmoothingQuality="low";x.drawImage(c,(cam.x-PL.x*s)*D,(cam.y-PL.y*s)*D,c.width/PL.D*s*D,c.height/PL.D*s*D);x.restore()}
+/* lo que tapa a los cables: la PC, la notebook y el borde de la Focusrite por donde salen */
+function delante(x,D,t){for(const e of EQ)if(e.id==="pc"||e.id==="lap")ponFoto(x,e,D,t);const e=EQM.placa;x.save();x.beginPath();x.rect(e.x+190,e.y-6,44,26);x.rect(e.x+236,e.y+20,24,32);x.clip();ponFoto(x,e,D,t);x.restore();x.globalAlpha=1}
 function cables(x,listo,g){x.lineJoin="round";for(const c of listo){if(CEL&&!ve(...c.bb))continue;
   x.globalAlpha=c.al;
   if(c.wi){const otro=CO[c.id==="w1"?"w2":"w1"];if(c.id!=="aire"&&(c.al<otro.al||c.id==="w1"&&c.al===otro.al))continue;
@@ -323,22 +334,22 @@ function dibujaMapa(t){
  for(const c of CAB){
   c.al+=(c.meta-c.al)*sig;c.av=hayFoco?c.al:Math.min(1,c.al*1.6);if(c.al>=.09)listo.push(c)}
  const cre=ARMAR.crece(t);
- const base=X=>{if(TRES)plugs3(X,D,0);cables(X,listo,g)};
- if(!CEL)base(x);
+ const VI=CEL&&ARMAR.on?listo.filter(c=>ARMAR.viva(c.id)):[];
+ if(!CEL){if(TRES)plugs3(x,D,0);cables(x,listo,g)}
  else{zonaL+=((hayFoco?.42:1)-zonaL)*sig;
-  const clave=[cam.x,cam.y,cam.k,luzc.width,luzc.height,nFoto,zonaL.toFixed(2),...EQ.map(e=>LUZEQ[e.id].toFixed(2)),...CAB.map(c=>c.al.toFixed(2)),cre,modo+Object.keys(S.sin).filter(k=>S.sin[k]),ARMAR.on?ARMAR.HE.size:-1].join(),igual=clave===claveA&&!Object.keys(TIT).length&&!moviendo;claveA=clave;
-  if(!igual){fondo(x,D,t);base(x)}
-  else{if(claveH!==clave){claveH=clave;hecho.width=luzc.width;hecho.height=luzc.height;hx.setTransform(D*cam.k,0,0,D*cam.k,D*cam.x,D*cam.y);fondo(hx,D,t);base(hx)}
-   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(hecho,0,0);x.restore()}}
+  const clave=[W,H,D,nFoto,zonaL.toFixed(2),...EQ.map(e=>LUZEQ[e.id].toFixed(2)),...CAB.map(c=>c.al.toFixed(2)),cre,modo+Object.keys(S.sin).filter(k=>S.sin[k]),!!falla,ARMAR.on?ARMAR.HE.size+"/"+Object.keys(ARMAR.EN).length:-1].join(),otra=clave!==PL.clave,mov=moviendo||via.on,exacta=PL.k===cam.k&&PL.x-PL.mx===cam.x&&PL.y-PL.my===cam.y;
+  /* si algo está cambiando cuadro a cuadro, las capas se hacen más livianas; al quedarse quieto, una vez y nítidas */
+  if(otra||!alcanza()||!mov&&!(exacta&&PL.fina)&&t-PL.t>110)rehace(clave,D,t,!mov&&!(otra&&t-PL.t<110),listo.filter(c=>!VI.includes(c)),g);
+  ponCapa(x,0,D);if(VI.length)cables(x,VI,g)}
  /* mientras alguien habla, el cable se pinta entero de su color, hasta donde ya llegó la voz */
  if(FL)pintaFL(x,t,g);
- else for(const c of listo){if(c.wi)continue;const N=c.pts.length,L=[];let u=-1;
+ else if(!CEL)for(const c of listo){if(c.wi)continue;const N=c.pts.length,L=[];let u=-1;
   for(let i=0;i<N;i++){const q=deCable(c,t,i*c.paso);if(q<0){u=-1;continue}const P=L[q]||(L[q]=new Path2D);trozo(P,c.pts,i,u!==q);u=q}
   L.forEach((P,q)=>{x.globalAlpha=c.av*(c.solo?.5:1);x.strokeStyle=TV[q];x.lineWidth=(gc(c.id)+.4)*g;x.lineCap="round";x.stroke(P)})}
  const gl=lim(1.3/cam.k,.2,1)*lim((4.2-cam.k)/2,0,1); /* de cerca el resplandor se angosta */
  /* la luz: un trazo ancho y tenue más uno fino y brillante, agrupados por intensidad */
  x.lineCap="butt";
- if(!FL)for(const c of listo){if(CEL&&!ve(...c.bb))continue;
+ if(!FL)for(const c of listo){if(CEL&&(!c.wi||!ve(...c.bb)))continue;
   const N=c.pts.length,V=[];let hay=false;for(let i=0;i<N;i++){V[i]=enCable(c,t,i*c.paso);if(c.wi&&deCable(c,t,i*c.paso)>=0)V[i]=Math.max(V[i],c.solo?.12:.45);if(V[i]>.04)hay=true}if(!hay)continue;
   const B=[];let u=-1;for(let i=0;i<N;i++){const v=V[i]*.5+(V[i-1]??V[i])*.25+(V[i+1]??V[i])*.25,q=v<.04?-1:(deCable(c,t,i*c.paso)+1)*12+Math.min(11,Math.floor(v*11));if(q<0){u=-1;continue}const P=B[q]||(B[q]=new Path2D);trozo(P,c.pts,i,u!==q);u=q}
   B.forEach((P,k)=>{const q=k%12,v=(q+.6)/11.6;x.strokeStyle=luzDe(c,Math.floor(k/12)-1);if(!c.wi)for(const [w,a] of CEL?[[14,.2]]:[[25,.07],[16,.12],[9,.17]]){x.globalAlpha=c.av*a*v*1.25;x.lineWidth=(gc(c.id)+(w-gc(c.id))*gl)*g;x.stroke(P)}
@@ -346,14 +357,14 @@ function dibujaMapa(t){
   if(c.wi){x.lineCap="round";for(const o of SENAL[c.id]){const i=Math.min(N-1,Math.max(0,Math.round(o.s/c.paso))),v=V[i];if(v<=.05)continue;
    const e=Math.min(1,.3+v);x.strokeStyle=x.fillStyle=luzDe(c,deCable(c,t,i*c.paso));x.globalAlpha=c.av*e*.2;pieza(x,o,g,e,1);x.globalAlpha=c.av*e;pieza(x,o,g,e,0)}}
 }
- const CH=[];if(!FL)energias(x,listo,t,g,CH);relieve(x,listo,g);for(const q of CH)chispa(x,...q);
+ const CH=[];if(!FL)energias(x,listo,t,g,CH);relieve(x,CEL?VI:listo,g);for(const q of CH)chispa(x,...q);
  ARMAR.detras(x,D);
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
- if(CEL){for(const e of EQ)if(e.id==="pc"||e.id==="lap")ponFoto(x,e,D,t)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
+ if(CEL){ponCapa(x,1,D);for(const e of EQ)if(TIT[e.id])ponFoto(x,e,D,-1)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
  /* lo que sale de atrás de la Focusrite: la foto tapa el comienzo del cable */
- {const e=EQ.find(q=>q.id==="placa"),h=e.w*ALTO.placa;x.save();x.beginPath();x.rect(e.x+190,e.y-6,44,26);x.rect(e.x+236,e.y+20,24,32);x.clip();if(CEL)ponFoto(x,e,D,t);else{const i=EL.placa.firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,h)}x.restore();x.globalAlpha=1}
+ if(!CEL){const e=EQ.find(q=>q.id==="placa"),h=e.w*ALTO.placa;x.save();x.beginPath();x.rect(e.x+190,e.y-6,44,26);x.rect(e.x+236,e.y+20,24,32);x.clip();const i=EL.placa.firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,h);x.restore();x.globalAlpha=1}
  pantallaViva(x,EQ.find(q=>q.id==="lap"),t);
- if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D);
+ if(!CEL){if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D)}else if(!TRES)plugs(x,t,D);
  /* al pie de cada micrófono, el color de esa voz (en 3D ya lo muestran la ficha y el cable) */
  if(!TRES)for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
  luces(x,t);ARMAR.cuelgan(x,D)}
@@ -425,13 +436,13 @@ function llena(pasos,k,q,todo){
 /* la energía: por dentro del caño corren pulsos con el centro casi blanco y alrededor queda un resplandor del color de la voz.
    Cada pulso son rayas de distinto largo, una encima de la otra y centradas: así se apaga suave en las puntas a cualquier zoom. */
 const pulso=(n,f0,f1,w0,w1,al,b)=>Array.from({length:n},(_,i)=>{const u=n>1?i/(n-1):0;return [f0+(f1-f0)*u,w0+(w1-w0)*u,al/n,b]});
-const PULSO={cerca:[...pulso(6,1.05,.15,.86,.6,.95,0),...pulso(9,.95,.06,.44,.26,1.5,1)],lejos:[...pulso(2,.95,.5,.84,.7,.7,0),...pulso(4,.9,.12,.5,.36,1.4,1)]};
+const PULSO={cel:[...pulso(3,1.05,.15,.86,.6,.95,0),...pulso(5,.95,.06,.44,.26,1.5,1)],cerca:[...pulso(6,1.05,.15,.86,.6,.95,0),...pulso(9,.95,.06,.44,.26,1.5,1)],lejos:[...pulso(2,.95,.5,.84,.7,.7,0),...pulso(4,.9,.12,.5,.36,1.4,1)]};
 const CLAE={},tinteE=(c,k,f)=>CLAE[c+k]||(CLAE[c+k]="rgb("+[1,3,5].map(i=>Math.round(f(parseInt(c.slice(i,i+2),16)/255)*255)).join()+")"),claroE=(c,n)=>tinteE(c,n,v=>v+(1-v)*n),vivoE=c=>tinteE(c,"v",v=>Math.pow(v,2.4));
 function energia(x,P,G,g,col,s0,t,a){if(a<.03)return;const cerca=cam.k>1.6,L=cerca?62:92,v=quieto?0:t*.11,la=quieto?1:.88+.12*Math.sin(t/310);
  x.save();x.lineCap="round";x.lineJoin="round";x.globalCompositeOperation="lighter";x.strokeStyle=vivoE(col);x.setLineDash([]);
- const n=cam.k>2.4?26:cerca?18:cam.k>.8?12:5,h=cerca?19:15/Math.sqrt(g);for(let i=0;i<n;i++){const u=(i+.5)/n;x.globalAlpha=a*la*2.3*(1-u)*(1-u)/n;x.lineWidth=(G+h*u)*g;x.stroke(P)}
+ const n=CEL?(cam.k>2.4?13:cerca?9:cam.k>.8?6:4):cam.k>2.4?26:cerca?18:cam.k>.8?12:5,h=cerca?19:15/Math.sqrt(g);for(let i=0;i<n;i++){const u=(i+.5)/n;x.globalAlpha=a*la*2.3*(1-u)*(1-u)/n;x.lineWidth=(G+h*u)*g;x.stroke(P)}
  /* el caño se repinta encima del resplandor: así cada voz conserva su color */x.globalCompositeOperation="source-over";x.globalAlpha=a;x.strokeStyle=claroE(col,.12);x.lineWidth=(G+.3)*g;x.stroke(P);
- for(const [f,w,al,b] of PULSO[cerca?"cerca":"lejos"]){const l=Math.max(.1,L*f*.8-G*w*g*.5);x.setLineDash([l,L-l]);x.lineDashOffset=l/2+s0-v;x.strokeStyle=claroE(col,b?.86:.45);x.globalAlpha=a*al;x.lineWidth=G*w*g;x.stroke(P)}
+ for(const [f,w,al,b] of PULSO[cerca?CEL?"cel":"cerca":"lejos"]){const l=Math.max(.1,L*f*.8-G*w*g*.5);x.setLineDash([l,L-l]);x.lineDashOffset=l/2+s0-v;x.strokeStyle=claroE(col,b?.86:.45);x.globalAlpha=a*al;x.lineWidth=G*w*g;x.stroke(P)}
  x.restore()}
 /* el filo de luz de cada pulso, por encima del relieve */
 function chispa(x,P,G,g,s0,t,a){const cerca=cam.k>1.6;if(a<.03)return;const L=cerca?62:92,v=quieto?0:t*.11,n=cerca?6:2;x.save();x.lineCap="round";x.strokeStyle="#fff";

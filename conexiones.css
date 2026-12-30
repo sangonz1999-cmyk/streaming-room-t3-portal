@@ -449,7 +449,7 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 @media(max-width:820px) and (orientation:portrait){.armv[data-l=lap] .sce{width:min(178cqw,900px);translate:-30.4% 0}}
 @media(max-width:820px) and (orientation:portrait){.armv[data-l=pc] .sce{width:min(165cqw,900px);translate:-39.4% 0}}
 .enprob .apre{display:none}
-.armv [data-p] img[src*="pc-atras"]{filter:drop-shadow(0 16px 14px #0009)}
+.armv [data-p] img[src*="pc-atras"]{filter:none}.armv[data-l=pc] .foto{isolation:isolate}.armv[data-l=pc] .foto::before{content:"";position:absolute;z-index:-1;inset:5% 1.6% 4.5%;border-radius:10px;box-shadow:0 14px 24px #000a}
 /* ---- conectar en el celular: una tira arriba y todo lo demás para el mapa ---- */
 @media(max-width:820px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
  .armando .top{display:none}
