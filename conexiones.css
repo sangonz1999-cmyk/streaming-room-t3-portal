@@ -446,6 +446,41 @@ u.larga,u.corta{text-decoration:none}.corta{display:none}
 @media(max-width:820px) and (orientation:portrait){.reto{padding:10px 50px 11px 14px}#caj .reto h3,.reto h3,#tar .reto h3{font-size:16.5px}.reto p,#tar.prob .reto p{font-size:15px;margin-top:4px}.reto .rb{margin-top:8px}#mtx>.reto{margin:-10px 0 8px;width:100vw}}
 @media(max-height:500px) and (orientation:landscape){#mtx>.reto{margin:-5px -12px 6px;width:calc(100% + 24px)}.reto{padding:7px 46px 7px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#caj .reto h3,.reto h3,#tar .reto h3{flex:1 1 220px;font-size:14.5px}.reto p,#tar.prob .reto p{order:3;flex:1 0 100%;margin:0;font-size:13.5px;line-height:1.3}.reto .rb{margin:0;flex-wrap:nowrap}.reto .rb button{height:32px;padding:0 11px;font-size:13.5px}.reto small{display:none}.reto .cerrar{top:2px;right:4px;width:38px;height:38px}.enprob .top .pvsal{height:32px;font-size:14px}.sit li button{min-height:44px}}
 /* en el celular parado la notebook sigue de largo por los costados: así los conectores se ven grandes sin achicarla */
-@media(max-width:820px) and (orientation:portrait){.armv[data-l=lap] .sce{width:min(178cqw,900px);translate:-28% 0}}
-@media(max-width:820px) and (orientation:portrait){.armv[data-l=pc] .sce{width:min(165cqw,900px);translate:-30% 0}}
+@media(max-width:820px) and (orientation:portrait){.armv[data-l=lap] .sce{width:min(178cqw,900px);translate:-30.4% 0}}
+@media(max-width:820px) and (orientation:portrait){.armv[data-l=pc] .sce{width:min(165cqw,900px);translate:-39.4% 0}}
 .enprob .apre{display:none}
+.armv [data-p] img[src*="pc-atras"]{filter:drop-shadow(0 16px 14px #0009)}
+/* ---- conectar en el celular: una tira arriba y todo lo demás para el mapa ---- */
+@media(max-width:820px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+ .armando .top{display:none}
+ #tar.arm{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;max-height:none;overflow:visible;border-radius:0 0 14px 14px;box-shadow:0 10px 26px #05081573;display:grid;align-items:center;gap:0 10px}#tar.arm[hidden]{display:none}
+ #tar.arm .x{position:static;width:42px;height:42px}#tar.arm .ms{margin:0;min-height:0;font-size:14.5px;line-height:1.3}#tar.arm .nv{margin:0;padding:0}#tar.arm .nv .bot{min-height:36px;height:36px;padding:0 14px;font-size:14.5px;margin:0;flex:none;white-space:nowrap}
+ #tar.arm .cu{margin:0;font-size:14px;gap:0;white-space:nowrap}#tar.arm .cu span{display:none}#tar.arm .cu i{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0;flex:none}
+ #tar.arm.ok h3{font-size:17px;padding:0}#tar.arm.ok p{font-size:14.5px;margin:0}
+}
+@media(max-width:820px) and (orientation:portrait){
+ #tar.arm{grid-template-columns:minmax(0,1fr) auto auto;padding:4px 4px 11px 14px}#tar.arm .cu{grid-area:1/1}#tar.arm .nv{grid-area:1/2}#tar.arm .x{grid-area:1/3}#tar.arm .ms{grid-area:2/1/3/4;min-height:2.6em;padding-right:10px}
+ #tar.arm.ok{grid-template-columns:minmax(0,1fr) auto}#tar.arm.ok .x{grid-area:1/2}#tar.arm.ok h3{grid-area:1/1}#tar.arm.ok p{grid-area:2/1/3/3}#tar.arm.ok .nv{grid-area:3/1/4/3;margin-top:8px;padding-right:10px}#tar.arm.ok .nv .bot{flex:1}
+ .armando #caj:has(.armv) #asa{background:#10162a;box-shadow:none;padding:4px 8px 0}
+ #pan .armv{grid-template:auto minmax(0,1fr)/minmax(0,1fr);position:relative}.armv .es2{grid-row:2}#pan .armv .car{grid-row:1;grid-template-columns:minmax(0,1fr) auto;padding:2px 12px 10px 16px;gap:7px 12px;box-shadow:0 1px 0 var(--lin)}
+ #pan .armv .tx{font-size:15px;line-height:1.32;min-height:3.96em;align-items:center}.armv .nv{grid-area:1/2}.armv .nv .bot{flex:none;min-height:40px;padding:0 15px;font-size:14.5px}.armv .barras{grid-area:2/1/3/3;font-size:12.5px;max-width:none}
+ #pan .armv [data-b=ok]{position:absolute;z-index:6;left:50%;bottom:16px;translate:-50% 0;min-height:54px;white-space:nowrap;box-shadow:0 8px 26px #050815a8}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #tar.arm{grid-template-columns:minmax(0,1fr) auto auto auto;padding:3px 4px 5px 16px;min-height:48px}#tar.arm .ms{grid-area:1/1;font-size:14px;line-height:1.25}#tar.arm .cu{grid-area:1/2}#tar.arm .nv{grid-area:1/3}#tar.arm .x{grid-area:1/4}
+ #tar.arm.ok h3{grid-area:1/1}#tar.arm.ok p{display:none}
+ /* de cerca no hay barras: el equipo usa todo el alto, y el texto y los botones van sueltos en los costados */
+ .armando #caj:has(.armv) #asa{position:absolute;z-index:7;left:0;top:0;bottom:0;width:max-content;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:7px;background:none;box-shadow:none;pointer-events:none}.armando #caj:has(.armv) #asa>*{pointer-events:auto}.armando #caj:has(.armv) #prb{display:none!important}
+ .armando #caj:has(.armv) #ocu{background:#0d1122a6}.armando #caj:has(.armv) #ocu,.armando #caj:has(.armv) #son2{height:40px;min-width:44px}
+ #pan .armv{display:block;position:relative;--col:clamp(158px,24vw,214px)}.armv .es2{position:absolute;inset:0}.armv .sce,.armv[data-l] .sce{width:min(calc(100cqw - var(--col) - 54px),calc(98cqh*var(--r)));translate:calc((54px - var(--col))/2) 0}
+ #pan .armv .car{position:absolute;z-index:4;right:0;top:0;bottom:0;width:var(--col);background:none;box-shadow:none;padding:10px 12px 10px 4px;pointer-events:none}#pan .armv .car .bot{pointer-events:auto}#pan .armv .tx{font-size:13.8px;line-height:1.3;text-shadow:0 1px 3px #0d1122}#pan .armv [data-b=ok]{min-height:48px;font-size:15.5px}
+}
+@media(pointer:coarse){.armv .pu:focus-visible,#capa .cue:focus-visible,.cue:focus-visible{outline:none}}
+/* ---- celular acostado: los botones y los textos van al costado, así el mapa usa todo el alto ---- */
+@media(max-height:500px) and (orientation:landscape){
+ #riel{left:auto;right:8px;bottom:8px;width:clamp(160px,23vw,210px);padding:0}#riel div{flex-direction:column;padding:0;gap:7px}#riel button{width:100%;height:44px;padding:0 8px;font-size:14px;line-height:1.15;text-align:center}#riel .gestos{position:static;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:7px;margin:0 0 10px;font-size:12.5px;line-height:1.2;text-align:left}
+ [data-menu=no] #zum{bottom:8px}
+ #tar:not(.arm):not(.prob){width:min(270px,35vw);bottom:auto;max-height:calc(100% - 16px);padding:12px 13px}#tar:not(.arm):not(.prob) h3{font-size:17px;padding-right:34px}#tar:not(.arm):not(.prob) p{font-size:14.2px;line-height:1.35;margin-top:4px}#tar:not(.arm):not(.prob) .pr{margin-bottom:9px}#tar:not(.arm):not(.prob) .nv{margin-top:4px;padding-top:8px}#tar:not(.arm):not(.prob) .x{right:3px;top:3px}
+ [data-menu=ruta] .top{width:calc(100% - min(270px,35vw) - 8px)}
+ body:has(#tar.prob:not([hidden])) .top{width:100%}body:has(#tar.prob:not([hidden])) .top .tabs{display:none}#tar.prob{left:88px;right:auto;top:5px;transform:none;width:calc(100% - 146px)}
+}

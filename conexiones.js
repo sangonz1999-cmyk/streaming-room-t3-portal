@@ -81,7 +81,9 @@ capa.innerHTML=EQ.map(e=>`<span class="nom${e.f==="auris"?e.id[1]>"9"?" au der":
 const caj=$("#caj"),riel=$("#riel"),mos=$("#mos");let menu="no"; /* no: solo el mapa · abre · oculto */
 const tar=$("#tar"),acostado=()=>innerHeight<=500&&innerWidth>innerHeight;
 const parado=()=>innerWidth<=820&&innerHeight>innerWidth;
-function libre(){const W=mapa.clientWidth,H=mapa.clientHeight,t=arriba(),p=parado(),ab=menu==="abre";if(menu==="ruta"&&!acostado()&&tar.classList.contains("prob")){const h=tar.offsetHeight+10;return {t:t+h,W,H:H-t-h-8}}if(menu==="ruta")return acostado()?{t,W:W-tar.offsetWidth-10,H:H-t-6}:{t,W,H:H-t-tar.offsetHeight-22};return {t,W:W-(ab&&!p?caj.offsetWidth+(innerHeight>500?14:0):0),H:H-t-(ab?(p?caj.offsetHeight-8:0):menu==="no"&&modo==="ver"?riel.offsetHeight:50)}}
+/* en el celular, mientras se conecta, arriba queda una sola tira con lo que hay que hacer: el resto es mapa */
+const enTira=()=>menu==="ruta"&&tar.classList.contains("arm")&&(parado()||acostado());
+function libre(){const W=mapa.clientWidth,H=mapa.clientHeight,t=arriba(),p=parado(),ab=menu==="abre";if(enTira())return {t:tar.offsetHeight+4,W,H:H-tar.offsetHeight-10};if(menu==="ruta"&&tar.classList.contains("prob")){const h=acostado()?tar.offsetHeight+10-t:tar.offsetHeight+10;return {t:t+h,W,H:H-t-h-8}}if(menu==="ruta")return acostado()?{t,W:W-tar.offsetWidth-10,H:H-t-6}:{t,W,H:H-t-tar.offsetHeight-22};return {t,W:W-(menu==="no"&&acostado()?riel.offsetWidth+16:0)-(ab&&!p?caj.offsetWidth+(innerHeight>500?14:0):0),H:H-t-(ab?(p?caj.offsetHeight-8:0):menu==="no"&&acostado()?8:menu==="no"&&modo==="ver"?riel.offsetHeight:50)}}
 const cam={x:0,y:0,k:1,todo:true},via={on:false,ya:false};
 const arriba=()=>parseFloat(getComputedStyle(raiz).getPropertyValue("--cab"))||0;
 let sucio=true,letraK=0,tQuieta=0,moviendo=false;const bTodo=$("#todo");
