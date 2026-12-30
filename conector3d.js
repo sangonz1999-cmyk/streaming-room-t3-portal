@@ -213,12 +213,14 @@ function chasquido(si){navigator.vibrate?.(si?[16,26,10]:9);if(!AU||!AU.on)retur
  const sigue=()=>{const x=L.shift(),d=x&&gl3();if(!d)return;d.prepara(x[0],x[1],CEL&&innerWidth<620?[.5]:[.5,1]);cu(sigue)};setTimeout(()=>cu(sigue),1500)}
 /* la ficha quieta, sin cable, para el mapa. Devuelve el lienzo y sus medidas en radios */
 let c3m=null;
-/* una ficha suelta que flota: inclinada y con la punta a la vista. sale: por dónde le entra el cable, y para qué lado */
-function selloC(tipo,aros,col,pr,boca){const fin=C3.finDe(tipo,boca),pl=tipo==="plug"||tipo==="jack",e=pl?[.24,.8,-.4]:[.24,.72,-.5],q=Math.hypot(...e),eje=e.map(v=>v/q),N={plug:4.4,jack:4.2,usb:1.8}[tipo]||1.8,Z=7,f=z=>1/(1-z/34),mg=1.6,
- iz=N*eje[0]*f(Z+3)+1.7+mg,de=fin*eje[0]+1.3+mg,arr=fin*eje[1]*f(Z)+.8+mg,aba=N*eje[1]*f(Z+3)+1.5+mg,an=iz+de,alto=arr+aba,cv=document.createElement("canvas"),w=Math.round(an*pr),h=Math.round(alto*pr);cv.guarda=1;
- const d=C3.dibujante(cv);if(!d)return null;d.pinta([{tipo,aros,x:iz*pr,y:arr*pr,r:pr,eje,giro:pl?.55:.2,corre:[0,0,Z],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,h,1);
- const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");/* la sombra va dibujada una sola vez */x.shadowColor="#000a";x.shadowBlur=.8*pr;x.shadowOffsetX=.35*pr;x.shadowOffsetY=.7*pr;x.drawImage(cv,0,0);d.g.getExtension("WEBGL_lose_context")?.loseContext();
- const k=(fin-.45)*f(Z+eje[2]*fin),l=Math.hypot(eje[0],eje[1]);return {c,an,iz,arr,alto,sale:[eje[0]*k,-eje[1]*k],dir:[eje[0]/l,-eje[1]/l]}}
+/* una ficha suelta, derecha y con la punta a la vista. d: para dónde apunta la punta en la pantalla ([0,1] abajo, [1,0] a la derecha…).
+   Devuelve el lienzo, dónde queda su centro, por dónde le entra el cable (sale) y dónde termina la punta */
+function lienzo3(){if(c3m&&(!c3m.d||c3m.d.g.isContextLost()))c3m=null;if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}clearTimeout(c3m.t);c3m.t=setTimeout(()=>{c3m?.d?.g.getExtension("WEBGL_lose_context")?.loseContext();c3m=null},3000);return c3m.d?c3m:null}
+function selloC(tipo,aros,col,pr,boca,d=[0,1]){const m=lienzo3();if(!m)return null;const fin=C3.finDe(tipo,boca),pl=tipo==="plug"||tipo==="jack",us=tipo==="usb",cs=pl?.93:us?.9:.82,sn=Math.sqrt(1-cs*cs),eje=[-d[0]*cs,d[1]*cs,-sn],N={plug:4.4,jack:4.2,usb:aros===1?1.05:1.8}[tipo]||1.8,Z=7,f=z=>1/(1-z/34),mg=1.4,
+ en=q=>{const k=f(Z+eje[2]*q)*q;return [eje[0]*k,-eje[1]*k]},A=en(-N),B=en(fin),S=en(fin-.45),l=[0,1].map(j=>Math.min(A[j],B[j])-1.5-mg),h=[0,1].map(j=>Math.max(A[j],B[j])+1.5+mg),iz=-l[0],arr=-l[1],an=h[0]-l[0],alto=h[1]-l[1],w=Math.round(an*pr),H=Math.round(alto*pr);
+ m.d.pinta([{tipo,aros,x:iz*pr,y:arr*pr,r:pr,eje,giro:pl?.55:us&&d[0]?1.571:0,corre:[0,0,Z],hoja:[0,0,1],sombra:0,cable:0,boca,col}],w,H,1);
+ const c=document.createElement("canvas");c.width=w;c.height=H;const x=c.getContext("2d");/* apoyada: la sombra queda pegada a la ficha */x.shadowColor="#000b";x.shadowBlur=.7*pr;x.shadowOffsetX=.22*pr;x.shadowOffsetY=.45*pr;x.drawImage(m.cv,0,0,w,H,0,0,w,H);
+ return {c,an,iz,arr,alto,sale:S,dir:[-d[0],-d[1]],tip:A}}
 function sello3(eq,n,col,pr,boca,su){
  if(C3G.mal)return null;try{if(!c3m){const cv=document.createElement("canvas");cv.guarda=1;c3m={cv,d:C3.dibujante(cv)}}if(!c3m.d||c3m.d.g.isContextLost()){c3m=null;C3G.mal=!C3G.d;return null}
  const [,,,tipo,aros]=F3[eq][n],v=V3[eq],pl=v.plana,an=v.abajo?5.2:8,mg=v.abajo||pl?0:1.2,sa=su?(tipo==="plug"?4.35:1.8)+.7:0,arr=(v.abajo?1:pl?9.2:(v.lado>0?4.2:1.8)+mg)+(v.lado>0?sa:0),aba=(v.abajo?6.4:pl?.8:(v.lado>0?1.8:4.2)+mg)+(v.lado>0?0:sa),w=Math.round(an*pr),h=Math.round((arr+aba)*pr);

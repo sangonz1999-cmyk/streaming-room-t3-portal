@@ -2,7 +2,7 @@
    La grilla del programa dibujada con cables: cada fila es un sonido que entra y cada columna, alguien que escucha.
    Donde se cruzan se conecta o se corta. Usa el estado S.cx y los niveles de conexiones-sim.js. */
 const MXI=[ /* lo que entra: nombre, de dónde, dibujo, color, cómo se llama en el programa */
- {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp?v=4",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco conductores y el sonidista. Llegan juntos por el cable USB de la Focusrite."},
+ {n:"Voces",d:"Focusrite",k:"an",im:"img/equipos/placa.webp?v=4",c:"#ffd23f",p:"ASIO128",f:"Las voces",pl:1,q:"Los cinco conductores y el sonidista. Llegan juntos por el cable USB-C de la Focusrite."},
  {n:"Productor",d:"Su micrófono",k:"mi",im:"img/equipos/mano.webp?v=4",c:"#2ee6bd",p:"WIN1.IN",f:"La voz del productor",q:"El micrófono que va enchufado atrás de la PC. Sirve para hablarles a los conductores en privado."},
  {n:"Música",d:"Y videos",x:"disco",c:"#6d95ff",p:"VAIO1",f:"La música",q:"La música y los videos que se ponen en la PC."},
  {n:"Efectos",d:"Del sonidista",k:"an",im:"img/equipos/lap.webp?v=4",c:"#ff5f4a",p:"VBAN1",f:"Los efectos",pl:1,q:"Lo que dispara el sonidista desde su notebook. Viaja por Wi-Fi."},
@@ -93,7 +93,7 @@ const ACM={mapa:()=>pon("ver"),guia:()=>{MX.d=-1;pasoM(0)},des:()=>{progM(false)
 
 /* ---- buscando la falla: la PC del stream se abre acá, con el síntoma a la vista ---- */
 function fallaM(){if(!MX.v)armaM();pone("");actual="pc";OIDO=falla.o;ajusta();Object.assign(MX,{sel:null,g:-1,d:-1,ok:0,ant:performance.now(),f:true});
- MX.v.classList.remove("gui");MX.v.classList.add("fal");progM(false);ponMenu("matriz",true);espera(MX.v,$$("img",MX.v));midaM();dichoF();vivos.push(latidoM);cada.push(dibujaM)}
+ MX.v.classList.remove("gui");MX.v.classList.add("fal");progM(false);ponMenu("matriz",true);espera(MX.v,$$("img",MX.v));midaM();dichoF();pintaRet();vivos.push(latidoM);cada.push(dibujaM)}
 function dichoF(t){const s=$(".sf",MX.v),h=lista;s.className="sf"+(h?" ok":"");s.innerHTML=h?`<span><b>Arreglado.</b> ${falla.f}</span><button data-a="fotra">Otro problema</button>`:`<span><small>El problema que buscás</small><b>${falla.t}</b></span>`;
  $('[data-a="fnc"]',MX.v).textContent="Limpieza de Sonar: "+(S.nc?"prendida":"apagada");
  const de=!lista&&falla.g==="pc"&&falla.ok(S)&&otraM();
