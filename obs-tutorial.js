@@ -254,7 +254,11 @@ function cerrar(){if(!raiz)return;removeEventListener("keydown",teclas,true);tap
 /* se abre desde Aprender, el buscador o un enlace, igual que las otras guías */
 const otras=window.ver;
 window.ver=function(r,...a){if((r&&r.id||r)===ID){
+  /* dentro del recuadro del portal no entra: se abre la página entera */
+  if(document.documentElement.classList.contains("marco")){try{parent.location.href="obs.html#ver-"+ID;return true}catch(e){}}
   /* si había otra explicación andando, se corta */
   if(typeof TV==="object"&&TV.on&&typeof salir==="function")salir();
   if(typeof hide==="function")hide();return abrir()}cerrar();return otras.call(this,r,...a)};
+/* el portal y los enlaces pueden pedir esta guía antes de que cargue este archivo: se vuelve a pedir */
+setTimeout(()=>{if(typeof TV==="object"&&TV.on&&TV.rec&&TV.rec.id===ID)window.ver(ID)},0);
 })();
