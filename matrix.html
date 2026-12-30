@@ -512,7 +512,7 @@ const vq=(...l)=>T("#vban .q").filter(e=>l.some(([x,y])=>parseFloat(e.style.left
 const REC=[
  {id:"laptop-wifi",oye:"a128",solo:["efe"],t:"Conectar una laptop por Wi-Fi",
   k:"laptop;notebook;netbook;portatil;otra compu;computadora;pc;sonidista;wifi;inalambrico;sin cable;red;internet;vban;ip;stream;conectar;conexion;enlazar;vincular;configurar;como funciona",
-  r:"Matrix manda el sonido por la red con VBAN. Las dos compus tienen que estar en la misma red, con el mismo nombre de envío y cada una con la IP de la otra.",g:"03-2-1/-/s4",
+  r:"Matrix manda el sonido por la red con VBAN. Las dos compus tienen que estar en la misma red, con el mismo nombre de envío y cada una con la IP de la otra.",g:"03-2-1/-/s8",
   a:()=>{base();vbanOn=0;vbS={i:Array(7).fill(0),o:Array(7).fill(0)};pinta()},
   p:()=>[
    ve(()=>tarj("vban1"),"Las dos compus van en la misma red Wi-Fi y las dos con Matrix abierto. La laptop aparece acá, en VBAN1."),
@@ -531,7 +531,7 @@ const REC=[
    ve(()=>cru("vaio2","vbanO"),"Y esta es la vuelta: lo que sale de OBS viaja a los auriculares de la laptop.")]},
  {id:"falla-wifi",oye:"a128",solo:["efe"],t:"No llega el sonido de la laptop por Wi-Fi",
   k:"laptop;notebook;netbook;portatil;computadora;sonidista;wifi;inalambrico;red;vban;ip;falla;error;problema;no funciona;no anda;no conecta;desconecta;se corta;no suena;no se escucha;fallando",
-  r:"Primero, que las dos compus estén en la misma red. Después VBAN prendido, los On en verde, el mismo nombre de envío y la IP correcta. La IP puede cambiar cuando la laptop se vuelve a conectar.",g:"03-2-1/-/s4",
+  r:"Primero, que las dos compus estén en la misma red. Después VBAN prendido, los On en verde, el mismo nombre de envío y la IP correcta. La IP puede cambiar cuando la laptop se vuelve a conectar.",g:"03-2-1/-/s8",
   a:()=>{base();vbS.i[0]=0;pinta()},
   p:()=>[
    ve(()=>tarj("vban1"),"Fijate que las dos compus estén en la misma red Wi-Fi. Acá arriba el On está apagado: no entra nada."),

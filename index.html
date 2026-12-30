@@ -687,9 +687,9 @@ body:has(.nvw) #back{left:auto;right:16px}.nj .esc{overflow:hidden}.nj .map3{sca
  <div class="ft2"><a href="#creditos">Créditos de las fotos</a><button id="mov" onclick="mov(1)"></button></div>
 </footer>
 
-<script src="guias-index.js?v=20270130b"></script>
+<script src="guias-index.js?v=20270130c"></script>
 <script src="obs-recorridos.js?v=20261229b"></script>
-<script src="buscador.js?v=20270130a"></script>
+<script src="buscador.js?v=20270130c"></script>
 <script>
 /* ================= DATOS ================= */
 const ICON = n => typeof n==="number" ? `img/icono-${n}.png` : n==="logo-chico" ? "img/logo-chico.webp" : `img/${n}.png`;
@@ -722,7 +722,7 @@ const ROLES = {
    `Atención, buen oído y rapidez para reaccionar. Tenés que estar pendiente de todo lo que sucede con el audio, desde los micrófonos y la música hasta los efectos y las conexiones entre los equipos. También es importante que puedas coordinarte con el resto del equipo y resolver los problemas que aparezcan durante la transmisión.`,
    `Con la experiencia vas a aprender a reconocer problemas de audio, conseguir que todo se escuche de manera equilibrada y, sobre todo, entender cómo funciona el sistema de sonido que utilizamos. Vas a conocer cómo se conectan los distintos equipos, cómo se distribuye el audio entre ellos y cómo podés modificar esas conexiones y configuraciones para conseguir el resultado que buscás.`,
    `## ¿Por dónde empezar?`,
-   `Podés empezar con ${L("03-2-2","Sonar y la cadena de audio")}, que explica cómo llega el sonido desde los micrófonos, y seguir con ${L("03-2-1","VB-Audio Matrix")}, donde vas a aprender cómo se reparte entre los distintos equipos. Después mirá ${L("03-1-1-4","el audio en OBS")}, donde se manejan los niveles y las transiciones. También es importante conocer los problemas más comunes de ${L("03-2-1","VB-Audio Matrix")} y ${L("03-1-1-7","OBS")} para saber cómo reaccionar si algo deja de escucharse durante una transmisión. Y para ver cómo está conectado todo, recorré la <a class="ref" href="conexiones.html">guía de conexiones interactiva</a>.`]},
+   `Podés empezar por el ${L("03-2-3","diagrama de conexiones")}, que muestra por dónde viaja el sonido de la sala, y seguir con ${L("03-2-1","VB-Audio Matrix")}, donde vas a aprender cómo se reparte entre los distintos equipos. Después leé ${L("03-2-2","Sonar y la cadena de audio")}, que explica cómo se mejora la voz antes de llegar a OBS, y mirá ${L("03-1-1-4","el audio en OBS")}, donde se manejan los niveles y las transiciones. También es importante conocer los problemas más comunes de ${L("03-2-1","VB-Audio Matrix")} y ${L("03-1-1-7","OBS")} para saber cómo reaccionar si algo deja de escucharse durante una transmisión. Y para ver cómo está conectado todo, recorré la <a class="ref" href="conexiones.html">guía de conexiones interactiva</a>.`]},
  cm:{n:"Community Manager",ico:"rol-cm",col:"#ffb020",corto:"Comunicación y redes",foto:"ph-mic",
   bio:"El Community Manager se encarga de dar visibilidad a los programas y mantener el contacto con el público a través de las redes sociales.",
   hace:["Diseñar **flyers** para anunciar los próximos programas.","Preparar **videos publicitarios** para promocionar cada canal, trabajando junto al editor.","Buscar momentos interesantes de las transmisiones para convertirlos en **clips**.","Mantener activas las **redes**, tanto la cuenta general del Streaming Room como las de cada programa.","Pensar **qué publicar, cuándo hacerlo** y cómo presentar cada contenido para que resulte interesante.","Estar pendiente de las **tendencias** de Instagram, Reels y TikTok, para descubrir qué formatos funcionan y cómo aprovecharlos."],
@@ -792,9 +792,11 @@ const DOCS=[
  {id:"redes",t:"Redes y diseño",s:"Qué publicamos en Instagram y TikTok y cómo se manejan las cuentas.",roles:["cm","editor"],p:["instagram","tiktok","canva"],c:[["03-3-1","Instagram y TikTok"]]}
 ];
 /* cada parte conserva su número y su nombre de siempre, y van en ese orden */
-const numDe=s=>/^\d/.test(s)?s.replace(/^(\d+-\d+-\d+)-(\d+)$/,"$1/$2").replace(/-/g,".").replace("/","-"):"";
+/* audio va de lo general a lo específico: diagrama, Matrix, Sonar; las direcciones no cambian */
+const NUMV={"03-2-3":"03-2-1","03-2-1":"03-2-2","03-2-2":"03-2-3"};
+const numDe=s=>/^\d/.test(s)?(NUMV[s]||s).replace(/^(\d+-\d+-\d+)-(\d+)$/,"$1/$2").replace(/-/g,".").replace("/","-"):"";
 for(const d of DOCS){const l=d.c.filter(c=>numDe(c[0]));for(const c of l){const t=GI[c[0]].t.replace(/^(OBS Studio|GIMP|Audio): /,"");c[1]=t[0].toUpperCase()+t.slice(1)}
- d.orden=d.c.map(c=>c[0]);/* orden para aprender; el índice va por código */if(d.id!=="intro")d.c.sort((a,b)=>a[0].localeCompare(b[0],"es",{numeric:true}))}
+ d.orden=d.c.map(c=>c[0]);/* orden para aprender; el índice va por código */if(d.id!=="intro")d.c.sort((a,b)=>(NUMV[a[0]]||a[0]).localeCompare(NUMV[b[0]]||b[0],"es",{numeric:true}))}
 let VISTA={};try{VISTA=JSON.parse(localStorage.st3partes||"{}")}catch(e){}
 function revisada(b,s){VISTA[s]?delete VISTA[s]:VISTA[s]=1;try{localStorage.st3partes=JSON.stringify(VISTA)}catch(e){}b.setAttribute("aria-pressed",!!VISTA[s]);b.textContent=VISTA[s]?"✓ Revisada":"Marcar como revisada";$(`.ind .ic[data-s="${s}"]`).classList.toggle("rev",!!VISTA[s]);const p=$(`.pasos [data-p="${s}"]`);if(p)p.classList.toggle("rev",!!VISTA[s])}
 function soloParte(s){const L=$("#app .libro"),a=L.classList.contains("solo");L.classList.toggle("solo",!a);document.querySelectorAll(".cap").forEach(c=>c.classList.toggle("ver",c.id==="cap-"+s));document.querySelectorAll(".bsolo").forEach(b=>b.textContent=a?"Ver solo esta parte":"Ver todas las partes seguidas");irA(s)}
@@ -843,7 +845,7 @@ const LUPA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" 
 /* q: vuelve a mostrar una búsqueda anterior (al volver desde un resultado) */
 /* los datos del buscador pesan bastante: bajan solos cuando la página ya está quieta, o al abrir el buscador si todavía no llegaron */
 let busP;
-function bajaBUS(){return busP=busP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="buscador-datos.js?v=20270130b";s.onload=ok;s.onerror=()=>{busP=null;s.remove();no()};document.head.append(s)})}
+function bajaBUS(){return busP=busP||new Promise((ok,no)=>{const s=document.createElement("script");s.src="buscador-datos.js?v=20270130c";s.onload=ok;s.onerror=()=>{busP=null;s.remove();no()};document.head.append(s)})}
 addEventListener("load",()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>bajaBUS().catch(()=>{})),4000));
 function openS(q){bajaBUS().catch(()=>{});$("#so").classList.add("on");$("#q").value=q||"";buscar(q||"");if(!q)setTimeout(()=>$("#q").focus(),50)}
 function escribe(s){$("#q").value=s;buscar(s);$("#q").focus()}
