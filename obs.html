@@ -21,11 +21,11 @@
 <link rel="preload" as="style" href="practica.css?v=20270120a">
 <link rel="preload" as="style" href="obs-practica.css?v=20270120a">
 <link rel="preload" as="style" href="primera.css?v=20270120a">
-<link rel="preload" as="style" href="matrix-guia.css?v=20270109b">
+<link rel="preload" as="style" href="matrix-guia.css?v=20270206a">
 <link rel="preload" as="style" href="obs-guia.css?v=20270109b">
-<link rel="preload" as="script" href="guia-cables.js?v=20270109b">
-<link rel="preload" as="script" href="obs-guia.js?v=20270121b">
-<script>const PIDE=()=>{for(const h of ["obs-ventanas.js?v=20270120a","obs-recorridos.js?v=20261229b","obs-animado.js?v=20270120a","practica.js?v=20270120a","obs-practica.js?v=20270120a","primera.js?v=20270121b"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+<link rel="preload" as="script" href="guia-cables.js?v=20270206a">
+<link rel="preload" as="script" href="obs-guia.js?v=20270206a">
+<script>const PIDE=()=>{for(const h of ["obs-ventanas.js?v=20270120a","obs-recorridos.js?v=20261229b","obs-animado.js?v=20270120a","practica.js?v=20270206a","obs-practica.js?v=20270206a","primera.js?v=20270206a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
 (h=>{let v;try{v=localStorage["ob-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>OBS por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
@@ -232,18 +232,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:
 <link rel="stylesheet" href="practica.css?v=20270120a">
 <link rel="stylesheet" href="obs-practica.css?v=20270120a">
 <link rel="stylesheet" href="primera.css?v=20270120a">
-<link rel="stylesheet" href="matrix-guia.css?v=20270109b">
+<link rel="stylesheet" href="matrix-guia.css?v=20270206a">
 <link rel="stylesheet" href="obs-guia.css?v=20270109b">
+<script>if(/^(#(aprender|practicar|problemas))?$/.test(location.hash)&&!/[?&]marco/.test(location.search)){const h=document.documentElement;h.classList.add("porapr");addEventListener("load",()=>setTimeout(()=>h.classList.remove("porapr"),1500))}</script><link rel="stylesheet" href="aprender.css?v=20270206a">
 <script src="tamano.js?v=20270118a"></script>
 <style>/* tamaño de letra: ver tamano.js */
 .top,.fq,.obs,#bub>:not(.cx),#dice>*{zoom:var(--tam,1)}@media(min-width:1001px){#bub{width:calc(310px*var(--tam,1))}#dice{width:min(calc(430px*var(--tam,1)),calc(100vw - 16px))}}
 </style>
 </head>
 <body>
-<script src="guia-cables.js?v=20270109b"></script>
-<script src="obs-guia.js?v=20270121b"></script>
+<script src="guia-cables.js?v=20270206a"></script>
+<script src="aprender.js?v=20270206a"></script><script src="niveles.js?v=20270206a"></script>
+<script src="obs-guia.js?v=20270206a"></script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: dónde se guarda la grabación" autocomplete="off" aria-label="Preguntá algo de OBS"><div id="br"></div></div></div>
-<div class="fq"><p id="hint"></p><div id="oMod" role="group" aria-label="Más"><button id="oExp" aria-pressed="true">OBS</button><button id="oPra" aria-pressed="false">Practicar</button></div></div>
+<div class="fq"><p id="hint"></p><div id="oMod" role="group" aria-label="Más"></div></div>
 <div class="obs" id="obs"></div>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>OBS es una pantalla acostada. En horizontal se ve como en la compu.</p><button id="girar" hidden>Ponerlo en horizontal</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <div id="bub" role="dialog" aria-live="polite"></div><i id="pico"></i>
@@ -699,12 +701,13 @@ function hint(){$("#hint").textContent=small()||matchMedia("(pointer:coarse)").m
 <script src="obs-animado.js?v=20270120a"></script>
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
-<script src="practica.js?v=20270120a"></script>
-<script src="obs-practica.js?v=20270120a"></script>
+<script src="practica.js?v=20270206a"></script>
+<script src="obs-practica.js?v=20270206a"></script>
 <script src="obs-filtros.js?v=20261229b"></script>
 <script src="obs-video.js?v=20261229l"></script>
 <script src="obs-editar.js?v=20261229f"></script>
+<script src="obs-niveles.js?v=20270206a"></script>
 <script src="obs-tutorial.js?v=20261229e"></script>
-<script src="primera.js?v=20270121b" data-p="obs"></script>
+<script src="primera.js?v=20270206a" data-p="obs"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* ============ LAS SITUACIONES DE PRACTICAR ============
+/* ============ LOS NIVELES DE MATRIX, EN LA PESTAÑA APRENDER ============
    De la más fácil a la más difícil, todas abiertas. La primera arranca con Matrix vacío y cada una suma algo nuevo.
    La explicación (m) muestra solo eso nuevo y sale una vez: la próxima se entra directo a resolver. Anda con el motor de matrix-guia.js.
    Un paso: a: cómo se arma la sala · c: fila, columna, conectar o cortar, y los dibujos · tt: lo que muestra la explicación
@@ -36,7 +36,7 @@ const CREA=(m,o)=>({z:MX,pa:()=>sl("vaio"+m),t:MAIN,ob:()=>sl("vaio"+m).querySel
 /* d: el recuadro del equipo · l: su fila, su columna o las dos · ap: el cruce que tiene que quedar a la vista */
 const APA=(d,l,o)=>({s:1,z:()=>[sl(typeof d==="function"?d():d),...l.map(f=>f())],pa:()=>sl(typeof d==="function"?d():d),...o});
 const L=[
- {id:"agregar",h:"Agregar y conectar",y:"Ya sabés agregar y conectar",p:[
+ {id:"agregar",h:"Agregar y conectar",q:"Sumás un micrófono y unos auriculares, y los unís.",y:"Ya sabés agregar y conectar",p:[
   {vi:1,h:"Cómo se agrega un equipo",x:"",s0:11,pa:()=>sl("w1in"),a:()=>arma([]),m:async h=>{const s=()=>sl("w1in"),o=()=>$('#sel [data-d="0"]');h.z(s);h.v(s);await h.di("Se toca un lugar vacío y se elige el equipo.");h.toca();await h.esp(200);abreL("w1in");h.z(()=>$("#sel"));h.v(o);await h.esp(1300);h.toca();await h.esp(500);$("#sel").classList.remove("on");pone("w1in",DEVI[0]);armaGrid();pinta();h.v(null);h.z(tras("in"),tras("out"));await h.di("Las entradas, como un micrófono, van en IN. Las salidas, como unos auriculares, van en OUT.")}},
   lugar("in",{vi:1,gu:1,de:P_,x:"“Quiero escuchar la cámara.” Hay que agregar su micrófono. Acá tenés un lugar vacío, tocalo.",a:()=>arma([])}),
   {gu:1,h:"Elegí el de la cámara",x:"Es el que dice Camera.",z:LISTA,pa:()=>sl(lug.in),en:()=>abreL(lug.in),t:"#sel button",ob:()=>$('#sel [data-d="1"]'),al:t=>t.dataset.d==="1"||"Ese es el micrófono del productor. El de la cámara dice Camera.",hace:()=>{pone(lug.in,DEVI[1]);armaGrid()}},
@@ -47,17 +47,17 @@ const L=[
   /* los mismos dos equipos, ahora en la grilla */
   {m:1,id:"conectar",s0:14.5,h:"Cómo se conecta",x:"",get c(){return[lug.in,lug.out,1,"cam","pro"]},tt:[["f","Esta es la fila de la cámara."],["c","Y esta, la columna de los auriculares."],["x","Se unen donde se cruzan, tocando los cuatro cuadritos."]]},
   {gu:1,de:P_,x:"“Quiero escuchar la cámara.” Prendé los cuatro cuadritos donde se cruzan.",a:()=>x_(lug.in,lug.out,0),get c(){return[lug.in,lug.out,1,"cam","pro"]},ok:"“¡Ahora sí la escucho!”"}]},
- {id:"conectar",dice:1,h:"Conectar y cortar",y:"Ya sabés conectar y cortar",p:[
+ {id:"conectar",dice:1,h:"Conectar y cortar",q:"Elegís quién escucha a quién.",y:"Ya sabés conectar y cortar",p:[
   {m:1,s0:12,h:"Cómo se conecta",x:"",a:()=>arma(CHI),c:["w2in","w2out",1,"cam","pro"],tt:[["f","Cada fila es una entrada."],["c","Cada columna es una salida."],["x","Se unen donde se cruzan, tocando los cuatro cuadritos."]]},
   {get gu(){return D.h.includes("agregar")?0:1},de:P_,x:"“Quiero probar mi micrófono en la tele.” Tocá los cuatro cuadritos donde se cruzan.",a:()=>arma(CHI,[["w2in","w2out"],["w1in","w2out"]]),c:["w1in","w1out",1,"pro","tel"],ok:"“Anda.”"},
   {de:P_,x:"“Que la cámara también suene en la tele.” Conectá la cámara con la tele.",c:["w2in","w1out",1,"cam","tel"],ok:"Un sonido puede salir por varios lugares."},
   {de:P_,x:"“Me escucho a mí mismo en los auriculares. Sacame mi micrófono.” Se corta tocando los mismos cuadritos.",c:["w1in","w2out",0,"pro","pro"],ok:"“Mucho mejor.”"}]},
- {id:"sumar",pre:["conectar"],h:"Sumar la placa de sonido",y:"Ya sabés sumar la placa de sonido",p:[
+ {id:"sumar",pre:["conectar"],h:"Sumar la placa de sonido",q:"Traés los micrófonos de los conductores.",y:"Ya sabés sumar la placa de sonido",p:[
   {gu:1,de:C_,x:"“Nuestros micrófonos no aparecen en Matrix.” Están enchufados a la Focusrite, la placa de sonido. Se agrega acá, en ASIO128.",a:()=>arma(CHI,[["w2in","w2out"]]),z:MX,pa:()=>sl("a128"),t:MAIN,ob:()=>sl("a128"),al:t=>t.dataset.d==="a128"||"Ahí no va. La placa se agrega en ASIO128.",hace:()=>da("a128")},
   APA("a128",[fi("a128"),co("a128")],{ap:["a128","a128"],k:"#ffd23f",h:"La placa ya está en la grilla",x:"Tiene micrófonos y auriculares. Por eso aparecieron una fila y una columna."}),
   {de:C_,x:"“Queremos escucharnos entre nosotros.” Conectá a los conductores con sus propios auriculares.",c:["a128","a128",1,"con","con"],ok:"“Ahora sí.”"}]},
  /* pr: el paso se ve en el dibujo de matrix-programas.js y no en Matrix */
- {id:"programas",pre:["conectar"],des:4,h:"El sonido de los programas",y:"Ya sabés crear una entrada y usarla",p:[
+ {id:"programas",pre:["conectar"],des:4,h:"El sonido de los programas",q:"Separás la música, OBS y Windows.",y:"Ya sabés crear una entrada y usarla",p:[
   {pr:1,s0:18,h:"Cada sonido por su lado",x:"",a:()=>{arma(["a128","w2out"],[["a128","a128"]]);PROG.pone({brave:0,vlc:0,obs:0,win:0},"dib",[0])},m:async h=>{h.z(PROG.esc);await h.di("Si todos los programas entran juntos a Matrix, son un solo sonido.");
    PROG.baja(0,.18);await h.di("Querés bajar la música y baja todo.");PROG.baja(0,1);await h.esp(500);
    PROG.crea([1,2,3],{brave:1,vlc:1,obs:2,win:3});await h.di("Por eso en Matrix se crean entradas separadas.");await h.esp(500);
@@ -74,7 +74,7 @@ const L=[
    PROG.oyen(["con","pro","son"],["son"]);await h.di("En la sala, OBS también va a la notebook del sonidista. A los conductores no.");
    PROG.crea([3],{win:3});await h.di("Y hay una Matrix 3, para los avisos de Windows y lo que no tenga una salida elegida.");
    PROG.quieta();await h.di("Como va aparte, se corta un aviso sin tocar lo demás.");await h.esp(500)}}]},
- {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",y:"Ya sabés arreglar lo más común",p:[
+ {id:"arreglar",pre:["conectar"],h:"Arreglar cómo se escucha",q:"Un oído, el volumen y los auriculares en rojo.",y:"Ya sabés arreglar lo más común",p:[
   /* el mouse recorre la columna de cada oído y apaga la izquierda. En esta sala suena solo la música, así se ve que la I se queda quieta */
   {id:"arreglar-lados",s0:18.6,h:"Un oído en cada columna",x:"",a:()=>arma(OIDO,OIDC),m:async h=>{h.baja(["vaio1","w2out"]);const q=cua("vaio1","w2out"),I=()=>lin_("w2out",0),D_=()=>lin_("w2out",1),re_=async(l,c)=>{h.v(l[1]);await h.esp(900);h.v(c[0]);await h.esp(800);h.v(c[1])};
    h.z(I);let t=h.di("La columna I es lo que el productor escucha por el oído izquierdo.");await re_(I(),[q[0],q[2]]);await t;
@@ -92,7 +92,7 @@ const L=[
   {gu:1,de:C_,x:"“La música casi no se escucha.” Quedó en −24 dB. "+(RUEDA?"Subila con Ctrl y la rueda del mouse, o tocá la conexión.":"Tocá la conexión y subila con el +."),a:()=>{arma(MED,NORM);vol("vaio1","a128",-24)},c:["vaio1","a128",1,"mus","con"],w:[-9,3,-6],ok:"“Así está bien.”"},
   {gu:1,de:P_,x:"“No escucho nada.” Sus auriculares están en rojo porque Matrix dejó de encontrarlos. Se arregla desde este menú.",a:()=>{arma(MED,NORM);badD.add("w2out")},z:MX,pa:()=>$("#bBurger"),t:MAIN,ob:()=>$("#bBurger"),al:t=>t.id==="bBurger"||"Por ahí no es. El menú está arriba a la izquierda."},
   {gu:1,h:"Reiniciá el audio",hk:"Ya anda otra vez",x:"Con Restart, Matrix vuelve a buscar los equipos.",z:()=>[$("#menu")],pa:()=>$("#bBurger"),en:()=>$("#menu").classList.add("on"),t:"#menu button",ob:()=>$('#menu [data-m="rest"]'),al:t=>t.dataset.m==="rest"?{ok:"“¡Volvió!”"}:"Esa no es. Buscá la que dice Restart.",hace:()=>{$("#menu").classList.remove("on");badD.clear()},zl:()=>[sl("w2out")]}]},
- {id:"red",pre:["conectar"],h:"Pasar sonido por la red",y:"Ya sabés conectar otra computadora",p:[
+ {id:"red",pre:["conectar"],h:"Pasar sonido por la red",q:"Unís la notebook del sonidista con esta PC.",y:"Ya sabés conectar otra computadora",p:[
   {pr:1,s0:19,h:"Cómo viaja el sonido por la red",x:"",a:()=>REDES.pone(""),m:async h=>{h.z(REDES.esc);await h.di("La notebook del sonidista y esta PC están en la misma red.");
    REDES.pone("va");await h.di("VBAN lleva el sonido de una computadora a la otra, sin cables de audio.");await h.esp(500);
    REDES.pone("ip");await h.di("Para encontrarse, en cada una se escribe la IP de la otra. Es como su dirección.");
@@ -109,7 +109,7 @@ const L=[
   VB({h:"Dejalo salir",x:"Prendé el On de ese renglón para que el sonido salga.",pa:()=>$('#vban [data-s="o0"]'),ob:()=>$('#vban [data-s="o0"]'),al:t=>t.dataset.s==="o0"||(t.dataset.s?.[0]==="i"?"Ese es de los que llegan. Los que salen están abajo.":"Ese no es. Es el On del primer renglón."),hace:()=>{vbS.o[0]=1;da("vbanO")}}),
   APA("vban1",[co("vbanO")],{ap:["vaio2","vbanO"],k:"#b79bff",a:()=>$("#vban").classList.remove("on"),h:"VBAN1 también es una salida",x:"Lo que va hacia la notebook sale por esta columna nueva."}),
   {de:O_,x:"“Todavía no lo escucho.” Conectá OBS con la notebook. En la grilla, OBS es la fila VAIO2 y la notebook, la columna VBAN1.",a:()=>$("#vban").classList.remove("on"),c:["vaio2","vbanO",1,"obs","son"],ok:"“¡Ahora sí escucho OBS!”"}]},
- {id:"aire",pre:["conectar"],h:"Resolver problemas en vivo",y:"Ya podés manejar el sonido de un programa",p:[
+ {id:"aire",pre:["conectar"],h:"Durante el programa",q:"Te piden cambios en pleno vivo.",y:"Ya podés manejar el sonido de un programa",p:[
   {q:1,de:U_,x:"“Los vemos hablar, pero no se escucha a nadie.” Al vivo sale lo que llega a la salida VAIO1. Conectá a los conductores con ella.",a:()=>{base();x_("a128","vaio1",0)},c:["a128","vaio1",1,"con","viv"],ok:"“¡Volvieron las voces!”"},
   {q:1,de:P_,x:"“Me suenan los avisos de Windows. Sacámelos.” Entran por VAIO3. Cortá su conexión con el productor.",c:["vaio3","w2out",0,"win","pro"],ok:"“Gracias.”"},
   {q:1,de:U_,x:"“Se escucha todo repetido, con eco.” OBS está recibiendo su propio sonido. Cortá la conexión de OBS con la salida VAIO1.",a:()=>x_("vaio2","vaio1"),c:["vaio2","vaio1",0,"obs","viv"],ok:"“Se fue el eco.”"}]}];
@@ -122,11 +122,15 @@ L.forEach((l,n)=>{l.n=n;const e=l.p.find(p=>p.m);if(e)e.id=e.id||l.id;/* si la g
  /* si se entra a una difícil sin haber visto lo básico, primero sale esa explicación */
  l.pasos=()=>{l.p.forEach(p=>{if(p.m)p.vio=D.v.includes(p.id)});const d=l.des||0;/* des: esa explicación va recién antes de ese paso, que es donde hace falta */return[...l.p.slice(0,d),...(l.pre||[]).filter(k=>!D.v.includes(k)).map(k=>({...L.find(q=>q.id===k).p[0],vio:0})),...l.p.slice(d)]};
  l.fin=err=>{er=err;suma("h",l.id)};
- l.gana=()=>{const s=L[n+1];return`<div class="gan">${GUIA.svg("si")}<h3 tabindex="-1">${l.y}</h3><p>${er?"Si querés afirmarlo, hacelo de nuevo.":"Lo resolviste sin errores."}${s?` Sigue “${s.h}”.`:""}</p><div class="bo"><button data-a="otra">Repetir</button><button class="go" data-a="${s?"prox":"fin"}">${s?"Seguir":"Ver situaciones"}</button></div></div><button class="xx" data-a="fin" aria-label="Volver a las situaciones">✕</button>`}});
-/* ---- la lista, en el panel Practicar ---- */
-const caja=$("#mis"),nodo=document.createElement("div");nodo.className="niv";caja.querySelector(".hac").remove();caja.prepend(nodo);
-function pintaN(){nodo.innerHTML=`<h3>Situaciones</h3><p>Son ${L.length} y podés empezar por cualquiera.</p><ul>${L.map((l,n)=>{const y=D.h.includes(l.id);return`<li${y?' class="ya"':""}><button data-n="${n}"><i>${y?GUIA.svg("si"):n+1}</i><span>${l.h}</span><em>${y?"Repasar":"Aprender"}</em></button></li>`}).join("")}</ul>`}
-const marca_=v=>document.documentElement.classList.toggle("ennivel",v);
-const va=n=>{if(PRM.activo())PRM.fin();MAPA.cierra();marca_(true);GUIA.nivel(L[n])},ve=()=>{marca_(false);$("#gs").scrollTo({left:0,top:0,behavior:"instant"});$("#pa").scrollTop=0;pintaSue();pintaN();vePan("mis")};
-nodo.addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){e.stopPropagation();va(+b.dataset.n)}});pintaN();
-return{L,va,ve,D,arma}})();
+ l.gana=()=>{const s=L[n+1];return`<div class="gan">${GUIA.svg("si")}<h3 tabindex="-1">${l.y}</h3><p>${er?"Si querés afirmarlo, hacelo de nuevo.":"Lo resolviste sin errores."}${s?` Sigue “${s.h}”.`:""}</p><div class="bo"><button data-a="otra">Repetir</button><button class="go" data-a="${s?"prox":"fin"}">${s?"Seguir":"Ver los niveles"}</button></div></div><button class="xx" data-a="fin" aria-label="Volver a los niveles">✕</button>`}});
+/* ---- la entrada: aprender.js ---- */
+const marca_=v=>document.documentElement.classList.toggle("ennivel",v),lib=()=>{MAPA.cierra();vePan("");$("#gs").scrollTo({left:0,top:0,behavior:"instant"});$("#pa").scrollTop=0;pintaSue()};
+const va=n=>{if(PRM.activo())PRM.fin();lib();AP.cierra("apr");marca_(true);GUIA.nivel(L[n])},ve=()=>{marca_(false);lib();AP.abre("apr")};
+const fin_=()=>{try{return localStorage["mx-guia"]==="fin"}catch(e){return true}};
+const AP=APRENDER({n:"Matrix",caja:$("#pvp"),guia:{h:"Cómo funciona Matrix",q:"La idea, desde cero y sin el programa.",hecho:fin_,f:()=>GUIA.abre(0)},
+ niveles:()=>L.map((l,n)=>({h:l.h,q:l.q,y:D.h.includes(l.id),f:()=>va(n)})),
+ prob:{q:"Algo se rompe y vos tenés que encontrar qué es. Salen al azar, con el programa completo.",n:()=>PRM.n,N:PRM.N,f:()=>PRM.empieza()},
+ va:()=>{if(PRM.activo())PRM.fin();lib()},def:()=>fichaIni()});
+/* cómo se entra: a los niveles, salvo que el enlace pida otra cosa */
+{const h=location.hash;if(h==="#practicar"||h==="#problemas")AP.abre("pro");else if(!h||h==="#guia"||h==="#aprender"){if(GUIA.on)AP.cierra("apr");else AP.abre("apr")}else AP.abre("def")}
+return{L,va,ve,D,arma,AP}})();

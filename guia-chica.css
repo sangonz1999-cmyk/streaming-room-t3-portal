@@ -1,0 +1,36 @@
+/* Los dibujos de las guías cortas (guia-chica.js). El resto del estilo está en matrix-guia.css */
+.enguia :is(.top,.fq,#todo,#esc,main#prog){visibility:hidden}
+/* las tarjetas de la consola: nombre, barra que se mueve con el sonido, control y silenciar */
+#guia .tj{display:flex;justify-content:center;gap:clamp(12px,2.4vw,30px)}
+#guia .tc{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:clamp(98px,14vw,150px);padding:14px 10px 12px;border-radius:16px;background:#1d2130;box-shadow:0 14px 40px #0006;transition:opacity .4s,box-shadow .3s}
+#guia .tc>b{font-size:17px;line-height:1.15}
+#guia .tv{position:relative;width:54px;height:clamp(110px,27vh,210px);touch-action:none}
+#guia .tv s{position:absolute;left:8px;bottom:0;width:14px;height:100%;border-radius:4px;background:#0b0d16;overflow:hidden}
+#guia .tv s::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#35e07a 62%,#ffd23d 62% 84%,#ff4338 84%);clip-path:inset(calc(100% - var(--v)*100%) 0 0 0);animation:gcba .55s ease-in-out infinite alternate}#guia .tc:nth-child(2) .tv s::before{animation-duration:.8s}
+@keyframes gcba{from{transform:translateY(calc(var(--v)*34%))}}
+#guia .tv u{position:absolute;right:11px;top:0;width:5px;height:100%;border-radius:5px;background:#3a4258}#guia .tv u::before{content:"";position:absolute;left:50%;top:calc((1 - var(--v))*100%);width:27px;height:15px;translate:-50% -50%;border-radius:5px;background:#fff;box-shadow:0 2px 8px #000a}
+#guia .tv[role=slider]{cursor:ns-resize}#guia .tv.si u::before{background:#3dde62;box-shadow:0 0 18px #3dde62}
+#guia .si9{width:46px;height:42px;display:grid;place-items:center;border-radius:11px;background:#ffffff1f}#guia .si9 svg{width:26px;height:26px}
+#guia .tc.mu .si9{background:#e0323f}#guia .tc.mu .tv s::before{background:#6b7284}#guia .tc.ap{opacity:.34}#guia .tc.lz{box-shadow:0 0 0 3px #fff,0 14px 40px #0006}
+#guia .lz9{box-shadow:0 0 0 3px #fff!important;border-radius:10px}
+@media(hover:hover){#guia button.si9:not(:disabled):hover{background:#ffffff38}#guia .tc.mu button.si9:hover{background:#f04653}}
+/* bien, en verde. No iba, en rojo */
+#guia.chi :is(.si9,.en,.nu9).si{box-shadow:0 0 0 3px #3dde62,0 0 22px #3dde6299!important;background:#3dde6226;border-radius:12px}#guia.chi :is(.si9,.en,.nu9).no{background:#ff3d4d!important;color:#fff;margin:0;box-shadow:0 0 0 3px #ff3d4d,0 0 26px #ff3d4d;animation:gute .45s}
+/* sonidos que entran, la consola en el medio y el vivo */
+#guia .oc{display:grid;grid-template-columns:auto auto auto;grid-template-rows:repeat(3,72px);gap:0 90px;position:relative;align-items:center}#guia .oc .en{grid-area:calc(var(--j) + 1)/1}
+#guia .oc .co9{grid-area:1/2/4/3;position:relative;z-index:2;display:grid;justify-items:center;gap:12px;padding:24px 26px;border-radius:22px;background:#1d2130;box-shadow:0 18px 50px #0007}#guia .co9 b{font-size:21px}#guia .oc .vi9{grid-area:1/3/4/4}
+#guia .lo9{display:flex;align-items:end;gap:5px;height:54px}#guia .lo9 i{width:8px;border-radius:3px;background:linear-gradient(#ffd23f,#ff9d3c)}
+#guia .cad,#guia .oc{--k:#fff}#guia .en{display:flex;align-items:center;gap:13px;padding:8px 12px;border-radius:12px;color:#fff;font-size:19px;text-align:left;transition:opacity .4s}#guia .en.ap{opacity:.4}#guia .en .ic svg{width:34px;height:34px}#guia .en b{font-weight:700}
+/* un equipo atrás del otro */
+#guia .cad{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(40px,6vw,84px)}#guia .cad .en{flex-direction:column;gap:8px;text-align:center;font-size:17px;min-width:104px;padding:12px 8px}#guia .cad .en .ic svg{width:44px;height:44px}#guia .cad .en small{font-size:13.5px;line-height:1.25}
+#guia .cad .hue{border:2px dashed #fff;border-radius:16px;min-height:110px;justify-content:center;animation:guva 1.4s ease-in-out infinite alternate}#guia .cad .hue b{font-size:34px;font-weight:500}
+#guia .ops{display:flex;justify-content:center;gap:12px;margin-top:34px}#guia .nu9{padding:12px 20px!important;border-radius:12px;background:#ffffff1c!important;font-weight:700;font-size:17px}@media(hover:hover){#guia .nu9:not(:disabled):hover{background:#ffffff33!important}}
+#guia .cor{position:relative;z-index:3;margin:0 calc(clamp(40px,6vw,84px)*-1 + 2px);width:calc(clamp(40px,6vw,84px)*2 - 36px)}
+@media(max-width:640px) and (orientation:portrait){#guia .oc{grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;gap:44px 8px;justify-items:center;width:100%;max-width:400px}#guia .oc .en{grid-area:1/calc(var(--j) + 1);flex-direction:column;gap:5px;font-size:15.5px;padding:8px 4px;text-align:center}#guia .oc .co9{grid-area:2/1/3/4;grid-template-columns:auto auto;align-items:center;padding:14px 24px}#guia .lo9{height:34px}#guia .oc .vi9{grid-area:3/1/4/4;flex-direction:row}
+ #guia .cad{flex-direction:column;gap:26px}#guia .cad .en{flex-direction:row;text-align:left;padding:7px 14px;min-width:210px;gap:14px}#guia .cad .en .ic svg{width:32px;height:32px}#guia .cad .en span+span,#guia .cad .en .te{display:grid}#guia .cad .hue{min-height:56px;justify-content:center}#guia .ops{margin-top:22px;gap:8px;flex-wrap:wrap}#guia .nu9{padding:11px 14px!important;font-size:15.5px}#guia .tc>b{font-size:15px}#guia .tj{gap:9px}#guia.chi p{min-height:4.3em}}
+#guia .te{display:grid;gap:3px;justify-items:center}@media(max-width:640px) and (orientation:portrait){#guia .te{justify-items:start}}
+@media(max-height:500px) and (orientation:landscape){#guia .oc{grid-template-columns:auto auto auto;grid-template-rows:repeat(3,52px);gap:0 38px}#guia .oc .co9{padding:14px}#guia .co9 b{font-size:16px}#guia .en{font-size:15.5px;gap:8px;padding:6px 8px}#guia .cad{gap:26px}#guia .cad .en{min-width:0;font-size:13.5px;padding:8px 3px}#guia .cad .en .ic svg{width:32px;height:32px}#guia .cad .en small{font-size:12px}#guia .ops{margin-top:18px}#guia .nu9{padding:9px 13px!important;font-size:14.5px}#guia .tc{gap:7px;padding:8px;width:98px}#guia .tc>b{font-size:14.5px}#guia .tv{height:120px}#guia .si9{height:34px}}
+#guia .ic{width:auto;height:auto;background:none;-webkit-mask:none;mask:none}.enguia #avi{display:none}
+#guia .tx{height:auto;width:auto;background:none;border:0;padding:0;margin:0;overflow:visible;display:block}
+#guia.chi .en{opacity:1}#guia.chi .en.ap{opacity:.4}
+#guia.chi .pt{width:auto;height:auto;background:none;border-radius:0;margin:0}#guia .oc,#guia .cad{position:relative}

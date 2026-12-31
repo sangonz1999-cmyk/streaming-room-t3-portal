@@ -1,0 +1,27 @@
+/* La entrada de los programas interactivos: niveles y problemas (aprender.js) */
+#apr{position:fixed;inset:0;z-index:60;display:none;overflow:hidden auto;color:#fff;font:500 17px/1.42 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:radial-gradient(70vmax 60vmax at 0% -10%,#2f6bff73,#2f6bff00 70%),radial-gradient(70vmax 60vmax at 100% 112%,#8a3cff66,#8a3cff00 70%),#0b0a26;scrollbar-width:thin;scrollbar-color:#40506f transparent}
+.enapr #apr{display:block}.enguia #apr,.enreal #apr{display:none}#apr *{box-sizing:border-box}
+#apr .ap0{display:grid;grid-template-columns:minmax(0,360px) minmax(0,620px);justify-content:center;gap:0 clamp(32px,6vw,90px);padding:clamp(22px,6vh,64px) 24px 40px;margin:0 auto}
+#apr header{position:sticky;top:clamp(22px,6vh,64px);align-self:start;display:block;padding:0;background:none;border:0;height:auto}
+#apr h1{margin:0 0 12px;font-size:clamp(30px,3.4vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em;color:#fff;text-wrap:balance}#apr h1:focus{outline:0}
+#apr h2{margin:0 0 10px;font-size:19px;font-weight:750}
+#apr p{margin:0;color:#dcdefb;font-size:18px;max-width:30em}#apr .fal{margin-top:14px;color:#ffd98a}
+#apr small{display:block;margin-top:8px;font-size:15px;color:#b9bce6}
+#apr .apb{height:8px;margin-top:22px;border-radius:9px;background:#ffffff24;overflow:hidden}#apr .apb i{display:block;height:100%;border-radius:9px;background:linear-gradient(95deg,#2f7bff,#8a3cff);transition:width .5s}
+#apr button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#apr :focus-visible{outline:2px solid #fff;outline-offset:3px}
+#apr .apz{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#apr .apz button{text-align:center;padding:13px 26px;border-radius:14px;font-weight:700;color:#cdd0f2;background:#ffffff14}#apr .apz .apg{color:#fff;background:linear-gradient(95deg,#2f7bff,#8a3cff);min-width:150px}
+#apr ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#apr li button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 16px;align-items:center;width:100%;min-height:72px;padding:11px 18px 12px 14px;border-radius:16px;text-align:left}
+#apr li i{grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff1c;font-style:normal;font-size:19px;font-weight:750}#apr li i svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#apr li b{font-size:19px;font-weight:720;line-height:1.25;align-self:end}#apr li span{grid-column:2;color:#bfc3ea;font-size:16px;line-height:1.3;align-self:start}#apr li em{grid-area:1/3/3/4;font-style:normal;font-size:15.5px;font-weight:650;color:#b9bce6}
+#apr .ya i{background:#2fd257}#apr .ya i svg{stroke:#06280f;stroke-width:3}#apr .si button{background:#ffffff1f}#apr .si i{background:#fff;color:#17153c}#apr .si i svg{stroke:#17153c;fill:#17153c}#apr .si em{color:#fff}
+@media(hover:hover){#apr li button:hover{background:#ffffff1a}#apr .si button:hover{background:#ffffff2e}#apr .apz button:hover{filter:brightness(1.12)}}
+#apr .solo{grid-template-columns:minmax(0,620px)}#apr .solo header{position:static}#apr .solo:has(.ap1){grid-template-columns:minmax(0,430px) minmax(0,480px)}#apr .ap1 button{min-height:54px;grid-template-columns:minmax(0,1fr) auto;padding:8px 18px;background:#ffffff12}#apr .ap1 b{align-self:center;font-size:17.500px}#apr .ap1 em{grid-area:auto}
+@media(max-width:820px){#apr .ap0,#apr .solo:has(.ap1){grid-template-columns:minmax(0,560px);gap:20px 0;padding:20px 16px 30px}#apr header{position:static}#apr h1{font-size:29px;margin-bottom:8px}#apr p{font-size:16.500px}#apr .apb{margin-top:14px}#apr .apz{margin-top:14px}#apr li button{grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;padding:9px 12px 10px 8px;min-height:64px}#apr li i{width:40px;height:40px;font-size:17px}#apr li b{font-size:17.500px}#apr li span{font-size:15px}#apr li em{font-size:14px}#apr .ap1 button{grid-template-columns:minmax(0,1fr) auto;padding:8px 14px;min-height:52px}}
+@media(max-height:500px) and (orientation:landscape){#apr .ap0,#apr .solo:has(.ap1){grid-template-columns:minmax(0,33vw) minmax(0,1fr);gap:0 26px;padding:14px 16px 20px}#apr .solo{grid-template-columns:minmax(0,560px)}#apr header{position:sticky;top:14px}#apr .solo header{position:static}#apr h1{font-size:24px;margin-bottom:6px}#apr p{font-size:15px;line-height:1.35}#apr .apb{margin-top:10px;height:6px}#apr small{margin-top:5px;font-size:13.500px}#apr .apz{margin-top:10px}#apr .apz button{padding:9px 20px}#apr li button{min-height:54px;padding-block:6px}#apr li b{font-size:16px}#apr li span{font-size:14px}}
+.enapr :is(#pvm,#sel,#menu,#avi){display:none}
+.enapr :is(.top .pre,#que,#hint,#pvv){visibility:hidden}.enapr #ans{z-index:70}
+/* durante un nivel, las partes que todavía no se vieron quedan vacías y la ventana conserva su forma */
+.vac>*{visibility:hidden!important}
+/* mientras carga, no se muestra el programa completo si se va a entrar por los niveles */
+.porapr body>:not(#guia,#acostar,#apr){visibility:hidden}

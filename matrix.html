@@ -20,10 +20,10 @@
 <!-- Primero baja la guía, que es lo que se ve. El programa se pide todo junto cuando la guía ya apareció, o enseguida si no se va a mostrar -->
 <link rel="preload" as="style" href="practica.css?v=20270120a">
 <link rel="preload" as="style" href="primera.css?v=20261231a">
-<link rel="preload" as="style" href="matrix-guia.css?v=20270127a">
-<link rel="preload" as="script" href="guia-cables.js?v=20270109b">
-<link rel="preload" as="script" href="matrix-guia.js?v=20270204a">
-<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270123d","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270120a","practica.js?v=20270120a","matrix-practica.js?v=20270113a","matrix-programas.js?v=20270127a","matrix-niveles.js?v=20270204a","primera.js?v=20270104a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
+<link rel="preload" as="style" href="matrix-guia.css?v=20270206a">
+<link rel="preload" as="script" href="guia-cables.js?v=20270206a">
+<link rel="preload" as="script" href="matrix-guia.js?v=20270206a">
+<script>const PIDE=()=>{for(const h of ["audio/niveles.js","matrix-sim.js?v=20270123d","matrix-viaje.js?v=20270103a","matrix-mapa.js?v=20270206a","practica.js?v=20270206a","matrix-practica.js?v=20270206a","matrix-programas.js?v=20270127a","matrix-niveles.js?v=20270206a","primera.js?v=20270206a"]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=h;document.head.append(l)}};
 (h=>{let v;try{v=localStorage["mx-guia"]}catch(e){}if(h?h!=="#guia":v==="fin")PIDE()})(location.hash)</script>
 <title>Matrix por dentro · Streaming Room T3</title>
 <link rel="icon" href="img/logo-ico.png">
@@ -256,8 +256,8 @@ html.cel:not(.pcok) #enpc{display:flex}
 <script>const PVH=location.hash</script>
 <link rel="stylesheet" href="practica.css?v=20270120a">
 <link rel="stylesheet" href="primera.css?v=20261231a">
-<link rel="stylesheet" href="matrix-guia.css?v=20270127a">
-<script src="tamano.js?v=20270118a"></script>
+<link rel="stylesheet" href="matrix-guia.css?v=20270206a">
+<script>if(/^(#(aprender|practicar|problemas))?$/.test(location.hash)&&!/[?&]marco/.test(location.search)){const h=document.documentElement;h.classList.add("porapr");addEventListener("load",()=>setTimeout(()=>h.classList.remove("porapr"),1500))}</script><link rel="stylesheet" href="aprender.css?v=20270206a"><script src="tamano.js?v=20270118a"></script>
 <style>/* tamaño de letra: ver tamano.js */
 .top,.fq,#pan>*,#inf>*{zoom:var(--tam,1)}@media(min-width:1001px){#pan{width:calc(340px*var(--tam,1))}#glo{width:min(calc(320px*var(--tam,1)),calc(100vw - 16px))}#inf{max-height:min(calc(420px*var(--tam,1)),70vh)}}
 /* Dispositivos: la misma forma que la ventana real, con la letra más grande adentro de cada casillero */
@@ -270,8 +270,8 @@ html.cel:not(.pcok) #enpc{display:flex}
 </style>
 </head>
 <body>
-<script src="guia-cables.js?v=20270109b"></script>
-<script src="matrix-guia.js?v=20270204a"></script>
+<script src="guia-cables.js?v=20270206a"></script>
+<script src="matrix-guia.js?v=20270206a"></script>
 <div id="gira"><div><svg class="ce" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><h2>Girá el celular</h2><p>Matrix es una pantalla ancha. En horizontal se lee mucho mejor.</p><p class="pc"><b>Te recomendamos verlo en una PC.</b> Ahí entra completo y se usa con el mouse, igual que el programa.</p><button id="girar" hidden>Ponerlo en horizontal</button><button id="igual">Verlo así igual</button><small>¿No gira? Sacá el bloqueo de rotación del celular.</small><a href="./">← Volver al portal</a></div></div>
 <div id="enpc"><span>Te recomendamos verlo en una PC: entra completo y se usa con el mouse.</span><button>Entendido</button></div>
 <script>if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700)document.documentElement.classList.add("cel");
@@ -280,7 +280,7 @@ q("#enpc button").onclick=()=>{d.classList.add("pcok");try{sessionStorage.mxpc=1
 if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#girar").hidden=false;q("#girar").onclick=async()=>{try{await d.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){if(document.fullscreenElement)document.exitFullscreen();q("#girar").hidden=true}}}})()</script>
 <div class="top"><a href="./" id="volver" title="Volver a donde estabas">‹ Volver</a><a href="./" title="Ir al inicio del portal">Portal</a><div class="pre"><input id="bq" placeholder="¿Qué querés que te muestre? Ej: un conductor se escucha de un solo lado" autocomplete="off" aria-label="Preguntá algo de Matrix"><div id="br"></div></div></div>
 <div class="chips" id="chips" hidden><button aria-hidden="true" tabindex="-1" style="visibility:hidden">·</button></div>
-<div class="fq"><div id="pvv" role="group" aria-label="Qué ver"><button data-v="d">Dispositivos</button><button data-v="g">Grilla</button></div><div id="que"><span>Tocá cualquier parte y ahí mismo te explica para qué sirve.</span></div><div id="pvp" role="group" aria-label="Más"><button data-v="map">Guía</button><button data-v="mat">Matrix</button><button data-v="des" hidden>Deshacer</button><button data-v="mis">Practicar</button></div></div>
+<div class="fq"><div id="pvv" role="group" aria-label="Qué ver"><button data-v="d">Dispositivos</button><button data-v="g">Grilla</button></div><div id="que"><span>Tocá cualquier parte y ahí mismo te explica para qué sirve.</span></div><div id="pvp" role="group" aria-label="Más"><button data-v="des" hidden>Deshacer</button></div></div>
 <div id="cuer"><div id="esc"><div id="pa"><div id="lon">
  <div class="vt" id="mx">
   <div class="cb"><button id="bBurger" aria-label="Menú principal"><i></i><i></i><i></i></button>
@@ -294,7 +294,7 @@ if(document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock){q("#
  <div class="vt" id="gridwin"><div class="wt"><i></i><span>VB-Audio Matrix Routing Grid</span><button tabindex="-1" aria-hidden="true">─</button><button tabindex="-1" aria-hidden="true">☐</button><button class="cx" id="gx" aria-label="Cerrar la grilla">✕</button></div><div class="gm"><span>File</span><span>Source</span><span>Target</span><span>Options</span></div><div class="gz"><div class="gs" id="gs"><div class="g" id="g"></div></div><div class="pr" id="pr"></div></div></div>
 </div></div>
 
-<aside id="pan" aria-label="Sonido y práctica"><button id="pcx" aria-label="Cerrar">✕</button><section id="oir"></section><section id="sue"></section><section id="mis"></section></aside></div>
+<aside id="pan" aria-label="Sonido y práctica"><button id="pcx" aria-label="Cerrar">✕</button><section id="oir"></section><section id="sue"></section></aside></div>
 <div id="glo" role="dialog" aria-label="Qué es"><button class="gx" aria-label="Cerrar">✕</button><div id="inf" aria-live="polite"></div></div>
 <div id="ans" role="dialog"></div>
 <script src="audio/niveles.js"></script>
@@ -707,8 +707,8 @@ $("#velo").addEventListener("click",e=>{e.stopPropagation();const v=e.target.clo
 addEventListener("keydown",e=>{if(!TV.on)return;const k={ArrowLeft:"ant",ArrowRight:"sig"," ":"pau",Escape:"fin"}[e.key];if(k){e.preventDefault();dice.querySelector(`[data-v=${k}]`).click()}},true);
 addEventListener("resize",()=>{if(TV.on)cartel()});
 /* pestañas: Dispositivos o Grilla arriba; en el celular, también las del panel */
-const vePan=v=>{$("#pan").dataset.v=v;document.querySelectorAll("#pvp button").forEach(b=>b.dataset.v==="map"||b.setAttribute("aria-pressed",b.dataset.v===v||b.dataset.v==="mat"&&!v))};vePan("");
-$("#pvp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){e.stopPropagation();if(b.dataset.v==="map")return MAPA.cierra(),GUIA.abre(0);if(b.dataset.v==="mat")return vePan(""),MAPA.cierra();if(b.dataset.v==="des")return MAPA.deshace();MAPA.cierra();vePan($("#pan").dataset.v===b.dataset.v?"":b.dataset.v);$("#pan").scrollTop=0}});$("#pcx").onclick=()=>vePan("");
+const vePan=v=>$("#pan").dataset.v=v;vePan("");
+$("#pvp").addEventListener("click",e=>{const b=e.target.closest("button");if(b){e.stopPropagation();MAPA.deshace()}});$("#pcx").onclick=()=>vePan("");
 $("#pvv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TV.on)return;$("#vban").classList.remove("on");if(b.dataset.v==="g")abreGrid();else if($("#gridwin").classList.contains("on")){$("#gridwin").classList.remove("on");fichaIni()}});
 {const g=$("#gridwin"),p=()=>document.querySelectorAll("#pvv button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="g")===g.classList.contains("on")));new MutationObserver(p).observe(g,{attributes:true,attributeFilter:["class"]});p()}
 /* arranque: #ver-<id> abre un recorrido directo */
@@ -721,10 +721,10 @@ const h0=location.hash.match(/^#ver-(.+)$/);if(h0)setTimeout(()=>abre(h0[1]),300
 <script>/* Volver: vuelve a la página anterior (la guía o el programa desde donde se abrió); si se abrió suelto, va al portal */
 document.getElementById("volver").addEventListener("click",e=>{let mismo=false;try{mismo=document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}if(mismo&&history.length>1){e.preventDefault();history.back()}});</script>
 <script src="matrix-viaje.js?v=20270103a"></script>
-<script src="matrix-mapa.js?v=20270120a"></script>
-<script src="practica.js?v=20270120a"></script>
-<script src="matrix-practica.js?v=20270113a"></script><script src="matrix-programas.js?v=20270127a"></script>
-<script src="matrix-niveles.js?v=20270204a"></script>
-<script src="primera.js?v=20270104a" data-p="matrix"></script>
+<script src="matrix-mapa.js?v=20270206a"></script>
+<script src="practica.js?v=20270206a"></script><script src="aprender.js?v=20270206a"></script>
+<script src="matrix-practica.js?v=20270206a"></script><script src="matrix-programas.js?v=20270127a"></script>
+<script src="matrix-niveles.js?v=20270206a"></script>
+<script src="primera.js?v=20270206a" data-p="matrix"></script>
 </body>
 </html>

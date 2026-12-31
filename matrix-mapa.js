@@ -75,9 +75,8 @@ pinta=function(){p0();if(TV.on||document.querySelector("#pvr.on")||solo)return;c
 function deshace(){if(!HIS.length||TV.on)return;if(VIA.on)VIA.cierra(1);GLO.cierra();solo=1;ULT=HIS.pop();repone(ULT);solo=0;boton();dibuja();if(ex){dice1="<b>Listo.</b> Volvió a como estaba.";franja();golpea()}else que("<b>Listo.</b> Volvió a como estaba.")}
 function inicio(){solo=1;repone(INI);solo=0;HIS.push(ULT);ULT=foto();boton();dibuja();if(ex){dice1="<b>Listo.</b> Todo quedó como al principio.";franja()}}
 /* ---- abrir y cerrar ---- */
-const marcaB=()=>{const m=M.classList.contains("on");$('#pvp [data-v="mat"]').setAttribute("aria-pressed",!m&&!$("#pan").dataset.v)};
-function abre_(){if(TV.on)return;sale1();if(VIA.on)VIA.cierra(1);GLO.cierra();vePan("");M.classList.add("on");dibuja();marcaB()}
-function cierra(){M.classList.remove("on");marcaB()}
+function abre_(){if(TV.on)return;sale1();if(VIA.on)VIA.cierra(1);GLO.cierra();vePan("");M.classList.add("on");dibuja()}
+function cierra(){M.classList.remove("on")}
 /* en Matrix, sin nada elegido, es el programa como siempre */
 M.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.w){modo=d.w;dibuja()}else if(d.s){es={k:d.s};dibuja()}else if(d.o){eo=+d.o;dibuja()}else if(d.f==="todo")explora(es,eoS());else if(d.f==="ini")inicio();else if(d.ir){const [k,o]=d.ir.split("|");explora(sonidos().find(s=>s.k===k),+o)}
  if(d.w||d.s||d.o){M.querySelector(d.w?`[data-w="${d.w}"]`:d.s?`[data-s="${d.s}"]`:`[data-o="${d.o}"]`)?.focus({preventScroll:true});M.querySelectorAll(".de").forEach((c,n)=>c.animate([{opacity:.2,transform:"translateX(-10px)"},{}],{duration:240,delay:n*35,fill:"backwards",easing:"ease-out"}))}});
@@ -85,5 +84,4 @@ addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e.key==="E
 /* al terminar el recorrido de la primera vez o un tutorial, se queda en Matrix */
 new MutationObserver(()=>{if(H.classList.contains("tour")||H.classList.contains("enreto")){cierra();sale1()}}).observe(H,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",()=>{if(document.querySelector("#pvr.on")){cierra();sale1()}});
-marcaB();
 return{abre:abre_,cierra,deshace,toco,get on(){return M.classList.contains("on")}}})();

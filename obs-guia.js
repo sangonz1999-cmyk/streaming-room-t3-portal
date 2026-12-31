@@ -1,6 +1,6 @@
 /* ============ LA GUÍA DE OBS ============
    La misma idea que la de Matrix (matrix-guia.js): una cosa por pantalla. Conocer (leer), Entender (hacerlo una vez), Probar (hacerlo solo)
-   y En OBS: los mismos ejemplos, en el programa de verdad. El estilo común está en matrix-guia.css y lo propio en obs-guia.css.
+   y En OBS: se sigue en el programa de verdad, con los niveles. El estilo común está en matrix-guia.css y lo propio en obs-guia.css.
    Nada es obligatorio: se puede saltar de parte o ir al programa completo cuando se quiera. */
 const GUIA=(()=>{
 if(document.documentElement.classList.contains("marco"))return{on:false};
@@ -25,7 +25,7 @@ const PAN=[
  {p:2,h:"Escondé el título",x:"Cambiaron de tema y el título quedó viejo. Sacalo de la pantalla con el ojo.",ti:"fu",fu:["mic","tit","cam"],b:"ojo",va:"tit",ok:"El público ya no lo ve. No se borró, con el ojo vuelve a aparecer.",no:{cam:"Así el público deja de ver a los conductores. Solo hay que esconder el título.",mic:"Así el público deja de escuchar a los conductores. Solo hay que esconder el título."}},
  {p:2,h:"No se escucha a los conductores",x:"Están hablando y el público no los escucha. Buscá qué está apagado y prendelo.",ti:"so",fu:["mus","mic","cam"],mu:["mic"],b:"alt",va:"mic",ok:"Ya se escuchan. El parlante tachado quería decir que estaba en silencio.",no:{mus:"La música se escucha bien. Lo que falta son las voces."}},
  {p:2,h:"Hablan dos conductores",x:"Están charlando entre ellos. Elegí la escena que los muestra a los dos.",ti:"es",fu:["mic","cam"],va:"dos",ok:"El público ya ve a los dos. En vivo, cambiar de escena es solo esto.",no:{ya:"Esa es la que se pone antes de empezar, cuando todavía no hay nadie en la mesa."}},
- {p:3,h:"Muy bien, ya sabés lo básico",x:"Ahora vas a hacer lo mismo en el programa de verdad.",d:"rea"}];
+ {p:3,h:"Muy bien, ya sabés lo básico",x:"Ahora vas a armar esa misma escena en el programa de verdad.",d:"rea"}];
 const G=document.createElement("section");G.id="guia";G.setAttribute("aria-label","Guía de OBS");document.body.append(G);
 let n=0,n0=0,st={},hecho=false,espera=false,ayuda=false,fa=0,previo="",dicho0=false,rel=[],apt=0;const vis=new Set();
 const lee=k=>{try{return localStorage[k]}catch(e){}},anota=(k,v)=>{try{localStorage[k]=v}catch(e){}};
@@ -89,7 +89,7 @@ const cuando=(b,f)=>{if(document.readyState!=="loading")return f();b.disabled=tr
 G.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;const d=b.dataset,p=PAN[n];
  if(d.p!=null)pone_(PAN.findIndex(x=>x.p===+d.p),+d.p<p.p?-1:1);
  else if(d.a==="sig"){if(!mira())pone_(n+1,1)}else if(d.a==="ant")pone_(n-1,-1);else if(d.a==="vol")cuando(b,()=>document.getElementById("volver").click());
- else if(d.a==="pro"){cuando(b,()=>{cierra();if(!lee("ob-guia-pro")){anota("ob-guia-pro",1);setTimeout(()=>PRIMERA.arranca(),350)}})}else if(d.a==="rea")cuando(b,entra);
+ else if(d.a==="pro"){cuando(b,()=>{cierra();NIV.AP.abre("def");if(!lee("ob-guia-pro")){anota("ob-guia-pro",1);setTimeout(()=>PRIMERA.arranca(),350)}})}else if(d.a==="rea")cuando(b,entra);
  else if(d.a==="ayu"){ayuda=true;apunta()}
  else if(b.classList.contains("mas9")){const l=$g(".lis");l.hidden=false;b.hidden=true;apunta()}
  else if(d.j){if(hecho)return;if(d.j!==p.ag){b.classList.add("no");di(p.no);return luego(1200,()=>b.classList.remove("no"))}hecho=true;$g(".mou")?.remove();st.fu.unshift(d.j);pinta(d.j);cierto(`[data-f="${d.j}"]`);para();boton();di(p.ok);late($g("[data-a=sig]"))}
@@ -99,81 +99,18 @@ addEventListener("keydown",e=>{if(!G.classList.contains("on"))return;if(e.key===
 function abre(m){if(document.readyState!=="loading"){hide();closeSet()}if(window.modoPractica)modoPractica(false);HT.classList.add("enguia");G.classList.add("on");pone_(m??0)}
 function cierra(){para();anota("ob-guia","fin");G.classList.remove("on");HT.classList.remove("enguia")}
 
-/* ---- lo mismo, en el programa de verdad ----
-   t: tarea a la que pertenece · z: qué queda encendido · c: qué se puede tocar · o: lo que hay que tocar · g: con la mano, porque es la primera vez
-   f: lo que pasa en OBS al tocarlo · a: cómo tiene que estar la sala · no: por qué no iba · ok: lo que se dice al terminar · v: pestaña en el celular */
-const q=s=>document.querySelector(s),qq=s=>[...document.querySelectorAll(s)],porTx=(s,t)=>qq(s).find(e=>e.textContent.trim().startsWith(t));
-const tipo=t=>porTx("#pg .li",t),LIF="#pg .li",LISTA={};
-/* de cada fuente de la lista, qué es. Para explicar una que no iba */
-const queEs=e=>{const x=K[e.dataset.k];return x?`Esa ${x.q[0].toLowerCase()+x.q.slice(1)}`:"Esa no es."};
-let MIX="";
-const escena=()=>{MIX=q('[data-ch="foc"]').outerHTML;escenaNueva("Mi escena")};
-const nombre=(tt,t)=>{fuenteNueva(tt);q(".mini .fl").textContent=t};
-const props=(f,t)=>{chau();W.prop(f);q("#ttl").textContent=`Propiedades para '${t}'`};
-const DOCK='.a-esc .df button,.a-fue .df button,.a-esc .li,.a-fue .li,.a-bar button,.a-mez button,.a-ctl button,.a-mid button,.a-con button,.a-cht button';
-const RE=[
- {t:0,h:"Creá una escena",x:"Vas a armar la misma de la guía. En OBS se empieza por el + de Escenas.",v:"esc",g:1,z:()=>[q(".a-esc")],o:()=>q(".a-esc [data-k=mas]"),f:()=>{mini("Añadir escena","Por favor, introduzca el nombre de la escena","Aceptar",1);q(".mini .fl").textContent="Mi escena"}},
- {t:0,h:"Ponele un nombre",x:"Con un nombre claro, cualquiera la encuentra rápido. Esta ya lo tiene.",g:1,z:()=>[q(".mini")],o:()=>q(".mini .ok"),f:()=>{chau();escena()}},
- {t:1,h:"Agregá la cámara",x:"La escena nació vacía. Las fuentes se agregan con el + de acá.",v:"fue",g:1,z:()=>[q(".a-fue"),q("#scr")],o:()=>q("[data-w=fuentemas]"),f:()=>W.fuentemas()},
- {t:1,h:"Elegí la cámara",x:"OBS la llama Dispositivo de captura de video. Tocala en la lista.",g:1,z:()=>[q(".set")],o:()=>tipo("Dispositivo de captura"),f:()=>nombre("Dispositivo de captura de video","Cámara")},
- {t:1,h:"Ponele un nombre",x:"Es una fuente nueva, y ya se llama Cámara.",g:1,z:()=>[q(".mini")],o:()=>q(".mini .ok"),f:()=>props("brio","Cámara")},
- {t:1,h:"Elegí cuál es",x:"En la sala hay varias cámaras. En Dispositivo se elige una, y se acepta.",g:1,z:()=>[porTx("#pg .rw","Dispositivo"),q("#sf [data-k=aceptar]")],o:()=>q("#sf [data-k=aceptar]"),f:()=>{closeSet();suma("brio","Cámara",["cA","","",0,0,100,100])}},
- {t:2,h:"Agregá el micrófono",x:"Ya se ve la sala. Falta el sonido, y se agrega igual que la cámara.",v:"fue",z:()=>[q(".obs")],c:DOCK,o:()=>q("[data-w=fuentemas]"),no:e=>e.closest(".a-esc")&&e.dataset.k==="mas"?"Ese + crea otra escena. El de las fuentes está en la lista Fuentes.":e.closest(".a-fue .df")?"Con ese no se agrega nada. Fijate en el que tiene el +.":"Por ahí no es. El micrófono es una fuente, así que se agrega en la lista Fuentes.",f:()=>W.fuentemas()},
- {t:2,h:"Elegí el micrófono",x:"OBS lo llama Captura de entrada audio, porque es un sonido que entra a la PC.",z:()=>[q(".set")],c:LIF,o:()=>tipo("Captura de entrada"),no:queEs,f:()=>nombre("Captura de entrada audio","Micrófono")},
- {t:2,h:"Ponele un nombre",x:"Este se llama Micrófono.",g:1,z:()=>[q(".mini")],o:()=>q(".mini .ok"),f:()=>props("ent","Micrófono")},
- {t:2,h:"Elegí cuál es",x:"Se elige por dónde entra la voz, y se acepta.",g:1,z:()=>[porTx("#pg .rw","Dispositivo"),q("#sf [data-k=aceptar]")],o:()=>q("#sf [data-k=aceptar]"),f:()=>{closeSet();q("#fues").insertAdjacentHTML("afterbegin",`<div class="li" data-k="f_ent">${I(F.ent.i)}<span class="n">Micrófono</span>${IB("ojo","ojo")}${IB("candado","lock")}</div>`);q("#mix").innerHTML=MIX;q("#mix .nm").textContent="Micrófono ▾"},ok:"Ya tiene imagen y sonido. Es la misma escena que armaste en la guía.",zk:()=>[q("#scr"),q(".a-fue"),q(".a-mez")]},
- {t:3,h:"Poné el título adelante",x:"Agregamos un título y la cámara lo tapa. Está elegido en la lista. Subilo con la flecha.",v:"fue",a:()=>{q("#scr .cA").insertAdjacentHTML("beforebegin",'<div class="bx cT" style="left:22%;top:86%;width:56%;height:10%">Hoy hablamos de cine</div>');qq("#fues .on").forEach(e=>e.classList.remove("on"));q("#fues").insertAdjacentHTML("beforeend",`<div class="li on" data-k="f_titulo">${I(F.titulo.i)}<span class="n">Título</span>${IB("ojo","ojo")}${IB("candado","lock")}</div>`);q("#fsel").textContent="Título"},
-  z:()=>[q("#scr"),q(".a-fue")],c:".a-fue .df button,.a-fue .li",o:()=>q(".a-fue .df [data-k=orden]"),no:e=>e.dataset.k==="orden"?"Esa flecha lo baja. Para que quede adelante tiene que subir.":e.closest(".li")?"El título ya está elegido, es el que está en azul. Falta subirlo.":"Con ese no se mueve. Buscá la flecha que apunta para arriba.",
-  f:()=>{q('#fues [data-k="f_brio"]').before(q('#fues [data-k="f_titulo"]'));q("#scr .cA").after(q("#scr .cT"));q("#scr .cT").classList.add("nace")},ok:"Ahora se ve, porque en la lista quedó arriba de la cámara."},
- {t:4,h:"No se escucha a los conductores",x:"Esta es una escena del programa. Las voces entran por focusrite. Buscá el parlante tachado y prendelo.",v:"mez",a:()=>{chau();scene(0);mudo("foc",1);q("#mix").parentNode.scrollLeft=0},z:()=>[q(".a-mez")],c:".ch .bt button",o:()=>q('[data-ch="foc"] .bt button'),no:e=>e.dataset.k==="auri"?"Los auriculares son para escuchar en la sala. El que apaga el sonido es el parlante.":"Ese canal no está apagado. Buscá el que tiene el parlante tachado.",f:()=>mudo("foc",0),ok:"Ya se escuchan. Cuando no hay sonido, lo primero que se mira es ese parlante."},
- {t:5,h:"Hablan dos conductores",x:"Están charlando entre ellos. Elegí la escena que muestra dos cámaras.",v:"esc",a:()=>{scene(0);q("#escs").scrollTop=0},z:()=>[q(".a-esc"),q("#scr")],c:"#escs [data-e]",o:()=>porTx("#escs [data-e]","DOS CAMARAS"),no:e=>{const s=ESC[e.dataset.e];if(s.sep)return"Eso no es una escena, es un separador de la lista.";const t=s.q.split(". ")[0].replace(/\.$/,"");return`Esa escena ${t[0].toLowerCase()+t.slice(1)}.`},f:()=>{const y=q("#escs").scrollTop;scene(4);q("#escs").scrollTop=y},ok:"El público ya ve a los dos. En vivo, un clic en la escena alcanza."},
- {t:6,h:"Ya lo hiciste en OBS",x:"Ahora la pantalla es tuya. Tocá cualquier parte para saber qué es. Si querés repasar, volvé a Guía.",z:()=>[q(".obs")],fin:1}];
-const V=document.createElement("div");V.id="gre";V.innerHTML='<div class="os"></div><div class="ma"></div>'+MANO+'<div class="ca0" role="dialog" aria-live="polite"></div><button class="pvsal" data-a="fin">‹ Salir</button>';document.body.append(V);
-const osc=V.querySelector(".os"),mar=V.querySelector(".ma"),car=V.querySelector(".ca0");
-let m=-1,listo=false,err=0,dicho=false,esp=0,ayu=false,mal=null,ent=null,rj=0;
-/* cada paso arma la sala desde cero: así se puede ir y volver */
-function sala(k){limpio();for(let i=0;i<k;i++){RE[i].a?.();RE[i].f()}RE[k]?.a?.();hide()}
-function entra(){para();HT.classList.remove("enguia");HT.classList.add("enreal");sala(0);pes("esc");scrollTo(0,0);
+/* ---- de la guía al programa: OBS aparece, se nombra cada parte y empieza el primer nivel (obs-niveles.js) ---- */
+const q=s=>document.querySelector(s);let ent=null;
+function entra(){para();HT.classList.remove("enguia");HT.classList.add("enreal");limpio();hide();scrollTo(0,0);
  G.animate([{opacity:1,scale:1},{opacity:0,scale:1.12}],{duration:520,easing:"ease-in",fill:"forwards"}).finished.then(a=>{G.classList.remove("on");a.cancel()});
  const l=[];[[".a-pre","Lo que ve el público"],[".a-esc","Las escenas"],[".a-fue","Las fuentes"],[".a-mez","El sonido"]].filter(([s])=>q(s).getClientRects().length).forEach(([s,t],i)=>{const e=q(s),r=e.getBoundingClientRect(),c=document.createElement("b"),d=500+i*1100,w={delay:d,fill:"backwards"};c.className="tiv ti8";c.textContent=t;c.style.left=(r.left+r.right)/2+"px";c.style.top=(r.top+Math.min(innerHeight,r.bottom))/2+"px";document.body.append(c);l.push(c,e.animate([{opacity:.08},{opacity:1}],{...w,duration:450}),c.animate([{opacity:0,scale:.8},{opacity:1,scale:1}],{...w,duration:350,easing:"cubic-bezier(.2,.8,.2,1)"}))});
  const o=q(".obs").animate([{opacity:0,scale:.92},{opacity:1,scale:1}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)"});
  const ho=document.createElement("button");ho.className="hol ho";ho.textContent=HOLD;document.body.append(ho);aprieta(ho,()=>ent&&ent());ho.animate([{opacity:0},{opacity:1}],{duration:300,delay:500,fill:"backwards"});
- ent=()=>{clearTimeout(re);clearTimeout(apt);ho.remove();ent=null;l.forEach(x=>x.remove?x.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}).finished.then(()=>x.remove()):x.cancel());o.cancel();V.classList.add("on");V.animate([{opacity:0},{opacity:1}],{duration:380});clearInterval(rj);rj=setInterval(ubica,110);paso(0)};
+ ent=()=>{clearTimeout(re);clearTimeout(apt);ho.remove();ent=null;l.forEach(x=>x.remove?x.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}).finished.then(()=>x.remove()):x.cancel());o.cancel();HT.classList.remove("enreal");NIV.va(0)};
  const re=setTimeout(()=>ent&&ent(),l.length/3*1100+1500)}
-const pes=v=>{if(v&&q(".mt-tabs").getClientRects().length)pestana(v)};
-function sale(){clearInterval(rj);clearTimeout(esp);m=-1;V.classList.remove("on");HT.classList.remove("enreal");limpio();quieto=false;pes("esc");scrollTo(0,0)}
-/* lo que hay que tocar siempre tiene que poder verse. Si hay que buscarlo, se deja la lista como está */
-const trae=()=>{const p=RE[m],e=p.o?.();if(!e)return;(p.g||ayu||!p.c?e:e.closest(".dock,.set")||e).scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});if(p.t===4)e.scrollIntoView({block:"nearest",inline:"center",behavior:"instant"})};
-function paso(k){m=k;const p=RE[k];clearTimeout(esp);esp=0;err=0;ayu=false;mal=null;listo=!!p.fin;sala(k);pes(p.v);cartel();trae();ubica();car.querySelector("h3").focus({preventScroll:true})}
-const NT=7;
-function cartel(t){const p=RE[m];car.classList.remove("mal");car.innerHTML=`<h3 tabindex="-1">${p.h}</h3><p></p><div class="bo"><em>${Array.from({length:NT},(_,k)=>`<i${k===p.t?' class="on"':""}></i>`).join("")}</em>${p.fin?"":'<button data-a="ant">Atrás</button>'}${p.c&&!listo?'<button data-a="ayu">Ayuda</button>':""}${listo?`<button class="go" data-a="${p.fin?"fin":"sig"}">${p.fin?"Listo":"Seguir"}</button>`:""}</div><button class="xx" data-a="fin" aria-label="Salir de la guía">✕</button>`;car.querySelector("p").textContent=t||p.x;ubica()}
-function ubica(){if(m<0)return;const W=innerWidth,A=innerHeight,p=RE[m],o=!listo&&p.o?.(),caj=(e,x)=>{const r=e.getBoundingClientRect();return{l:Math.max(0,r.left-x),t:Math.max(0,r.top-x),r:Math.min(W,r.right+x),b:Math.min(A,r.bottom+x)}};
- const zo=(listo&&p.zk||p.z)().filter(e=>e&&e.getClientRects().length),R=zo.map(e=>caj(e,p.fin||e.matches(".obs")?0:4)).filter(r=>r.r-r.l>4&&r.b-r.t>4);if(!R.length)R.push(caj(q(".obs"),0));
- osc.style.clipPath=`path(evenodd,"M0 0H${W}V${A}H0Z${R.map(r=>`M${r.l} ${r.t}H${r.r}V${r.b}H${r.l}Z`).join("")}")`;osc.style.opacity=p.fin?0:1;
- const ht=(r,c,t)=>`<i class="${c}" style="left:${r.l}px;top:${r.t}px;width:${r.r-r.l}px;height:${r.b-r.t}px;--k:#fff">${t||""}</i>`,bi=listo&&!p.fin&&p.c&&p.o();
- const hm=p.fin?"":zo.some(e=>e.matches(".obs"))?"":R.map(r=>ht(r,"")).join(""),h2=hm+(bi&&bi.getClientRects().length?ht(caj(bi,2),"bi9"):"")+(mal?ht(caj(mal,1),"no ma9",svg("no")):"")+(o&&ayu?ht(caj(o,3),""):"");
- if(mar.h!==h2){mar.h=h2;mar.innerHTML=h2}
- const ma=V.querySelector(".mou"),ob=o&&!mal&&(p.g||ayu)?o:null,nue=ma.style.display==="none";ma.style.display=ob?"":"none";if(ob){ma.style.transition=nue||!ma.style.transform?"none":"";const r=ob.getBoundingClientRect();ma.classList.add("bu");ma.style.transform=`translate(${r.left+Math.min(r.width/2,120)}px,${r.top+r.height/2}px)`}
- const w=car.offsetWidth,h=car.offsetHeight,z=10,L=(a,b,c)=>Math.max(b,Math.min(c,a));if(p.fin){car.style.left=(W-w)/2+"px";car.style.top=(A-h)/2+"px";return}
- const U={l:Math.min(...R.map(r=>r.l)),t:Math.min(...R.map(r=>r.t)),r:Math.max(...R.map(r=>r.r)),b:Math.max(...R.map(r=>r.b))},cx=L((U.l+U.r-w)/2,z,W-w-z),cy=L((U.t+U.b-h)/2,z,A-h-z);
- /* el cartel no puede quedar arriba de lo que hay que tocar, ni de lo que se está buscando */
- const sr=V.querySelector(".pvsal").getBoundingClientRect(),pes_=[[{l:0,t:0,r:sr.right+8,b:sr.bottom+8},60],...(listo&&p.v==="fue"||listo&&p.t===2?[...document.querySelectorAll("#fues .li")].filter(e=>e.getClientRects().length).slice(0,2).map(e=>[caj(e,4),30]):[]),...R.map(r=>[r,1]),...o?[[caj(o,o.matches(".ch *,.li")&&!ayu?26:8),60]]:[],...o&&p.c?[[caj(o.closest(".dock,.pg")||o,0),2]]:[]],tapa=([x,y])=>pes_.reduce((s,[r,k])=>s+k*Math.max(0,Math.min(x+w,r.r)-Math.max(x,r.l))*Math.max(0,Math.min(y+h,r.b)-Math.max(y,r.t)),0);
- const [x,y]=[[cx,U.b+14],[U.l-w-14,cy],[U.r+14,cy],[cx,U.t-h-14],[z,cy],[W-w-z,cy],[cx,z],[cx,A-h-z],[z,z],[W-w-z,A-h-z],[z,A-h-z],[W-w-z,z]].filter(([x,y])=>x>=z-1&&y>=z-1&&x+w<=W-z+1&&y+h<=A-z+1).map((c,j)=>[...c,tapa(c)+j]).sort((a,b)=>a[2]-b[2])[0]||[z,A-h-z];car.style.left=x+"px";car.style.top=y+"px"}
-/* se explica un solo error en todo el recorrido. Los que siguen solo muestran la cruz, para que se pueda probar. A los diez se enciende dónde era */
-function yerra(e){const p=RE[m],pri=!dicho;err++;mal=e;if(pri){dicho=true;cartel(p.no(e));car.classList.add("mal")}else{if(err===2)cartel();ubica()}
- const de=m;esp=setTimeout(()=>{esp=0;if(m!==de)return;mal=null;car.classList.remove("mal");if(err>=10&&!ayu)ayuda_("Te muestro dónde era. Tocalo.");else ubica()},pri?Math.max(2800,900+car.querySelector("p").textContent.length*50):650)}
-function ayuda_(t){ayu=true;cartel(t);trae();ubica()}
-function acierta(){const p=RE[m];p.f();if(p.ok){listo=true;cartel(p.ok);late(car.querySelector(".go"));return}paso(m+1)}
-addEventListener("click",e=>{if(ent){if(!e.target.closest(".hol")){e.stopPropagation();e.preventDefault()}return}if(m<0)return;e.stopPropagation();e.preventDefault();const t=e.target,p=RE[m],b=t.closest?.("#gre button");
- if(b){const a=b.dataset.a;if(a==="sig")paso(m+1);else if(a==="ant"){if(m)return paso(m-1);sale();abre(PAN.length-1)}else if(a==="ayu")ayuda_("Es este. Tocalo.");else{sale();anota("ob-guia","fin");anota("ob-guia-pro",1)}return}
- if(listo||esp||t.closest?.("#gre"))return;const o=p.o();if(o&&o.contains(t))return acierta();
- const c=p.c&&t.closest?.(p.c);if(c&&!c.closest("#gre"))return yerra(c);car.animate([{scale:1},{scale:1.03},{scale:1}],{duration:260})},true);
-for(const v of ["contextmenu","dblclick","pointerover"])addEventListener(v,e=>{if(m>=0||ent||G.classList.contains("on")){if(e.target.closest?.("#guia,.hol"))return;e.stopPropagation();if(v!=="pointerover")e.preventDefault()}},true);
-addEventListener("keydown",e=>{if(m<0&&!ent)return;if(e.key==="Escape"&&m>=0){e.stopPropagation();sale();anota("ob-guia","fin")}else if((e.key==="Enter"||e.key===" ")&&!e.target.closest("#gre,.hol")){e.stopPropagation();e.preventDefault()}},true);
-/* el botón para volver a la guía */
-const mod=()=>{const mod=q("#oMod");if(!mod)return;mod.insertAdjacentHTML("afterbegin",'<button id="oGuia">Guía</button>');q("#oGuia").onclick=e=>{e.stopPropagation();const k=+lee("ob-guia");ACOSTAR(()=>abre(k||0))}};document.readyState==="loading"?addEventListener("DOMContentLoaded",mod,{once:true}):mod();
+addEventListener("click",e=>{if(ent&&!e.target.closest(".hol")){e.stopPropagation();e.preventDefault()}},true);
 /* #guia abre siempre desde el principio, aunque ya se haya terminado */
 if(PVH==="#guia")ACOSTAR(()=>abre(0));else if(!PVH&&lee("ob-guia")!=="fin")ACOSTAR(()=>abre(+lee("ob-guia")||0));
 /* con la guía ya en pantalla, se pide el programa */
 if(G.classList.contains("on")||document.getElementById("acostar"))requestAnimationFrame(()=>setTimeout(PIDE));
-return{abre,cierra,entra,paso,pone:pone_,RE,PAN,get n(){return n},get hecho(){return hecho},get listo(){return listo},get real(){return m},get on(){return G.classList.contains("on")}}})();
+return{abre,cierra,entra,pone:pone_,PAN,get n(){return n},get hecho(){return hecho},get on(){return G.classList.contains("on")}}})();

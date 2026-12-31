@@ -95,18 +95,18 @@ function acomodaMapa(){if(!camCambia)return;camCambia=false;if(bTodo.hidden!==ca
  if(!CEL){letras();afina()}else{if(Math.abs(Math.log(lim(cam.k,.42,1.4)/(letraK||1e-9)))>.16)letras();moviendo=true;clearTimeout(tQuieta);tQuieta=setTimeout(()=>{moviendo=false;letras();sucio=true},180)}
  capa.classList.toggle("lejos",cam.k<.47);sucio=true}
 function centro(){const l=libre();return [l.W/2,l.t+l.H/2]}
-function encuadra([x,y,X,Y],max=1.5,ms=1050){
- const {W,H}=libre();if(W<40||H<40)return;const [a,b]=centro();cam.todo=x===TODO[0]&&X===TODO[2];
+function encuadra(que,max=1.5,ms=1050){const [x,y,X,Y]=que;
+ const {W,H}=libre();if(W<40||H<40)return;const [a,b]=centro();cam.todo=que===VIS||x===TODO[0]&&X===TODO[2];
  const k=Math.min(W/(X-x),H/(Y-y),max),F={cx:(x+X)/2,cy:(y+Y)/2,k};
  const I={cx:(a-cam.x)/cam.k,cy:(b-cam.y)/cam.k,k:cam.k};
  if(!ms||via.ya){via.on=false;cam.k=k;cam.x=a-F.cx*k;cam.y=b-F.cy*k;pinta();return}
  Object.assign(via,{on:true,c:[a,b],t:performance.now(),ms,I,F,lejos:Math.min(1,Math.hypot(F.cx-I.cx,F.cy-I.cy)*Math.min(k,I.k)/520)})}
 function viaja(t){if(!via.on)return;const p=lim((t-via.t)/via.ms),e=suave(p),{I,F}=via,m=(u,v)=>u+(v-u)*e,[a,b]=via.c;
  cam.k=Math.exp(m(Math.log(I.k),Math.log(F.k)))*(1-.17*via.lejos*Math.sin(Math.PI*e));cam.x=a-m(I.cx,F.cx)*cam.k;cam.y=b-m(I.cy,F.cy)*cam.k;if(p>=1)via.on=false;pinta()}
-const TODO=[10,-14,1490,1030];
+const TODO=[10,-14,1490,1030];let VIS=null; /* VIS: en un nivel, solo lo que ya se vio */
 let ult=ms=>encuadra(TODO,1.5,ms);
 const caja=(ids,m)=>{const e=EQ.filter(q=>ids.includes(q.id));return [Math.min(...e.map(q=>q.x))-m,Math.min(...e.map(q=>q.y))-m,Math.max(...e.map(q=>q.x+q.w))+m,Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]))+m]};
-function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):TODO,1.5,ms);ult()}
+function mira(ids,m=90){ult=ms=>encuadra(ids.length?caja(ids,mapa.clientHeight<370?46:m):VIS||TODO,1.5,ms);ult()}
 /* al girar el celular se queda mirando el mismo lugar si el zoom lo puso la persona */
 let medida=null;new ResizeObserver(()=>{raiz.style.setProperty("--riel",riel.offsetHeight+"px");const c=centro();if(cam.mia&&!cam.todo&&medida&&ARMAR.on){cam.x+=c[0]-medida[0];cam.y+=c[1]-medida[1];pinta()}else ult(0);medida=c;indica();if(fo)encaja(0)}).observe(mapa);
 let pasoRueda=()=>{};
@@ -330,13 +330,13 @@ function dibujaMapa(t){
  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,luzc.width,luzc.height);x.setTransform(D*cam.k,0,0,D*cam.k,D*cam.x,D*cam.y);
  const g=lim(.6/cam.k,1,2.3);x.lineJoin="round";
  const listo=[],sig=1-Math.exp(-lim(t-tDib,0,100)/130);tDib=t; /* el foco cambia parejo en cualquier pantalla */
- for(const e of EQ)LUZEQ[e.id]+=((!hayFoco||focoIds.includes(e.id)?1:.16)-LUZEQ[e.id])*sig;luzAire+=((!hayFoco||focoCs.includes("aire")?1:.22)-luzAire)*sig;
+ for(const e of EQ)LUZEQ[e.id]=ARMAR.oculta(e.id)?0:LUZEQ[e.id]+((!hayFoco||focoIds.includes(e.id)?1:.16)-LUZEQ[e.id])*sig;luzAire=ARMAR.oculta("aire")?0:luzAire+((!hayFoco||focoCs.includes("aire")?1:.22)-luzAire)*sig;
  for(const c of CAB){
   c.al+=(c.meta-c.al)*sig;c.av=hayFoco?c.al:Math.min(1,c.al*1.6);if(c.al>=.09)listo.push(c)}
  const cre=ARMAR.crece(t);
  const VI=CEL&&ARMAR.on?listo.filter(c=>ARMAR.viva(c.id)):[];
  if(!CEL){if(TRES)plugs3(x,D,0);cables(x,listo,g)}
- else{zonaL+=((hayFoco?.42:1)-zonaL)*sig;
+ else{zonaL=VIS?0:zonaL+((hayFoco?.42:1)-zonaL)*sig;
   const clave=[W,H,D,nFoto,zonaL.toFixed(2),...EQ.map(e=>LUZEQ[e.id].toFixed(2)),...CAB.map(c=>c.al.toFixed(2)),cre,modo+Object.keys(S.sin).filter(k=>S.sin[k]),!!falla,ARMAR.on?ARMAR.HE.size+"/"+Object.keys(ARMAR.EN).length:-1].join(),otra=clave!==PL.clave,mov=moviendo||via.on,exacta=PL.k===cam.k&&PL.x-PL.mx===cam.x&&PL.y-PL.my===cam.y;
   /* si algo está cambiando cuadro a cuadro, las capas se hacen más livianas; al quedarse quieto, una vez y nítidas */
   if(otra||!alcanza()||!mov&&!(exacta&&PL.fina)&&t-PL.t>110)rehace(clave,D,t,!mov&&!(otra&&t-PL.t<110),listo.filter(c=>!VI.includes(c)),g);
@@ -360,10 +360,10 @@ function dibujaMapa(t){
  const CH=[];if(!FL)energias(x,listo,t,g,CH);relieve(x,CEL?VI:listo,g);for(const q of CH)chispa(x,...q);
  ARMAR.detras(x,D);
  /* la PC y la notebook van por delante de los cables: se borra lo que cae encima de su foto */
- if(CEL){ponCapa(x,1,D);for(const e of EQ)if(TIT[e.id])ponFoto(x,e,D,-1)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
+ if(CEL){ponCapa(x,1,D);for(const e of EQ)if(TIT[e.id])ponFoto(x,e,D,-1)}else{x.globalAlpha=1;x.globalCompositeOperation="destination-out";for(const k of ["pc","lap"]){if(ARMAR.oculta(k))continue;const e=EQ.find(q=>q.id===k),i=EL[k].firstChild;if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,e.w*i.naturalHeight/i.naturalWidth)}x.globalCompositeOperation="source-over"}
  /* lo que sale de atrás de la Focusrite: la foto tapa el comienzo del cable */
  if(!CEL){const e=EQ.find(q=>q.id==="placa"),h=e.w*ALTO.placa;x.save();x.beginPath();x.rect(e.x+190,e.y-6,44,26);x.rect(e.x+236,e.y+20,24,32);x.clip();const i=EL.placa.firstChild;x.globalAlpha=1;x.globalCompositeOperation="destination-out";if(i.complete&&i.naturalWidth)for(let n=0;n<2;n++)x.drawImage(i,e.x,e.y,e.w,h);x.restore();x.globalAlpha=1}
- pantallaViva(x,EQ.find(q=>q.id==="lap"),t);
+ if(!ARMAR.oculta("lap"))pantallaViva(x,EQ.find(q=>q.id==="lap"),t);
  if(!CEL){if(TRES)plugs3(x,D,1);else plugs(x,t,D);gomas(x,D)}else if(!TRES)plugs(x,t,D);
  /* al pie de cada micrófono, el color de esa voz (en 3D ya lo muestran la ficha y el cable) */
  if(!TRES)for(const c of listo){const q=ORIG[c.id];if(q==null)continue;const [a,b]=c.pts[2];x.globalAlpha=c.av;x.fillStyle="#0a0e1b";x.beginPath();x.arc(a,b,10.5,0,7);x.fill();x.fillStyle=TV[q];x.beginPath();x.arc(a,b,7,0,7);x.fill()}
@@ -861,7 +861,7 @@ const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.se
 $("#emp").onclick=()=>pon("ver","placa",EL.placa,"placa");
 function verCamino(id){const r=camino(id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)}
 if(matchMedia("(pointer:coarse)").matches){const p=$("p",riel);p.className="gestos";p.innerHTML=`<span><i></i>Un toque: abrir su menú</span><span><i class="ma"></i>Mantené apretado: probarlo</span>`}
-$("#seg").onclick=()=>pon("rec");
+$("#seg").onclick=()=>pon("rec");$("#cxC").onclick=()=>pon("cam");
 /* pasar por un equipo del estante lo levanta también en el mapa */
 const engancha=()=>$$("[data-g]",pan).forEach(b=>{const k=b.dataset.g,m=v=>G[k].s.forEach(i=>EL[i].classList.toggle("mira",v));b.onclick=()=>tocan(k,$("img",b));b.onpointerenter=e=>{if(e.pointerType==="mouse")m(true)};b.onpointerleave=()=>m(false)});
 function tocan(g,de,id){if(modo==="fal")abre(g,de,id);else{if(modo!=="ver")pestana("ver");abre(g,null,id||INI[g]||g)}}
@@ -1016,10 +1016,9 @@ const dondeF=d=>d.split("+").flatMap(x=>/^[am]$/.test(x)?[0,1,2,3,4].map(i=>x+i)
 const EQUIS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ind=$("#ind");addEventListener("load",()=>indica());new ResizeObserver(()=>indica()).observe($(".tabs"));document.fonts?.ready.then(()=>indica());
 function indica(){const b=$(".tabs .on");if(b){ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`}}
-let quedo=null;function pestana(m){if(modo==="fal"&&m!=="fal"&&falla&&!lista)quedo={falla,S,pistas};if(ARMAR.on)ARMAR.para();modo=m;$$(".tabs button").forEach(b=>{const s=b.dataset.m===(m==="mat"?"ver":m);b.classList.toggle("on",s);b.setAttribute("aria-selected",s)});indica();if(m==="ver")falla=null}
+let quedo=null;function pestana(m){if(modo==="fal"&&m!=="fal"&&falla&&!lista)quedo={falla,S,pistas};if(ARMAR.on)ARMAR.para();modo=m;NIVE.sigue(m);if(m==="ver")falla=null}
 function pon(m,g,de,id){pestana(m);if(m==="ver"){g?enfoca(id||INI[g]||g,de):inicio()}else if(m==="rec")menuRec();else if(m==="mat")entraM();else if(m==="cam")CAM.entra();else if(quedo){({falla,S,pistas}=quedo);quedo=null;lista=false;limpia();panelFalla()}else menuProb()}
-$$(".tabs button").forEach(b=>b.onclick=()=>pon(b.dataset.m));
-$("#todo").onclick=()=>{cam.mia=true;ult=ms=>encuadra(TODO,1.5,ms);ult()};
+$("#todo").onclick=()=>{cam.mia=true;ult=ms=>encuadra(VIS||TODO,1.5,ms);ult()};
 let bajando=false;
 $("#son").onclick=async()=>{if(bajando)return;const b=$("#son");let mal=false;if(AU&&AU.on)calla();else{bajando=true;$("span",b).textContent="Cargando";b.setAttribute("aria-label","Cargando el sonido");try{await prende()}catch(e){mal=true}bajando=false}
  const on=!!(AU&&AU.on),t=on?"Sonido activado":mal?"No cargó, probá otra vez":"Activar sonido";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",t);$("span",b).textContent=t;{const c=$("#son2");c.classList.toggle("on",on);c.setAttribute("aria-label",t);c.setAttribute("aria-pressed",on);$("span",c).textContent=t}HAY.get("oy")?.()};
@@ -1081,5 +1080,5 @@ via.ya=true;
 {const h=location.hash.slice(1),[id,parte]=h.split("/"),e=EQ.find(q=>q.id===id),r=REC[(/^recorrido-(\d)$/.exec(h)||[])[1]],nom=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," y ").replace(/[^a-z0-9]+/g," ").trim().replace(/ /g,"-");
  if(e&&parte==="probar"){pon("ver",e.g,null,id);abre(e.g,null,id)} /* #lap/probar = directo a probarlo */
  else if(e){pon("ver",e.g,null,id);const i=parte&&fo&&fo.a?fo.a.l.findIndex(q=>nom(q.n)===parte):-1;if(i>=0)suelta([i,0])}
- else{pon(h==="recorridos"||r?"rec":h==="matrix"?"mat":h==="conectar"?"cam":h==="falla"||h==="cables"||h==="problemas"?"fal":"ver");if(r)recorre(r,0);if(h==="falla")nueva();if(h==="cables")ARMAR.entra()}via.ya=false}
+ else if(NIVE.entra(h)){}else{pon(h==="recorridos"||r?"rec":h==="matrix"?"mat":h==="conectar"?"cam":h==="falla"?"fal":"ver");if(r)recorre(r,0);if(h==="falla")nueva()}via.ya=false}
 requestAnimationFrame(cuadro);

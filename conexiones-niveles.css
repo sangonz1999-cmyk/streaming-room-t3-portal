@@ -1,0 +1,6 @@
+/* Los niveles sobre el mapa */
+.fut{opacity:0!important;pointer-events:none!important}.etapa .zona{opacity:0!important}
+.enapr #riel,.enapr #zum,.enapr #tar{visibility:hidden}
+.top .tabs button{border:0;z-index:1}
+#guia .cad .en{opacity:1}#guia .cad .en.sel{background:#ffffff24;border-radius:16px}#guia .cad button.en{border-radius:16px}@media(hover:hover){#guia .cad button.en:hover{background:#ffffff1c}}
+#guia .cad .ba{height:20px;margin-top:7px}#guia .cad .ba s{background:#35e07a}#guia .cad .ba[data-n] s{animation:none;transform:scaleY(.12);background:#7b80a8}

@@ -158,7 +158,7 @@ function carriles(r,ult){
 
 /* ---------- en el celular: que se note que mantener apretado abre el equipo ---------- */
 const APR=document.createElement("div");
-APR.id="apr";APR.hidden=true;APR.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="va" cx="60" cy="60" r="52" pathLength="1"/></svg><span>Seguí apretando</span>`;
+APR.id="apret";APR.hidden=true;APR.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="va" cx="60" cy="60" r="52" pathLength="1"/></svg><span>Seguí apretando</span>`;
 let aAn=null;
 function aprieta(x,y){APR.hidden=false;APR.style.left=x+"px";APR.style.top=y+"px";APR.classList.toggle("ab",y<130);const s=APR.lastChild;s.style.marginLeft="0";const w=s.offsetWidth/2+8;s.style.marginLeft=lim(0,w-x,innerWidth-w-x)+"px";
  APR.animate([{opacity:0},{opacity:1}],{duration:90,delay:90,fill:"both"});aAn=$(".va",APR).animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:390,delay:90,fill:"both"})}

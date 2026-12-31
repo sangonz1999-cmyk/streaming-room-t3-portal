@@ -12,19 +12,18 @@ const faltaF=f=>camb(f).filter(c=>{const t=nuevoEstado(),s=S;poneP(t,c.p,leeP(S,
 const sitDe=f=>{if(f.si!==undefined)return f.si;const c=camb(f);return f.si=f.g==="pc"?"mat":c.length>1?"":c[0].p[0]==="sin"?"cab":/^a(\d|son|prod)?$/.test(f.d)&&c[0].v<.2?"aur":c[0].v===0?"voz":"mal"};
 /* ---- el menú ---- */
 let sitF="",HECHOS=new Set;try{HECHOS=new Set(JSON.parse(localStorage.mapaHechos||"[]"))}catch(e){}
-const deSit=s=>FA.filter(f=>!s||sitDe(f)===s),TIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const deSit=s=>FA.filter(f=>!s||sitDe(f)===s);
 function menuProb(){falla=quedo=null;sitF="";limpia();S=nuevoEstado();OIDO="aire";
- pone(`<div class="sit"><h3>Situaciones</h3><p>Son ${SIT.length+1} y podés empezar por cualquiera.</p><ul><li><button data-j="armar"><i>1</i><span>Conectar toda la sala</span><em>Empezar</em></button></li>${SIT.map(([k,n],i)=>{const l=deSit(k),h=l.filter(f=>HECHOS.has(f.t)).length,y=h===l.length;return `<li${y?' class="ya"':""}><button data-j="${k}"><i>${y?TIL:i+2}</i><span>${n}</span><em>${y?"Repasar":h?`${h} de ${l.length}`:"Resolver"}</em></button></li>`}).join("")}</ul><h3>Resolvé el problema</h3><p>Algo se rompe y vos tenés que encontrar qué es.</p><button class="dale" data-j="">Dame un problema</button></div>`);
- actual=null;ajusta();ponMenu("abre",true);nomMenu("Problemas");luz(null);marca([]);mira([]);hash("problemas");$$("[data-j]",pan).forEach(b=>b.onclick=()=>{const j=b.dataset.j;if(j==="armar")return ARMAR.entra();sitF=j;cola=[];nueva()})}
+ pone("");actual=null;ajusta();ponMenu("no",true);luz(null);marca([]);hash("problemas");NIVE.AP.abre("pro")}
 function nueva(){quedo=null;const T=deSit(sitF);cola=cola.filter(i=>T.includes(FA[i]));if(!cola.length){const p=T.filter(f=>!HECHOS.has(f.t));cola=(p.length?p:T).filter(f=>f!==falla||T.length<2).map(f=>[Math.random(),FA.indexOf(f)]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(!cola.length)cola=[FA.indexOf(T[0])]}
  falla=FA[cola.pop()];lista=false;pistas=0;S=nuevoEstado();falla.r(S);OIDO=falla.o;panelFalla()}
 /* ---- el cartel: es uno solo y acompaña a la pantalla que esté abierta ---- */
 const RET=document.createElement("div");RET.className="reto";RET.setAttribute("aria-live","polite");
-const SAL=document.createElement("button");SAL.className="pvsal";SAL.textContent="‹ Salir";SAL.title="Volver a la lista";SAL.onclick=()=>menuProb();
+const SAL=document.createElement("button");SAL.className="pvsal";SAL.textContent="‹ Salir";SAL.title="Volver a la lista";SAL.onclick=()=>ARMAR.on?NIVE.sale():menuProb();
 RET.addEventListener("click",e=>{const r=e.target.closest("[data-r]")?.dataset.r;if(!r)return;e.stopPropagation();if(r==="fin")menuProb();else if(r==="otro")nueva();else if(r==="pista"){pistas++;pintaRet();if(pistas>1){rojo();if(menu==="ruta")mira([EQF[falla.g]],innerWidth>820?170:90)}}});
 const EQF={mixer:"mixer",placa:"placa",amps:"amp0",prod:"mc4u",pc:"pc"},NOMF={mixer:"el mixer de los conductores",placa:"la Focusrite",amps:"el amplificador",prod:"el mixer del sonidista",pc:"la PC del stream"};
 let retoA="";
-function pintaRet(){const on=modo==="fal"&&!!falla&&!ARMAR.on&&/^(ruta|lleno|matriz)$/.test(menu);document.body.classList.toggle("enprob",on);if(!SAL.isConnected)$(".top .iz").prepend(SAL);if(!on){RET.remove();return guiaF()}
+function pintaRet(){const on=modo==="fal"&&!!falla&&!ARMAR.on&&/^(ruta|lleno|matriz)$/.test(menu);document.body.classList.toggle("enprob",on||ARMAR.on);if(!SAL.isConnected)$(".top .iz").prepend(SAL);if(!on){RET.remove();return guiaF()}
  const ca=menu==="lleno"?caj:menu==="matriz"?MX.v:tar;if(RET.parentNode!==ca){if(ca===caj)$("#asa").after(RET);else ca.prepend(RET)}
  const T=deSit(sitF),h=T.filter(f=>HECHOS.has(f.t)).length,g=!lista&&pistas>1?pasoF():null,x=`<button class="cerrar" data-r="fin" aria-label="Cerrar">${EQUIS}</button>`;
  const t=lista?`${x}<h3>¡Lo arreglaste!</h3><p>${falla.f}</p><div class="rb"><button data-r="otro" class="si">Otro problema</button><small>${h===T.length?"Resolviste todos.":`Llevás ${h} de ${T.length}`}</small></div>`

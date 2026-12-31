@@ -94,7 +94,9 @@ Object.assign(CUE,{mix:{de:"mixer",a:"placa",en:[472,640],t:"xlrm",r:12,m:"que s
 /* cuánto se aparta cada equipo mientras le falta algún cable: la distancia muestra que todavía no está enchufado. Cuando se enchufan todos, el equipo se acerca y encaja */
 const LEJOS={mixer:[0,82],mc4u:[0,58],placa:[0,-48],amp0:[0,54],pc:[14,0],lap:[-20,0]},HACIA={mixer:[0,1],mc4u:[0,1],amp0:[0,1],placa:[0,-1],pc:[-1,0],lap:[-1,0]},CORTA={mixer:10,placa:16,mc4u:0,amp0:4},SEP={},ofs=e=>{const l=LEJOS[e],v=SEP[e]?.v||0;return l?[l[0]*v,l[1]*v]:[0,0]};
 const dir=k=>k==="usb"?[1,0]:HACIA[CUE[k].a];
-const DEST=k=>CUE[k].a,FIJO=k=>/^o\d|^a[zs]2?$/.test(k)&&k!=="az1",origen=k=>FIJO(k)||L.some(l=>l.I.some(i=>i.k===k&&!i.d&&EN[id(l,i)])),cuelga=k=>G.on&&!HE.has(k)&&origen(k),puesta=k=>L.some(l=>l.I.some(i=>i.k===k&&i.d&&EN[id(l,i)])),espera=k=>G.on&&HE.has(k)&&!puesta(k),repo=k=>CUE[k].en,lleno1=l=>l.I.every(i=>!i.d||EN[id(l,i)]);
+/* ---- los niveles: ET dice hasta qué lugar se llega. Lo de antes ya está conectado y lo de después no aparece ---- */
+let ET=null;const DEQ=k=>DE[CUE[k].a]?.id,enET=k=>!ET||ET.ya.has(DEQ(k)),vale=k=>enET(k)||!FIJO(k)&&L.some(l=>ET.hoy.has(l.id)&&l.I.some(i=>i.k===k&&!i.d)),duenos=l=>[...l.eq,...PARES.filter(k=>FIJO(k)&&k!=="az1"&&DEQ(k)===l.id).map(k=>CUE[k].de)];
+const DEST=k=>CUE[k].a,FIJO=k=>/^o\d|^a[zs]2?$/.test(k)&&k!=="az1",origen=k=>FIJO(k)||L.some(l=>l.I.some(i=>i.k===k&&!i.d&&EN[id(l,i)])),cuelga=k=>G.on&&!HE.has(k)&&origen(k)&&vale(k),puesta=k=>L.some(l=>l.I.some(i=>i.k===k&&i.d&&EN[id(l,i)])),espera=k=>G.on&&HE.has(k)&&!puesta(k),repo=k=>CUE[k].en,lleno1=l=>l.I.every(i=>!i.d||EN[id(l,i)]);
 /* por qué no va ahí. Se dice la primera vez; después alcanza con la cruz */
 const POR=(k,e)=>{const g=k[0]==="v"?"v":k[0]==="o"?"o":k,mic=/^m\d|^mprod|^mcha/.test(e),au=/^a(\d|prod|son)/.test(e);
  if(mic)return "Ahí no va. Eso es un micrófono, y ya tiene su propio cable.";if(au)return "Ahí no va. Esos auriculares ya tienen su propio cable.";
@@ -104,15 +106,15 @@ const POR=(k,e)=>{const g=k[0]==="v"?"v":k[0]==="o"?"o":k,mic=/^m\d|^mprod|^mcha
   az1:{lap:"Esa es la notebook del sonidista. El productor usa la otra computadora."},az2:{lap:"Esa es la notebook del sonidista. El productor usa la otra computadora."},as:{pc:"Esa es la computadora del productor. El sonidista tiene la suya."}})[g]?.[e]
   ||({v:"Ahí no va. Un micrófono necesita un mixer.",mix:"Ahí no va. Este cable lleva las cinco voces juntas y tiene que llegar a la placa de sonido.",n1:"Ahí no va. Un micrófono necesita un mixer.",n2:"Ahí no va. Este cable lleva la voz del sonidista y tiene que llegar a la placa de sonido.",usb:"Ahí no va. Por el USB el sonido entra a una computadora.",ida:"Ahí no va. Por este cable sale lo que escuchan los conductores, y hay que repartirlo entre sus cinco auriculares.",o:"Ahí no va. Hace falta un equipo que reparta el sonido entre los cinco auriculares.",az1:"Ahí no va. Ese cable va a la computadora del productor.",az2:"Ahí no va. El productor escucha desde su computadora.",as:"Ahí no va. El sonidista escucha desde su computadora."})[g]};
 /* qué sigue: los equipos van en orden, y antes de entrar a uno se le llevan los cables que ya cuelgan */
-function paso(){const k=PARES.find(k=>cuelga(k)&&!FIJO(k));/* lo recién enchufado se lleva primero */if(k)return {lleva:PARES.filter(j=>cuelga(j)&&CUE[j].a===CUE[k].a&&(!FIJO(j)||k==="az1")),l:DE[CUE[k].a]};
- for(const l of L){if(esta(l))continue;const ks=l.I.filter(i=>i.d&&cuelga(i.k)).map(i=>i.k);return ks.length?{lleva:ks,l}:{entra:l}}return null}
-function metas(){hayFoco=false;for(const c of CAB)c.meta=HE.has(c.id)||cuelga(c.id)?.72:c.wi?.3:0}
+function paso(){const k=PARES.find(k=>cuelga(k)&&!FIJO(k)&&enET(k));/* lo recién enchufado se lleva primero */if(k)return {lleva:PARES.filter(j=>cuelga(j)&&CUE[j].a===CUE[k].a&&(!FIJO(j)||k==="az1")),l:DE[CUE[k].a]};
+ for(const l of L){if(esta(l)||ET&&!ET.ya.has(l.id))continue;const ks=l.I.filter(i=>i.d&&cuelga(i.k)).map(i=>i.k);return ks.length?{lleva:ks,l}:{entra:l}}return null}
+function metas(){hayFoco=false;for(const c of CAB)c.meta=HE.has(c.id)||cuelga(c.id)?.72:c.wi&&(!ET||ET.ya.has("lap"))?.3:0}
 function sinc(){for(const k of PARES)S.sin[k]=llena(k)?0:1;S.eng=puesto("usb");S.dm=V&&V.l.id==="placa"&&!S.eng?1:S.dmu||0}
 /* ---- lo que se marca en el mapa ---- */
-function marcas(){$$(".fa,.sue,.lig",capa).forEach(e=>e.remove());/* la punta que se acaba de soltar se saca un ratito después: si desaparece con el dedo encima, el celular se come el próximo toque */$$(".cue",capa).forEach(e=>{e.className="ido";e.removeAttribute("data-k");setTimeout(()=>e.remove(),300)});if(!G.on)return;const p=paso();for(const l of L)if(esta(l)||l===p?.entra)capa.insertAdjacentHTML("beforeend",`<i class="fa${esta(l)?" ya":" si"}" data-l="${l.id}">${esta(l)?`<b>${TILDE}</b>`:""}</i>`);
+function marcas(){$$(".fa,.sue,.lig",capa).forEach(e=>e.remove());/* la punta que se acaba de soltar se saca un ratito después: si desaparece con el dedo encima, el celular se come el próximo toque */$$(".cue",capa).forEach(e=>{e.className="ido";e.removeAttribute("data-k");setTimeout(()=>e.remove(),300)});if(!G.on)return;const p=paso();for(const l of L)if(esta(l)&&(!ET||ET.hoy.has(l.id))||l===p?.entra)capa.insertAdjacentHTML("beforeend",`<i class="fa${esta(l)?" ya":" si"}" data-l="${l.id}">${esta(l)?`<b>${TILDE}</b>`:""}</i>`);
  for(const l of L){const n=PARES.filter(k=>espera(k)&&CUE[k].a===l.eq[0]).length;if(!n)continue;const b=document.createElement("button"),ya=l===p?.entra,va=()=>{const h=performance.now();if(h-tSue<500)return;tSue=h;toca(l.eq[0])};b.className="sue"+(ya?" si":"");b.dataset.l=l.id;b.innerHTML=`<b>${ya?"Enchufar":n>1?"Faltan enchufar":"Falta enchufar"} ${n} ${n>1?"cables":"cable"}</b>`;
   let ab=null;b.addEventListener("pointerdown",e=>{e.stopPropagation();ab=[e.clientX,e.clientY]});b.addEventListener("pointerup",e=>{if(ab&&e.pointerType!=="mouse"&&Math.hypot(e.clientX-ab[0],e.clientY-ab[1])<12)va();ab=null});b.addEventListener("click",e=>{e.stopPropagation();va()});capa.append(b)}
- for(const k of PARES)if(cuelga(k)){const b=document.createElement("button");b.className="cue"+(p?.lleva?.includes(k)?" si":"");b.dataset.k=k;b.setAttribute("aria-label","Cable "+CUE[k].m);capa.append(b);agarraM(b,k);ubica(k)}acomoda1();sucio=true}
+ for(const k of PARES)if(cuelga(k)&&enET(k)){const b=document.createElement("button");b.className="cue"+(p?.lleva?.includes(k)?" si":"");b.dataset.k=k;b.setAttribute("aria-label","Cable "+CUE[k].m);capa.append(b);agarraM(b,k);ubica(k)}acomoda1();sucio=true}
 /* los marcos y los carteles acompañan al equipo cuando se mueve */
 function acomoda1(){for(const m of $$(".fa[data-l],.sue[data-l]",capa)){const l=L.find(q=>q.id===m.dataset.l),e=l.eq.map(i=>EQM[i]),x=Math.min(...e.map(q=>q.x)),y=Math.min(...e.map(q=>q.y)),X=Math.max(...e.map(q=>q.x+q.w)),Y=Math.max(...e.map(q=>q.y+q.w*ALTO[q.f]));
  if(m.className[0]==="f")m.style.cssText=`left:${x-9}px;top:${y-9}px;width:${X-x+18}px;height:${Y-y+18}px`;else m.style.cssText=`left:${(x+X)/2}px;top:${l.id==="placa"?y-24:l.id==="pc"?y+(Y-y)*.3:l.id==="lap"?y+(Y-y)*.35:y+(Y-y)*.7}px`}}
@@ -120,9 +122,9 @@ const PASO={v:"De cada micrófono cuelga un cable. Agarralo de la punta y lleval
 const pide1=p=>{const k=p.lleva.find(k=>!/^az2$/.test(k)||p.lleva.length===1)||p.lleva[0];return PASO[/^[vo]\d/.test(k)?k[0]:k]};
 let dichoM="",tSue=0;
 const flotan=e=>{const n=PARES.filter(j=>espera(j)&&CUE[j].a===e).length;return n>1?"Ya trajiste los cables. Ahora enchufalos.":n?"Ya trajiste el cable. Ahora enchufalo.":""};
-function mapaM(t,c=""){const n=PARES.filter(llena).length,N=PARES.length,p=paso();tar.className="arm"+(p?c?" "+c:"":" ok");dichoM=t;
+function mapaM(t,c=""){const PS=PARES.filter(k=>!ET||ET.hoy.has(DEQ(k))),n=PS.filter(llena).length,N=PS.length,p=paso();if(!p)NIVE.gana();tar.className="arm"+(p?c?" "+c:"":" ok");dichoM=t;
  tar.innerHTML=`<button class="x" data-a="sale" aria-label="Cerrar">${XI}</button>`+(p?`<div class="cu"><i style="--n:${n/N}"></i><b>${n} de ${N}<span> cables</span></b></div><p class="ms">${t}</p><div class="nv">${p.entra?`<button class="bot" data-a="va">Entrar a: ${p.entra.n}</button>`:'<button class="bot g" data-a="ay">Ayuda</button>'}</div>`
-  :`<h3>Toda la sala está conectada</h3><p>Mirá cómo viaja el sonido, desde los micrófonos hasta el vivo.</p><div class="nv"><button class="bot g" data-a="otra">Empezar de nuevo</button><button class="bot" data-a="falla">Buscar una falla</button></div>`);tar.hidden=false}
+  :`<h3>${NIVE.l.y}</h3><p>${NIVE.l.f}</p><div class="nv"><button class="bot g" data-a="otra">Repetir</button><button class="bot" data-a="sig">${NIVE.sig?"Seguir":"Ir a los problemas"}</button></div>`);tar.hidden=false}
 /* el mapa se acerca a lo que hay que unir cuando la pantalla es chica */
 /* la cámara: acompaña sola hasta que la persona acerca, aleja o mueve el mapa. Desde ahí el zoom es suyo, y solo se corre si lo que sigue quedó afuera */
 const seVe=(p,m=0)=>{const {W,H}=libre(),[a,b]=centro();return Math.abs(p[0]*cam.k+cam.x-a)<=W/2-m+1&&Math.abs(p[1]*cam.k+cam.y-b)<=H/2-m+1};
@@ -138,10 +140,12 @@ function enfoca(ya){const p=paso(),w=p?.entra&&PARES.filter(k=>espera(k)&&CUE[k]
  if(!b)return mira([]);ult=ms=>encuadra(b,1.5,ms);
  /* si ya se ve todo y de un tamaño parecido, no hace falta moverla */
  const {W,H}=libre();if(!ya&&!via.on&&seVe([b[0],b[1]])&&seVe([b[2],b[3]])&&cam.k>=.72*Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]),1.5))return;ult()}
-function arranca(){crea();if(document.readyState!=="complete")addEventListener("load",marcas,{once:true});if(modo!=="fal")pestana("fal");if(G.on)para();falla=null;limpia();actual=null;S=nuevoEstado();G.on=true;HE.clear();FI.clear();DICHO.clear();LISTO.clear();EN={};V=TM=null;malM=0;PU.clear();for(const k in CR)delete CR[k];for(const c of CAB){c.h.fill(0);c.q.fill(-1);c.cometa=0}
- cam.mia=false;for(const k in CUE)Object.assign(CUE[k],{p:null,vu:null,mo:null,in:0,w:0,cl:""});for(const l of L){l.de?.();SEP[l.eq[0]]={v:lleno1(l)?0:1};pega(l.eq[0])}sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();document.body.classList.add("armando");mapaM("Está todo desconectado y los volúmenes, abajo. Se empieza por los micrófonos.");marcas();ponMenu("ruta",true);mira([]);hash("cables")}
+function arranca(et=ET){if(et instanceof Event)et=null;ET=et;crea();if(document.readyState!=="complete")addEventListener("load",marcas,{once:true});if(modo!=="fal")pestana("fal");if(G.on)para();falla=null;limpia();actual=null;S=nuevoEstado();G.on=true;HE.clear();FI.clear();DICHO.clear();LISTO.clear();EN={};V=TM=null;malM=0;PU.clear();for(const k in CR)delete CR[k];for(const c of CAB){c.h.fill(0);c.q.fill(-1);c.cometa=0}
+ cam.mia=false;for(const k in CUE)Object.assign(CUE[k],{p:null,vu:null,mo:null,in:0,w:0,cl:""});for(const l of L){if(ET?.ya.has(l.id)&&!ET.hoy.has(l.id)){for(const i of l.I){EN[id(l,i)]=1;if(i.d){HE.add(i.k);PU.add(i.k);CUE[i.k].in=CUE[i.k].w=1}}LISTO.add(l.id);SEP[l.eq[0]]={v:0};pega(l.eq[0]);continue}l.de?.();SEP[l.eq[0]]={v:lleno1(l)?0:1};pega(l.eq[0])}sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();document.body.classList.add("armando");for(const l of L)for(const e of duenos(l)){const f=!!ET&&!ET.ya.has(l.id);EL[e].classList.toggle("fut",f);$(`.nom[data-n="${e}"]`,capa)?.classList.toggle("fut",f)}$("#nomwifi").classList.toggle("fut",!!ET&&!ET.ya.has("lap"));$("#aire").classList.toggle("fut",!!ET&&!ET.ya.has("pc"));document.body.classList.toggle("etapa",!!ET);VIS=ET?caja(EQ.map(e=>e.id).filter(e=>!L.some(l=>!ET.ya.has(l.id)&&duenos(l).includes(e))),70):null;pintaRet();mapaM(NIVE.l.x);marcas();ponMenu("ruta",true);ET?enfoca(1):mira([]);hash("cables");muestra1()}
+/* la primera vez que hay que llevar un cable por el mapa, una mano muestra cómo */
+let yaMano=false;const muestra1=()=>{if(!yaMano&&paso()?.lleva){yaMano=true;setTimeout(()=>{if(G.on&&!V&&!TM)ayudaM()},1100)}};
 const entero=k=>{const c=CO[k],m=trazo(c.d);c.P=m.P;c.pts=m.pts;if(c.bb0)c.bb=c.bb0;CUE[k].cl="";delete CR[k]},pega=e=>correEq(e,...ofs(e));
-function para(){G.on=false;V=TM=null;document.body.classList.remove("armando");tar.className="";tar.hidden=true;for(const e in SEP){SEP[e]={v:0};pega(e)}PARES.forEach(entero);S=nuevoEstado();ajusta();marca([]);marcas();luz(null)}
+function para(){G.on=false;VIS=null;V=TM=null;document.body.classList.remove("armando","etapa","enprob");$$(".fut",mapa).forEach(e=>e.classList.remove("fut"));tar.className="";tar.hidden=true;for(const e in SEP){SEP[e]={v:0};pega(e)}PARES.forEach(entero);S=nuevoEstado();ajusta();marca([]);marcas();luz(null)}
 function toca(e){if(!G.on)return;if(TM)return deja(TM,e);if(DE[e])return abreL(DE[e]);const k=PARES.find(k=>CUE[k].de===e&&cuelga(k));if(k)elegidoM(k)}
 /* se vuelve al mapa: lo que se enchufó adentro queda enchufado también acá */
 function vuelve(){const l=V.l;V=null;pone("");actual=null;sinc();OIDO="aire";ajusta();luz(null);marca([]);metas();
@@ -149,7 +153,7 @@ function vuelve(){const l=V.l;V=null;pone("");actual=null;sinc();OIDO="aire";aju
   if(!puesta(k)){PU.delete(k);CUE[k].in=CUE[k].w=0;continue}if(PU.has(k))continue;PU.add(k);CUE[k].p=CUE[k].vu=CUE[k].mo=null;CR[k]={t:performance.now()+450,ms:quieto?1:760}}
  /* con todos los cables puestos el equipo se acerca y encaja en sus fichas; si falta alguno, se queda apartado */
  for(const m of L){const e=m.eq[0],q=SEP[e],v=lleno1(m)?0:1;if(q.v===v)continue;if(v)q.v=1;else SEP[e]={v:1,t:performance.now()+450,ms:quieto?1:760};pega(e)}sinc();metas();const p=paso();
- mapaM(p?.lleva?pide1(p):p&&flotan(p.entra.eq[0])||(esta(l)?cierre(l):"Quedó a medio conectar. Podés volver cuando quieras."));marcas();ponMenu("ruta",true);enfoca();hash("cables");sucio=true;
+ mapaM(p?.lleva?pide1(p):p&&flotan(p.entra.eq[0])||(esta(l)?cierre(l):"Quedó a medio conectar. Podés volver cuando quieras."));marcas();ponMenu("ruta",true);enfoca();hash("cables");sucio=true;muestra1();
  if(!p)setTimeout(()=>{if(G.on&&!V)destello(CAB.map(c=>c.id),true)},quieto?60:1200);$("[data-a]:not(.x)",tar)?.focus({preventScroll:true})}
 /* ---- agarrar una punta en el mapa ---- */
 const SC={},BB=[-300,-300,2200,1700];
@@ -236,7 +240,7 @@ function ficha(k,eq){if(!G.on)return modo==="fal"&&falla&&S.sin[k]&&!/^m[\dp]/.t
 const pasa=k=>!G.on||!S.sin[k]&&!CR[k]&&(!ANTES[k]||ANTES[k].some(pasa));
 /* con el dedo se atiende al levantarlo: después de arrastrar, el celular puede no mandar el click */
 let tClic=0,abajoM=null;
-const clic=e=>{if(!G.on||performance.now()-tClic<500)return;const a=e.target.closest("[data-a]")?.dataset.a;if(a==="va")abreL(paso().entra);else if(a==="ay")ayudaM();else if(a==="sale"){para();menuProb()}else if(a==="otra")arranca();else if(a==="falla"){para();nueva()}};
+const clic=e=>{if(!G.on||performance.now()-tClic<500)return;const a=e.target.closest("[data-a]")?.dataset.a;if(a==="va")abreL(paso().entra);else if(a==="ay")ayudaM();else if(a==="sale")NIVE.sale();else if(a==="otra")arranca();else if(a==="sig")NIVE.sigueN()};
 
 /* ============ UN EQUIPO DE CERCA, CON SUS CABLES EN LA MANO ============ */
 const DEDO=matchMedia("(pointer:coarse)").matches,MANO=`<svg viewBox="0 0 24 24">${DEDO?'<path d="M6 14V4a2 2 0 0 1 4 0v5.200a2 2 0 0 1 4-.700 2 2 0 0 1 4 1.200 2 2 0 0 1 4 1.300v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-6-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820z"/>':'<path d="M5 2l14 11-6.300.700 3.500 6.600-2.700 1.400-3.400-6.700L5 19z"/>'}</svg>`;
@@ -329,4 +333,4 @@ function dibujo(v){const d=gl3(),l=v.l;let cv=null;if(d){cv=C3G.cv;$(".cap3",v.r
   if(!d||C3G.d!==d)return;const cl=[m.e,m.ox,m.oy,m.w,m.h].join();if(!mueve&&cl===ant&&t-viejo<30)return;ant=cl;viejo=t;
   d.pinta(P.flat().sort((a,b)=>(a.o.mano?2:a.o.m?1:0)-(b.o.mano?2:b.o.m?1:0)),m.w,m.h,D3)});
  HAY.set("arm",()=>{if(V===v&&!v.it.some(o=>o.m))estado()})}
-return Object.defineProperties(G,Object.getOwnPropertyDescriptors({viva,creciendo:k=>G.on&&CO[k].bb===BB,espera,cuelgan,detras,clic,get L(){return L},HE,entra:arranca,para,toca,vuelve,crece,ficha,pasa,abre:abreL,get v(){return V},get EN(){return EN},CUE,paso,DEST,get LISTO(){return LISTO},MANO,DEDO}))})();
+return Object.defineProperties(G,Object.getOwnPropertyDescriptors({viva,oculta:e=>G.on&&!!ET&&(e==="aire"?!ET.ya.has("pc"):L.some(l=>!ET.ya.has(l.id)&&duenos(l).includes(e))),creciendo:k=>G.on&&CO[k].bb===BB,espera,cuelgan,detras,clic,get L(){return L},HE,entra:arranca,para,toca,vuelve,crece,ficha,pasa,abre:abreL,get v(){return V},get EN(){return EN},CUE,paso,DEST,get LISTO(){return LISTO},MANO,DEDO}))})();

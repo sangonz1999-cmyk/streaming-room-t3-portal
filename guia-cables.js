@@ -8,11 +8,13 @@ const CABLES=(Z,l,v)=>{const s=Z.querySelector(".cbs");if(!s)return;const o=Z.ge
    Va antes de la guía. El navegador solo deja girar la pantalla después de un toque, por eso alcanza con tocar en cualquier lado.
    Si el celular no lo permite, se pide acostarlo a mano. f: lo que sigue, que recién arranca cuando el aviso se fue */
 const ACOSTAR=(()=>{const V=matchMedia("(orientation:portrait)"),H=document.documentElement,no=()=>{try{return sessionStorage["guia-parado"]}catch(e){}};let visto=false;
+ /* igual: ya eligió seguir parado, así no se le vuelve a pedir en la misma visita */
+ if(no())H.classList.add("igual");
  return f=>{if(visto||no()||!V.matches||self!==top||!navigator.maxTouchPoints||Math.min(innerWidth,innerHeight)>=600)return f();
   visto=true;const puede=document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock,g=document.createElement("div");g.id="acostar";g.setAttribute("role","dialog");g.setAttribute("aria-labelledby","acoh");
   g.innerHTML=`<a href="./">‹ Volver</a><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><path d="M10.8 19.2h2.4"/></svg><h2 id="acoh">Acostá el celular</h2><p>${puede?"Así se ve más grande y se entiende mejor.":"Así se entiende mejor. Si no gira, sacale el bloqueo de rotación."}</p>${puede?'<button class="go">Girar la pantalla</button>':""}<button class="pa">Seguir con el celular parado</button>`;
   document.body.append(g);let ya=0,pide=0;const sigue=()=>{if(ya)return;ya=1;V.removeEventListener("change",gira);g.remove();f()},gira=()=>{if(!V.matches)setTimeout(sigue,120)};V.addEventListener("change",gira);
-  g.onclick=async e=>{e.stopPropagation();if(e.target.closest("a"))return;if(e.target.closest(".pa")){try{sessionStorage["guia-parado"]=1}catch(x){}return sigue()}
+  g.onclick=async e=>{e.stopPropagation();if(e.target.closest("a"))return;if(e.target.closest(".pa")){try{sessionStorage["guia-parado"]=1}catch(x){}H.classList.add("igual");return sigue()}
    if(pide||!g.querySelector(".go"))return;pide=1;
    try{await H.requestFullscreen();await screen.orientation.lock("landscape");document.body.classList.add("pvgir");document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("pvgir")});setTimeout(sigue,900)}
    catch(x){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(ya)return;g.querySelector(".go").remove();g.querySelector("p").textContent="Este celular no deja girarla desde acá. Acostalo, y si no gira sacale el bloqueo de rotación."}pide=0}}})();

@@ -4,7 +4,6 @@
 const arranque=()=>{if(SON)cortaPad();S=nuevo();S.otras=0;S.cl=0};arranque();pinta();
 const lado=document.createElement("aside");lado.id="lado";lado.setAttribute("aria-label","Cómo suena y para practicar");
 lado.innerHTML=`<section class="suena"><h3>Así suena al aire</h3><div class="ba3">${[["loc","Voces"],["mus","Música"],["efe","Efectos"]].map(([k,n])=>`<span>${n}</span><u data-l="${k}"><i></i></u>`).join("")}</div><p class="dic" role="status"></p><button id="lSon"></button></section>
-<section id="lPrac"></section>
 <section class="esA"><label>Escena al aire<select id="lEsc">${ESCENAS.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select></label><p>La cambia el productor en OBS. Cambiala y mirá qué sonidos quedan.</p></section>`;
 const lq=s=>lado.querySelector(s),chicaL=()=>innerWidth<=1100;
 const TAR=[
@@ -26,11 +25,11 @@ const RETOS=[
  {t:"El aplauso suena bajísimo. Los demás efectos, bien.",r:()=>{aplauso().vol=10},ok:()=>aplauso().vol>=70,p:["Si es un solo efecto, el problema está en ese efecto y no en la tarjeta.","Hacé clic derecho en el aplauso (con el dedo, mantenelo apretado): ahí tiene su propio volumen."],f:"Cada efecto tiene su propio volumen, y el del aplauso estaba casi en cero."},
  {t:"A los conductores se los escucha muy bajito.",v:"volumen",r:()=>{src("loc").db=-34},ok:()=>src("loc").db>=-12,p:["Mirá hasta dónde llega la barra de color cuando hablan.","Subí el control de la tarjeta Conductores."],f:"El volumen de los conductores estaba muy abajo."}];
 const hayTut=v=>TODO.some(h=>h.id===v&&h.p)?v:null;for(const h of RETOS)h.v=hayTut(h.v);
-const PRA=PRACTICA({caja:lq("#lPrac"),tareas:TAR,
+const PRA=PRACTICA({caja:document.createElement("section"),llave:"co-problemas",tareas:[],
  retos:RETOS.map(h=>({...h,r:m=>{h.r(m);pinta()}})),limpia:()=>{cierraM();$("#vens").innerHTML="";arranque();$("#qE").value="";pinta()},
  tapado:()=>TV_ON()||!!document.querySelector("#pv.on")||EXP&&!PRA.activo(),abre,avisa:aviso,
  va:h=>{if(EXP)modoExp(false,1);if(chicaL()&&window.PRIMERA)PRIMERA.panel(h.p||"pf")},
- empieza:()=>{if(EXP)modoExp(false,1);if(chicaL()&&window.PRIMERA)PRIMERA.panel("pf")},fin:()=>{if(chicaL()&&window.PRIMERA)PRIMERA.panel("la")}});
+ empieza:()=>{if(EXP)modoExp(false,1);if(chicaL()&&window.PRIMERA)PRIMERA.panel("pf")},fin:()=>{NIVE.AP.abre("pro")}});
 /* lo que se escucha, dicho en palabras. Devuelve [frase, ¿está mal?] */
 function comoSuena(){const v=src("loc"),m=src("mus"),su=S.mus.on&&S.mus.i>=0&&enEsc(m)&&!m.mute&&!m.ocu&&m.mon!==1;
  if(!S.con)return["La consola no está conectada con OBS.",1];

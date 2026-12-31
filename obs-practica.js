@@ -1,4 +1,4 @@
-/* OBS: el modo Practicar (practica.js). Mientras está abierto, los botones más usados hacen lo mismo que en OBS en vez de explicarse:
+/* OBS: los problemas (practica.js). Mientras hay uno abierto, los botones más usados hacen lo mismo que en OBS en vez de explicarse:
    escenas, ojitos, orden de las fuentes, volúmenes, silenciar, título, transmitir y grabar. El resto sigue contando qué es. */
 (()=>{
 if(document.documentElement.classList.contains("marco"))return;
@@ -19,14 +19,8 @@ function limpiaO(){limpio();quieto=false;TITU="";TOP={};TAPA=false;escribe(0);$(
 /* el panel del título: se escribe y se aplica */
 function escribe(on){let i=$("#titE");const b=$("[data-k=titIn]");if(!on){if(i)i.remove();b.style.display="";return}if(i)return;b.insertAdjacentHTML("afterend",'<input id="titE" maxlength="40" placeholder="Escribí el título" aria-label="Título del programa">');b.style.display="none";i=$("#titE");i.focus({preventScroll:true});i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")aplica()}}
 function aplica(){const i=$("#titE"),v=(i?i.value.trim():"")||$("[data-k=titIn]").textContent;escribe(0);TITU=v;titulo(v)}
-const PRO=PRACTICA({caja:$("#oPrac"),pierde:1,
- tareas:[
- {t:"Pasá a la cámara derecha",v:"cambiar-escena",d:()=>[el("e:CAMARA DERECHA")],s:()=>cur===2},
- {t:"Muteá el micrófono y volvé a activarlo",v:"silenciar",d:()=>[el("ch:foc")?.querySelector(".bt .ib")],s:m=>{if(cur<8&&MUT.has("foc"))m.a=1;return m.a&&!MUT.has("foc")}},
- {t:"Bajá la música casi hasta el fondo",v:"volumen-obs",d:()=>[el("ch:mus")?.querySelector(".fd")],s:()=>TOP.mus>=60},
- {t:"Escondé el título y volvé a mostrarlo",v:"mostrar-ocultar",d:()=>[el("f:titulo")?.querySelector(".ib")],s:m=>{const l=capa("titulo");if(l?.classList.contains("nov"))m.a=1;return m.a&&l&&!l.classList.contains("nov")}},
- {t:"Cambiá el título que se ve en el vivo",v:"titulo",d:()=>[el("titIn")],s:()=>!!TITU},
- {t:"Empezá a grabar y después cortá",v:"grabar",d:()=>[el("inGr")],s:m=>{if(alAire("inGr"))m.a=1;return m.a&&!alAire("inGr")}}],
+const PRO=PRACTICA({caja:$("#oPrac"),llave:"ob-problemas",pierde:1,
+ tareas:[],
  retos:[
  {e:0,t:"Se los ve hablar, pero no se escucha a nadie.",v:"silenciar",r:()=>mudo("foc",1),ok:()=>cur<6&&!MUT.has("foc"),p:["La imagen está bien, así que el problema es de sonido. Mirá el Mezclador de audio.","El canal “focusrite” trae los micrófonos. Fijate en su parlantito."],f:"El canal de los micrófonos estaba silenciado."},
  {e:0,t:"El título no aparece en la imagen.",v:"mostrar-ocultar",r:()=>apagaF("titulo",0),ok:()=>capa("titulo")&&!capa("titulo").classList.contains("nov"),p:["Cada cosa que se ve es una fuente. Buscá la del título en la lista.","Tiene el ojito tachado. Tocalo."],f:"La fuente del título estaba oculta."},
@@ -40,10 +34,9 @@ const PRO=PRACTICA({caja:$("#oPrac"),pierde:1,
  {e:3,t:"Charlan dos conductores, uno en cada punta, y solo se ve a uno.",v:"cambiar-escena",r:()=>{},ok:()=>cur===4||cur===5,p:["Hay una escena pensada para eso.","Tocá DOS CAMARAS."],f:"Con dos cámaras a la vez se ve hablar a uno y reaccionar al otro."}]
  .map(h=>{const q={...h};q.r=m=>{if(cur!==h.e)scene(h.e);h.r(m)};return q}),
  limpia:limpiaO,tapado:()=>TV.on||!!document.querySelector("#pv.on")||!PO,abre:ver,
- va:()=>hide(),avisa:aviso});
-function modo(v){if(v===PO)return;PO=v;lado.hidden=!v;document.documentElement.classList.toggle("practica",v);$("#oExp").setAttribute("aria-pressed",!v);$("#oPra").setAttribute("aria-pressed",v);hide();if(!v){if(PRO.activo())PRO.fin();else limpiaO()}hint()}
-$("#oExp").onclick=e=>{e.stopPropagation();modo(false)};$("#oPra").onclick=e=>{e.stopPropagation();if(PO&&PRO.activo())PRO.fin();else modo(true)};
-const hint0=hint;hint=function(){hint0();if(PO)$("#hint").textContent="Ahora los botones funcionan como en OBS."};
+ va:()=>hide(),avisa:aviso,empieza:()=>{modo(true);lado.hidden=false},fin:()=>{lado.hidden=true;modo(false);NIV.AP.abre("pro")}});
+/* con el modo prendido, los botones andan de verdad. Lo usan los problemas y los niveles */
+function modo(v){if(v===PO)return;PO=v;document.documentElement.classList.toggle("practica",v);hide();if(!v)limpiaO()}
 lado.prepend(PRO.nodo);lado.addEventListener("click",e=>e.stopPropagation());
 const vale=e=>PO&&!TV.on&&obs.contains(e.target)&&!$("#dim").classList.contains("on");
 addEventListener("pointerover",e=>{if(vale(e))e.stopImmediatePropagation()},true);
@@ -75,4 +68,4 @@ addEventListener("click",e=>{if(!vale(e)||e.target.closest("#mn,[data-menu]"))re
  for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{clearTimeout(t);if(li&&va){li.classList.remove("lleva");corta=performance.now();mira2()}li=null;va=false});
  addEventListener("click",e=>{if(performance.now()-corta<60){e.stopImmediatePropagation();e.preventDefault()}},true)}
 window.RETO=()=>{modo(true);PRO.empieza()};window.PROBS=PRO;window.modoPractica=modo;
-if(location.hash==="#practicar")modo(true)})();
+window.OBSP={modo,esce,volu,escribe,aplica,limpia:limpiaO,get tapa(){return TOP},get titulo(){return TITU},pon(t){escribe(0);TITU=t;titulo(t)}}})();
