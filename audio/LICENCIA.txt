@@ -14,3 +14,32 @@ musica.mp3
   https://opengameart.org/content/lofi-hip-hop-loop
   Licencia: CC0 (dominio público)
   Cambios: pasada a mono y con el volumen ajustado.
+
+musica-electronica.mp3
+  Fuente: "Funky House", de Of Far Different Nature
+  https://opengameart.org/content/funky-house
+  Licencia: CC0 (dominio público)
+
+musica-tranquila.mp3
+  Fuente: "Chill lofi inspired", de omfgdude
+  https://opengameart.org/content/chill-lofi-inspired
+  Licencia: CC0 (dominio público)
+
+efecto-tro.mp3
+  Fuente: "Classic fanfare lick", de fvcalderan
+  https://opengameart.org/content/classic-fanfare-lick
+  Licencia: CC0 (dominio público)
+
+efecto-risa.mp3
+  Fuente: "Lachkonserve 1.ogg", de Sleepytomcat (Jens Kraglund)
+  https://commons.wikimedia.org/wiki/File:Lachkonserve_1.ogg
+  Licencia: dominio público
+
+Los demás efectos (efecto-*.mp3)
+  Fuente: BigSoundBank, https://bigsoundbank.com
+  Licencia: CC0 (dominio público)
+  apl: Applause from 40 People #3 (3519)   red: Drum roll 3 M (2407)      cam: 1 church bell (0830)
+  tim: Doorbell #6 (2365)                  gri: Nocturnal insect #2 (0425) vie: Wind (0595)
+  ok: Counter Bell #5 (2533)               error: Buzzer #1 (1583)        gol: Explosion #1 (1807)
+
+Cambios en la música y los efectos: pasados a mono, recortados y con el volumen ajustado.

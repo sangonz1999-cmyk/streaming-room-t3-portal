@@ -12,7 +12,7 @@ const TAR=[
  {t:"Poné un tema de fondo",v:"musica",d:()=>[$("#mini .bl"),$("#mini .pl")],s:()=>S.mus.on},
  {t:"Tirá un aplauso",v:"efecto",d:()=>[$$(".pd").find(e=>pad(+e.dataset.p)?.n==="Aplausos")],p:"pe",s:()=>SON&&pad(SON.id)?.n==="Aplausos"},
  {t:"Escuchá a los conductores en tus auriculares",v:"auricular",d:()=>[caj("loc")?.querySelector(".mo")],s:()=>src("loc").mon>0},
- {t:"Encontrá “Suspenso” con el buscador",v:"buscar",d:()=>[$(".bus")],p:"pe",s:()=>nor($("#qE").value).startsWith("sus")}];
+ {t:"Encontrá “Redoble” con el buscador",v:"buscar",d:()=>[$(".bus")],p:"pe",s:()=>nor($("#qE").value).startsWith("red")}];
 const conMusica=()=>{S.mus.i=0;S.mus.on=true},aplauso=()=>S.pad.find(p=>p.n==="Aplausos");
 const RETOS=[
  {t:"Los conductores hablan, pero el público no los escucha.",v:"silenciar",r:()=>{src("loc").mute=true},ok:()=>!src("loc").mute,p:["Compará la tarjeta de los conductores con las otras dos.","Hay un botón en rojo, abajo a la izquierda."],f:"Los conductores estaban muteados."},
