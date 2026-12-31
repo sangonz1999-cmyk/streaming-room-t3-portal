@@ -21,8 +21,8 @@ function pone(m,mueve){para();n=Math.max(0,Math.min(PAN.length-1,m));const p=PAN
  boton();if(mira())aprieta($g("[data-a=sig]"),()=>{vis.add(n);pone(n+1,1)});G.scrollTop=0;mide.disconnect();if(p.une){une();for(const e of [$g(".es0"),...$t(".es0 .en")])mide.observe(e)}if(p.demo)corre();if(p.sube)desliza();luego(380,apunta);
  if(mueve){$t(".tx,.es0").forEach((e,k)=>e.animate([{opacity:0,transform:`translateX(${28*mueve}px)`},{}],{duration:340,delay:k*70,fill:"backwards",easing:"cubic-bezier(.2,.8,.3,1)"}));$g("h2").focus({preventScroll:true})}}
 /* se cuenta sola, de a una frase, y vuelve a empezar */
-function corre(){const p=PAN[n];let t=0;p.demo.forEach(([ms,x,f],k)=>{luego(t,()=>{if(k)di(x);else $g(".tx p").textContent=x;f?.(G)});t+=ms});luego(t-600,()=>{if(vis.has(n))return;vis.add(n);boton();late($g("[data-a=sig]"))});luego(t+3500,()=>{$g(".es0").innerHTML=p.dib();une();corre()})}
-function aprieta(b,f){const no=()=>{clearTimeout(apt);b.classList.remove("ap")},si=()=>{if(!b.classList.contains("ho"))return;no();b.classList.add("ap");apt=setTimeout(()=>{no();f()},900)};
+function corre(){const p=PAN[n];let t=0;p.demo.forEach(([ms,x,f],k)=>{luego(t,()=>{if(k)di(x);else $g(".tx p").textContent=x;f?.(G)});t+=ms});luego(t-600,()=>{if(vis.has(n))return;vis.add(n);boton();late($g("[data-a=sig]"))});luego(t+2000,()=>{$g(".es0").innerHTML=p.dib();une();corre()})}
+function aprieta(b,f){const no=()=>{clearTimeout(apt);b.classList.remove("ap")},si=()=>{if(!b.classList.contains("ho"))return;no();b.classList.add("ap");apt=setTimeout(()=>{no();f()},600)};
  b.addEventListener("pointerdown",e=>{if(!e.button)si()});for(const v of ["pointerup","pointerleave","pointercancel","blur","keyup"])b.addEventListener(v,no);b.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat)si()});b.addEventListener("contextmenu",e=>e.preventDefault())}
 function boton(){const b=$g("[data-a=sig]"),a=$g("[data-a=ayu]");if(a)a.hidden=hecho;if(!b)return;if(mira()){b.textContent=HOLD;b.className="ho";return}b.classList.remove("ho","ap");b.textContent=hecho?"Seguir":"Saltar";b.hidden=!hecho&&!!PAN[n].man;b.classList.toggle("go",hecho)}
 function apunta(){const p=PAN[n],e=p.libre?(toco?null:$g("[data-t]")):hecho||espera?null:p.man||ayuda?$g(p.sube?p.sube.s:`[data-t="${p.va}"]`):null;if(!e)return $g(".mou")?.remove();let m=$g(".mou");if(!m){$g(".es0").insertAdjacentHTML("beforeend",MANO);m=$g(".mou");m.animate([{opacity:0},{}],{duration:300})}
@@ -35,7 +35,7 @@ function desliza(){const p=PAN[n],s=$g(p.sube.s),pon=v=>{v=Math.max(0,Math.min(1
 function toca(b){const p=PAN[n],k=b.dataset.t;if(espera||p.demo||p.sube)return;if(p.libre){toco=true;di(p.libre(k,G));une();return apunta()}
  if(hecho)return void late(b);
  /* se explica un solo error. Los demás muestran la cruz, y a los diez se marca cuál era */
- if(k!==p.va){const ex=!dicho,t=$g(".tx p").textContent;dicho=true;fa++;espera=true;$g(".mou")?.remove();b.classList.add("no");if(ex)di(p.no[k]);return luego(ex?Math.max(2800,900+p.no[k].length*50):650,()=>{espera=false;b.classList.remove("no");if(ex)di(t);if(fa>=10&&!ayuda){ayuda=true;di("Te muestro cuál era. Tocalo.")}apunta()})}
+ if(k!==p.va){const ex=!dicho,t=$g(".tx p").textContent;dicho=true;fa++;espera=true;$g(".mou")?.remove();b.classList.add("no");if(ex)di(p.no[k]);return luego(ex?Math.max(2000,600+p.no[k].length*36):650,()=>{espera=false;b.classList.remove("no");if(ex)di(t);if(fa>=10&&!ayuda){ayuda=true;di("Te muestro cuál era. Tocalo.")}apunta()})}
  hecho=true;p.hace?.(G);une();$g(`[data-t="${k}"]`)?.classList.add("si");boton();di(p.ok);apunta();late($g("[data-a=sig]"))}
 const cuando=(b,f)=>{if(document.readyState!=="loading")return f();b.disabled=true;b.textContent="Cargando…";addEventListener("DOMContentLoaded",()=>setTimeout(f),{once:true})};
 G.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;const d=b.dataset;

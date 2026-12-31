@@ -121,18 +121,19 @@ function cuadro(ms){requestAnimationFrame(cuadro);const dt=Math.min(.25,(ms-ult)
  mezcla()}
 /* ---------- sonido ---------- */
 let AU=null;
-function prende(){if(AU){AU.c.state==="suspended"&&AU.c.resume();return}try{const c=new(window.AudioContext||window.webkitAudioContext)(),m=c.createGain(),k=c.createDynamicsCompressor();m.gain.value=.5;m.connect(k);k.connect(c.destination);const g=()=>{const q=c.createGain();q.gain.value=0;q.connect(m);return q};const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU={c,fx:g(),mu:g(),ru:b,prox:0,paso:0}}catch(e){}}
+function prende(){if(AU){AU.c.state==="suspended"&&AU.c.resume();return}try{const c=new(window.AudioContext||window.webkitAudioContext)(),m=c.createGain(),k=c.createDynamicsCompressor();m.gain.value=.5;m.connect(k);k.connect(c.destination);const g=()=>{const q=c.createGain();q.gain.value=0;q.connect(m);return q};const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU={c,fx:g(),mu:g(),ru:b}}catch(e){}}
 const lin=db=>db<=-60?0:Math.pow(10,db/20);
 const oye=f=>!enEsc(f)||f.mute||f.ocu?0:OIR==="pub"?(f.mon===1?0:lin(f.db)):OIR==="yo"?(f.mon?lin(f.db):0):0;
 function mezcla(){if(!AU)return;const now=AU.c.currentTime,m=src("mus"),e=src("efe"),cal=TV_ON()||OIR==="no"||!S.con;let gm=m?oye(m):0,ge=e?oye(e):0;if(OIR==="yo"){if(S.aj.mpc)gm=Math.max(gm,S.mus.vol/160);if(S.aj.aca)ge=Math.max(ge,.6)}
- AU.mu.gain.setTargetAtTime(cal||!S.mus.on?0:gm*2.2,now,.05);AU.fx.gain.setTargetAtTime(cal?0:ge*(SON&&SON.fade?Math.max(0,1-(tSim-SON.fade)/2):1)*(SON?(pad(SON.id)?.vol??100)/100:1),now,.05);
- if(S.mus.on&&S.mus.i>=0&&!cal){if(AU.prox<now)AU.prox=now+.05;while(AU.prox<now+.25){compas(AU.prox,AU.paso++);AU.prox+=TEMPO()}}}
-const TEMPO=()=>({Tranquila:.34,"Electrónica":.15,Variado:.22}[TEMAS[S.mus.i].ca]);
+ AU.mu.gain.setTargetAtTime(cal||!S.mus.on?0:gm*4,now,.05);AU.fx.gain.setTargetAtTime(cal?0:ge*(SON&&SON.fade?Math.max(0,1-(tSim-SON.fade)/2):1)*(SON?(pad(SON.id)?.vol??100)/100:1),now,.05);
+ musica(S.mus.on&&S.mus.i>=0&&!cal)}
+/* la música es una grabación (audio/LICENCIA.txt); cada tema la toca desde otra parte y a otra velocidad */
+const GRA={},VEL={Tranquila:.94,"Electrónica":1.12,Variado:1};
+function graba(n){if(GRA[n]===undefined){GRA[n]=null;fetch("audio/"+n+".mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((o,x)=>AU.c.decodeAudioData(b,o,x))).then(b=>GRA[n]=b).catch(()=>setTimeout(()=>delete GRA[n],4000))}return GRA[n]}
+function musica(si){let s=AU.ms;const m=S.mus,now=AU.c.currentTime;if(s&&(!si||s.i!==m.i||Math.abs(s.de+now-s.en-m.t)>1.5)){try{s.s.stop(now+.12)}catch(e){}s=AU.ms=null}
+ if(!si||s)return;const b=graba("musica");if(!b)return;const q=AU.c.createBufferSource(),v=VEL[TEMAS[m.i].ca];q.buffer=b;q.loop=true;q.playbackRate.value=v;q.connect(AU.mu);q.start(now,(m.i*17+m.t*v)%b.duration);AU.ms={s:q,i:m.i,de:m.t,en:now}}
 function nota(f,t,d,v,o,b,f2){const c=AU.c,q=c.createOscillator(),g=c.createGain();q.type=o;q.frequency.setValueAtTime(f,t);if(f2)q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0006,t+d);q.connect(g);g.connect(b);q.start(t);q.stop(t+d+.05);return q}
 function ruido(t,d,v,f,q=.8,b=AU.fx){const c=AU.c,s=c.createBufferSource(),i=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.ru;s.loop=true;i.type="bandpass";i.frequency.value=f;i.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+d);s.connect(i);i.connect(g);g.connect(b);s.start(t,Math.random());s.stop(t+d+.05);return s}
-const AC=[[220,262,330,392],[175,220,262,330],[196,247,294,370],[165,208,247,330]];
-function compas(t,p){const T=TEMAS[S.mus.i],k=1+(T.id%3)*.122,a=AC[(p>>4)%4],b=AU.mu;if(T.ca==="Electrónica"){if(p%4===0)nota(130,t,.14,.5,"sine",b,42);if(p%4===2)ruido(t,.05,.12,7000,1,b);if(p%2)nota(a[0]/2*k,t,.13,.16,"sawtooth",b);nota(a[p%4]*2*k,t,.12,.05,"square",b)}
- else{if(p%8===0)nota(a[0]/2*k,t,1.8,.26,"triangle",b);nota(a[[0,2,1,3,2,1,3,2][p%8]]*(p%16>11?2:1)*k,t,T.ca==="Tranquila"?1.1:.4,.13,"triangle",b);if(T.ca==="Variado"&&p%4===2)ruido(t,.08,.14,2500,.8,b)}}
 let VIV=[];
 const FX={apl:t=>{for(let i=0;i<120;i++)VIV.push(ruido(t+Math.random()*4.6,.05,.32*(1-i/180),1100+Math.random()*1500,1.2))},ok:t=>[[660,0],[880,.12],[1320,.24]].forEach(([f,d])=>VIV.push(nota(f,t+d,.5,.3,"sine",AU.fx))),risa:t=>{for(let i=0;i<9;i++)VIV.push(nota(520-i*24,t+i*.24,.17,.28,"triangle",AU.fx,330-i*12))},error:t=>[0,.32].forEach(d=>VIV.push(nota(140,t+d,.28,.26,"sawtooth",AU.fx))),
  dec:t=>[[311,0],[294,.5],[277,1],[262,1.5]].forEach(([f,d],i)=>VIV.push(nota(f,t+d,i===3?1.1:.45,.24,"sawtooth",AU.fx,i===3?220:f*.98))),red:t=>{for(let i=0;i<60;i++)VIV.push(ruido(t+i*.045,.05,.12+i*.005,900));VIV.push(ruido(t+2.75,.45,.8,2600,.3),nota(90,t+2.75,.3,.6,"sine",AU.fx,45))},

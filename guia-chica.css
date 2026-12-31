@@ -34,3 +34,4 @@
 #guia .tx{height:auto;width:auto;background:none;border:0;padding:0;margin:0;overflow:visible;display:block}
 #guia.chi .en{opacity:1}#guia.chi .en.ap{opacity:.4}
 #guia.chi .pt{width:auto;height:auto;background:none;border-radius:0;margin:0}#guia .oc,#guia .cad{position:relative}
+html #guia footer .ho.ap{transition-duration:.6s}
