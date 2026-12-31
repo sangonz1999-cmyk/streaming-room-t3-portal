@@ -858,7 +858,7 @@ function pone(h){limpia();pan.innerHTML=h;espera(caj,[]);
  /* cuando el menú terminó de armarse, se esperan todas sus fotos */
  if(h)queueMicrotask(()=>{const l=$$("img",pan);if(l.length)espera(caj,[...l,...($(".aro",pan)?AROI:[]),...($(".compu",pan)?[pide("img/equipos/lap.webp?v=4")]:[])])});pan.scrollTop=0;[...pan.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,9)))}
 const hash=h=>history.replaceState(null,"",h?"#"+h:location.pathname+location.search);
-$("#emp").onclick=()=>pon("ver","placa",EL.placa,"placa");
+$("#emp").onclick=()=>NIVE.sigo();
 function verCamino(id){const r=camino(id);luz([...new Set(r.p.flatMap(q=>q[0]))],[...new Set(r.p.flatMap(q=>q[1]).map(cb))]);llena(r.p,0,r.q??-1,true)}
 if(matchMedia("(pointer:coarse)").matches){const p=$("p",riel);p.className="gestos";p.innerHTML=`<span><i></i>Un toque: abrir su menú</span><span><i class="ma"></i>Mantené apretado: probarlo</span>`}
 $("#seg").onclick=()=>pon("rec");$("#cxC").onclick=()=>pon("cam");

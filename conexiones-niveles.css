@@ -2,5 +2,15 @@
 .fut{opacity:0!important;pointer-events:none!important}.etapa .zona{opacity:0!important}
 .enapr #riel,.enapr #zum,.enapr #tar{visibility:hidden}
 .top .tabs button{border:0;z-index:1}
-#guia .cad .en{opacity:1}#guia .cad .en.sel{background:#ffffff24;border-radius:16px}#guia .cad button.en{border-radius:16px}@media(hover:hover){#guia .cad button.en:hover{background:#ffffff1c}}
-#guia .cad .ba{height:20px;margin-top:7px}#guia .cad .ba s{background:#35e07a}#guia .cad .ba[data-n] s{animation:none;transform:scaleY(.12);background:#7b80a8}
+/* la mano: el anillo se ve mientras aprieta */
+.fanm,.armv .fan{width:46px;height:46px;transform-origin:10px 4px;z-index:8}.fanm::before,.armv .fan::before{content:"";position:absolute;left:-12px;top:-18px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#ffffff40;opacity:0}
+.fanm svg,.fan svg{position:relative}
+/* el cable de ahora y el lugar donde va */
+.armv .zo.aho{border-color:#ffd23f;animation:aho 1.2s ease-in-out infinite}@keyframes aho{50%{box-shadow:0 0 0 9px #ffd23f40}}.armv .pu.aho::before{content:"";position:absolute;inset:0;border-radius:16px;border:2.5px solid #ffd23f}
+/* qué es cada equipo, antes de conectar */
+.presen .cue,.presen .sue,.presen .fa:not(.fpr){opacity:0;pointer-events:none}.arm .nv{align-items:center}.arm.pre .nv small{margin-left:6px;font-size:14px;color:#c9d2ee}
+#pan .armv [data-b=ok].late{animation:late 1.2s ease-in-out infinite}@keyframes late{50%{box-shadow:0 0 0 8px #ffffff38}}
+@media(max-width:820px) and (orientation:portrait){#tar.arm.pre{grid-template-columns:minmax(0,1fr) auto}#tar.arm.pre .x{grid-area:1/2}#tar.arm.pre h3{grid-area:1/1;font-size:17px;padding:0}#tar.arm.pre p{grid-area:2/1/3/3;margin:0;font-size:15px;padding-right:10px}#tar.arm.pre .nv{grid-area:3/1/4/3;margin-top:8px}}
+@media(max-height:500px) and (orientation:landscape){#tar.arm.pre h3{grid-area:1/1;font-size:16px;padding:0}#tar.arm.pre p{grid-area:2/1/3/3;margin:0;font-size:14px;line-height:1.3}#tar.arm.pre .nv{grid-area:1/3/3/4}#tar.arm.pre .x{grid-area:1/4/3/5}#tar.arm.pre .nv small{display:none}#tar.arm.ok p{display:block;grid-area:2/1/3/3;font-size:13.5px}}
+/* con mouse o dedo, el recuadro del teclado quedaría sobre un cable ya puesto y confunde con la marca de lo que sigue */
+.raton .armv :focus-visible,.raton #tar :focus-visible{outline:none}

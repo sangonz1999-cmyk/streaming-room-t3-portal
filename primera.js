@@ -51,7 +51,7 @@ conexiones:{n:"Guía de conexiones",im:"img/web/por-mapa",
   [()=>T("#aire"),"En vivo","Lo que escucha el público en su casa."],
   [()=>T(".tabs"),"Lo que podés hacer","Tocá un equipo para verlo de cerca. En “Aprender” conectás la sala de a poco y en “Problemas” buscás una falla."]],
  fin:()=>{},
- l:()=>[{g:PRI,t:"Conectar los cables de la sala",k:"cable enchufar conectar armar desconectado",f:()=>NIVE.va(6)},{g:PRI,t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>{pestana("fal");nueva()}},...REC.map((r,i)=>({g:i<2?PRI:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Seguir el sonido",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
+ l:()=>[{g:PRI,t:"Conectar los cables de la sala",k:"cable enchufar conectar armar desconectado",f:()=>NIVE.sigo()},{g:PRI,t:"Encontrar qué anda mal",k:"falla problema no se escucha",f:()=>{pestana("fal");nueva()}},...REC.map((r,i)=>({g:i<2?PRI:"Seguir el sonido",t:r.n,k:r.c,f:()=>{pon("rec");recorre(r,0)}})),{g:"Seguir el sonido",t:"Repartir el sonido con Matrix",k:"grilla",f:()=>pon("mat")},...Object.keys(G).map(k=>({g:"Conocer un equipo",t:G[k].t,k:"",f:()=>pon("ver",k)}))]}
 }[P];
 const ORD=["Transmitir","Escenas y cámaras","Audio","Chat y paneles","Problemas","Grabar","Otros","Música","Efectos","Fuentes","Escenas","Lo primero","Ajustes","Cuando algo falla","Dudas","Otras dudas"];
 /* arriba de todo lo que más se busca; después cada grupo, con lo animado antes que lo escrito */
